@@ -1,8 +1,9 @@
 # GALFOLD Phase 0.3 — Ellipsoidal Estimator Comparison (Methodology)
 
-**Status:** Design + implementation. Numerical results (Variants B/C) have NOT
-been run against the real TNG data. Variant A historical baseline values are
-quoted from cell 13 of `Untitled.ipynb` only.
+**Status:** Implementation complete (commit on branch `phase-0.3/ellipsoidal-comparison`).
+Numerical results (Variants B/C) have NOT been run against the real TNG data.
+Variant A historical baseline values are quoted from cell 13 of `Untitled.ipynb`
+only and are used as the reproduction-gate reference.
 
 **Repository branch:** `phase-0.3/ellipsoidal-comparison`
 **Implementation:** `scripts/analysis/compare_ellipsoidal_estimators.py`
@@ -24,13 +25,20 @@ Two methodological questions from Phase 0.2 drive this comparison:
 2. Is convergence judged by particle-count equality or by exact Boolean
    membership-mask equality?
 
+A mandatory **Variant A reproduction gate** runs first: Variant A must reproduce
+the historical cell-13 results (exact particle counts and iteration counts,
+b/a and c/a within 5e-5) for all six apertures before Variants B or C are
+executed. If the gate fails, B and C are NOT executed and a gate diagnostic
+artifact is written.
+
 ---
 
 ## 2. Common mathematical contract (identical across all variants)
 
 - Input: all genuine stellar particles from
-  `canonical_v1.h5` (`Coordinates_physical_kpc`, `Masses_Msun`); 1,073,719
-  particles; total mass ≈ 6.131254e10 Msun.
+  `canonical_v1.h5` (`Coordinates_physical_kpc`, `Masses_Msun`); the canonical
+  particle count is **1,073,719** and is enforced as a hard contract — execution
+  stops before estimation if it does not match.
 - Units: coordinates in kpc, masses in Msun.
 - Half-mass radius: `Rhalf = 3.2259019244058598 kpc` (catalog value).
 - Apertures: `R = factor × Rhalf`, factors `[1, 2, 5, 10, 20, 50]`.
@@ -45,6 +53,10 @@ Two methodological questions from Phase 0.2 drive this comparison:
 - Tolerances: `TOL = 1e-5`, `MAX_ITER = 100`, `MIN_PARTICLES = 100`.
 - Degeneracy diagnostic threshold: `DEGENERACY_GAP_TOL = 1e-3` (numerical, not
   a universal physical criterion).
+- Centre-stability tolerance (Variant C): `CENTER_TOL = TOL = 1e-5`; centre
+  converged when `center_disp / R <= CENTER_TOL`.
+- Gate tolerance: `GATE_TOL = 5e-5` on b/a and c/a vs the four-decimal
+  historical reference.
 
 ---
 
@@ -52,9 +64,9 @@ Two methodological questions from Phase 0.2 drive this comparison:
 
 | Variant | Centering of selection | Tensor centre | Convergence rule |
 |---|---|---|---|
-| **A — Legacy** | Catalog position (origin), fixed | Selected-particle centroid | `delta < TOL` AND `count_t == count_{t-1}` |
+| **A — Legacy** | Catalog position (origin), fixed | Selected-particle centroid | `delta < TOL` AND `count_t == count_{t-1}` (historical) |
 | **B — Fixed-centre + mask** | Catalog position (origin), fixed | Selected-particle centroid | `delta < TOL` AND `mask_t == mask_{t-1}` |
-| **C — Recentred + mask** | Iterated mass-weighted centroid | Selected-particle centroid | `delta < TOL` AND `mask_t == mask_{t-1}` |
+| **C — Recentred + mask** | Iterated mass-weighted centroid | Selected-particle centroid | `delta < TOL` AND `mask_t == mask_{t-1}` AND `center_disp/R <= TOL` |
 
 - Variants A and B keep the selection ellipsoid centred on the original catalog
   position; only the stopping criterion differs (count vs. mask). This isolates
@@ -62,10 +74,34 @@ Two methodological questions from Phase 0.2 drive this comparison:
 - Variant C additionally recentres the ellipsoid on the iterated centroid each
   iteration. The original `xyz` array is never mutated in place; an explicit
   centre vector in the catalog-centred frame is maintained and fed forward.
+- Variant C does NOT terminate on its initial spherical selection merely
+  because the initial mask equals the first iteration's mask: centre stability
+  (`center_disp / R <= TOL`) must also hold, preventing premature convergence
+  when the centroid has moved substantially.
 
 ---
 
-## 4. Membership and cycle diagnostics (Variants B and C)
+## 4. Convergence semantics (distinct fields)
+
+| Field | Meaning |
+|---|---|
+| `axis_ratio_converged` | `delta < TOL` at terminal iteration |
+| `count_stable_converged` | particle-count equality at terminal iteration |
+| `membership_converged` | exact Boolean mask equality (B/C); `None` for A |
+| `center_converged` | `center_disp / R <= TOL` (C); `None` for A/B |
+| `cycle_detected` | non-adjacent mask recurrence observed |
+| `converged` | overall convergence per variant's rule |
+
+- **Variant A:** preserves the historical count-based stopping rule. Membership
+  convergence is explicitly **not** claimed (reported as `None`); count
+  stability is reported separately.
+- **Variant B:** requires axis-ratio tolerance and exact Boolean mask equality.
+- **Variant C:** requires axis-ratio tolerance, exact Boolean mask equality,
+  **and** centre stability.
+
+---
+
+## 5. Membership and cycle diagnostics (Variants B and C)
 
 Equal particle counts are NOT sufficient for stable membership. We track:
 
@@ -73,20 +109,43 @@ Equal particle counts are NOT sufficient for stable membership. We track:
 - `Jaccard = |A ∩ B| / |A ∪ B|`
 - `entering = |~previous & current|`, `leaving = |previous & ~current|`
 - `change_fraction = (entering + leaving) / |previous|`
-- Cycle detection: non-adjacent recurrence of a previously seen Boolean mask
-  (oscillation) is flagged; non-convergence is reported rather than silently
-  accepting count stability.
-- Orientation diagnostics: major/intermediate/minor axis alignment between
-  successive iterations, major+intermediate subspace-projector change, and
-  relative eigenvalue gaps `gap01 = (λ₀−λ₁)/λ₀`, `gap12 = (λ₁−λ₂)/λ₁`.
 
-Near-degenerate eigenvalues (small gaps) make major/intermediate axis
-orientation numerically unstable; those are not claimed as physically well
-determined.
+**Cycle detection:** a history of previously observed membership masks is
+maintained. A **non-adjacent recurrence** of a previously seen mask (e.g.,
+A → B → A) sets `cycle_detected = True` (persistent; never erased) and
+terminates the B/C run as non-converged. Adjacent identical masks are normal
+convergence, not cycles. Variant A preserves its historical stopping rule;
+cycle diagnostics do not alter it.
 
 ---
 
-## 5. Output contract (TNG JupyterLab)
+## 6. Variant A reproduction gate
+
+Executed first, before B or C:
+
+1. Run Variant A for all six apertures.
+2. Compare each result to the historical cell-13 reference:
+   - particle count `N` — exact match,
+   - iteration count — exact match,
+   - `b/a` and `c/a` — within `GATE_TOL = 5e-5`.
+3. If **any** aperture fails: STOP. Do not execute B or C. Print a detailed
+   mismatch report and write `ellipsoidal_comparison_gate.json`.
+4. If all pass: execute Variants B and C.
+
+Historical reference (cell 13 of `Untitled.ipynb`):
+
+| Rhalf factor | N | b/a | c/a | Iterations |
+|---|---|---|---|---|
+| 1 | 575540 | 0.4547 | 0.3207 | 16 |
+| 2 | 835705 | 0.6543 | 0.2430 | 22 |
+| 5 | 1026534 | 0.9591 | 0.3238 | 9 |
+| 10 | 1048448 | 0.9619 | 0.4220 | 7 |
+| 20 | 1062599 | 0.6701 | 0.3725 | 22 |
+| 50 | 1072638 | 0.8048 | 0.4020 | 6 |
+
+---
+
+## 7. Output contract (TNG JupyterLab)
 
 Run:
 
@@ -98,18 +157,20 @@ python scripts/analysis/compare_ellipsoidal_estimators.py \
 ```
 
 Outputs (new directory, never overwrites existing, never touches inputs):
-- `ellipsoidal_comparison_summary.csv` — 18 rows (6 apertures × 3 variants).
+- `ellipsoidal_comparison_summary.csv` — 18 rows (6 apertures × 3 variants),
+  produced only after the Variant A gate passes.
 - `ellipsoidal_comparison_iterations.csv` — per-iteration diagnostics.
 - `ellipsoidal_comparison_metadata.json` — input path, SHA-256, schema,
-  tolerances, variant descriptions.
+  tolerances, gate outcome, variant descriptions.
+- `ellipsoidal_comparison_gate.json` — gate diagnostic (always written).
 - `ellipsoidal_comparison_report.md` — human-readable report.
 
-The Variant A reproduction gate must pass (reproduce the six cell-13 baseline
-rows: N, b/a, c/a, iterations) before B/C results are trusted.
+On gate failure, the summary contains only Variant A rows; no B/C rows are
+generated.
 
 ---
 
-## 6. Expected runtime and memory (conservative)
+## 8. Expected runtime and memory (conservative)
 
 - Input: ~1.07M particles × (3 coords + 1 mass) float64 ≈ 35 MB.
 - Per (aperture, variant) run: ≤100 iterations, each a 3×3 eigendecomposition
@@ -121,19 +182,19 @@ rows: N, b/a, c/a, iterations) before B/C results are trusted.
 
 ---
 
-## 7. Files changed (branch `phase-0.3/ellipsoidal-comparison`)
+## 9. Files changed (branch `phase-0.3/ellipsoidal-comparison`)
 
 | File | Purpose |
 |---|---|
-| `scripts/analysis/compare_ellipsoidal_estimators.py` | Standalone CLI implementing Variants A/B/C, input validation, SHA-256, outputs. |
-| `tests/test_ellipsoidal_estimators.py` | Synthetic unit tests (numpy) for the numerical core. |
+| `scripts/analysis/compare_ellipsoidal_estimators.py` | Standalone CLI implementing Variants A/B/C, Variant A gate, input validation, SHA-256, outputs. |
+| `tests/test_ellipsoidal_estimators.py` | Synthetic unit tests (numpy) for the numerical core, including gate, centroid, final-state, cycle-detection, and contract tests. |
 | `docs/methodology/ellipsoidal-estimator-comparison.md` | This document. |
 
 **Not modified:** `Untitled.ipynb`, `main`, any historical diagnostic CSV/PNG, any HDF5/simulation data.
 
 ---
 
-## 8. Known limitations / unresolved
+## 10. Known limitations / unresolved
 
 - Cannot execute here: this sandbox lacks NumPy/h5py/pytest and the TNG HDF5
   file. Syntax of all new files is verified; execution and synthetic tests

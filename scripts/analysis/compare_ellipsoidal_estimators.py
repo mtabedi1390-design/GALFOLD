@@ -15,7 +15,12 @@ TNG50-1 galaxy particle dataset:
   Variant C - Centroid-recentred + membership convergence:
       ellipsoid re-centred each iteration on the selected particles'
       mass-weighted centroid;
-      convergence on axis-ratio stability AND Boolean mask equality.
+      convergence on axis-ratio stability AND Boolean mask equality AND
+      centre stability.
+
+A mandatory Variant A reproduction gate runs first: Variant A must reproduce
+the historical cell-13 results (exact particle counts and iteration counts,
+b/a and c/a within 5e-5) for all six apertures before B or C are executed.
 
 Designed to run in TNG JupyterLab against the canonical HDF5 file.
 Read-only with respect to the input HDF5 ('r' mode, never modified).
@@ -47,9 +52,24 @@ MAX_ITER = 100
 MIN_PARTICLES = 100
 TOTAL_MASS_REL_TOL = 1e-3
 DEGENERACY_GAP_TOL = 1e-3
+# Centre-stability criterion for Variant C: center_disp / R <= CENTER_TOL.
+CENTER_TOL = TOL
 
 EXPECTED_TOTAL_MASS_MSUN = 6.131254e10
 EXPECTED_PARTICLE_COUNT = 1_073_719
+
+# Gate tolerance for b/a and c/a vs the four-decimal historical reference.
+GATE_TOL = 5e-5
+
+# Historical cell-13 reference values for Variant A (Untitled.ipynb).
+HISTORICAL_REFERENCE: Dict[int, Dict] = {
+    1: {"N": 575540, "b_a": 0.4547, "c_a": 0.3207, "iterations": 16},
+    2: {"N": 835705, "b_a": 0.6543, "c_a": 0.2430, "iterations": 22},
+    5: {"N": 1026534, "b_a": 0.9591, "c_a": 0.3238, "iterations": 9},
+    10: {"N": 1048448, "b_a": 0.9619, "c_a": 0.4220, "iterations": 7},
+    20: {"N": 1062599, "b_a": 0.6701, "c_a": 0.3725, "iterations": 22},
+    50: {"N": 1072638, "b_a": 0.8048, "c_a": 0.4020, "iterations": 6},
+}
 
 DEFAULT_INPUT_PATH = (
     "/home/tnguser/galfold/data/processed/"
@@ -69,6 +89,14 @@ def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
 
 
 def load_and_validate_input(input_path: Path) -> Tuple[np.ndarray, np.ndarray, Dict]:
+    """Load the canonical HDF5 in read-only mode and enforce the data contract.
+
+    The canonical particle count (1,073,719) is a hard requirement: execution
+    stops before any estimator runs if it does not match.
+
+    Returns (xyz, mass, metadata). Arrays are float64 copies of the stored
+    data; they are never modified in place.
+    """
     if not input_path.exists():
         raise FileNotFoundError(f"Input HDF5 not found: {input_path}")
 
@@ -118,11 +146,21 @@ def load_and_validate_input(input_path: Path) -> Tuple[np.ndarray, np.ndarray, D
         n = int(mass.shape[0])
         total_mass = float(np.sum(mass, dtype=np.float64))
 
+        # STRICT canonical particle-count contract: fail before estimation.
+        if n != EXPECTED_PARTICLE_COUNT:
+            raise ValueError(
+                f"Particle count {n} does not match the canonical contract "
+                f"({EXPECTED_PARTICLE_COUNT}). Aborting before estimation."
+            )
+
         metadata["particle_count"] = n
         metadata["total_mass_msun"] = total_mass
         metadata["coords_finite"] = bool(np.all(np.isfinite(xyz)))
         metadata["masses_finite"] = bool(np.all(np.isfinite(mass)))
         metadata["all_masses_positive"] = bool(np.all(mass > 0))
+        metadata["particle_count_matches_historical"] = bool(
+            n == EXPECTED_PARTICLE_COUNT
+        )
 
         mass_rel_err = abs(total_mass - EXPECTED_TOTAL_MASS_MSUN) / abs(
             EXPECTED_TOTAL_MASS_MSUN
@@ -137,28 +175,29 @@ def load_and_validate_input(input_path: Path) -> Tuple[np.ndarray, np.ndarray, D
                 f"{mass_rel_err:.3e} (tolerance {TOTAL_MASS_REL_TOL})."
             )
 
-        metadata["expected_particle_count"] = EXPECTED_PARTICLE_COUNT
-        metadata["particle_count_matches_historical"] = bool(
-            n == EXPECTED_PARTICLE_COUNT
-        )
-
     return xyz, mass, metadata
 
 
-def spectral_decompose(tensor: np.ndarray) -> Tuple[np.ndarray, np.ndarray, float, float]:
+def spectral_decompose(
+    tensor: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray, float, float]:
     eigenvalues, eigenvectors = np.linalg.eigh(tensor)
     order = np.argsort(eigenvalues)[::-1]
     eigenvalues = eigenvalues[order]
     eigenvectors = eigenvectors[:, order]
     eigenvalues = np.maximum(eigenvalues, 0.0)
 
-    lam0, lam1, lam2 = float(eigenvalues[0]), float(eigenvalues[1]), float(eigenvalues[2])
+    lam0 = float(eigenvalues[0])
+    lam1 = float(eigenvalues[1])
+    lam2 = float(eigenvalues[2])
 
     if np.linalg.det(eigenvectors) < 0:
         eigenvectors[:, 2] *= -1
 
     if lam0 <= 0.0 or lam1 <= 0.0:
-        raise ValueError("Degenerate shape tensor: leading eigenvalues non-positive.")
+        raise ValueError(
+            "Degenerate shape tensor: leading eigenvalues non-positive."
+        )
 
     q = math.sqrt(lam1 / lam0)
     s = math.sqrt(lam2 / lam0)
@@ -166,7 +205,9 @@ def spectral_decompose(tensor: np.ndarray) -> Tuple[np.ndarray, np.ndarray, floa
 
 
 def eigenvalue_gaps(eigenvalues: np.ndarray) -> Tuple[float, float]:
-    lam0, lam1, lam2 = float(eigenvalues[0]), float(eigenvalues[1]), float(eigenvalues[2])
+    lam0 = float(eigenvalues[0])
+    lam1 = float(eigenvalues[1])
+    lam2 = float(eigenvalues[2])
     gap01 = (lam0 - lam1) / lam0 if lam0 > 0 else 0.0
     gap12 = (lam1 - lam2) / lam1 if lam1 > 0 else 0.0
     return gap01, gap12
@@ -226,6 +267,7 @@ def _mask_diagnostics(
     return jaccard, entering, leaving, change_fraction
 
 
+
 def run_ellipsoidal_estimator(
     xyz: np.ndarray,
     mass: np.ndarray,
@@ -235,7 +277,27 @@ def run_ellipsoidal_estimator(
     tol: float = TOL,
     min_particles: int = MIN_PARTICLES,
     rhalf_kpc: float = DEFAULT_RHALF_KPC,
+    center_tol: float = CENTER_TOL,
 ) -> Tuple[Dict, List[Dict]]:
+    """Run one aperture through one of the three estimators.
+
+    Parameters
+    ----------
+    xyz, mass : input particle coordinates (kpc) and masses (Msun). Never
+        mutated in place.
+    R : spherical-equivalent aperture radius (kpc).
+    variant : 'A' (legacy, count convergence), 'B' (fixed centre, mask
+        convergence) or 'C' (centroid-recentred, mask + centre convergence).
+    max_iter, tol, min_particles : shared numerical controls.
+    rhalf_kpc : half-mass radius, used only for reporting the aperture factor.
+    center_tol : dimensionless centre-stability tolerance for Variant C
+        (center_disp / R <= center_tol).
+
+    Returns
+    -------
+    result : dict with summary scalars for this (aperture, variant).
+    rows : list of per-iteration dicts for the iteration table.
+    """
     if variant not in ("A", "B", "C"):
         raise ValueError(f"Unknown variant: {variant!r}")
 
@@ -249,8 +311,15 @@ def run_ellipsoidal_estimator(
     axes = np.eye(3)
     prev_axes: Optional[np.ndarray] = None
 
+    # Centre handling. `last_centroid` tracks the weighted centroid of the
+    # most recently selected set for ALL variants (used for summary reporting).
+    # For Variant C, `center` is the explicit iterated centre fed into the
+    # next iteration's relative-coordinate calculation. For A/B, selection
+    # stays centred on the catalog position (origin); the centroid is used
+    # only for the covariance tensor.
     center = np.zeros(3, dtype=np.float64)
     prev_center: Optional[np.ndarray] = None
+    last_centroid = np.zeros(3, dtype=np.float64)
 
     selected = _initial_selection_mask(xyz, R)
     if int(np.count_nonzero(selected)) < min_particles:
@@ -258,10 +327,20 @@ def run_ellipsoidal_estimator(
             f"Insufficient particles in initial aperture R={R:.6f} kpc."
         )
 
-    previous_n = -1
+    previous_n = -1  # matches cell 13: first loop iteration cannot converge
     converged = False
-    cycle = False
     converged_at: Optional[int] = None
+    cycle_detected = False
+    cycle_detected_at: Optional[int] = None
+    stopped = False
+    stopped_cycle = False
+
+    # Terminal-iteration diagnostics (captured at the last iteration).
+    last_delta = float("nan")
+    last_mask_equal = None
+    last_n_sel = int(np.count_nonzero(selected))
+    last_previous_n = previous_n
+    last_center_disp = float("nan")
 
     def _record_row(
         iteration: int,
@@ -279,8 +358,8 @@ def run_ellipsoidal_estimator(
         eigenvalues: np.ndarray,
         axes_mat: np.ndarray,
         prev_axes_mat: Optional[np.ndarray],
-        stopped: bool,
-        stopped_cycle: bool,
+        stopped_now: bool,
+        stopped_cycle_now: bool,
     ) -> None:
         gap01, gap12 = eigenvalue_gaps(eigenvalues)
         orient = orientation_stability(prev_axes_mat, axes_mat)
@@ -308,14 +387,17 @@ def run_ellipsoidal_estimator(
                 "major_alignment": orient["major_alignment"],
                 "intermediate_alignment": orient["intermediate_alignment"],
                 "minor_alignment": orient["minor_alignment"],
-                "subspace_projector_change": orient["subspace_projector_change"],
-                "converged": bool(stopped),
-                "cycle_detected": bool(stopped_cycle),
+                "subspace_projector_change": orient[
+                    "subspace_projector_change"
+                ],
+                "stopped": bool(stopped_now),
+                "stopped_cycle": bool(stopped_cycle_now),
             }
         )
 
-    # Iteration 0: initial spherical selection (q = s = 1).
+    # --- Iteration 0: initial spherical selection (q = s = 1). -----------
     init_centre = _weighted_centroid(xyz[selected], mass[selected])
+    last_centroid = init_centre.copy()
     _record_row(
         iteration=0,
         q_val=1.0,
@@ -332,24 +414,26 @@ def run_ellipsoidal_estimator(
         eigenvalues=np.array([1.0, 1.0, 1.0]),
         axes_mat=np.eye(3),
         prev_axes_mat=None,
-        stopped=False,
-        stopped_cycle=False,
+        stopped_now=False,
+        stopped_cycle_now=False,
     )
 
     prev_mask = selected.copy()
-    previous_n = -1  # matches cell 13: first loop iteration cannot converge
     seen_masks[np.ascontiguousarray(selected).tobytes()] = 0
 
-    # Iterative refinement.
+    # --- Iterative refinement -------------------------------------------
     for iteration in range(1, max_iter + 1):
         a = R / (q * s) ** (1.0 / 3.0)
-        b = q * a
-        c = s * a
 
+        # Coordinates in the current principal-axis frame.
         if variant == "C":
+            # Recentre about the current iterated centre; original xyz is
+            # never mutated in place.
             relative = xyz - center
             local = relative @ axes
         else:
+            # Variants A and B keep the selection centred at the catalog
+            # position (origin).
             local = xyz @ axes
 
         ell_radius = np.sqrt(
@@ -368,18 +452,18 @@ def run_ellipsoidal_estimator(
         x = xyz[selected]
         m = mass[selected]
         centre = _weighted_centroid(x, m)
+        last_centroid = centre.copy()
 
         if variant == "C":
             centre_disp = float(np.linalg.norm(centre - center))
-            center = centre
-            prev_center = centre
+            center = centre  # feed forward into next iteration
         else:
             centre_disp = (
                 float(np.linalg.norm(centre - prev_center))
                 if prev_center is not None
                 else float("nan")
             )
-            prev_center = centre
+        prev_center = centre
 
         dx = x - centre
         tensor = (dx.T @ (dx * m[:, None])) / m.sum()
@@ -387,43 +471,81 @@ def run_ellipsoidal_estimator(
         eigenvalues, eigenvectors, q_new, s_new = spectral_decompose(tensor)
         delta = max(abs(q_new - q), abs(s_new - s))
 
+        # Terminal-iteration diagnostics.
+        last_delta = delta
+        last_n_sel = n_sel
+        last_previous_n = previous_n
+        last_center_disp = centre_disp
+
         mask_equal = np.array_equal(selected, prev_mask)
+        last_mask_equal = bool(mask_equal)
         jaccard, entering, leaving, change_fraction = _mask_diagnostics(
             prev_mask, selected
         )
 
+        # Persistent cycle detection: non-adjacent recurrence of a mask.
         mask_bytes = np.ascontiguousarray(selected).tobytes()
-        cycle = False
-        if mask_bytes in seen_masks and seen_masks[mask_bytes] != iteration - 1:
-            cycle = True
+        non_adjacent_recurrence = (
+            mask_bytes in seen_masks and seen_masks[mask_bytes] != iteration - 1
+        )
+        if non_adjacent_recurrence and not cycle_detected:
+            cycle_detected = True
+            cycle_detected_at = iteration
+        # Once set, cycle_detected is never erased.
 
-        stopped = False
-        stopped_cycle = False
+        # --- Stopping conditions (variant-specific) ---------------------
+        stopped_now = False
+        stopped_cycle_now = False
 
         if variant == "A":
-            if delta < tol and n_sel == previous_n:
+            # Historical stopping rule: axis-ratio stability AND count
+            # equality. Cycle diagnostics do NOT alter this rule.
+            axis_ratio_ok = delta < tol
+            count_stable_ok = n_sel == previous_n
+            if axis_ratio_ok and count_stable_ok:
                 converged = True
-                stopped = True
+                stopped_now = True
                 converged_at = iteration
-        else:
-            if delta < tol and mask_equal:
+        elif variant == "B":
+            axis_ratio_ok = delta < tol
+            membership_ok = bool(mask_equal)
+            if axis_ratio_ok and membership_ok:
                 converged = True
-                stopped = True
+                stopped_now = True
+                converged_at = iteration
+        elif variant == "C":
+            axis_ratio_ok = delta < tol
+            membership_ok = bool(mask_equal)
+            if not math.isnan(centre_disp):
+                center_ok = (centre_disp / R) <= center_tol
+            else:
+                center_ok = False
+            if axis_ratio_ok and membership_ok and center_ok:
+                converged = True
+                stopped_now = True
                 converged_at = iteration
 
-        if cycle and not stopped:
-            stopped_cycle = True
+        # Cycle-based termination for B and C only.
+        if cycle_detected and variant in ("B", "C") and not stopped_now:
+            stopped_cycle_now = True
+            stopped_now = True
             converged = False
+
+        # Update q, s, axes to the TERMINAL iteration values BEFORE any
+        # break, so the final summary reports the values computed in the
+        # terminal iteration (not the preceding one).
+        q, s = q_new, s_new
+        axes = eigenvectors
 
         _record_row(
             iteration=iteration,
             q_val=q_new,
             s_val=s_new,
             mask=selected,
-            centre=center,
+            centre=center if variant == "C" else centre,
             centre_disp=centre_disp,
             delta=delta,
-            mask_equal=mask_equal,
+            mask_equal=last_mask_equal,
             jaccard=jaccard,
             entering=entering,
             leaving=leaving,
@@ -431,45 +553,144 @@ def run_ellipsoidal_estimator(
             eigenvalues=eigenvalues,
             axes_mat=eigenvectors,
             prev_axes_mat=prev_axes,
-            stopped=stopped,
-            stopped_cycle=stopped_cycle,
+            stopped_now=stopped_now,
+            stopped_cycle_now=stopped_cycle_now,
         )
 
-        if stopped:
+        if stopped_now:
+            stopped = True
+            stopped_cycle = stopped_cycle_now
             break
 
-        q, s = q_new, s_new
-        axes = eigenvectors
+        # Advance state for the next pass.
         prev_axes = eigenvectors
         prev_mask = selected.copy()
         previous_n = n_sel
         seen_masks[mask_bytes] = iteration
 
-    final_centre = center
+    # ------------------------------------------------------------------
+    # Convergence-semantics fields (distinct, variant-aware).
+    # ------------------------------------------------------------------
+    axis_ratio_converged = bool(not math.isnan(last_delta) and last_delta < tol)
+    count_stable_converged = bool(last_n_sel == last_previous_n)
+
+    if variant == "A":
+        # Preserve the historical count-based stopping rule. Do NOT claim
+        # membership convergence; represent as unknown (None).
+        membership_converged = None
+        center_converged = None
+        overall_converged = bool(converged and not stopped_cycle)
+    elif variant == "B":
+        membership_converged = last_mask_equal
+        center_converged = None
+        overall_converged = bool(converged and not stopped_cycle)
+    else:  # variant == "C"
+        if not math.isnan(last_center_disp):
+            center_converged = bool(
+                (last_center_disp / R) <= center_tol
+            )
+        else:
+            center_converged = None
+        membership_converged = last_mask_equal
+        overall_converged = bool(converged and not stopped_cycle)
+
+    final_centre = last_centroid
     result = {
         "variant": variant,
         "rhalf_factor": R / rhalf_kpc,
         "R_kpc": R,
-        "N": int(np.count_nonzero(selected)),
+        "N": last_n_sel,
         "b_a": float(q),
         "c_a": float(s),
         "centroid_offset_kpc": float(np.linalg.norm(final_centre)),
-        "iterations": int(converged_at if converged_at is not None else max_iter),
-        "axis_ratio_converged": bool(converged and not cycle),
-        "membership_converged": bool(
-            (variant == "A" and converged)
-            or (variant in ("B", "C") and converged and not cycle)
+        "iterations": int(
+            converged_at if converged_at is not None else max_iter
         ),
+        "axis_ratio_converged": axis_ratio_converged,
+        "count_stable_converged": count_stable_converged,
+        "membership_converged": membership_converged,
+        "center_converged": center_converged,
+        "cycle_detected": bool(cycle_detected),
+        "converged": bool(overall_converged),
+        "converged_at": converged_at,
+        "cycle_detected_at": cycle_detected_at,
         "final_q": float(q),
         "final_s": float(s),
         "mass_Msun": float(np.sum(mass[selected], dtype=np.float64)),
         "total_input_mass_Msun": total_mass,
         "input_particle_count": n_total,
-        "converged": bool(converged and not cycle),
-        "cycle_detected": bool(cycle),
-        "converged_at": converged_at,
     }
     return result, rows
+
+
+
+def check_variant_a_gate(
+    a_results: List[Dict],
+) -> Tuple[bool, List[Dict]]:
+    """Mandatory Variant A reproduction gate.
+
+    Compares Variant A outputs against the historical cell-13 reference.
+    Requires:
+      - exact particle count (N) match,
+      - exact iteration count match,
+      - b/a and c/a within GATE_TOL (5e-5) of the four-decimal reference.
+
+    Returns (gate_passed, mismatch_reports). If gate_passed is False, B and C
+    must NOT be executed.
+    """
+    mismatch_reports: List[Dict] = []
+    for result in a_results:
+        factor = int(result["rhalf_factor"])
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref is None:
+            mismatch_reports.append(
+                {
+                    "rhalf_factor": factor,
+                    "error": "no historical reference for this aperture",
+                }
+            )
+            continue
+
+        mismatches: List[str] = []
+        if int(result["N"]) != int(ref["N"]):
+            mismatches.append(
+                f"N: got {result['N']}, expected {ref['N']}"
+            )
+        if int(result["iterations"]) != int(ref["iterations"]):
+            mismatches.append(
+                f"iterations: got {result['iterations']}, expected {ref['iterations']}"
+            )
+        b_diff = abs(float(result["b_a"]) - float(ref["b_a"]))
+        if b_diff > GATE_TOL:
+            mismatches.append(
+                f"b_a: got {result['b_a']:.6f}, expected {ref['b_a']:.4f} "
+                f"(diff {b_diff:.2e} > {GATE_TOL})"
+            )
+        c_diff = abs(float(result["c_a"]) - float(ref["c_a"]))
+        if c_diff > GATE_TOL:
+            mismatches.append(
+                f"c_a: got {result['c_a']:.6f}, expected {ref['c_a']:.4f} "
+                f"(diff {c_diff:.2e} > {GATE_TOL})"
+            )
+
+        if mismatches:
+            mismatch_reports.append(
+                {
+                    "rhalf_factor": factor,
+                    "R_kpc": result["R_kpc"],
+                    "got": {
+                        "N": int(result["N"]),
+                        "b_a": float(result["b_a"]),
+                        "c_a": float(result["c_a"]),
+                        "iterations": int(result["iterations"]),
+                    },
+                    "expected": ref,
+                    "mismatches": mismatches,
+                }
+            )
+
+    gate_passed = len(mismatch_reports) == 0
+    return gate_passed, mismatch_reports
 
 
 def run_all_apertures(
@@ -477,14 +698,62 @@ def run_all_apertures(
     mass: np.ndarray,
     rhalf_kpc: float = DEFAULT_RHALF_KPC,
     aperture_factors: Optional[List[int]] = None,
-) -> Tuple[List[Dict], List[Dict]]:
+    run_gate: bool = True,
+) -> Tuple[List[Dict], List[Dict], Dict]:
+    """Run all three variants across all six apertures.
+
+    If run_gate is True, Variant A is executed first for all apertures and
+    compared to the historical reference. B and C are executed ONLY if the
+    gate passes for every aperture.
+
+    Returns (summary_rows, iteration_rows, gate_info).
+    gate_info contains {"gate_passed": bool, "mismatch_reports": list,
+    "historical_reference": dict, "gate_tol": float}.
+    """
     if aperture_factors is None:
         aperture_factors = list(APERTURE_FACTORS)
+
     summary_rows: List[Dict] = []
     iteration_rows: List[Dict] = []
+
+    gate_info = {
+        "gate_passed": None,
+        "mismatch_reports": [],
+        "historical_reference": HISTORICAL_REFERENCE,
+        "gate_tol": GATE_TOL,
+        "historical_source": "Untitled.ipynb cell 13",
+    }
+
+    # --- Phase 1: Variant A for all apertures (the gate) ----------------
+    a_results: List[Dict] = []
+    a_rows: List[Dict] = []
     for factor in aperture_factors:
         R = factor * rhalf_kpc
-        for variant in ("A", "B", "C"):
+        result, rows = run_ellipsoidal_estimator(
+            xyz=xyz,
+            mass=mass,
+            R=R,
+            variant="A",
+            rhalf_kpc=rhalf_kpc,
+        )
+        a_results.append(result)
+        a_rows.extend(rows)
+
+    gate_passed, mismatch_reports = check_variant_a_gate(a_results)
+    gate_info["gate_passed"] = gate_passed
+    gate_info["mismatch_reports"] = mismatch_reports
+
+    summary_rows.extend(a_results)
+    iteration_rows.extend(a_rows)
+
+    if not gate_passed:
+        # STOP: do not execute B or C.
+        return summary_rows, iteration_rows, gate_info
+
+    # --- Phase 2: Variants B and C (only if gate passed) ----------------
+    for factor in aperture_factors:
+        R = factor * rhalf_kpc
+        for variant in ("B", "C"):
             result, rows = run_ellipsoidal_estimator(
                 xyz=xyz,
                 mass=mass,
@@ -494,7 +763,8 @@ def run_all_apertures(
             )
             summary_rows.append(result)
             iteration_rows.extend(rows)
-    return summary_rows, iteration_rows
+
+    return summary_rows, iteration_rows, gate_info
 
 
 def _nan_to_str(value) -> str:
@@ -508,6 +778,12 @@ def _nan_to_str(value) -> str:
     return f"{value}"
 
 
+def _bool_to_str(value) -> str:
+    if value is None:
+        return "None"
+    return str(bool(value))
+
+
 def write_summary_csv(summary_rows: List[Dict], output_dir: Path) -> Path:
     columns = [
         "variant",
@@ -519,21 +795,35 @@ def write_summary_csv(summary_rows: List[Dict], output_dir: Path) -> Path:
         "centroid_offset_kpc",
         "iterations",
         "axis_ratio_converged",
+        "count_stable_converged",
         "membership_converged",
+        "center_converged",
+        "cycle_detected",
+        "converged",
+        "converged_at",
         "final_q",
         "final_s",
         "mass_Msun",
-        "converged",
-        "cycle_detected",
-        "converged_at",
     ]
     path = output_dir / "ellipsoidal_comparison_summary.csv"
     with open(path, "w", newline="") as fh:
         fh.write(",".join(columns) + "\n")
         for row in summary_rows:
-            fh.write(
-                ",".join(str(row.get(col, "")) for col in columns) + "\n"
-            )
+            vals = []
+            for col in columns:
+                v = row.get(col, "")
+                if col in (
+                    "axis_ratio_converged",
+                    "count_stable_converged",
+                    "membership_converged",
+                    "center_converged",
+                    "cycle_detected",
+                    "converged",
+                ):
+                    vals.append(_bool_to_str(v))
+                else:
+                    vals.append(_nan_to_str(v))
+            fh.write(",".join(vals) + "\n")
     return path
 
 
@@ -562,19 +852,48 @@ def write_iterations_csv(iteration_rows: List[Dict], output_dir: Path) -> Path:
         "intermediate_alignment",
         "minor_alignment",
         "subspace_projector_change",
-        "converged",
-        "cycle_detected",
+        "stopped",
+        "stopped_cycle",
     ]
     path = output_dir / "ellipsoidal_comparison_iterations.csv"
     with open(path, "w", newline="") as fh:
         fh.write(",".join(columns) + "\n")
         for row in iteration_rows:
-            fh.write(",".join(_nan_to_str(row.get(col, "")) for col in columns) + "\n")
+            vals = []
+            for col in columns:
+                v = row.get(col, "")
+                if col in ("mask_equal", "stopped", "stopped_cycle"):
+                    vals.append(_bool_to_str(v))
+                else:
+                    vals.append(_nan_to_str(v))
+            fh.write(",".join(vals) + "\n")
+    return path
+
+
+def write_gate_report(
+    gate_info: Dict, output_dir: Path
+) -> Optional[Path]:
+    """Write a standalone gate diagnostic artifact (always written)."""
+    path = output_dir / "ellipsoidal_comparison_gate.json"
+    payload = {
+        "gate_passed": gate_info.get("gate_passed"),
+        "gate_tol": gate_info.get("gate_tol"),
+        "historical_source": gate_info.get("historical_source"),
+        "historical_reference": gate_info.get("historical_reference"),
+        "mismatch_reports": gate_info.get("mismatch_reports", []),
+        "gate_evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    with open(path, "w") as fh:
+        json.dump(payload, fh, indent=2)
+        fh.write("\n")
     return path
 
 
 def write_metadata_json(
-    metadata: Dict, aperture_factors: List[int], output_dir: Path
+    metadata: Dict,
+    aperture_factors: List[int],
+    gate_info: Dict,
+    output_dir: Path,
 ) -> Path:
     out = {
         "input_path": metadata.get("input_path"),
@@ -585,31 +904,38 @@ def write_metadata_json(
         "coord_dtype": metadata.get("coord_dtype"),
         "mass_dtype": metadata.get("mass_dtype"),
         "particle_count": metadata.get("particle_count"),
+        "expected_particle_count": EXPECTED_PARTICLE_COUNT,
+        "particle_count_matches_historical": metadata.get(
+            "particle_count_matches_historical"
+        ),
         "total_mass_msun": metadata.get("total_mass_msun"),
         "expected_total_mass_msun": EXPECTED_TOTAL_MASS_MSUN,
         "total_mass_rel_error": metadata.get("total_mass_rel_error"),
         "total_mass_within_tol": metadata.get("total_mass_within_tol"),
         "total_mass_rel_tol": TOTAL_MASS_REL_TOL,
-        "expected_particle_count": EXPECTED_PARTICLE_COUNT,
-        "particle_count_matches_historical": metadata.get(
-            "particle_count_matches_historical"
-        ),
         "rhalf_kpc": DEFAULT_RHALF_KPC,
         "aperture_factors": aperture_factors,
         "TOL": TOL,
         "MAX_ITER": MAX_ITER,
         "MIN_PARTICLES": MIN_PARTICLES,
+        "CENTER_TOL": CENTER_TOL,
         "degeneracy_gap_tol": DEGENERACY_GAP_TOL,
+        "gate_tol": GATE_TOL,
+        "gate_passed": gate_info.get("gate_passed"),
+        "gate_mismatch_count": len(gate_info.get("mismatch_reports", [])),
+        "historical_source": gate_info.get("historical_source"),
         "variants": {
             "A": "Legacy baseline: catalog-centred selection; convergence on "
-                 "axis-ratio stability AND particle-count equality (cell 13).",
+                 "axis-ratio stability AND particle-count equality (cell 13). "
+                 "Membership convergence is NOT claimed (None).",
             "B": "Fixed-centre + membership convergence: catalog-centred "
                  "selection; convergence on axis-ratio stability AND Boolean "
                  "mask equality.",
             "C": "Centroid-recentred + membership convergence: ellipsoid "
                  "re-centred on selected-particle centroid each iteration; "
                  "convergence on axis-ratio stability AND Boolean mask "
-                 "equality.",
+                 "equality AND centre stability (center_disp / R <= "
+                 f"{CENTER_TOL}).",
         },
     }
     path = output_dir / "ellipsoidal_comparison_metadata.json"
@@ -623,6 +949,7 @@ def write_report(
     summary_rows: List[Dict],
     iteration_rows: List[Dict],
     metadata: Dict,
+    gate_info: Dict,
     output_dir: Path,
 ) -> Path:
     lines: List[str] = []
@@ -635,22 +962,22 @@ def write_report(
         "the canonical TNG50-1 snapshot 99 subhalo 503987 particle dataset."
     )
     lines.append("")
-    lines.append("### Input provenance")
-    input_path = metadata.get("input_path")
-    sha256 = metadata.get("sha256")
-    checked_at_utc = metadata.get("checked_at_utc")
-    coord_shape = metadata.get("coord_shape")
-    mass_shape = metadata.get("mass_shape")
+    lines.append("## Input provenance")
+    lines.append(f"- Input file: {metadata.get('input_path')}")
+    lines.append(f"- SHA-256: {metadata.get('sha256')}")
+    lines.append(f"- Checked at (UTC): {metadata.get('checked_at_utc')}")
+    lines.append(f"- Coordinate dataset shape: {metadata.get('coord_shape')}")
+    lines.append(f"- Mass dataset shape: {metadata.get('mass_shape')}")
+    lines.append(f"- Particle count: {metadata.get('particle_count')}")
     particle_count = metadata.get("particle_count")
+    count_enforced = metadata.get("particle_count_matches_historical")
     total_mass_msun = metadata.get("total_mass_msun")
     total_mass_rel_error = metadata.get("total_mass_rel_error")
     total_mass_within_tol = metadata.get("total_mass_within_tol")
-    lines.append(f"- Input file: {input_path}")
-    lines.append(f"- SHA-256: {sha256}")
-    lines.append(f"- Checked at (UTC): {checked_at_utc}")
-    lines.append(f"- Coordinate dataset shape: {coord_shape}")
-    lines.append(f"- Mass dataset shape: {mass_shape}")
-    lines.append(f"- Particle count: {particle_count}")
+    lines.append(
+        f"- Expected particle count: {EXPECTED_PARTICLE_COUNT} "
+        f"(contract enforced: {count_enforced})"
+    )
     lines.append(f"- Total stellar mass: {total_mass_msun:.6e} Msun")
     lines.append(
         f"- Expected total mass: {EXPECTED_TOTAL_MASS_MSUN:.6e} Msun "
@@ -660,12 +987,31 @@ def write_report(
     lines.append(f"- Half-mass radius: {DEFAULT_RHALF_KPC} kpc")
     lines.append(f"- Aperture factors (x Rhalf): {APERTURE_FACTORS}")
     lines.append(f"- TOL={TOL}, MAX_ITER={MAX_ITER}, MIN_PARTICLES={MIN_PARTICLES}")
+    lines.append(f"- Centre-stability tolerance (Variant C): {CENTER_TOL}")
+    lines.append(f"- Gate tolerance (b/a, c/a): {GATE_TOL}")
+    lines.append("")
+    lines.append("## Variant A reproduction gate")
+    lines.append("")
+    gate_passed = gate_info.get("gate_passed")
+    gate_tol = gate_info.get("gate_tol")
+    mismatch_count = len(gate_info.get("mismatch_reports", []))
+    lines.append(f"- Gate passed: {gate_passed}")
+    lines.append(f"- Gate tolerance: {gate_tol}")
+    lines.append(f"- Mismatches: {mismatch_count}")
+    if gate_info.get("mismatch_reports"):
+        lines.append("")
+        lines.append("### Mismatch details")
+        for m in gate_info.get("mismatch_reports", []):
+            lines.append(f"- Aperture {m.get('rhalf_factor')} x Rhalf:")
+            for mm in m.get("mismatches", []):
+                lines.append(f"  - {mm}")
     lines.append("")
     lines.append("## Variants")
     lines.append("")
     lines.append(
         "- **A - Legacy baseline**: catalog-centred selection; convergence on "
-        "axis-ratio stability AND particle-count equality (cell 13)."
+        "axis-ratio stability AND particle-count equality (cell 13). Membership "
+        "convergence is NOT claimed (None)."
     )
     lines.append(
         "- **B - Fixed-centre + membership convergence**: same centering as "
@@ -674,31 +1020,38 @@ def write_report(
     lines.append(
         "- **C - Centroid-recentred + membership convergence**: ellipsoid "
         "re-centred on selected-particle centroid each iteration; convergence "
-        "on axis-ratio stability AND Boolean mask equality."
+        "on axis-ratio stability AND Boolean mask equality AND centre "
+        "stability."
     )
     lines.append("")
     lines.append("## Summary (six apertures x three variants = 18 rows)")
     lines.append("")
     lines.append(
         "| Variant | Rhalf factor | N | b/a | c/a | Centroid offset (kpc) | Iters | "
-        "Axis-ratio conv. | Membership conv. | Converged | Cycle |"
+        "Axis-ratio conv. | Count stable | Membership conv. | Center conv. | "
+        "Converged | Cycle |"
     )
     lines.append(
-        "|---|---|---|---|---|---|---|---|---|---|---|"
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|"
     )
     for row in summary_rows:
         lines.append(
             f"| {row['variant']} | {row['rhalf_factor']} | {row['N']:,} | "
             f"{row['b_a']:.4f} | {row['c_a']:.4f} | "
             f"{row['centroid_offset_kpc']:.4f} | {row['iterations']} | "
-            f"{row['axis_ratio_converged']} | {row['membership_converged']} | "
-            f"{row['converged']} | {row['cycle_detected']} |"
+            f"{_bool_to_str(row['axis_ratio_converged'])} | "
+            f"{_bool_to_str(row['count_stable_converged'])} | "
+            f"{_bool_to_str(row['membership_converged'])} | "
+            f"{_bool_to_str(row['center_converged'])} | "
+            f"{_bool_to_str(row['converged'])} | "
+            f"{_bool_to_str(row['cycle_detected'])} |"
         )
     lines.append("")
     lines.append("## Notes")
     lines.append(
         "- Variant A reproduces the historical cell-13 stopping rule (count "
-        "equality). It is the legacy reference."
+        "equality). It is the legacy reference. The Variant A reproduction "
+        "gate must pass before Variants B or C are executed."
     )
     lines.append(
         "- Variants B and C replace count equality with exact Boolean mask "
@@ -707,7 +1060,7 @@ def write_report(
     lines.append(
         "- Variant C recentres the ellipsoid on the iterated mass-weighted "
         "centroid each iteration; the original coordinate array is never "
-        "mutated in place."
+        "mutated in place. Centre stability requires center_disp / R <= TOL."
     )
     lines.append(
         "- Near-degenerate eigenvalues (small gap01/gap12) make major/"
@@ -719,6 +1072,7 @@ def write_report(
     lines.append("- ellipsoidal_comparison_summary.csv")
     lines.append("- ellipsoidal_comparison_iterations.csv")
     lines.append("- ellipsoidal_comparison_metadata.json")
+    lines.append("- ellipsoidal_comparison_gate.json")
     lines.append("- ellipsoidal_comparison_report.md (this file)")
     lines.append("")
     lines.append(
@@ -775,22 +1129,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         if tok.strip()
     ]
 
+    # Load + validate input (read-only). This enforces the canonical
+    # particle-count contract before any estimation runs.
     xyz, mass, metadata = load_and_validate_input(input_path)
 
-    summary_rows, iteration_rows = run_all_apertures(
+    # Run all variants x all apertures, with the Variant A gate first.
+    summary_rows, iteration_rows, gate_info = run_all_apertures(
         xyz=xyz,
         mass=mass,
         rhalf_kpc=args.rhalf_kpc,
         aperture_factors=aperture_factors,
+        run_gate=True,
     )
 
+    # Write outputs (gate report and metadata are always written).
     write_summary_csv(summary_rows, output_dir)
     write_iterations_csv(iteration_rows, output_dir)
-    write_metadata_json(metadata, aperture_factors, output_dir)
-    write_report(summary_rows, iteration_rows, metadata, output_dir)
+    write_gate_report(gate_info, output_dir)
+    write_metadata_json(metadata, aperture_factors, gate_info, output_dir)
+    write_report(summary_rows, iteration_rows, metadata, gate_info, output_dir)
 
     print(f"Wrote {len(summary_rows)} summary rows to {output_dir}")
     print(f"Wrote {len(iteration_rows)} iteration rows to {output_dir}")
+    print(f"Variant A gate passed: {gate_info.get('gate_passed')}")
+    if not gate_info.get("gate_passed"):
+        print("VARIANT A GATE FAILED: Variants B and C were NOT executed.")
+        print(f"Gate report: {output_dir / 'ellipsoidal_comparison_gate.json'}")
+        return 1
     print(f"Metadata: {output_dir / 'ellipsoidal_comparison_metadata.json'}")
     print(f"Report: {output_dir / 'ellipsoidal_comparison_report.md'}")
     return 0
