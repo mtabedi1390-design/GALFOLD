@@ -712,6 +712,14 @@ def run_all_apertures(
     """
     if aperture_factors is None:
         aperture_factors = list(APERTURE_FACTORS)
+    # When run_gate is True, enforce the canonical aperture configuration.
+    # The canonical configuration is exactly [1, 2, 5, 10, 20, 50] in order.
+    if run_gate and aperture_factors != APERTURE_FACTORS:
+        raise ValueError(
+            f"Production gate requires exactly the canonical aperture factors "
+            f"APERTURE_FACTORS={APERTURE_FACTORS}. "
+            f"Got {aperture_factors}."
+        )
 
     summary_rows: List[Dict] = []
     iteration_rows: List[Dict] = []

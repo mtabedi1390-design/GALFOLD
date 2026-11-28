@@ -37,7 +37,7 @@ artifact is written.
 
 - Input: all genuine stellar particles from
   `canonical_v1.h5` (`Coordinates_physical_kpc`, `Masses_Msun`); the canonical
-  particle count is **1,073,719** and is enforced as a hard contract — execution
+  particle count is 1073719 and is enforced as a hard contract — execution stops before estimation if it does not match.
   stops before estimation if it does not match.
 - Units: coordinates in kpc, masses in Msun.
 - Half-mass radius: `Rhalf = 3.2259019244058598 kpc` (catalog value).

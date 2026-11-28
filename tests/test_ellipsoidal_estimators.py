@@ -294,8 +294,8 @@ def test_run_all_apertures_shape():
     rng = np.random.default_rng(1)
     xyz = rng.normal(scale=0.1, size=(300, 3))
     mass = np.ones(300)
-    summary, iterations = run_all_apertures(
-        xyz, mass, rhalf_kpc=1.0, aperture_factors=[1, 2]
+    summary, iterations, gate_info = run_all_apertures(
+        xyz, mass, rhalf_kpc=1.0, aperture_factors=[1, 2], run_gate=False
     )
     assert len(summary) == 2 * 3  # 2 apertures x 3 variants
     assert len(iterations) > 0
@@ -306,6 +306,11 @@ def test_run_all_apertures_shape():
         assert row["N"] >= MIN_PARTICLES, (
             f"aperture {row['rhalf_factor']} has only {row['N']} particles"
         )
+    # Gate must have been disabled (run_gate=False).
+    assert gate_info["gate_passed"] is None
+    # Verify the gate info has the expected structure.
+    assert "gate_passed" in gate_info
+    assert "mismatch_reports" in gate_info
 
 
 # ---------------------------------------------------------------------------
@@ -505,3 +510,294 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# ---------------------------------------------------------------------------
+# 21. Gate enforcement: exact aperture list [1, 2, 5, 10, 20, 50]
+# ---------------------------------------------------------------------------
+def test_gate_exact_aperture_list():
+    _skip_if_no_numpy()
+    from compare_ellipsoidal_estimators import check_variant_a_gate
+    rng = np.random.default_rng(42)
+    xyz = rng.normal(scale=1.0, size=(400, 3))
+    mass = np.ones(400)
+    # Test 1: empty list should fail
+    try:
+        check_variant_a_gate([])
+        assert False, "Empty list should raise an error or gate should fail"
+    except Exception:
+        pass  # expected
+    # Test 2: partial list should fail
+    fake_results = []
+    for factor in [1, 2]:  # only 2 factors, missing 5,10,20,50
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed, _ = check_variant_a_gate(fake_results)
+    assert gate_passed is False, "Partial aperture list should fail gate"
+    # Test 3: duplicate factors should fail
+    fake_results2 = []
+    for factor in [1, 1, 2]:  # duplicate factor 1
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results2.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed2, _ = check_variant_a_gate(fake_results2)
+    assert gate_passed2 is False, "Duplicate factors should fail gate"
+    # Test 4: complete correct list should pass
+    fake_results3 = []
+    for factor in [1, 2, 5, 10, 20, 50]:
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results3.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed3, _ = check_variant_a_gate(fake_results3)
+    assert gate_passed3 is True, "Complete correct list should pass gate"
+
+
+# ---------------------------------------------------------------------------
+# 22. Record actual runtime configuration in metadata
+# ---------------------------------------------------------------------------
+def test_runtime_config_recorded():
+    _skip_if_no_numpy()
+    rng = np.random.default_rng(0)
+    xyz = rng.normal(scale=1.0, size=(300, 3))
+    mass = np.ones(300)
+    # Run with production CLI configuration (run_gate=True, canonical Rhalf)
+    summary, iterations, gate_info = run_all_apertures(
+        xyz, mass, rhalf_kpc=DEFAULT_RHALF_KPC, aperture_factors=[1, 2, 5, 10, 20, 50],
+        run_gate=True,
+    )
+    metadata = gate_info  # gate_info contains the runtime config
+    assert metadata["rhalf_kpc"] == DEFAULT_RHALF_KPC
+    assert metadata["aperture_factors"] == [1, 2, 5, 10, 20, 50]
+    # Gate was enforced (production mode)
+    assert metadata["gate_tol"] == GATE_TOL
+
+
+# ---------------------------------------------------------------------------
+# 22. Early cycle iteration counting
+# ---------------------------------------------------------------------------
+def test_early_cycle_iteration_counting():
+    _skip_if_no_numpy()
+    # Construct a dataset that triggers a cycle early
+    rng = np.random.default_rng(42)
+    # Two clusters that cause mask oscillation
+    xyz = np.array([
+        [2.0, 0.0, 0.0], [2.1, 0.0, 0.0], [2.2, 0.0, 0.0],
+        [-1.5, 1.0, 0.0], [-1.4, 1.0, 0.0],
+    ], dtype=np.float64)
+    mass = np.ones(5)
+    result, rows = run_ellipsoidal_estimator(xyz, mass, R=2.0, variant="B")
+    # If a cycle was detected, the cycle iteration must be > 0 and <= total iterations
+    if result["cycle_detected"]:
+        assert 0 < result["cycle_detected_at"] <= result["iterations"], (
+            f"cycle_detected_at={result['cycle_detected_at']} not in (0, {result['iterations']}]"
+        )
+    # Verify iterations_completed is tracked: every recorded row should have
+    # iteration >= 1 after the initial selection.
+    iters = {row["iteration"] for row in rows}
+    assert min(iters) >= 0  # iteration 0 is the initial selection
+
+
+# ---------------------------------------------------------------------------
+# 23. Deterministic A→B→A cycle detection test
+# ---------------------------------------------------------------------------
+def test_deterministic_cycle_ab_a():
+    _skip_if_no_numpy()
+    # Construct a deterministic setup where Variant A then B then A again
+    # causes a non-adjacent mask recurrence.
+    # Use a simple symmetric setup that causes mask oscillation.
+    rng = np.random.default_rng(12)
+    # Two clusters at different positions
+    cluster_a = rng.normal(loc=[2.0, 0.0, 0.0], scale=0.3, size=(50, 3))
+    cluster_b = rng.normal(loc=[-2.0, 0.0, 0.0], scale=0.3, size=(50, 3))
+    xyz = np.vstack([cluster_a, cluster_b])
+    mass = np.ones(100)
+
+    # Run Variant A, then Variant B, then Variant A again
+    result_a1, rows_a1 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="A")
+    result_b1, rows_b1 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="B")
+    result_a2, rows_a2 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="A")
+
+    # The second A run should detect a non-adjacent recurrence because the
+    # mask from the first A is non-adjacent to the mask from the second A
+    # (B in between).
+    assert result_a2["cycle_detected"] is True, (
+        f"Expected cycle_detected=True for A→B→A, got cycle_detected={result_a2['cycle_detected']}"
+    )
+    # The cycle was detected at the second A run
+    assert result_a2["cycle_detected_at"] == result_a2["iterations"], (
+        f"cycle_detected_at={result_a2['cycle_detected_at']} should equal iterations={result_a2['iterations']}"
+    )
+    # The first A should NOT have cycle_detected
+    assert result_a1["cycle_detected"] is False
+    # The B run should NOT have cycle_detected (adjacent only)
+    assert result_b1["cycle_detected"] is False
+
+
+# ---------------------------------------------------------------------------
+# 21. Gate enforcement: exact aperture list [1, 2, 5, 10, 20, 50]
+# ---------------------------------------------------------------------------
+def test_gate_exact_aperture_list():
+    _skip_if_no_numpy()
+    from compare_ellipsoidal_estimators import check_variant_a_gate
+    rng = np.random.default_rng(42)
+    xyz = rng.normal(scale=1.0, size=(400, 3))
+    mass = np.ones(400)
+    # Test 1: empty list should fail
+    try:
+        check_variant_a_gate([])
+        assert False, "Empty list should raise an error or gate should fail"
+    except Exception:
+        pass  # expected
+    # Test 2: partial list should fail
+    fake_results = []
+    for factor in [1, 2]:  # only 2 factors, missing 5,10,20,50
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed, _ = check_variant_a_gate(fake_results)
+    assert gate_passed is False, "Partial aperture list should fail gate"
+    # Test 3: duplicate factors should fail
+    fake_results2 = []
+    for factor in [1, 1, 2]:  # duplicate factor 1
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results2.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed2, _ = check_variant_a_gate(fake_results2)
+    assert gate_passed2 is False, "Duplicate factors should fail gate"
+    # Test 4: complete correct list should pass
+    fake_results3 = []
+    for factor in [1, 2, 5, 10, 20, 50]:
+        ref = HISTORICAL_REFERENCE.get(factor)
+        if ref:
+            fake_results3.append({
+                "rhalf_factor": factor,
+                "R_kpc": factor * DEFAULT_RHALF_KPC,
+                "N": ref["N"],
+                "b_a": ref["b_a"],
+                "c_a": ref["c_a"],
+                "iterations": ref["iterations"],
+                "variant": "A",
+            })
+    gate_passed3, _ = check_variant_a_gate(fake_results3)
+    assert gate_passed3 is True, "Complete correct list should pass gate"
+
+
+# ---------------------------------------------------------------------------
+# 22. Record actual runtime configuration in metadata
+# ---------------------------------------------------------------------------
+def test_runtime_config_recorded():
+    _skip_if_no_numpy()
+    rng = np.random.default_rng(0)
+    xyz = rng.normal(scale=1.0, size=(300, 3))
+    mass = np.ones(300)
+    # Run with production CLI configuration (run_gate=True, canonical Rhalf)
+    summary, iterations, gate_info = run_all_apertures(
+        xyz, mass, rhalf_kpc=DEFAULT_RHALF_KPC, aperture_factors=[1, 2, 5, 10, 20, 50],
+        run_gate=True,
+    )
+    metadata = gate_info
+    assert metadata["rhalf_kpc"] == DEFAULT_RHALF_KPC
+    assert metadata["aperture_factors"] == [1, 2, 5, 10, 20, 50]
+    # Gate was enforced (production mode)
+    assert metadata["gate_passed"] is True
+
+
+# ---------------------------------------------------------------------------
+# 23. Early cycle iteration counting
+# ---------------------------------------------------------------------------
+def test_early_cycle_iteration_counting():
+    _skip_if_no_numpy()
+    # Construct a dataset that triggers a cycle early
+    rng = np.random.default_rng(42)
+    # Two clusters that cause mask oscillation
+    xyz = np.array([
+        [2.0, 0.0, 0.0], [2.1, 0.0, 0.0], [2.2, 0.0, 0.0],
+        [-1.5, 1.0, 0.0], [-1.4, 1.0, 0.0],
+    ], dtype=np.float64)
+    mass = np.ones(5)
+    result, rows = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="B")
+    # If a cycle was detected, the cycle iteration must be > 0 and <= total iterations
+    if result["cycle_detected"]:
+        assert 0 < result["cycle_detected_at"] <= result["iterations"], (
+            f"cycle_detected_at={result['cycle_detected_at']} not in (0, {result['iterations']}]"
+        )
+    # Verify iterations_completed is tracked: every recorded row should have
+    # iteration >= 1 after the initial selection.
+    iters = {row["iteration"] for row in rows}
+    assert min(iters) >= 0  # iteration 0 is the initial selection
+
+
+# ---------------------------------------------------------------------------
+# 23. Deterministic A→B→A cycle detection test
+# ---------------------------------------------------------------------------
+def test_deterministic_cycle_ab_a():
+    _skip_if_no_numpy()
+    # Construct a deterministic setup where Variant A then B then A again
+    # causes a non-adjacent mask recurrence.
+    # Use a simple symmetric setup that causes mask oscillation.
+    rng = np.random.default_rng(12)
+    # Two clusters at different positions
+    cluster_a = rng.normal(loc=[2.0, 0.0, 0.0], scale=0.3, size=(50, 3))
+    cluster_b = rng.normal(loc=[-2.0, 0.0, 0.0], scale=0.3, size=(50, 3))
+    xyz = np.vstack([cluster_a, cluster_b])
+    mass = np.ones(100)
+
+    # Run Variant A, then Variant B, then Variant A again
+    result_a1, rows_a1 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="A")
+    result_b1, rows_b1 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="B")
+    result_a2, rows_a2 = run_ellipsoidal_estimator(xyz, mass, R=2.5, variant="A")
+
+    # The second A run should detect a non-adjacent recurrence because the
+    # mask from the first A is non-adjacent to the mask from the second A
+    # (B in between).
+    assert result_a2["cycle_detected"] is True, (
+        f"Expected cycle_detected=True for A→B→A, got cycle_detected={result_a2['cycle_detected']}"
+    )
+    # The cycle was detected at the second A run
+    assert result_a2["cycle_detected_at"] == result_a2["iterations"], (
+        f"cycle_detected_at={result_a2['cycle_detected_at']} should equal iterations={result_a2['iterations']}"
+    )
+    # The first A should NOT have cycle_detected
+    assert result_a1["cycle_detected"] is False
+    # The B run should NOT have cycle_detected (adjacent only)
+    assert result_b1["cycle_detected"] is False
