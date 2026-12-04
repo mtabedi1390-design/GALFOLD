@@ -4,9 +4,7 @@
 </p>
 
 <h1 align="center">GALFOLD</h1>
-<p align="center">
-  <strong>Probabilistic 3D galaxy reconstruction from incomplete astronomical observations</strong>
-</p>
+<p align="center"><strong>Probabilistic 3D galaxy reconstruction from incomplete astronomical observations</strong></p>
 <p align="center">
   <a href="https://github.com/mtabedi1390-design/GALFOLD"><img src="https://img.shields.io/badge/research-computational%20astrophysics-6f7cff?style=flat-square" alt="Computational astrophysics" /></a>
   <img src="https://img.shields.io/badge/status-foundation%20%26%20validation-e3a34b?style=flat-square" alt="Foundation and validation" />
@@ -42,30 +40,30 @@ The long-term objective is a **distribution of physically plausible 3D structure
 
 A telescope does not directly record depth along the line of sight. A simplified observation model is
 
-[
-I_{lambda}^{mathrm{obs}}(x,y)
+$$
+I_{\lambda}^{\mathrm{obs}}(x,y)
 =
-mathcal{N}_{lambda}
-left[
-mathrm{PSF}_{lambda}
+\mathcal{N}_{\lambda}
+\left[
+\mathrm{PSF}_{\lambda}
 *
-int j_{lambda}(x,y,ell),dell
-ight]
+\int j_{\lambda}(x,y,\ell)\,d\ell
+\right]
 +
-epsilon_{lambda}(x,y),
-]
+\epsilon_{\lambda}(x,y),
+$$
 
-where (j_lambda) is the wavelength-dependent emissivity, (ell) is line-of-sight depth, (mathrm{PSF}_lambda) is the instrument point-spread function, (mathcal{N}_lambda) represents observational/instrumental effects, and (epsilon_lambda) denotes noise.
+where \(j_{\lambda}\) is the wavelength-dependent emissivity, \(\ell\) is line-of-sight depth, \(\mathrm{PSF}_{\lambda}\) is the instrument point-spread function, \(\mathcal{N}_{\lambda}\) represents observational/instrumental effects, and \(\epsilon_{\lambda}\) denotes noise.
 
 The intended inference target is
 
-[
-p!left(
-G_{3D}mid I_{lambda_1},I_{lambda_2},ldots,S,K,z,mathcal{P}
-ight),
-]
+$$
+p\!\left(
+G_{3D}\mid I_{\lambda_1},I_{\lambda_2},\ldots,S,K,z,\mathcal{P}
+\right),
+$$
 
-with (G_{3D}) the latent 3D galaxy structure, (S) spectroscopic information, (K) kinematic constraints, (z) redshift, and (mathcal{P}) physical priors.
+with \(G_{3D}\) the latent 3D galaxy structure, \(S\) spectroscopic information, \(K\) kinematic constraints, \(z\) redshift, and \(\mathcal{P}\) physical priors.
 
 **Why probabilistic inference?** Different intrinsic structures can generate similar projections. The model must represent degeneracy and uncertainty rather than output a visually convincing but unjustified single volume.
 
@@ -87,7 +85,7 @@ The following gallery combines public scientific reference material with a clear
       <a href="https://www.tng-project.org/static/tng/media/TNG50_galaxies_skirt_54across_4k.png">
         <img src="https://www.tng-project.org/static/tng/media/TNG50_galaxies_skirt_54across_4k.png" alt="TNG50 synthetic stellar-light galaxy images" width="100%" />
       </a>
-      <sub><strong>Synthetic galaxy light.</strong> TNG50 galaxies rendered with dust radiative-transfer modelling. Credit: TNG Collaboration; D. Nelson and V. Rodriguez-Gomez.</sub>
+      <sub><strong>Synthetic galaxy light.</strong> TNG50 galaxies rendered with dust radiative-transfer modelling. Credit: TNG Collaboration.</sub>
     </td>
   </tr>
   <tr>
@@ -150,9 +148,9 @@ The first reference case is **IllustrisTNG TNG50-1 · Snapshot 99 · Subhalo 503
 | Reference quantity | Result |
 |---|---:|
 | Genuine stellar particles extracted | **1,073,719** |
-| Physical stellar mass from particle sum | (6.1313	imes10^{10} M_odot) |
+| Physical stellar mass from particle sum | **6.1313 × 10¹⁰ M☉** |
 | Physical stellar half-mass radius | **3.2259 kpc** |
-| Relative particle-sum/catalog mass discrepancy | (4.22	imes10^{-8}) |
+| Relative particle-sum/catalog mass discrepancy | **4.22 × 10⁻⁸** |
 | Wind particles in the selected stellar sample | **0** |
 
 The selected sample consists of genuine stellar PartType4 particles. The particle-sum/catalog comparison is a numerical extraction check; it is not an observational mass measurement.
@@ -163,8 +161,8 @@ Cloud-in-Cell (CIC) deposition has been constructed and checked at two scales.
 
 | Field | Grid | Half-width | Particle retention | Mass-deposition error |
 |---|---:|---:|---:|---:|
-| CORE | (128^3) | (5R_{1/2}) | **96.3423%** | (sim2.2	imes10^{-16}) |
-| EXTENDED | (256^3) | (50R_{1/2}) | **99.9315%** | (sim1.5	imes10^{-15}) |
+| CORE | 128³ | 5 R₁/₂ | **96.3423%** | ≈ 2.2 × 10⁻¹⁶ |
+| EXTENDED | 256³ | 50 R₁/₂ | **99.9315%** | ≈ 1.5 × 10⁻¹⁵ |
 
 > **Two different diagnostics:** particle retention measures how much of the selected sample falls inside a spatial crop; mass-deposition error measures conservation for the particles deposited into that grid. A small deposition error does not mean that a crop contains all particles.
 
