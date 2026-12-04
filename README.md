@@ -1,100 +1,260 @@
-# GALFOLD
+<!-- GALFOLD research showcase | main branch -->
+<p align="center">
+  <img src="assets/galfold-hero.svg" alt="GALFOLD — From 2D light to 3D structure" width="100%" />
+</p>
 
-**Probabilistic 3D galaxy reconstruction from incomplete astronomical observations**
+<h1 align="center">GALFOLD</h1>
+<p align="center">
+  <strong>Probabilistic 3D galaxy reconstruction from incomplete astronomical observations</strong>
+</p>
+<p align="center">
+  <a href="https://github.com/mtabedi1390-design/GALFOLD"><img src="https://img.shields.io/badge/research-computational%20astrophysics-6f7cff?style=flat-square" alt="Computational astrophysics" /></a>
+  <img src="https://img.shields.io/badge/status-foundation%20%26%20validation-e3a34b?style=flat-square" alt="Foundation and validation" />
+  <a href="https://www.tng-project.org/"><img src="https://img.shields.io/badge/data-IllustrisTNG-4b9bca?style=flat-square" alt="IllustrisTNG data" /></a>
+  <a href="https://github.com/mtabedi1390-design/GALFOLD/commits/main"><img src="https://img.shields.io/github/last-commit/mtabedi1390-design/GALFOLD/main?style=flat-square&color=8b7ee8" alt="Last commit" /></a>
+</p>
 
-GALFOLD is an independent research project at the intersection of computational astrophysics, inverse problems, and scientific machine learning. Its long-term objective is to infer physically plausible three-dimensional galaxy structure from projected, incomplete observations while representing the ambiguity and uncertainty inherent in the reconstruction problem.
+<p align="center">
+  <a href="#research-problem">Research problem</a> ·
+  <a href="#visual-atlas">Visual atlas</a> ·
+  <a href="#verified-foundation">Verified foundation</a> ·
+  <a href="#methodology">Methodology</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-> **Research status:** GALFOLD is in its computational-foundation and methodology-validation stage. The current work establishes simulation-grounded data extraction, numerical checks, and geometric analysis. The end-to-end neural 2D-to-3D reconstruction model is a research objective, not a completed result.
-
-## The research problem
-
-A telescope records a projection of a galaxy rather than its complete three-dimensional stellar distribution. Distinct intrinsic structures can produce similar projected observations, so the inverse problem is generally non-unique.
-
-GALFOLD investigates the conditional inference problem
-
-\[
-P(G_{3D} \mid I_{\lambda_1}, I_{\lambda_2}, \ldots, S, K, z, \mathcal{P}),
-\]
-
-where \(G_{3D}\) denotes the latent three-dimensional galaxy structure, \(I_\lambda\) are multi-band images, \(S\) represents spectroscopic information, \(K\) represents kinematic information, \(z\) is redshift, and \(\mathcal{P}\) denotes physical priors.
-
-The intended output is not one overconfident reconstruction. It is a distribution over plausible structures, accompanied by uncertainty estimates and tests of consistency with the observations.
-
-## Current computational foundation
-
-The initial reference case uses the **IllustrisTNG TNG50-1 simulation**, snapshot 99, Subhalo 503987.
-
-The extraction and preprocessing pipeline has established the following reference results:
-
-| Quantity | Verified result |
-|---|---:|
-| Genuine stellar particles extracted | 1,073,719 |
-| Stellar half-mass radius (physical) | 3.2259 kpc |
-| Stellar mass from particle sum (physical) | \(6.1313 \times 10^{10}\ M_\odot\) |
-| Relative particle-sum/catalog mass discrepancy | \(4.22 \times 10^{-8}\) |
-
-The selected PartType4 sample contains genuine stars; no wind particles were included in this reference extraction.
-
-### Multi-scale 3D density fields
-
-Cloud-in-Cell (CIC) deposition has been tested at two spatial scales:
-
-| Grid | Dimensions | Half-width | Particle retention |
-|---|---:|---:|---:|
-| CORE | \(128^3\) | \(5 R_{1/2}\) | 96.3423% |
-| EXTENDED | \(256^3\) | \(50 R_{1/2}\) | 99.9315% |
-
-For the selected particles deposited into each grid, the measured mass-deposition errors were approximately \(2.2 \times 10^{-16}\) (CORE) and \(1.5 \times 10^{-15}\) (EXTENDED). Spatial retention and deposition mass conservation are tracked separately; mass outside a crop is not silently treated as if it were deposited.
-
-### Geometric methodology
-
-The project includes analysis of radial structure, projected distributions, principal axes, and iterative ellipsoidal shape estimation. A dedicated comparison branch contains the estimator-comparison implementation, tests, and methodological notes:
-
-- [Estimator comparison branch](https://github.com/mtabedi1390-design/GALFOLD/tree/phase-0.3/ellipsoidal-comparison)
-- [Analysis script](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/scripts/analysis/compare_ellipsoidal_estimators.py)
-- [Tests](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/tests/test_ellipsoidal_estimators.py)
-- [Methodology notes](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
-
-These numerical and geometric components are foundation work. They do not, by themselves, demonstrate successful recovery of a galaxy's full 3D structure from telescope images.
-
-## Research direction
-
-The planned development is organized into linked stages:
-
-1. **Simulation-grounded data foundation** — consistent adapters, units, provenance, quality checks, and reproducible galaxy-level datasets.
-2. **Multi-simulation coverage** — combine high-resolution structural references from IllustrisTNG with varied CAMELS realizations; assess resolution and model differences rather than treating all simulations as interchangeable.
-3. **Synthetic observation pipeline** — generate multi-band observations from simulated galaxies while progressively modeling stellar populations, dust, projection, filters, PSF, noise, and instrumental effects.
-4. **2D-to-3D baseline** — establish reproducible benchmarks before introducing more complex architectures.
-5. **Geometric and relational learning** — investigate 3D representations and rotation-equivariant methods such as E(3)/SE(3)-equivariant networks.
-6. **Probabilistic reconstruction** — produce multiple plausible volumetric reconstructions and quantify uncertainty.
-7. **Scientific validation** — evaluate spatial density, morphology, mass profiles, forward-projection consistency, calibration, and generalization to held-out simulations.
-
-## Evaluation principles
-
-GALFOLD is designed around several safeguards:
-
-- Split data by simulation realization and galaxy identity to prevent leakage between training and evaluation. Multiple projections of the same galaxy must remain in the same split.
-- Keep stellar mass distinct from luminosity. A mass-density projection is not a telescope image.
-- Track material outside spatial crops and report resolution limitations.
-- Treat near-degenerate principal axes with care; their orientations can be unstable even when shape ratios are stable.
-- Distinguish numerical convergence from physical validity.
-- Use kinematics and/or lensing when attempting to infer components that stellar images alone cannot constrain, such as dark matter.
-
-## Data and compute strategy
-
-- **IllustrisTNG:** [Project and data access](https://www.tng-project.org/) — high-resolution simulation data for structural reference and validation.
-- **CAMELS:** [Project](https://camels.readthedocs.io/) — diverse simulation realizations for testing sensitivity to initial conditions and astrophysical/cosmological parameters.
-- **Code:** Python-based scientific computing and machine-learning tools are being developed around reproducible preprocessing and evaluation.
-
-Large simulation data and derived scientific artifacts are intentionally not committed to this repository. Their provenance, metadata, and reproducible processing procedures should be documented separately.
-
-## Collaboration and contact
-
-GALFOLD is an actively developing independent research project. Feedback on simulation-based inference, geometric deep learning, differentiable rendering, and uncertainty-aware reconstruction is welcome.
-
-- GitHub profile: https://github.com/mtabedi1390-design
-- Repository: https://github.com/mtabedi1390-design/GALFOLD
+> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. Data extraction, multi-scale density-field construction, and initial geometric analysis have been established. An end-to-end neural 2D-to-3D reconstruction system, validation on real telescope observations, and scientific performance claims are **not yet completed**.
 
 ---
 
-**Scientific scope note:** This repository documents the current computational foundation and research plan. It does not claim a completed end-to-end reconstruction model, peer-reviewed publication, or validated performance on real telescope observations.
+## The idea
+
+Astronomical images compress a three-dimensional galaxy into a two-dimensional projection. GALFOLD investigates whether the hidden stellar structure can be inferred from incomplete, noisy, multi-band observations—without pretending that a fundamentally ambiguous inverse problem has one uniquely determined answer.
+
+The long-term objective is a **distribution of physically plausible 3D structures**, accompanied by calibrated uncertainty and forward-projection checks.
+
+<p align="center">
+  <img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2022/07/STScI-01G8H1K2BCNATEZSKVRN9Z69SR.png?fit=clip&h=2000&w=2000" alt="NASA Webb First Deep Field" width="82%" />
+  <br />
+  <sub>Context image: Webb’s First Deep Field. NASA, ESA, CSA, and STScI. This is an external astronomical observation, not a GALFOLD reconstruction.</sub>
+</p>
+
+## Research problem
+
+A telescope does not directly record depth along the line of sight. A simplified observation model is
+
+[
+I_{lambda}^{mathrm{obs}}(x,y)
+=
+mathcal{N}_{lambda}
+left[
+mathrm{PSF}_{lambda}
+*
+int j_{lambda}(x,y,ell),dell
+ight]
++
+epsilon_{lambda}(x,y),
+]
+
+where (j_lambda) is the wavelength-dependent emissivity, (ell) is line-of-sight depth, (mathrm{PSF}_lambda) is the instrument point-spread function, (mathcal{N}_lambda) represents observational/instrumental effects, and (epsilon_lambda) denotes noise.
+
+The intended inference target is
+
+[
+p!left(
+G_{3D}mid I_{lambda_1},I_{lambda_2},ldots,S,K,z,mathcal{P}
+ight),
+]
+
+with (G_{3D}) the latent 3D galaxy structure, (S) spectroscopic information, (K) kinematic constraints, (z) redshift, and (mathcal{P}) physical priors.
+
+**Why probabilistic inference?** Different intrinsic structures can generate similar projections. The model must represent degeneracy and uncertainty rather than output a visually convincing but unjustified single volume.
+
+## Visual atlas
+
+The following gallery combines public scientific reference material with a clear distinction between observation, simulation, and artist’s concept. **None of these external images or animations is a GALFOLD model output.**
+
+### Simulations and observations
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://www.tng-project.org/static/tng/media/TNG50_galaxies_Halpha_starlight_z2.png">
+        <img src="https://www.tng-project.org/static/tng/media/TNG50_galaxies_Halpha_starlight_z2.png" alt="TNG50 galaxy montage showing H-alpha and optical stellar light" width="100%" />
+      </a>
+      <sub><strong>TNG50 galaxy population.</strong> H-alpha gas emission and optical stellar light in a montage of simulated high-redshift disk galaxies. Credit: TNG Collaboration; A. Pillepich and D. Nelson.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://www.tng-project.org/static/tng/media/TNG50_galaxies_skirt_54across_4k.png">
+        <img src="https://www.tng-project.org/static/tng/media/TNG50_galaxies_skirt_54across_4k.png" alt="TNG50 synthetic stellar-light galaxy images" width="100%" />
+      </a>
+      <sub><strong>Synthetic galaxy light.</strong> TNG50 galaxies rendered with dust radiative-transfer modelling. Credit: TNG Collaboration; D. Nelson and V. Rodriguez-Gomez.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://www.tng-project.org/static/tng/media/TNG50_protocluster_z2_dm_gasvel_4k.png">
+        <img src="https://www.tng-project.org/static/tng/media/TNG50_protocluster_z2_dm_gasvel_4k.png" alt="TNG50 simulated protocluster and gas velocity field" width="100%" />
+      </a>
+      <sub><strong>Cosmic environment.</strong> A TNG50 proto-cluster visualization, included as large-scale simulation context. Credit: TNG Collaboration.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image/">
+        <img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2022/07/STScI-01G8H1K2BCNATEZSKVRN9Z69SR.png?fit=clip&h=1200&w=1200" alt="Webb First Deep Field" width="100%" />
+      </a>
+      <sub><strong>Deep-field observations.</strong> Webb’s First Deep Field, an example of crowded extragalactic imaging. Credit: NASA, ESA, CSA, STScI.</sub>
+    </td>
+  </tr>
+</table>
+
+### Animated galaxy anatomy
+
+These NASA Scientific Visualization Studio GIFs illustrate how a galaxy’s apparent structure changes with viewing angle and how its conceptual components extend beyond the bright disk. They are **artist’s-concept animations**, not direct measurements and not GALFOLD predictions.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/MW_Anatomy.gif">
+        <img src="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/MW_Anatomy.gif" alt="NASA animated Milky Way anatomy" width="100%" />
+      </a>
+      <sub><strong>Milky Way anatomy.</strong> Face-on to edge-on view. Credit: NASA Scientific Visualization Studio; Scott Wiessinger and Adriana Manrique Gutierrez.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Dark_Matter_Halo_800_v2.gif">
+        <img src="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Dark_Matter_Halo_800_v2.gif" alt="NASA conceptual animation of a Milky Way dark matter halo" width="100%" />
+      </a>
+      <sub><strong>Dark-matter halo concept.</strong> A NASA artist’s visualization of the surrounding halo. Its presence here does not imply that GALFOLD can infer dark matter from stellar images alone.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Stellar_Halo_800.gif">
+        <img src="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Stellar_Halo_800.gif" alt="NASA conceptual animation of the Milky Way stellar halo" width="100%" />
+      </a>
+      <sub><strong>Stellar halo concept.</strong> A view of the extended stellar component. Credit: NASA Scientific Visualization Studio.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Bulge_400.gif">
+        <img src="https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a014900/a014935/Bulge_400.gif" alt="NASA conceptual animation of the Milky Way central bulge" width="100%" />
+      </a>
+      <sub><strong>Central bulge concept.</strong> A face-on to edge-on view of the central component. Credit: NASA Scientific Visualization Studio.</sub>
+    </td>
+  </tr>
+</table>
+
+More official material: [TNG simulation media library](https://www.tng-project.org/media/) · [NASA Milky Way Anatomy](https://science.nasa.gov/svs/milky-way-anatomy/) · [TNG50 galaxy-formation movie](https://www.tng-project.org/movies/tng/tng50_single_galaxy_formation_g1_2160p.mp4).
+
+## Verified computational foundation
+
+The first reference case is **IllustrisTNG TNG50-1 · Snapshot 99 · Subhalo 503987**.
+
+| Reference quantity | Result |
+|---|---:|
+| Genuine stellar particles extracted | **1,073,719** |
+| Physical stellar mass from particle sum | (6.1313	imes10^{10} M_odot) |
+| Physical stellar half-mass radius | **3.2259 kpc** |
+| Relative particle-sum/catalog mass discrepancy | (4.22	imes10^{-8}) |
+| Wind particles in the selected stellar sample | **0** |
+
+The selected sample consists of genuine stellar PartType4 particles. The particle-sum/catalog comparison is a numerical extraction check; it is not an observational mass measurement.
+
+### Multi-scale density fields
+
+Cloud-in-Cell (CIC) deposition has been constructed and checked at two scales.
+
+| Field | Grid | Half-width | Particle retention | Mass-deposition error |
+|---|---:|---:|---:|---:|
+| CORE | (128^3) | (5R_{1/2}) | **96.3423%** | (sim2.2	imes10^{-16}) |
+| EXTENDED | (256^3) | (50R_{1/2}) | **99.9315%** | (sim1.5	imes10^{-15}) |
+
+> **Two different diagnostics:** particle retention measures how much of the selected sample falls inside a spatial crop; mass-deposition error measures conservation for the particles deposited into that grid. A small deposition error does not mean that a crop contains all particles.
+
+## Methodology
+
+The current foundation focuses on reliable simulation-grounded inputs and geometric characterization before model complexity is introduced.
+
+- **Particle-level provenance:** preserve the reference simulation, snapshot, subhalo identity, units, centering, and mass accounting.
+- **Multi-scale representation:** retain both a high-resolution central field and a wider context field.
+- **Morphology diagnostics:** inspect radial profiles, projections, principal axes, and iterative ellipsoidal shape estimates.
+- **Estimator validation:** compare geometric selection/shape estimators using synthetic tests before interpreting production measurements.
+- **Forward consistency (planned):** project a candidate 3D reconstruction and compare it with the input observation under the relevant observing model.
+
+### Target inference workflow
+
+The diagram below is a **research architecture**, not a description of a completed neural system.
+
+```mermaid
+flowchart LR
+    A["Multi-band images<br/>PSF · noise · redshift"] --> B["Observation encoder"]
+    B --> C["Latent 3D representation"]
+    C --> D["Probabilistic posterior<br/>samples + uncertainty"]
+    D --> E["Differentiable forward projection"]
+    E --> F["Observation consistency<br/>and physical validation"]
+    F -. "iterative refinement" .-> C
+```
+
+Candidate research directions include geometric representations, rotation-aware or E(3)/SE(3)-equivariant learning, Neural ODEs, and Liquid Neural Networks. These are **candidates for investigation**, not methods currently demonstrated by GALFOLD.
+
+### Geometric estimator work
+
+The estimator-comparison implementation is currently isolated on a development branch and has not been merged into `main`.
+
+- [Comparison branch](https://github.com/mtabedi1390-design/GALFOLD/tree/phase-0.3/ellipsoidal-comparison)
+- [Estimator analysis script](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/scripts/analysis/compare_ellipsoidal_estimators.py)
+- [Synthetic test suite](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/tests/test_ellipsoidal_estimators.py)
+- [Methodology notes](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
+
+The branch records the Phase 0.3.2 correctness repairs and synthetic test additions. The production TNG experiment for this estimator comparison has **not** yet been executed.
+
+## Roadmap
+
+| Stage | Workstream | Status |
+|---|---|---|
+| 0 | TNG50 reference extraction and numerical accounting | **Established** |
+| 0 | Multi-scale CIC density fields and diagnostics | **Established** |
+| 0.3 | Ellipsoidal estimator comparison and synthetic tests | **In development branch** |
+| 1 | Reproducible simulation adapters and dataset schema | Planned |
+| 2 | Synthetic observations: stellar populations, dust, filters, PSF, noise | Planned |
+| 3 | Transparent 2D-to-3D baseline and benchmark protocol | Planned |
+| 4 | Probabilistic volumetric reconstruction and calibrated uncertainty | Planned |
+| 5 | Held-out simulation evaluation and real-observation validation | Planned |
+
+## Scientific safeguards
+
+1. **Prevent data leakage.** All projections of a given galaxy must remain in the same data split; splitting individual projections independently would leak galaxy identity across training and evaluation.
+2. **Do not conflate mass and light.** A stellar mass-density projection is not a telescope image. Synthetic observations require an emission model and instrument effects.
+3. **Report crop losses explicitly.** Spatial retention and deposited-mass conservation are separate quantities.
+4. **Separate convergence from validity.** A numerically converged estimator is not automatically a physically correct estimator.
+5. **Respect geometric degeneracy.** Principal-axis orientations may be unstable when eigenvalues are nearly degenerate even if axis ratios remain comparatively stable.
+6. **Constrain claims to the data.** Stellar photometry alone cannot uniquely determine every 3D component; kinematics, spectroscopy, lensing, and physical priors may be needed for additional constraints.
+
+## Data, reproducibility, and compute
+
+- **IllustrisTNG:** [tng-project.org](https://www.tng-project.org/) — simulation data and project documentation.
+- **CAMELS:** [camels.readthedocs.io](https://camels.readthedocs.io/) — complementary simulation suites for testing variation across realizations and physical parameters.
+- **TNG50 reference paper:** [Nelson et al. (2019), arXiv:1902.05554](https://arxiv.org/abs/1902.05554).
+- **NASA image/animation context:** [TNG media](https://www.tng-project.org/media/) and [NASA SVS — Milky Way Anatomy](https://science.nasa.gov/svs/milky-way-anatomy/).
+
+Large raw simulation files and derived HDF5 products are intentionally kept outside this Git repository. The repository should contain code, compact documentation, provenance, and reproducible procedures—not multi-gigabyte scientific data products.
+
+## Repository
+
+```text
+GALFOLD/
+├── README.md
+├── Untitled.ipynb
+└── assets/
+    └── galfold-hero.svg
+```
+
+The estimator-comparison script, tests, and methodology document currently live on the separate development branch linked above.
+
+## Collaboration
+
+GALFOLD is an independent research project. Technical feedback and collaboration are welcome, particularly in computational astrophysics, inverse problems, simulation-based inference, geometric deep learning, differentiable rendering, and uncertainty calibration.
+
+- **Repository:** [github.com/mtabedi1390-design/GALFOLD](https://github.com/mtabedi1390-design/GALFOLD)
+- **Research profile:** [github.com/mtabedi1390-design](https://github.com/mtabedi1390-design)
+
+---
+
+<sub>**Scope and attribution.** The figures above are linked from the TNG Collaboration and NASA public media pages and are credited to their respective creators. They are illustrative reference material, not outputs from the GALFOLD code. No end-to-end reconstruction performance, publication status, or validation on real telescope data is claimed here. The repository currently has no declared software license; contact the author before reusing code.</sub>
