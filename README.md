@@ -209,6 +209,7 @@ The Phase 0.3 estimator-comparison implementation remains on the development bra
 - [Synthetic test suite](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/tests/test_ellipsoidal_estimators.py)
 - [Methodology notes](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
 - [Historical notebook audit](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/audits/notebook-audit-2026-12-08.md)
+- [TNG Lab production runbook](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/TNG_LAB_RUNBOOK.md)
 
 **Still pending:** execute the Variant A reproduction gate and Variants B/C against the canonical TNG50-1 snapshot 99, subhalo 503987 HDF5 in TNG JupyterLab.
 
