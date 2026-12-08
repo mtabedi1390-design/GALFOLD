@@ -252,6 +252,27 @@ def _weighted_centroid(x: np.ndarray, m: np.ndarray) -> np.ndarray:
     return np.sum(x * m[:, None], axis=0) / m.sum()
 
 
+def _select_ellipsoid_membership(
+    xyz: np.ndarray, axes: np.ndarray, q: float, s: float,
+    semi_major: float, center: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Select particles inside an ellipsoid without mutating input arrays."""
+    if q <= 0 or s <= 0 or semi_major <= 0:
+        raise ValueError("Ellipsoid axis ratios and semi-major axis must be positive.")
+    origin = np.zeros(3, dtype=np.float64) if center is None else np.asarray(center, dtype=np.float64)
+    if origin.shape != (3,) or not np.all(np.isfinite(origin)):
+        raise ValueError("center must be a finite three-vector.")
+    local = (xyz - origin) @ axes
+    radius = np.sqrt(local[:, 0] ** 2 + local[:, 1] ** 2 / q ** 2 + local[:, 2] ** 2 / s ** 2)
+    return radius <= semi_major
+
+
+def _mask_cycle_detected(mask_history: Dict[bytes, int], current_mask: np.ndarray, iteration: int) -> bool:
+    """Detect a non-adjacent mask recurrence within one estimator run."""
+    signature = np.ascontiguousarray(current_mask).tobytes()
+    return signature in mask_history and mask_history[signature] != iteration - 1
+
+
 def _mask_diagnostics(
     prev_mask: Optional[np.ndarray], curr_mask: np.ndarray
 ) -> Tuple[float, int, int, float]:
@@ -300,6 +321,14 @@ def run_ellipsoidal_estimator(
     """
     if variant not in ("A", "B", "C"):
         raise ValueError(f"Unknown variant: {variant!r}")
+    if not math.isfinite(R) or R <= 0 or not math.isfinite(rhalf_kpc) or rhalf_kpc <= 0:
+        raise ValueError("R and rhalf_kpc must be finite positive values.")
+    if max_iter < 1 or min_particles < 1:
+        raise ValueError("max_iter and min_particles must be positive.")
+    if xyz.ndim != 2 or xyz.shape[1] != 3 or mass.ndim != 1 or len(xyz) != len(mass):
+        raise ValueError("xyz must have shape (N, 3) and mass shape (N,).")
+    if len(xyz) == 0 or not np.all(np.isfinite(xyz)) or not np.all(np.isfinite(mass)) or np.any(mass <= 0):
+        raise ValueError("Inputs must be non-empty and finite, with positive masses.")
 
     n_total = int(xyz.shape[0])
     total_mass = float(np.sum(mass, dtype=np.float64))
@@ -422,26 +451,13 @@ def run_ellipsoidal_estimator(
     seen_masks[np.ascontiguousarray(selected).tobytes()] = 0
 
     # --- Iterative refinement -------------------------------------------
+    terminal_iteration = 0
     for iteration in range(1, max_iter + 1):
+        terminal_iteration = iteration
         a = R / (q * s) ** (1.0 / 3.0)
-
-        # Coordinates in the current principal-axis frame.
-        if variant == "C":
-            # Recentre about the current iterated centre; original xyz is
-            # never mutated in place.
-            relative = xyz - center
-            local = relative @ axes
-        else:
-            # Variants A and B keep the selection centred at the catalog
-            # position (origin).
-            local = xyz @ axes
-
-        ell_radius = np.sqrt(
-            local[:, 0] ** 2
-            + local[:, 1] ** 2 / q ** 2
-            + local[:, 2] ** 2 / s ** 2
+        selected = _select_ellipsoid_membership(
+            xyz, axes, q, s, a, center if variant == "C" else None
         )
-        selected = ell_radius <= a
 
         n_sel = int(np.count_nonzero(selected))
         if n_sel < min_particles:
@@ -485,9 +501,7 @@ def run_ellipsoidal_estimator(
 
         # Persistent cycle detection: non-adjacent recurrence of a mask.
         mask_bytes = np.ascontiguousarray(selected).tobytes()
-        non_adjacent_recurrence = (
-            mask_bytes in seen_masks and seen_masks[mask_bytes] != iteration - 1
-        )
+        non_adjacent_recurrence = _mask_cycle_detected(seen_masks, selected, iteration)
         if non_adjacent_recurrence and not cycle_detected:
             cycle_detected = True
             cycle_detected_at = iteration
@@ -603,9 +617,7 @@ def run_ellipsoidal_estimator(
         "b_a": float(q),
         "c_a": float(s),
         "centroid_offset_kpc": float(np.linalg.norm(final_centre)),
-        "iterations": int(
-            converged_at if converged_at is not None else max_iter
-        ),
+        "iterations": int(terminal_iteration),
         "axis_ratio_converged": axis_ratio_converged,
         "count_stable_converged": count_stable_converged,
         "membership_converged": membership_converged,
@@ -639,7 +651,16 @@ def check_variant_a_gate(
     must NOT be executed.
     """
     mismatch_reports: List[Dict] = []
+    factors = [int(row.get("rhalf_factor", -1)) for row in a_results]
+    if factors != APERTURE_FACTORS:
+        mismatch_reports.append({
+            "error": "Variant A gate requires exactly the canonical aperture factors in order.",
+            "got": factors, "expected": list(APERTURE_FACTORS),
+        })
     for result in a_results:
+        if result.get("variant") != "A":
+            mismatch_reports.append({"rhalf_factor": result.get("rhalf_factor"), "error": "non-Variant-A result"})
+            continue
         factor = int(result["rhalf_factor"])
         ref = HISTORICAL_REFERENCE.get(factor)
         if ref is None:
@@ -712,66 +733,53 @@ def run_all_apertures(
     """
     if aperture_factors is None:
         aperture_factors = list(APERTURE_FACTORS)
-    # When run_gate is True, enforce the canonical aperture configuration.
-    # The canonical configuration is exactly [1, 2, 5, 10, 20, 50] in order.
-    if run_gate and aperture_factors != APERTURE_FACTORS:
-        raise ValueError(
-            f"Production gate requires exactly the canonical aperture factors "
-            f"APERTURE_FACTORS={APERTURE_FACTORS}. "
-            f"Got {aperture_factors}."
-        )
+    aperture_factors = list(aperture_factors)
+    if not math.isfinite(rhalf_kpc) or rhalf_kpc <= 0:
+        raise ValueError("rhalf_kpc must be a finite positive value.")
+    if run_gate:
+        if not math.isclose(rhalf_kpc, DEFAULT_RHALF_KPC, rel_tol=0.0, abs_tol=1e-12):
+            raise ValueError(f"Production gate requires canonical Rhalf={DEFAULT_RHALF_KPC:.15f} kpc; got {rhalf_kpc:.15f}.")
+        if aperture_factors != APERTURE_FACTORS:
+            raise ValueError(f"Production gate requires exactly {APERTURE_FACTORS}; got {aperture_factors}.")
 
+    gate_info = {
+        "gate_passed": None, "mismatch_reports": [],
+        "historical_reference": HISTORICAL_REFERENCE, "gate_tol": GATE_TOL,
+        "historical_source": "Untitled.ipynb cell 13", "run_gate": bool(run_gate),
+        "rhalf_kpc": float(rhalf_kpc), "aperture_factors": aperture_factors,
+    }
     summary_rows: List[Dict] = []
     iteration_rows: List[Dict] = []
 
-    gate_info = {
-        "gate_passed": None,
-        "mismatch_reports": [],
-        "historical_reference": HISTORICAL_REFERENCE,
-        "gate_tol": GATE_TOL,
-        "historical_source": "Untitled.ipynb cell 13",
-    }
-
-    # --- Phase 1: Variant A for all apertures (the gate) ----------------
-    a_results: List[Dict] = []
-    a_rows: List[Dict] = []
-    for factor in aperture_factors:
-        R = factor * rhalf_kpc
-        result, rows = run_ellipsoidal_estimator(
-            xyz=xyz,
-            mass=mass,
-            R=R,
-            variant="A",
-            rhalf_kpc=rhalf_kpc,
-        )
-        a_results.append(result)
-        a_rows.extend(rows)
-
-    gate_passed, mismatch_reports = check_variant_a_gate(a_results)
-    gate_info["gate_passed"] = gate_passed
-    gate_info["mismatch_reports"] = mismatch_reports
-
-    summary_rows.extend(a_results)
-    iteration_rows.extend(a_rows)
-
-    if not gate_passed:
-        # STOP: do not execute B or C.
-        return summary_rows, iteration_rows, gate_info
-
-    # --- Phase 2: Variants B and C (only if gate passed) ----------------
-    for factor in aperture_factors:
-        R = factor * rhalf_kpc
-        for variant in ("B", "C"):
+    if run_gate:
+        a_results, a_rows = [], []
+        for factor in aperture_factors:
             result, rows = run_ellipsoidal_estimator(
-                xyz=xyz,
-                mass=mass,
-                R=R,
-                variant=variant,
-                rhalf_kpc=rhalf_kpc,
+                xyz=xyz, mass=mass, R=factor * rhalf_kpc,
+                variant="A", rhalf_kpc=rhalf_kpc,
+            )
+            a_results.append(result)
+            a_rows.extend(rows)
+        gate_passed, mismatch_reports = check_variant_a_gate(a_results)
+        gate_info["gate_passed"] = gate_passed
+        gate_info["mismatch_reports"] = mismatch_reports
+        summary_rows.extend(a_results)
+        iteration_rows.extend(a_rows)
+        if not gate_passed:
+            return summary_rows, iteration_rows, gate_info
+        variants = ("B", "C")
+    else:
+        # Explicit synthetic/development mode: no production gate is evaluated.
+        variants = ("A", "B", "C")
+
+    for factor in aperture_factors:
+        for variant in variants:
+            result, rows = run_ellipsoidal_estimator(
+                xyz=xyz, mass=mass, R=factor * rhalf_kpc,
+                variant=variant, rhalf_kpc=rhalf_kpc,
             )
             summary_rows.append(result)
             iteration_rows.extend(rows)
-
     return summary_rows, iteration_rows, gate_info
 
 
@@ -921,8 +929,9 @@ def write_metadata_json(
         "total_mass_rel_error": metadata.get("total_mass_rel_error"),
         "total_mass_within_tol": metadata.get("total_mass_within_tol"),
         "total_mass_rel_tol": TOTAL_MASS_REL_TOL,
-        "rhalf_kpc": DEFAULT_RHALF_KPC,
-        "aperture_factors": aperture_factors,
+        "rhalf_kpc": gate_info.get("rhalf_kpc", DEFAULT_RHALF_KPC),
+        "aperture_factors": gate_info.get("aperture_factors", aperture_factors),
+        "run_gate": gate_info.get("run_gate"),
         "TOL": TOL,
         "MAX_ITER": MAX_ITER,
         "MIN_PARTICLES": MIN_PARTICLES,
