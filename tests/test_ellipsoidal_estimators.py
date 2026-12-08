@@ -182,7 +182,7 @@ def test_production_gate_failure_blocks_variants_b_and_c(monkeypatch):
     def fake_estimator(xyz, mass, R, variant, rhalf_kpc):
         calls.append(variant)
         factor = R / rhalf_kpc
-        result = _reference_result(int(factor))
+        result = _reference_result(round(factor))
         if factor == 1:
             result["N"] += 1  # force a gate failure
         return result, [{"variant": variant, "iteration": 1}]
@@ -197,7 +197,7 @@ def test_production_gate_failure_blocks_variants_b_and_c(monkeypatch):
 def test_production_gate_success_runs_b_and_c_only_after_a(monkeypatch):
     calls = []
     def fake_estimator(xyz, mass, R, variant, rhalf_kpc):
-        calls.append((variant, int(R / rhalf_kpc)))
+        calls.append((variant, round(R / rhalf_kpc)))
         if variant == "A":
             return _reference_result(int(R / rhalf_kpc)), []
         return ({"variant": variant, "rhalf_factor": R / rhalf_kpc}, [])
