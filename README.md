@@ -202,14 +202,15 @@ Candidate research directions include geometric representations, rotation-aware 
 
 ### Geometric estimator work
 
-The estimator-comparison implementation is currently isolated on a development branch and has not been merged into `main`.
+The Phase 0.3 estimator-comparison implementation remains on the development branch (not yet merged into `main`). Phase 0.3.3 correctness repairs have been merged into that branch, and the synthetic suite passes **24/24 tests** in GitHub Actions. This validates software contracts on synthetic inputs; it is not a substitute for the canonical TNG50 production run.
 
-- [Comparison branch](https://github.com/mtabedi1390-design/GALFOLD/tree/phase-0.3/ellipsoidal-comparison)
+- [Comparison development branch](https://github.com/mtabedi1390-design/GALFOLD/tree/phase-0.3/ellipsoidal-comparison)
 - [Estimator analysis script](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/scripts/analysis/compare_ellipsoidal_estimators.py)
 - [Synthetic test suite](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/tests/test_ellipsoidal_estimators.py)
 - [Methodology notes](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
+- [Historical notebook audit](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/audits/notebook-audit-2026-12-08.md)
 
-The branch records the Phase 0.3.2 correctness repairs and synthetic test additions. The production TNG experiment for this estimator comparison has **not** yet been executed.
+**Still pending:** execute the Variant A reproduction gate and Variants B/C against the canonical TNG50-1 snapshot 99, subhalo 503987 HDF5 in TNG JupyterLab.
 
 ## Roadmap
 
@@ -217,7 +218,7 @@ The branch records the Phase 0.3.2 correctness repairs and synthetic test additi
 |---|---|---|
 | 0 | TNG50 reference extraction and numerical accounting | **Established** |
 | 0 | Multi-scale CIC density fields and diagnostics | **Established** |
-| 0.3 | Ellipsoidal estimator comparison and synthetic tests | **In development branch** |
+| 0.3 | Ellipsoidal estimator comparison and synthetic tests | **24/24 synthetic tests passing; real TNG run pending** |
 | 1 | Reproducible simulation adapters and dataset schema | Planned |
 | 2 | Synthetic observations: stellar populations, dust, filters, PSF, noise | Planned |
 | 3 | Transparent 2D-to-3D baseline and benchmark protocol | Planned |
