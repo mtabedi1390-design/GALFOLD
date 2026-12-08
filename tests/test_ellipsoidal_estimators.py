@@ -145,7 +145,7 @@ def test_production_gate_rejects_noncanonical_rhalf():
 @pytest.mark.parametrize("factors", [[1, 2], [1, 2, 5, 10, 20, 50, 50], [2, 1, 5, 10, 20, 50]])
 def test_production_gate_rejects_noncanonical_aperture_lists(factors):
     xyz, mass = cloud()
-    with pytest.raises(ValueError, match="exactly"):
+    with pytest.raises(ValueError, match="exactly|duplicates"):
         mod.run_all_apertures(xyz, mass, aperture_factors=factors, run_gate=True)
 
 
