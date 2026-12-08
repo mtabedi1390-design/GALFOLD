@@ -199,7 +199,7 @@ def test_production_gate_success_runs_b_and_c_only_after_a(monkeypatch):
     def fake_estimator(xyz, mass, R, variant, rhalf_kpc):
         calls.append((variant, round(R / rhalf_kpc)))
         if variant == "A":
-            return _reference_result(int(R / rhalf_kpc)), []
+            return _reference_result(round(R / rhalf_kpc)), []
         return ({"variant": variant, "rhalf_factor": R / rhalf_kpc}, [])
     monkeypatch.setattr(mod, "run_ellipsoidal_estimator", fake_estimator)
     xyz, mass = cloud()
