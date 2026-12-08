@@ -673,6 +673,14 @@ def check_variant_a_gate(
             continue
 
         mismatches: List[str] = []
+        expected_radius = factor * DEFAULT_RHALF_KPC
+        actual_radius = float(result.get("R_kpc", float("nan")))
+        if not math.isfinite(actual_radius) or not math.isclose(actual_radius, expected_radius, rel_tol=0.0, abs_tol=1e-10):
+            mismatches.append(
+                f"R_kpc: got {actual_radius}, expected {expected_radius:.12f}"
+            )
+        if not math.isfinite(float(result.get("b_a", float("nan")))) or not math.isfinite(float(result.get("c_a", float("nan")))):
+            mismatches.append("axis ratios must be finite")
         if int(result["N"]) != int(ref["N"]):
             mismatches.append(
                 f"N: got {result['N']}, expected {ref['N']}"
