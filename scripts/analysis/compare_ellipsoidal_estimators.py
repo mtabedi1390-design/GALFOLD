@@ -652,7 +652,16 @@ def check_variant_a_gate(
     """
     mismatch_reports: List[Dict] = []
     factors = [row.get("rhalf_factor", None) for row in a_results]
-    if factors != [float(value) for value in APERTURE_FACTORS]:
+    factors_match = (
+        len(factors) == len(APERTURE_FACTORS)
+        and all(
+            value is not None
+            and math.isfinite(float(value))
+            and math.isclose(float(value), float(expected), rel_tol=0.0, abs_tol=1e-9)
+            for value, expected in zip(factors, APERTURE_FACTORS)
+        )
+    )
+    if not factors_match:
         mismatch_reports.append({
             "error": "Variant A gate requires exactly the canonical aperture factors in order.",
             "got": factors, "expected": list(APERTURE_FACTORS),
