@@ -20,6 +20,7 @@ TNG's documented remote-development option is VS Code connected to the existing 
 3. The TNG Lab user starts a notebook cell explicitly. The cell:
    - checks the latest branch commit against a successful CI run for the *same SHA*;
    - clones or updates a separate code checkout at `/home/tnguser/galfold-code`;
+   - performs a normal checkout during the initial clone (not `--no-checkout`), so the first cleanliness check does not mistake intentionally absent working-tree files for local deletions;
    - refuses to overwrite local changes;
    - leaves `/home/tnguser/galfold/data` and `/home/tnguser/galfold/results` untouched;
    - runs synthetic tests in TNG Lab;
@@ -103,7 +104,7 @@ print("CI PASS for exact commit:", remote_sha)
 # 3. Clone into a separate code directory; never turn the data directory into a Git checkout.
 if not WORK.exists():
     cmd([
-        "git", "clone", "--filter=blob:none", "--no-checkout",
+        "git", "clone", "--filter=blob:none",
         "--single-branch", "--branch", BRANCH,
         f"https://github.com/{OWNER}/{REPO}.git", str(WORK.parent / (WORK.name + ".tmp"))
     ])
