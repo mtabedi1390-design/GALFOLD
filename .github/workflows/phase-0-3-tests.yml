@@ -5,15 +5,7 @@ on:
     branches:
       - phase-0.3/ellipsoidal-comparison
       - phase-0.3.3/audit-repair
-    paths:
-      - "scripts/analysis/**"
-      - "tests/**"
-      - ".github/workflows/phase-0-3-tests.yml"
   pull_request:
-    paths:
-      - "scripts/analysis/**"
-      - "tests/**"
-      - ".github/workflows/phase-0-3-tests.yml"
   workflow_dispatch:
 
 permissions:
@@ -45,7 +37,6 @@ jobs:
           echo "Synthetic tests passed for `$GITHUB_SHA`." >> "$GITHUB_STEP_SUMMARY"
 
 # Security boundary:
-# This workflow deliberately uses GitHub-hosted runners only.
-# It does not access TNG data, store TNG credentials, or execute on TNG Lab.
-# Production analysis is launched from an authenticated TNG Lab session
-# only after this exact commit has a successful CI run and the user approves it.
+# GitHub-hosted runners only. No TNG data, TNG credentials, or self-hosted
+# TNG runner are exposed to workflow code. Production runs are user-approved
+# from an authenticated TNG Lab session after exact-SHA CI verification.
