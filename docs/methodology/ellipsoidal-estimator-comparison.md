@@ -1,9 +1,12 @@
 # GALFOLD Phase 0.3 — Ellipsoidal Estimator Comparison (Methodology)
 
-**Status:** Implementation complete (commit on branch `phase-0.3/ellipsoidal-comparison`).
-Numerical results (Variants B/C) have NOT been run against the real TNG data.
-Variant A historical baseline values are quoted from cell 13 of `Untitled.ipynb`
-only and are used as the reproduction-gate reference.
+**Status (8 December 2026):** Phase 0.3.3 correctness repairs are on
+`phase-0.3.3/audit-repair`. The synthetic regression suite passes **24/24**
+tests in GitHub Actions (run 7, commit
+`e5414ccd463265735e049b2fdaa1113ac3937cf5`). The canonical TNG50 production
+experiment has **not** yet been executed. Variant A historical baseline values
+are quoted from cell 13 of `Untitled.ipynb` and remain the reproduction-gate
+reference; they are not presented as a fresh run.
 
 **Repository branch:** `phase-0.3/ellipsoidal-comparison`
 **Implementation:** `scripts/analysis/compare_ellipsoidal_estimators.py`
@@ -196,10 +199,14 @@ generated.
 
 ## 10. Known limitations / unresolved
 
-- Cannot execute here: this sandbox lacks NumPy/h5py/pytest and the TNG HDF5
-  file. Syntax of all new files is verified; execution and synthetic tests
-  must run in TNG JupyterLab.
-- Variant B/C results are not yet available; no estimator is selected as the
-  documented ground truth until the A-reproduction gate passes and B/C are run.
+- The 24-test synthetic suite is executed by GitHub Actions with NumPy, h5py,
+  and pytest. These tests validate software contracts and synthetic behavior;
+  they do not validate the estimator on the canonical galaxy.
+- The production TNG50 experiment still requires the canonical HDF5 file in
+  TNG JupyterLab. The GitHub Actions runner does not have access to that
+  private simulation filesystem.
+- Variant B/C scientific results are not yet available; no estimator is
+  selected as the documented ground truth until the Variant A reproduction
+  gate passes on the real canonical input and B/C are executed.
 - The historical Variant A baseline (cell 13) is preserved as-is and quoted,
-  not recomputed, in this environment.
+  not recomputed by the synthetic test suite.
