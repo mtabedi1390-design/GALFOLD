@@ -651,8 +651,8 @@ def check_variant_a_gate(
     must NOT be executed.
     """
     mismatch_reports: List[Dict] = []
-    factors = [int(row.get("rhalf_factor", -1)) for row in a_results]
-    if factors != APERTURE_FACTORS:
+    factors = [row.get("rhalf_factor", None) for row in a_results]
+    if factors != [float(value) for value in APERTURE_FACTORS]:
         mismatch_reports.append({
             "error": "Variant A gate requires exactly the canonical aperture factors in order.",
             "got": factors, "expected": list(APERTURE_FACTORS),
@@ -734,6 +734,10 @@ def run_all_apertures(
     if aperture_factors is None:
         aperture_factors = list(APERTURE_FACTORS)
     aperture_factors = list(aperture_factors)
+    if any(not isinstance(value, (int, np.integer)) or value <= 0 for value in aperture_factors):
+        raise ValueError("aperture_factors must contain unique positive integers.")
+    if len(set(aperture_factors)) != len(aperture_factors):
+        raise ValueError("aperture_factors must not contain duplicates.")
     if not math.isfinite(rhalf_kpc) or rhalf_kpc <= 0:
         raise ValueError("rhalf_kpc must be a finite positive value.")
     if run_gate:
