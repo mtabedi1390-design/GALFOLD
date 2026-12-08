@@ -88,7 +88,7 @@ query = urlencode({
 })
 runs_url = (
     f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/"
-    f"{workflow_path}/runs?{query}"
+    f"phase-0-3-tests.yml/runs?{query}"
 )
 runs = github_json(runs_url).get("workflow_runs", [])
 matching = [r for r in runs if r.get("head_sha") == remote_sha
