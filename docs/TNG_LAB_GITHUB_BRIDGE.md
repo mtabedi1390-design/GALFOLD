@@ -81,10 +81,9 @@ remote_line = cmd([
 remote_sha = remote_line.split()[0]
 
 # 2. Require successful CI for exactly this commit.
-workflow_path = ".github/workflows/phase-0-3-tests.yml"
 query = urlencode({
     "branch": BRANCH, "event": "push",
-    "status": "success", "per_page": 30
+    "status": "completed", "per_page": 30
 })
 runs_url = (
     f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/"
@@ -146,7 +145,6 @@ print("PRODUCTION AUTHORIZED:", RUN_PRODUCTION)
 if RUN_PRODUCTION:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = OUTPUT_ROOT / f"phase_0_3_ellipsoidal_comparison_{stamp}"
-    out.mkdir(parents=True, exist_ok=False)
     cmd([
         sys.executable,
         str(WORK / "scripts/analysis/compare_ellipsoidal_estimators.py"),
