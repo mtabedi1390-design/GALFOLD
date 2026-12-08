@@ -1,9 +1,10 @@
 # GALFOLD Phase 0.3 — Ellipsoidal Estimator Comparison (Methodology)
 
-**Status (8 December 2026):** Phase 0.3.3 correctness repairs are on
-`phase-0.3.3/audit-repair`. The synthetic regression suite passes **24/24**
-tests in GitHub Actions (run 7, commit
-`e5414ccd463265735e049b2fdaa1113ac3937cf5`). The canonical TNG50 production
+**Status (8 December 2026):** Phase 0.3.3 correctness repairs have been
+merged into `phase-0.3/ellipsoidal-comparison` via PR #1 (merge commit
+`db6f656d3473b09596939a89ebc0f2d6563db347`). GitHub Actions run 7 passed
+**24/24** synthetic regression tests on the tested head commit
+`e5414ccd463265735e049b2fdaa1113ac3937cf5`. The canonical TNG50 production
 experiment has **not** yet been executed. Variant A historical baseline values
 are quoted from cell 13 of `Untitled.ipynb` and remain the reproduction-gate
 reference; they are not presented as a fresh run.
