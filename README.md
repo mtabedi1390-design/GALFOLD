@@ -267,3 +267,18 @@ GALFOLD is an independent research project. Technical feedback and collaboration
 ---
 
 <sub>**Scope and attribution.** The figures above are linked from the TNG Collaboration and NASA public media pages and are credited to their respective creators. They are illustrative reference material, not outputs from the GALFOLD code. No end-to-end reconstruction performance, publication status, or validation on real telescope data is claimed here. The repository currently has no declared software license; contact the author before reusing code.</sub>
+
+
+---
+
+## Mandatory instructions for AI agents and contributors
+
+Before an agent edits code, runs experiments, or changes project state, it must read [AGENTS.md](AGENTS.md). That file is the canonical operating contract and links to the handoff, project-state snapshot, scientific-method standard, execution-safety policy, and agent-role definitions.
+
+- [Agent handoff and continuity protocol](docs/AGENT_HANDOFF.md)
+- [Project state snapshot — verify before relying on it](docs/PROJECT_STATE.md)
+- [Scientific method and evidence standard](docs/SCIENTIFIC_METHOD.md)
+- [Execution, data, and security policy](docs/EXECUTION_SAFETY.md)
+- [Agent roles and delegation contracts](docs/AGENT_ROLES.md)
+
+Cline-specific instructions are in `.clinerules/`; GitHub Copilot instructions are in `.github/copilot-instructions.md`. No agent may bypass the canonical rules in `AGENTS.md`.
