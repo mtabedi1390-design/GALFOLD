@@ -57,7 +57,7 @@ Evidence and limitations:
 
 - [Current project status (development branch)](https://github.com/mtabedi1390-design/GALFOLD/blob/main/docs/CURRENT_PROJECT_STATUS.md)
 - [Project agent instructions](https://github.com/mtabedi1390-design/GALFOLD/blob/main/AGENTS.md)
-- [Phase 0.3 estimator methodology](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
+- [Phase 0.3 estimator methodology](https://github.com/mtabedi1390-design/GALFOLD/blob/main/docs/methodology/ellipsoidal-estimator-comparison.md)
 
 The end-to-end probabilistic 2D-to-3D model, instrument-aware observation synthesis, canonical TNG production validation, and validation against real telescope observations are **not yet complete**. The project will not present them as completed achievements.
 

@@ -65,7 +65,7 @@ The output directory is timestamped so earlier diagnostics are never overwritten
 ```bash
 cd /home/tnguser/galfold-code
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-OUT="results/diagnostics/phase_0_3_ellipsoidal_comparison_${STAMP}"
+OUT="/home/tnguser/galfold/results/diagnostics/phase_0_3_ellipsoidal_comparison_${STAMP}"
 
 python scripts/analysis/compare_ellipsoidal_estimators.py \
   --input /home/tnguser/galfold/data/processed/TNG50-1_snap099_subhalo503987_canonical_v1.h5 \
