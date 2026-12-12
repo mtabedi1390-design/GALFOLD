@@ -20,7 +20,7 @@
   <a href="#roadmap">Roadmap</a>
 </p>
 
-> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. Data extraction, multi-scale density-field construction, and initial geometric analysis have been established. An end-to-end neural 2D-to-3D reconstruction system, validation on real telescope observations, and scientific performance claims are **not yet completed**.
+> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. The repository includes the Phase 0.3 estimator comparison and an initial Python foundation for canonical particle schemas, provenance-aware HDF5 ingestion, galaxy-level splits, seeded viewing rotations, and Level 1 intrinsic stellar-mass projections. An end-to-end neural 2D-to-3D reconstruction system, canonical TNG production validation, instrument-aware observation synthesis, validation on real telescope observations, and scientific reconstruction-performance claims are **not yet completed**.
 
 ---
 
@@ -202,16 +202,16 @@ Candidate research directions include geometric representations, rotation-aware 
 
 ### Geometric estimator work
 
-The Phase 0.3 estimator-comparison implementation remains on the development branch (not yet merged into `main`). Phase 0.3.3 correctness repairs have been merged into that branch, and the synthetic suite passes **24/24 tests** in GitHub Actions. This validates software contracts on synthetic inputs; it is not a substitute for the canonical TNG50 production run.
+The Phase 0.3 A/B/C estimator comparison, Variant A reproduction gate, methodology, synthetic regression tests, and TNG Lab execution procedure are included in this main-branch integration. A historical GitHub Actions run on the Phase 0.3 development branch passed **24/24 estimator tests**; the new full-project CI must be checked on the exact integrated `main` SHA. Synthetic tests validate software contracts, not scientific validity on the canonical galaxy.
 
-- [Comparison development branch](https://github.com/mtabedi1390-design/GALFOLD/tree/phase-0.3/ellipsoidal-comparison)
-- [Estimator analysis script](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/scripts/analysis/compare_ellipsoidal_estimators.py)
-- [Synthetic test suite](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/tests/test_ellipsoidal_estimators.py)
-- [Methodology notes](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/methodology/ellipsoidal-estimator-comparison.md)
-- [Historical notebook audit](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/audits/notebook-audit-2026-12-08.md)
-- [TNG Lab production runbook](https://github.com/mtabedi1390-design/GALFOLD/blob/phase-0.3/ellipsoidal-comparison/docs/TNG_LAB_RUNBOOK.md)
+- [Estimator analysis script](scripts/analysis/compare_ellipsoidal_estimators.py)
+- [Synthetic estimator test suite](tests/test_ellipsoidal_estimators.py)
+- [Estimator methodology](docs/methodology/ellipsoidal-estimator-comparison.md)
+- [Historical notebook audit](docs/audits/notebook-audit-2026-12-08.md)
+- [TNG Lab production runbook](docs/TNG_LAB_RUNBOOK.md)
+- [Exact-SHA TNG Lab bridge](docs/TNG_LAB_GITHUB_BRIDGE.md)
 
-**Still pending:** execute the Variant A reproduction gate and Variants B/C against the canonical TNG50-1 snapshot 99, subhalo 503987 HDF5 in TNG JupyterLab.
+**Still pending:** execute the Variant A reproduction gate and Variants B/C against the canonical TNG50-1 snapshot 99, subhalo 503987 HDF5 in authorized TNG JupyterLab.
 
 ## Roadmap
 
@@ -220,7 +220,7 @@ The Phase 0.3 estimator-comparison implementation remains on the development bra
 | 0 | TNG50 reference extraction and numerical accounting | **Established** |
 | 0 | Multi-scale CIC density fields and diagnostics | **Established** |
 | 0.3 | Ellipsoidal estimator comparison and synthetic tests | **24/24 synthetic tests passing; real TNG run pending** |
-| 1 | Reproducible simulation adapters and dataset schema | Planned |
+| 1 | Reproducible simulation adapters and dataset schema | Initial schema, canonical HDF5 adapter, galaxy-level split manifest, and projection foundation implemented; production input validation pending |
 | 2 | Synthetic observations: stellar populations, dust, filters, PSF, noise | Planned |
 | 3 | Transparent 2D-to-3D baseline and benchmark protocol | Planned |
 | 4 | Probabilistic volumetric reconstruction and calibrated uncertainty | Planned |
@@ -244,18 +244,71 @@ The Phase 0.3 estimator-comparison implementation remains on the development bra
 
 Large raw simulation files and derived HDF5 products are intentionally kept outside this Git repository. The repository should contain code, compact documentation, provenance, and reproducible procedures—not multi-gigabyte scientific data products.
 
+
+
+## Software foundation and developer workflow
+
+From a fresh checkout with Python 3.10 or newer:
+
+```bash
+python -m pip install -e ".[test,tng]"
+python -m pytest -q
+```
+
+Run the controlled synthetic projection pilot in a new output directory:
+
+```bash
+python scripts/experiments/run_synthetic_projection_pilot.py \
+  --output-dir results/experiments/plummer-pilot-001 \
+  --seed 20261209 \
+  --particles 100000
+```
+
+This pilot projects **intrinsic stellar particle mass** from a synthetic Plummer distribution. It is not a telescope image, a TNG production run, or a trained reconstruction.
+
+The full CI workflow is designed to run the package tests and wheel build on Python 3.10, 3.11, and 3.12. Check [GitHub Actions](https://github.com/mtabedi1390-design/GALFOLD/actions/workflows/ci.yml) for the exact commit SHA before relying on a test claim.
+
+### Agent and scientific governance
+
+- [Canonical agent operating contract](AGENTS.md)
+- [Scientific method and evidence standard](docs/SCIENTIFIC_METHOD.md)
+- [Agent handoff and continuity](docs/AGENT_HANDOFF.md)
+- [Agent roles](docs/AGENT_ROLES.md)
+- [Execution and data safety](docs/EXECUTION_SAFETY.md)
+- [Project state](docs/PROJECT_STATE.md)
+- [Six-branch audit](docs/BRANCH_AUDIT_2026-12-12.md)
+
+Specialist Codex profiles are included. Their presence does not mean a persistent autonomous swarm or self-organizing runtime is already deployed.
+
+### AI model and coding-agent credit support
+
+GALFOLD is seeking in-kind **LLM API, multi-model inference, and coding-agent execution credits**, distinct from GPU sponsorship.
+
+- [AI credits support brief](docs/AI_CREDITS_SUPPORT_BRIEF.md)
+- [90-day model/agent usage plan](docs/AI_AGENT_CREDIT_PLAN.md)
+- [Grant readiness checklist](docs/GRANT_READINESS.md)
+
+The USD 5,000 figure in the support brief is a requested planning ceiling, not measured consumption or an awarded grant.
+
 ## Repository
 
 ```text
 GALFOLD/
+├── .codex/agents/              # physics, pipeline, and test specialist profiles
+├── .github/workflows/          # full package/test CI
+├── assets/                     # credited research visuals
+├── docs/                       # methods, safety, handoff, TNG, and funding
+├── scripts/analysis/           # Phase 0.3 estimator comparison
+├── scripts/experiments/        # reproducible synthetic projection pilot
+├── src/galfold/                # schemas, splits, projection, HDF5 adapter
+├── tests/                      # estimator, schema, HDF5, and projection tests
+├── pyproject.toml
+├── AGENTS.md
 ├── README.md
-├── Untitled.ipynb
-└── assets/
-    ├── galfold-hero.svg
-    └── galfold-inference-concept.gif
+└── Untitled.ipynb              # preserved historical notebook
 ```
 
-The estimator-comparison script, tests, and methodology document currently live on the separate development branch linked above.
+The estimator comparison, Python package foundation, tests, governance documents, and reproducible TNG Lab procedures are included in this main-branch integration. See the [branch audit](docs/BRANCH_AUDIT_2026-12-12.md) for consolidation decisions.
 
 ## Collaboration
 
