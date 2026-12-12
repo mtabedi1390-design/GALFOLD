@@ -1,0 +1,5 @@
+# Project-local Codex settings. Loaded only after this repository is trusted.
+# Provider, authentication, and profile selection belong in user-level config.toml.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4

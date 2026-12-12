@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Simulation inputs and derived data (keep outside Git)
+data/raw/
+data/processed/
+*.h5
+*.hdf5
+*.hdf
+*.npy
+*.npz
+*.fits
+*.fit
+*.fits.gz
+
+# Model weights, checkpoints, and training artifacts
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+models/
+
+# Generated analysis outputs
+results/
+outputs/
+runs/
+wandb/
+mlruns/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
