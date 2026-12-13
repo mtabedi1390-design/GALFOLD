@@ -319,4 +319,4 @@ GALFOLD is an independent research project. Technical feedback and collaboration
 
 ---
 
-<sub>**Scope and attribution.** The figures above are linked from the TNG Collaboration and NASA public media pages and are credited to their respective creators. They are illustrative reference material, not outputs from the GALFOLD code. No end-to-end reconstruction performance, publication status, or validation on real telescope data is claimed here. The repository currently has no declared software license; contact the author before reusing code.</sub>
+<sub>**Scope and attribution.** The figures above are linked from the TNG Collaboration and NASA public media pages and are credited to their respective creators. They are illustrative reference material, not outputs from the GALFOLD code. No end-to-end reconstruction performance, publication status, or validation on real telescope data is claimed here. The project software is licensed under the [Apache License, Version 2.0](LICENSE). This license does not grant rights to third-party images, animations, simulation data, or other external materials; those remain subject to their own licenses and terms.</sub>
