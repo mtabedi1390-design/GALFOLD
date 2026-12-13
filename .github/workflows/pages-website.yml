@@ -3,7 +3,7 @@ name: Deploy GALFOLD research website
 on:
   push:
     branches:
-      - website/research-platform-v1
+      - main
     paths:
       - "website/**"
       - "assets/galfold-hero.svg"
