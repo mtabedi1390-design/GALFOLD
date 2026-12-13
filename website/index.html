@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="GALFOLD investigates probabilistic reconstruction of physically meaningful three-dimensional galaxy structure from incomplete astronomical observations.">
+  <title>GALFOLD — Reconstructing the unseen structure of galaxies</title>
+  <link rel="icon" href="../assets/galfold-hero.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="GALFOLD home">
+      <span class="brand-mark">G<span>·</span></span><span>GALFOLD</span>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span></button>
+    <nav id="primary-nav" class="nav">
+      <a href="#research">Research</a><a href="#method">Method</a><a href="#evidence">Current work</a><a href="#roadmap">Roadmap</a><a class="nav-cta" href="https://github.com/mtabedi1390-design/GALFOLD" target="_blank" rel="noreferrer">Repository <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> INDEPENDENT COMPUTATIONAL ASTROPHYSICS RESEARCH</div>
+        <h1>Reconstructing<br>the <em>unseen</em> structure<br>of galaxies.</h1>
+        <p class="hero-lede">A research initiative investigating how physically meaningful three-dimensional stellar structure can be inferred from incomplete, noisy, two-dimensional astronomical observations.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#research">Explore the research <span>↓</span></a>
+          <a class="button button-quiet" href="https://github.com/mtabedi1390-design/GALFOLD" target="_blank" rel="noreferrer">View source ↗</a>
+        </div>
+        <div class="hero-meta"><span>SIMULATION-GROUNDED</span><i></i><span>PROBABILISTIC INFERENCE</span><i></i><span>UNCERTAINTY-AWARE</span></div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-glow"></div>
+        <img src="../assets/galfold-hero.svg" alt="GALFOLD conceptual illustration of a galaxy and its three-dimensional structure" class="hero-image">
+        <div class="art-caption"><span class="caption-line"></span><span>FROM PROJECTION TO STRUCTURE</span></div>
+        <div class="art-index">FIG. 01 <span>CONCEPT</span></div>
+      </div>
+      <div class="hero-bottom"><span>01 / THE RESEARCH QUESTION</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="statement section-shell" id="research">
+      <div class="section-kicker">01 — RESEARCH QUESTION</div>
+      <div class="statement-content">
+        <h2>We observe galaxies in two dimensions.<br><em>They exist in three.</em></h2>
+        <p>A telescope records projected light, not depth along the line of sight. Distinct three-dimensional stellar distributions can produce similar images. GALFOLD studies this inverse problem without assuming that every observation has one uniquely recoverable answer.</p>
+        <p class="statement-note"><span class="note-mark">↳</span> The long-term objective is a distribution of plausible 3D structures, with explicit uncertainty and checks against the observations that generated the inference.</p>
+      </div>
+    </section>
+
+    <section class="equation-band">
+      <div class="section-shell equation-inner">
+        <div><div class="section-kicker">THE INVERSE PROBLEM</div><p class="equation-label">A conceptual inference target</p></div>
+        <div class="equation">p(G<sub>3D</sub> | I<sub>λ</sub>, S, K, z, 𝒫)</div>
+        <p class="equation-explain">Latent 3D structure conditioned on multi-band images, available spectroscopic and kinematic information, redshift, and explicit physical priors.</p>
+      </div>
+    </section>
+
+    <section class="section-shell method-section" id="method">
+      <div class="section-heading">
+        <div class="section-kicker">02 — RESEARCH FRAMEWORK</div>
+        <h2>Build the evidence.<br><em>Then build the model.</em></h2>
+        <p>The work is deliberately staged: establish reliable simulation inputs and geometric baselines before introducing a learned inverse model.</p>
+      </div>
+      <div class="method-grid">
+        <article class="method-card">
+          <div class="card-number">01 / GROUND TRUTH</div><div class="method-icon">◉</div>
+          <h3>Simulation foundation</h3><p>Use cosmological simulations, beginning with IllustrisTNG, as controlled three-dimensional reference data.</p>
+          <span class="card-tag">TNG50-1 · REFERENCE CASE</span>
+        </article>
+        <article class="method-card">
+          <div class="card-number">02 / REPRESENTATION</div><div class="method-icon">⌗</div>
+          <h3>Geometric projections</h3><p>Generate reproducible viewing directions and intrinsic stellar-mass projections while tracking units, boundaries, and mass accounting.</p>
+          <span class="card-tag">MULTI-VIEW · PROVENANCE-AWARE</span>
+        </article>
+        <article class="method-card">
+          <div class="card-number">03 / INFERENCE</div><div class="method-icon">⟡</div>
+          <h3>Probabilistic reconstruction</h3><p>Investigate models that represent multiple plausible 3D explanations instead of returning unjustified point estimates.</p>
+          <span class="card-tag">PLANNED RESEARCH</span>
+        </article>
+        <article class="method-card">
+          <div class="card-number">04 / VALIDATION</div><div class="method-icon">⌁</div>
+          <h3>Forward consistency</h3><p>Project inferred structures back into observation space and evaluate accuracy, degeneracy, calibration, and failure cases.</p>
+          <span class="card-tag">PLANNED RESEARCH</span>
+        </article>
+      </div>
+      <div class="method-visual">
+        <div class="visual-copy"><div class="section-kicker">CONCEPTUAL WORKFLOW</div><h3>From simulated volume<br>to constrained inference.</h3><p>This schematic illustrates the research direction. It is not a result produced by a trained GALFOLD model.</p></div>
+        <img src="../assets/galfold-inference-concept.gif" alt="Conceptual illustration of the transition from two-dimensional projection to a three-dimensional latent volume">
+      </div>
+    </section>
+
+    <section class="evidence-section" id="evidence">
+      <div class="section-shell">
+        <div class="section-heading evidence-heading">
+          <div class="section-kicker">03 — CURRENT COMPUTATIONAL FOUNDATION</div>
+          <h2>Measured foundations.<br><em>Clearly bounded claims.</em></h2>
+          <p>The repository currently contains data-contract, projection, and synthetic-validation foundations. These are not evidence of a completed neural reconstruction system.</p>
+        </div>
+        <div class="evidence-grid">
+          <div class="metric"><span class="metric-label">REFERENCE STELLAR PARTICLES</span><strong>1.07<span>M</span></strong><small>1,073,719 PartType4 particles in the audited reference sample</small></div>
+          <div class="metric"><span class="metric-label">PHYSICAL STELLAR MASS</span><strong>6.13<span>×10¹⁰</span></strong><small>Solar masses · previously audited particle sum</small></div>
+          <div class="metric"><span class="metric-label">HALF-MASS RADIUS</span><strong>3.23<span>kpc</span></strong><small>Previously audited physical radius</small></div>
+          <div class="metric"><span class="metric-label">SYNTHETIC PILOT</span><strong>100<span>k</span></strong><small>Particles in an intrinsic-mass projection pilot</small></div>
+        </div>
+        <div class="evidence-footnote"><span>REFERENCE</span> IllustrisTNG · TNG50-1 · Snapshot 99 · Subhalo 503987 <span class="footnote-divider">/</span> Values reflect the repository's documented audit; verify source manifests before reuse.</div>
+        <div class="status-panel">
+          <div><span class="status-label">IMPLEMENTED FOUNDATION</span><h3>Reproducible computational groundwork</h3></div>
+          <ul><li>Versioned particle schema and provenance checks</li><li>Galaxy-level split manifests and overlap assertions</li><li>Seeded viewing-angle sampling</li><li>Intrinsic stellar-mass projections and mass accounting</li><li>Synthetic Plummer pilot and automated tests</li></ul>
+        </div>
+        <div class="status-warning"><span>!</span><p><strong>Not yet completed:</strong> an end-to-end neural 2D-to-3D model, canonical TNG production validation of the latest pipeline, instrument-aware synthetic observations, and validation against real telescope data.</p></div>
+      </div>
+    </section>
+
+    <section class="roadmap section-shell" id="roadmap">
+      <div class="section-heading">
+        <div class="section-kicker">04 — RESEARCH ROADMAP</div>
+        <h2>A sequence of <em>testable milestones.</em></h2>
+        <p>Each stage is intended to produce inspectable evidence before the next layer of complexity is added.</p>
+      </div>
+      <div class="roadmap-list">
+        <div class="roadmap-item is-established"><span class="roadmap-id">00</span><div><h3>Simulation data and numerical foundations</h3><p>Reference extraction, provenance, density fields, and numerical accounting.</p></div><span class="roadmap-state">FOUNDATION IN REPOSITORY</span></div>
+        <div class="roadmap-item"><span class="roadmap-id">01</span><div><h3>Geometric baselines and production validation</h3><p>Complete canonical-data gates and evaluate interpretable shape/deprojection baselines.</p></div><span class="roadmap-state">IN PROGRESS</span></div>
+        <div class="roadmap-item"><span class="roadmap-id">02</span><div><h3>Observation synthesis</h3><p>Introduce stellar populations, bandpasses, dust, PSF, noise, and selection effects.</p></div><span class="roadmap-state">PLANNED</span></div>
+        <div class="roadmap-item"><span class="roadmap-id">03</span><div><h3>Inverse-model baselines</h3><p>Define transparent 2D-to-3D baselines, splits, metrics, and benchmark protocols.</p></div><span class="roadmap-state">PLANNED</span></div>
+        <div class="roadmap-item"><span class="roadmap-id">04</span><div><h3>Probabilistic volumetric inference</h3><p>Train candidate models and quantify uncertainty, degeneracy, and robustness.</p></div><span class="roadmap-state">PLANNED</span></div>
+        <div class="roadmap-item"><span class="roadmap-id">05</span><div><h3>Held-out and observational evaluation</h3><p>Test generalization across simulations and, where justified, real observations.</p></div><span class="roadmap-state">PLANNED</span></div>
+      </div>
+    </section>
+
+    <section class="principles-band">
+      <div class="section-shell principles-inner">
+        <div><div class="section-kicker">05 — SCIENTIFIC PRINCIPLES</div><h2>Credibility is built<br>by <em>what we do not claim.</em></h2></div>
+        <div class="principles-list"><p><b>01</b> A plausible rendering is not a validated reconstruction.</p><p><b>02</b> Intrinsic stellar mass is not observed telescope light.</p><p><b>03</b> Numerical convergence is not physical validity.</p><p><b>04</b> Ambiguity and uncertainty are part of the problem.</p></div>
+      </div>
+    </section>
+
+    <section class="collaborate section-shell">
+      <div class="section-kicker">06 — COLLABORATION</div>
+      <h2>Help make the inference<br><em>scientifically defensible.</em></h2>
+      <p>Technical discussion and research collaboration are welcome across computational astrophysics, inverse problems, simulation-based inference, geometric learning, differentiable rendering, and uncertainty calibration.</p>
+      <div class="hero-actions"><a class="button button-primary" href="https://github.com/mtabedi1390-design/GALFOLD" target="_blank" rel="noreferrer">Explore the repository ↗</a><a class="button button-quiet" href="https://github.com/mtabedi1390-design" target="_blank" rel="noreferrer">Research profile ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="#top"><span class="brand-mark">G<span>·</span></span><span>GALFOLD</span></a>
+    <p>Independent research in computational astrophysics.</p>
+    <div class="footer-right"><span>RESEARCH PLATFORM · V1</span><a href="https://github.com/mtabedi1390-design/GALFOLD" target="_blank" rel="noreferrer">GITHUB ↗</a></div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
