@@ -5,6 +5,8 @@
 
 <h1 align="center">GALFOLD</h1>
 <p align="center"><strong>Probabilistic 3D galaxy reconstruction from incomplete astronomical observations</strong></p>
+
+<p align="center"><a href="https://galfold-web.vercel.app/"><strong>Visit the GALFOLD project website ↗</strong></a></p>
 <p align="center">
   <a href="https://github.com/mtabedi1390-design/GALFOLD"><img src="https://img.shields.io/badge/research-computational%20astrophysics-6f7cff?style=flat-square" alt="Computational astrophysics" /></a>
   <img src="https://img.shields.io/badge/status-foundation%20%26%20validation-e3a34b?style=flat-square" alt="Foundation and validation" />
