@@ -282,16 +282,6 @@ The full CI workflow is designed to run the package tests and wheel build on Pyt
 
 Specialist Codex profiles are included. Their presence does not mean a persistent autonomous swarm or self-organizing runtime is already deployed.
 
-### AI model and coding-agent credit support
-
-GALFOLD is seeking in-kind **LLM API, multi-model inference, and coding-agent execution credits**, distinct from GPU sponsorship.
-
-- [AI credits support brief](docs/AI_CREDITS_SUPPORT_BRIEF.md)
-- [90-day model/agent usage plan](docs/AI_AGENT_CREDIT_PLAN.md)
-- [Grant readiness checklist](docs/GRANT_READINESS.md)
-
-The USD 5,000 figure in the support brief is a requested planning ceiling, not measured consumption or an awarded grant.
-
 ## Repository
 
 ```text
