@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use GALFOLD in research or software, please cite this release."
+title: "GALFOLD: Reproducible Software Foundations for Three-Dimensional Galaxy Structure Research"
+type: software
+authors:
+  - family-names: Abedi
+    given-names: Taha
+version: 0.1.0
+date-released: "2026-12-18"
+license: Apache-2.0
+repository-code: "https://github.com/mtabedi1390-design/GALFOLD"
+url: "https://galfold-web.vercel.app/"
+abstract: >
+  GALFOLD is an early-stage computational astrophysics research software
+  project investigating the inference of physically meaningful three-dimensional
+  stellar structure from incomplete two-dimensional galaxy observations.
+  This initial release provides reproducible software foundations for
+  simulation-grounded research, including scientific data contracts,
+  provenance-aware particle-data interfaces, galaxy-level data splitting,
+  geometric viewing transformations, intrinsic stellar-mass projection
+  utilities, synthetic validation workflows, and automated tests. It does
+  not include a trained three-dimensional reconstruction model, a complete
+  observational forward model, or validation against real telescope data.
+keywords:
+  - computational astrophysics
+  - galaxy structure
+  - three-dimensional reconstruction
+  - stellar mass distribution
+  - inverse problems
+  - scientific software
+  - IllustrisTNG
