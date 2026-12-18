@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/status-foundation%20%26%20validation-e3a34b?style=flat-square" alt="Foundation and validation" />
   <a href="https://www.tng-project.org/"><img src="https://img.shields.io/badge/data-IllustrisTNG-4b9bca?style=flat-square" alt="IllustrisTNG data" /></a>
   <a href="https://github.com/mtabedi1390-design/GALFOLD/commits/main"><img src="https://img.shields.io/github/last-commit/mtabedi1390-design/GALFOLD/main?style=flat-square&color=8b7ee8" alt="Last commit" /></a>
+  <a href="https://doi.org/10.5281/zenodo.25367405"><img src="https://zenodo.org/badge/github/1474965763.svg" alt="Zenodo DOI: 10.5281/zenodo.25367405" /></a>
 </p>
 
 <p align="center">
