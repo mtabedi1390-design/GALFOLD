@@ -42,7 +42,7 @@ def test_kl_is_nonnegative_and_zero_when_identical():
 def test_spatial_loss_prefers_the_correct_distribution():
     t=np.array([[1.0,0.0,0.0,0.0]])
     good=np.array([[0.97,0.01,0.01,0.01]]); bad=np.array([[0.25,0.25,0.25,0.25]])
-    assert CVAE3D.spatial_nll(good,t)<CVAE3D.spatial_nll(bad)
+    assert CVAE3D.spatial_nll(good,t)<CVAE3D.spatial_nll(bad,t)
 
 def test_mass_loss_is_robust_and_signed():
     assert CVAE3D.mass_huber(np.array([10.0]),np.array([10.0]))==pytest.approx(0.0)
