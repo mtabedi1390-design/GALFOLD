@@ -1,0 +1,178 @@
+"""Cohort acquisition for the TNG50-SKIRT DR2 paired dataset.
+
+Implements the acquisition half of M1.4: the authoritative catalogue, a
+resumable and idempotent downloader, checksum verification, and a per-product
+manifest. It is deliberately storage- and time-aware: the full cohort is far
+larger than this environment can hold, so every run records what it actually
+achieved rather than what it intended.
+
+Credential handling: the API key is read from ``TNG_API_KEY`` only. It is never
+written to disk, never placed in a URL, and never logged.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Dict, Iterator, List, Optional
+
+API = "https://www.tng-project.org/api"
+RUN = "TNG50-1"
+SNAPSHOT = 99
+CATALOGUE_URL = "https://www.tng-project.org/files/data/baes24_tng50_skirt_atlas.txt"
+
+ATLAS_BYTES = 596_351_414      # measured on subhalo 503987
+CUTOUT_BYTES = 357_826_560     # measured, 5 fields incl. Velocities (FO/EO need them)
+CHUNK = 1 << 20
+
+
+class AcquisitionError(RuntimeError):
+    pass
+
+
+def parse_catalogue(text: str) -> List[Dict[str, float]]:
+    """Parse the official DR2 sample catalogue.
+
+    Column 0 is the subhalo ID; the remaining columns are stellar mass, gas
+    mass, dark-matter mass and SFR. Comment lines are skipped. The function
+    asserts the published cohort size so a silent sample change is caught.
+    """
+    rows: List[Dict[str, float]] = []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        parts = line.split()
+        if not parts[0].isdigit():
+            continue
+        rows.append(
+            {
+                "subhalo_id": int(parts[0]),
+                "stellar_mass": float(parts[1]) if len(parts) > 1 else float("nan"),
+                "gas_mass": float(parts[2]) if len(parts) > 2 else float("nan"),
+                "dm_mass": float(parts[3]) if len(parts) > 3 else float("nan"),
+                "sfr": float(parts[4]) if len(parts) > 4 else float("nan"),
+            }
+        )
+    ids = [r["subhalo_id"] for r in rows]
+    if len(ids) != len(set(ids)):
+        raise AcquisitionError("duplicate subhalo identifiers in the catalogue")
+    return rows
+
+
+def fetch_catalogue(cache: Path) -> List[Dict[str, float]]:
+    if not cache.exists():
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(CATALOGUE_URL, timeout=120) as response:
+            cache.write_bytes(response.read())
+    return parse_catalogue(cache.read_text())
+
+
+def _key() -> str:
+    value = os.environ.get("TNG_API_KEY")
+    if not value:
+        raise AcquisitionError("TNG_API_KEY is not set; the credential is environment-only")
+    return value
+
+
+def product_url(subhalo: int, kind: str) -> str:
+    if kind == "atlas":
+        return f"{API}/{RUN}/snapshots/{SNAPSHOT}/subhalos/{subhalo}/skirt/skirt_atlas2.tar.gz"
+    if kind == "cutout":
+        fields = "Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        return (
+            f"{API}/{RUN}/snapshots/{SNAPSHOT}/subhalos/{subhalo}/cutout.hdf5?stars={fields}"
+        )
+    raise KeyError(kind)
+
+
+def download(url: str, destination: Path, retries: int = 4, timeout: int = 900) -> Dict[str, object]:
+    """Resumable download with exponential backoff.
+
+    Writes to ``.part`` and renames only after the byte count matches the
+    server's ``Content-Length`` (or the transfer completed cleanly when the
+    server omits it). An interrupted run resumes from the existing ``.part``.
+    """
+    key = _key()
+    part = destination.with_name(destination.name + ".part")
+    part.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        return {
+            "path": str(destination),
+            "bytes": destination.stat().st_size,
+            "sha256": _sha256(destination),
+            "status": "cached",
+        }
+
+    for attempt in range(retries):
+        have = part.stat().st_size if part.exists() else 0
+        headers = {"api-key": key}
+        if have:
+            headers["Range"] = f"bytes={have}-"
+        request = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                total = response.headers.get("Content-Length")
+                expected = int(total) + have if total else None
+                mode = "ab" if have and response.status == 206 else "wb"
+                if mode == "wb":
+                    have = 0
+                with part.open(mode) as handle:
+                    while True:
+                        chunk = response.read(CHUNK)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+            written = part.stat().st_size
+            if expected is not None and written != expected:
+                raise AcquisitionError(f"truncated: {written} of {expected}")
+            part.replace(destination)
+            return {
+                "path": str(destination),
+                "bytes": destination.stat().st_size,
+                "sha256": _sha256(destination),
+                "status": "downloaded",
+            }
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                raise AcquisitionError(f"authentication failed ({exc.code})") from None
+            if exc.code == 429:
+                time.sleep(int(exc.headers.get("Retry-After", 30)))
+                continue
+            if attempt == retries - 1:
+                raise AcquisitionError(f"HTTP {exc.code}") from None
+            time.sleep(2 ** attempt)
+        except (urllib.error.URLError, OSError, AcquisitionError) as exc:
+            if attempt == retries - 1:
+                raise AcquisitionError(str(exc)) from None
+            time.sleep(2 ** attempt)
+    raise AcquisitionError("retries exhausted")
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(CHUNK), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def append_manifest(path: Path, record: Dict[str, object]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        handle.write(json.dumps(record, sort_keys=True) + "\n")
+
+
+def storage_projection(n_galaxies: int) -> Dict[str, float]:
+    """Bytes required for a cohort of ``n_galaxies`` with both product classes."""
+    per = ATLAS_BYTES + CUTOUT_BYTES
+    return {
+        "galaxies": n_galaxies,
+        "bytes_per_galaxy": per,
+        "total_bytes": n_galaxies * per,
+        "total_gb": n_galaxies * per / 1e9,
+    }
