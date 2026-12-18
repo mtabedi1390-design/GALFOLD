@@ -104,3 +104,131 @@ APPROVALS NEEDED:
 ## 9. Decision log
 
 Append dated decisions with rationale and evidence. Do not silently rewrite prior decisions; supersede them with dated entries.
+
+---
+
+## Update 17 December 2026 — Phase 0.3.4 canonical comparison completed
+
+**Status: complete.** Full evidence, tables, and interpretation:
+`docs/PHASE_0_3_4_CANONICAL_RESULTS.md`.
+
+### What was done
+
+1. Verified `main` at `91664561adf4ad3547d905126945586e132e080b` with green CI
+   (run 49771079850, 53 tests on Python 3.10/3.11/3.12).
+2. Audited the Phase 0.3 estimator against the historical notebook algorithm
+   and pinned it with a verbatim transcription test.
+3. Fixed two latent defects that blocked the production path (CSV writer crash
+   on text columns; 50-R_half aperture mis-keyed as 49 because
+   `50 * R_half / R_half` rounds to 49.99999999999999). Also reduced `GATE_TOL`
+   from 5e-5 to 1e-6 to match the recorded precision, applied the unused
+   degeneracy threshold, and fixed the Variant C centre bug.
+4. Built `scripts/experiments/build_canonical_input_from_tng_api.py`, which
+   re-executes the canonical builder recipe against the public IllustrisTNG
+   cutout service. This removes the dependency on TNG Lab for the canonical
+   input.
+5. Verified the reconstructed input against every audited invariant
+   (1,073,719 particles; Σm = 4.153311554065965 ×1e10 M☉/h; particle R_half =
+   3.225964997376438 kpc exactly).
+6. Ran the canonical A/B/C comparison: gate **passed**, 18 rows, 263 iteration
+   rows, 26.2 s, 1.07 M particles.
+7. Added `scripts/experiments/run_estimator_ground_truth_validation.py` (72
+   synthetic runs) to quantify recovery error, sampling floor, centre bias, and
+   aperture self-similarity, which the interpretation depends on.
+8. Test suite: 93 passing (was 53).
+
+### Standing caveats
+
+- The reconstructed input is not byte-identical to the protected canonical
+  HDF5; it is identical under every audited invariant. Record this distinction
+  in any downstream claim.
+- `SubhaloPos` is served by the API rounded to six significant digits; the
+  exact value must be supplied explicitly (`--center`).
+- The TNG API key is supplied through `TNG_API_KEY` and must never be
+  committed. A key was provided in session on 17 December 2026 and should be
+  rotated if the session transcript is shared.
+
+### Recommended next task
+
+Define the first inverse-problem baseline: a parametric 3D-to-2D forward model
+(triaxial ellipsoid or Hernquist + triaxiality) with a likelihood on projected
+second moments, and an explicit degeneracy analysis of which 3D parameters are
+identifiable from a single projection. This must precede any learned model, and
+must reuse the galaxy-level split manifests to avoid rotation/band leakage.
+
+### Publication status (17 December 2026)
+
+The work above is committed on branch `phase-0.3.4/canonical-comparison`
+(commit `1245fd8`), based on `main` @ `9166456`. It is **not** pushed: the
+GitHub credential available to this session is a read-only installation token,
+so both `git push` and `POST /git/refs` return 403 ("Resource not accessible by
+integration"). A maintainer must push the branch and open the pull request, or
+re-run the session with a credential that has contents write access.
+
+---
+
+## Update 18 December 2026 — M1 Phase 0 complete, Phase 1 blocked
+
+**Branch state (all local; the session credential is read-only, so nothing is
+pushed and no PR exists):**
+
+| Branch | Commit | Contents |
+|---|---|---|
+| `phase-0.3.4/canonical-comparison` | `30cbe4d` | recovered Phase 0.3.4 canonical comparison |
+| `phase-0/m1-recovery-audit` | `a388b64` | audit, corrections, membership-mask exposure |
+| `phase-1/m1-pairing-harness` | `7272126` | map-comparison harness, gate definition |
+
+`main` remains at `9166456` and is untouched.
+
+**Phase 0: complete.** See `docs/audits/PHASE_0_M1_RECOVERY_AUDIT.md`. The
+substantive corrections are the membership-difference measurement, the
+downgrade of the input-identity claim, and the measured orientation
+uncertainty.
+
+**Phase 1: blocked on data access.** TNG50-SKIRT Atlas DR2 is behind
+authentication. The credential from the previous session is compromised and was
+deliberately not reused. To unblock: rotate the key, store the replacement in
+an approved secret store, download
+`/api/TNG50-1/snapshots/99/subhalos/503987/skirt/skirt_atlas2.tar.gz`, record
+its checksum and FITS headers, then run the gate procedure in
+`docs/PHASE_1_PAIRING_GATE.md` §4.
+
+**Phases 2 and 3 not started.** Both depend on the Phase 1 gate, and the
+mission forbids skipping it.
+
+**Next action:** obtain authorised DR2 access for subhalo 503987 and evaluate
+the pairing gate against the pass criteria fixed in advance.
+
+---
+
+## Update 18 December 2026 — Phase 1 executed (PARTIAL)
+
+**Branch:** `phase-1/m1-pairing-harness` (local). The experiment was executed
+against the canonical DR2 data by a human-authorised, one-time download.
+
+**Acquired:** the 596 MB DR2 atlas and 42.99 MB cutout, with checksums recorded
+in the pairing report. Raw data remain outside Git.
+
+**Result:** the pairing gate was run, and the status remains **PARTIAL**. The
+line-of-sight directions reproduce the DR2 stellar-mass maps well for O1–O4,
+but the full camera frame is not source-verified; roll, parity, and depth-sign
+ambiguities remain. O5 is antipodal to O4 and is not an independent view. The
+FO/EO orientations are not available from the acquired cutout because it has
+no stellar velocities.
+
+Do not claim a fully verified camera frame or telescope-realistic image model.
+See `docs/PHASE_1_LOS_REVISED_RESULT.md`, `docs/CAMERA_FRAME_CONTRACT.md`,
+and `docs/PHASE_1_PAIRING_RESULT.md`.
+
+---
+
+## Update 18 December 2026 — M1.5 first probabilistic baseline
+
+The detailed model, paired-data, and test record is in
+`docs/M1_5_FIRST_PROBABILISTIC_BASELINE.md`. The model is a NumPy cVAE with
+manually written gradients, run on O1–O4 of **one** galaxy. The first training
+run was discarded because an array-wide log-softmax normalised different views
+together. A later run produced NLL ≈ 9.76 and TV ≈ 0.52, but its gradient check
+failed; these are not valid performance results. The decoder's coarse 8³ grid
+also limits spatial detail. There is no population-level or calibrated-
+uncertainty claim.

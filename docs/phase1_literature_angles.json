@@ -1,0 +1,14 @@
+{
+  "object": {"run":"TNG50-1","snapshot":99,"subhalo":503987},
+  "purpose":"Literature-anchored observer angles for the DR2 SKIRT Atlas viewing directions, replacing the Phase 1 fitted orientations.",
+  "sources": {
+    "angles":{"citation":"Baes et al. (2024), A&A 683, A181","sections":["2.4.3","Table 1"],"claim":"observer polar and azimuthal angles relative to the TNG50 simulation volume for O1-O5"},
+    "dr2":{"citation":"Baes et al. (2026)","sections":["2.2.3"],"claims":["DR2 retains the DR1 O1-O5 viewing directions","FO and EO are defined by the stellar angular-momentum vector over 0.5-2 half-mass radii"]}
+  },
+  "convention":{"theta":"polar angle from the +z axis, degrees","phi":"azimuth in the x-y plane from +x toward +y, degrees","direction":"d = (sin(theta)cos(phi), sin(theta)sin(phi), cos(theta))","handedness":"right-handed","sign":"d is the observer position; the projection axis is +/- d, resolved as a discrete nuisance"},
+  "angles_deg":{"O1":[60.279459,99.800435],"O2":[98.997076,-19.706009],"O3":[109.839470,-146.239796],"O4":[30.457794,-94.086488],"O5":[149.542206,85.913512]},
+  "unit_vectors":{"O1":[-0.147826,0.855780,0.495770],"O2":[0.929852,-0.333045,-0.156384],"O3":[-0.782026,-0.522735,-0.339386],"O4":[-0.036123,-0.505615,0.862003],"O5":[0.036123,0.505615,-0.862003]},
+  "convention_check":{"o4_dot_o5":-1.0,"o4_plus_o5_norm":1.31e-16,"note":"O4 and O5 are exactly antipodal; O1-O3 are mutually 120 deg apart and 90 deg from the O4/O5 axis, to the six-decimal rounding floor. This verifies the convention independently of any image."},
+  "not_determined":["in-plane roll of the image axes about the line of sight","axis parity (image axes transposed relative to the camera basis)","sign of the projection axis (which face of the galaxy is seen)"],
+  "fo_eo":{"status":"not independently validated","reason":"requires stellar velocities to reproduce the angular-momentum axis; the acquired cutout has Coordinates, Masses, GFM_StellarFormationTime and ParticleIDs only"}
+}
