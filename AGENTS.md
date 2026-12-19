@@ -106,3 +106,16 @@ Before any production run:
 5. Separate software test results from scientific conclusions.
 
 Never push, merge, delete data, overwrite historical artifacts, or modify the canonical simulation input unless the user explicitly asks.
+
+## Persistent memory and delegated-task protocol
+
+The project state is external to conversation history. At the start of every task, read `docs/PROJECT_STATE.md`, then the relevant work package in `ROADMAP.md`, applicable entries in `docs/DECISIONS.md`, and the relevant definitions/rules in `docs/science/METRICS.md` and `docs/science/VERIFICATION.md`. Check Git status before inspecting or editing source.
+
+Before every delegated task, the primary Codex orchestrator must provide the agent with the relevant contents of all five documents above, including the exact assigned work package. Do not send an agent to source code until it has this packet. Every agent report must identify the Task ID, distinguish verified facts from assumptions, cite evidence, and report decision conflicts. The scout reads project memory before source exploration; the engineer follows documented architecture/scientific decisions; the physics auditor is independent and read-only; the test validator preserves established contracts and never weakens tests.
+
+Only the primary orchestrator for the current execution cycle may authorize and make changes to authoritative project memory. Agents must not edit `PROJECT_STATE.md`, `ROADMAP.md`, `DECISIONS.md`, `WORK_LOG.md`, `METRICS.md`, `VERIFICATION.md`, or `ENVIRONMENT_CAPABILITIES.md`. After a milestone is actually verified, the orchestrator records exact commands, exit statuses, artifacts, agent findings, and status updates in the relevant memory files. Never mark a task VERIFIED without inspectable evidence.
+
+Use `.agents/skills/galfold-work-cycle/SKILL.md` for a bounded research cycle. Each fresh Codex process reconstructs context from project files and Git state, selects one dependency-ready `READY` package, and stops after the configured cycle limit. A repair loop is limited to three attempts per task; unresolved work becomes BLOCKED with evidence. No process may push, commit, merge, download large simulation data, alter external infrastructure, or continue indefinitely.
+
+
+Codex agent identifier mapping: runtime IDs must use underscores (`scout_summarizer`, `pipeline_engineer`, `physics_auditor`, `test_validator`) because Codex rejects hyphens in delegated `agent_name` values. These IDs implement the corresponding project role labels `scout-summarizer`, `pipeline-engineer`, `physics-auditor`, and `test-validator`.

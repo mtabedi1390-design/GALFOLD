@@ -7,7 +7,7 @@ name = "galfold"
 version = "0.1.0.dev0"
 description = "Reproducible tools for probabilistic 3D galaxy structure research"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24"]
+dependencies = ["numpy>=1.24", "keyring>=24"]
 
 [project.optional-dependencies]
 tng = ["h5py>=3.8"]

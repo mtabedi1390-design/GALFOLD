@@ -1,0 +1,4 @@
+interface:
+  display_name: "GALFOLD Work Cycle"
+  short_description: "Run one bounded GALFOLD roadmap task from persistent project state."
+  default_prompt: "Use the GALFOLD work-cycle skill to select and execute one ready, bounded roadmap task."

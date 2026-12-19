@@ -56,7 +56,9 @@ def project_stellar_mass(
 ) -> ProjectedMassMap:
     """Project particles along the rotated z axis onto a square pixel grid.
 
-    The grid is half-open at its upper edges, following ``numpy.histogram2d``.
+    The projected domain is half-open, ``[lo, hi)``, on both axes. Because
+    ``numpy.histogram2d`` includes its final rightmost edge, only particles
+    selected by that half-open in-grid mask are passed to the histogram.
     Out-of-grid mass is reported separately from deposited-mass closure. No
     PSF, pixel response, noise, luminosity, dust, or radiative transfer is
     applied.
@@ -81,7 +83,9 @@ def project_stellar_mass(
     xy = xyz @ rot
     inside = ((xy[:, 0] >= lo) & (xy[:, 0] < hi) & (xy[:, 1] >= lo) & (xy[:, 1] < hi))
     edges = np.linspace(lo, hi, pixels + 1, dtype=np.float64)
-    image, _, _ = np.histogram2d(xy[:, 0], xy[:, 1], bins=(edges, edges), weights=masses)
+    image, _, _ = np.histogram2d(
+        xy[inside, 0], xy[inside, 1], bins=(edges, edges), weights=masses[inside]
+    )
     input_mass = float(np.sum(masses, dtype=np.float64))
     in_grid_mass = float(np.sum(masses[inside], dtype=np.float64))
     deposited_mass = float(np.sum(image, dtype=np.float64))
