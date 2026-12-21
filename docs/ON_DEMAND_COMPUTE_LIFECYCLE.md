@@ -202,6 +202,37 @@ What a green run would prove, and what it would not:
   (that needs a second dispatch), throughput, or any scientific result;
 - costs: roughly 2 minutes of the weekly GPU quota.
 
+### 7.2c FIRST REMOTE GPU JOB — executed and observed
+
+Dispatch `operation=job`, workflow run `50895461445`, commit
+`84e7331653d519f0ffab7bb34adafaec31c97331`, spec
+`infra/kaggle/jobs/bounded_probe.json`. The workflow was green end-to-end:
+plan → push → terminal poll → download → job-persistence gate.
+
+Observed from remote evidence (kernel log, `job_report.json`,
+`runtime_report.json`, verifier output):
+
+| Aspect | Observed |
+|---|---|
+| Terminal status | `KernelWorkerStatus.COMPLETE` after 2 polls |
+| Commit | kernel log `git fetch --depth 1 origin 84e7331…` → `HEAD is now at 84e7331`; report `commit=84e7331653d519f0ffab7bb34adafaec31c97331` |
+| Device | `device: cuda`, `cuda_available: true`, `gpu_count: 2`, GPU name `Tesla T4` |
+| Stack | torch `2.11.0+cu130`, CUDA build `13.0`, python `3.13.16`, run type `Batch` |
+| Optimization | 4 steps, per-step totals 10.750416 / 10.895945 / 10.880222 / 10.822035 |
+| Final components | `kl 0.009346`, `mass_huber 2.008773`, `projection_mse 0.984828`, `spatial_nll 8.320755`, `total 10.822035` |
+| Peak GPU memory | allocated 18.77 MiB, reserved 24.0 MiB |
+| Timing | setup 12.155 s, work 15.646 s, finalize 0.03 s, overshoot 0.0 (budget 90 s, reserve 30 s) |
+| GPU seconds | 3.522 |
+| Checkpoint | `checkpoint-00000004.pt`, 189 927 B, sha256 `09cec837…c82ecbca`, `persistence.verified: true` |
+| Verifier | `passed: true` on the runner (job gate) and again on `collect` (gate re-run on the downloaded files) |
+| Termination | log `exiting now; the session and its GPU are released on exit`; status COMPLETE |
+
+Two things this run does **not** establish: per-GPU VRAM total (not recorded
+in this report — the compile-only run's 14.56 GiB figure belongs to a
+different evidence class), and that optimizer updates changed the weights
+(the code path calls `backward()` + `optimizer.step()` every step and any
+failure aborts, but no parameter delta was measured).
+
 ### 7.3 Not executed — planned only
 
 - A remote GPU job under this layer: **no `operation=job` dispatch has run.**
