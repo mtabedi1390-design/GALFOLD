@@ -138,26 +138,25 @@ See `docs/LIFECYCLE_AUDIT.md` for the failure-mode review.
 
 ### 7.1 Executed and observed (local, CPU — no GPU, no Kaggle run)
 
-The built payload was executed end-to-end: `build_payload.py` rendered
-`infra/kaggle/job_runner.py` with an injected spec, the runner cloned the
-repository at the exact commit, ran the real model path, wrote checkpoints and
-the report, and `verify_job_artifacts.py` verified the downloaded artifacts.
+The built payload was executed end-to-end against the audited commit: the
+runner cloned the repository at that exact commit, ran the real model path,
+wrote checkpoints and the report, and `verify_job_artifacts.py` verified the
+artifacts. Each run below is one process: it starts, works, persists, and
+exits.
 
 | Scenario | Spec | Observed |
 |---|---|---|
-| Bounded completion | `steps=4`, 90 s budget, 20 s reserve | `status=completed`, 4 steps, final checkpoint 187,887 B, verifier `passed: true`, `persistence_verified: true` |
-| Self-deadline | no step limit, 40 s budget, 10 s reserve, 10 s cadence | work stopped at **30.014 s** (budget − reserve), `status=timeout`, **3 checkpoints** on cadence (steps 1056/2059/3176), process exited at 33 s wall, `idle_session_seconds: 0.0` |
-| Cross-session resume | previous checkpoints mounted read-only under the input root | log `resumed from checkpoint-00003176.pt at step 3176`; finished at step 3400 in 1.86 s; final checkpoint verified |
+| Bounded completion | `steps=4`, 90 s budget, 30 s reserve | `status=completed`, 4 steps, `setup_seconds=3.124` (clone+imports, inside the budget), `work_seconds=3.172`, `finalize_seconds=0.009`, verifier `passed: true` |
+| Self-deadline | no step limit, 60 s budget, 30 s reserve, 10 s cadence | work stopped at **30.009 s** = budget − reserve, `status=timeout`, **3 checkpoints** on cadence (2656 steps), whole process alive 31 s, `budget_overshoot_seconds=0.0`, final checkpoint verified |
+| Resume (identity match) | previous checkpoints mounted read-only | `resume selection: job_id and fingerprint recorded`, resumed at step 2656 → completed 2900; `resume.sha256` recorded |
+| Resume (foreign checkpoint) | same mount, different `job_id` | `resume selection: no checkpoint carried a matching job_id/fingerprint`, ran from step 0 instead of adopting it |
 
-Registry reporting over those three runs: `jobs: 3`,
-`by_status {completed: 2, timeout: 1}`, `total_gpu_seconds: 31.95`,
-`idle_gpu_seconds_between_jobs: 0`; `resume-plan` returned the verified
-3176-step checkpoint and `attempt: 3`.
+Registry reporting over those runs: statuses by type, `total_gpu_seconds`,
+`idle_gpu_seconds_between_jobs: 0`; `resume-plan` returns the verified
+checkpoint of the incomplete attempt.
 
-Test suite: **266 passed, 3 skipped** (the new files contribute 54 tests:
-deadline/reserve arithmetic, atomic-write atomicity, corruption rejection,
-pruning, resume-from-step, failure recording, lifecycle CLI round trips,
-artifact-hash verification, and the no-idle static invariants).
+Test suite: **278 passed, 3 skipped** locally, and the CI matrix
+(Python 3.10 / 3.11 / 3.12) is green.
 
 ### 7.2 Defects found *by* executing it
 
@@ -169,10 +168,39 @@ an empty model config defaulted to `out_vox=32` against a `D=16` dataset,
 which blew up inside the spatial loss (now derived from the dataset and
 mismatches refused).
 
+The audit (`docs/LIFECYCLE_AUDIT.md`) then found three more by inspection:
+the budget was anchored after setup instead of at process start; the
+finalization reserve had no floor; and resume accepted any mounted
+checkpoint regardless of which job it belonged to. All three are fixed and
+covered by tests.
+
 Also removed: the workflow's `push:` trigger on `infra/kaggle/requests/**`.
 It could start a real GPU session as a side effect of committing a file —
 precisely the accidental consumption this layer exists to prevent. The
 workflow is now `workflow_dispatch`-only, asserted by a test.
+
+### 7.2b Prepared but NOT launched: the `bounded_probe` dispatch
+
+`infra/kaggle/jobs/bounded_probe.json` is the minimal remote validation:
+4 steps (completes rather than timing out), 90 s budget, 30 s reserve, 30 s
+checkpoint cadence, session cap 120 s, resume enabled. It is prepared and
+validated — **it has not been dispatched.** The command, for when it is
+authorized:
+
+```
+gh workflow run kaggle-runner.yml --ref <branch> \
+  -f operation=job -f job_spec=infra/kaggle/jobs/bounded_probe.json
+```
+
+What a green run would prove, and what it would not:
+
+- proves: the job path works on Kaggle (push → GPU allocate → real model
+  steps on a T4 → checkpoint/report into `/kaggle/working` → session ends),
+  the spec-derived `--timeout` is accepted, the persistence gate passes on
+  real downloaded artifacts;
+- does not prove: cross-session resume via a published checkpoint dataset
+  (that needs a second dispatch), throughput, or any scientific result;
+- costs: roughly 2 minutes of the weekly GPU quota.
 
 ### 7.3 Not executed — planned only
 
