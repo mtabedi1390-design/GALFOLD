@@ -1,0 +1,119 @@
+# KAGGLE GPU Runner Audit (GALFOLD-KAGGLE-001)
+
+**Date:** 2026-12-21
+**Scope:** `.github/workflows/kaggle-runner.yml`, `infra/kaggle/*`,
+`scripts/kaggle/*`, `src/galfold/smoke.py`, `tests/test_kaggle_runner_tools.py`,
+`tests/test_gpu_smoke.py`.
+**Rule applied:** every claim below is either EXECUTED (tool output observed
+in this repository) or explicitly labelled as plan/estimate.
+
+## 1. Executive summary
+
+The Kaggle runner merged in PR #15 had never executed end-to-end. This
+mission repaired its control plane so that **a green workflow run now means
+the remote kernel verifiably ran the exact pushed commit on a GPU and passed
+its own diagnostics** — not merely that a push was accepted. All control
+logic is unit-tested against mocked CLI outputs (41 tests, observed green).
+The first real Kaggle runs are dispatched in this mission's verification
+phase; their outcomes are recorded in §6.
+
+## 2. Findings from the pre-existing runner (EXECUTED review)
+
+| # | Finding | Evidence | Fix |
+|---|---------|----------|-----|
+| F-1 | `submit.json` contained `kernel_slug` (auto-generated name, not the documented authoritative id) alongside `id`; `build_payload.py` referenced an **old sample username** in its error message | files at `a05ae36` | `kernel_slug` removed; kernel id has exactly one source (`KAGGLE_KERNEL_ID` variable); error message de-identified |
+| F-2 | Status handling was a single `kaggle kernels status` call: exit 0 alone could green the job while the remote run was still queued/running or had failed | workflow at `a05ae36` | bounded poll loop + `parse_kernel_status.py` + fail-closed terminal rules (§3) |
+| F-3 | No download or verification of remote diagnostics (`runtime_report.json`, `run_manifest.json`, `failure.txt`) — GPU success was never proven | workflow at `a05ae36` | `verify_runtime_report.py` gates the job (§4) |
+| F-4 | No pre-push backup of the existing target kernel; a blind push could overwrite user content | workflow at `a05ae36` | `kaggle kernels pull` runs before every push; `inspect` operation added (§5) |
+| F-5 | `kaggle kernels pull` of the target kernel had **never been performed** — web-created kernels reject `push` until "Save & Run All" once in the web UI (Kaggle CLI docs) | mission constraint B | `inspect` operation runs first; push fails with an actionable message if pull fails |
+
+## 3. Gate A — status handling (EXECUTED: code + tests)
+
+`scripts/kaggle/parse_kernel_status.py` normalizes CLI output to
+`{complete, error, cancelled, queued, running, unknown}`:
+
+- Takes the **last dot-token**, lowercased: `KernelWorkerStatus.COMPLETE` →
+  `complete`; handles the lowercase CLI spelling (`has status "complete"`);
+- Keyword fallback (queued/running/completed/error/cancel…);
+- CLI exit ≠ 0 ⇒ `error` (fail-closed: a failed status *call* never reads
+  as success); unparseable output ⇒ `unknown`.
+
+Workflow loop (`Wait for terminal remote state`): 45 polls × 45 s =
+**33.75 min bounded wait**, job timeout 60 min.
+
+| State observed | Action |
+|---|---|
+| `complete` | proceed to diagnostics verification |
+| `error`, `cancelled` | collect logs + diagnostics best-effort, **fail the job** |
+| `queued`, `running` | keep polling |
+| `unknown` ×6 consecutive | **fail closed** (CLI output broken) |
+| attempts exhausted | **fail** (timeout ≠ success) |
+
+**EXECUTED test evidence:** `tests/test_kaggle_runner_tools.py` — 12 status
+normalization cases (enum spelling, lowercase, exit-1, garbage, keyword
+fallback), `pytest -q` green (§6 counts).
+
+## 4. Gate A — download + verification (EXECUTED: code + tests)
+
+`scripts/kaggle/verify_runtime_report.py` fails the job unless **all** of
+hold:
+
+1. `runtime_report.status == "passed"` (missing file ⇒ fail);
+2. no `failure.txt` artifact present;
+3. `run_manifest.commit == requested commit == report.checked_out_commit`
+   (40-hex) — this is also the **stale-run guard**: if a previous run's
+   `COMPLETE` was read by mistake, its report carries a different commit and
+   verification fails;
+4. `repository_checkout == "verified"`;
+5. `source_compile == "passed"` when required by mode
+   (`runtime_smoke`, `compile`, `gpu_smoke`);
+6. `cuda_available == true`, `gpu_count >= 1`, GPU name + memory reported;
+7. `torch_version` present;
+8. for `gpu_smoke` mode, downloaded `gpu_smoke.json` has `passed == true`
+   (checked in the workflow step).
+
+Exit codes: 0 verified, 1 verification failed, 2 usage error. Output is a
+machine-readable JSON summary (never contains credentials).
+
+## 5. Gate B — kernel backup before first push (EXECUTED: operation added; run dispatched in §6)
+
+- Every `submit` first runs `kaggle kernels pull "$KAGGLE_KERNEL_ID" -p … -m`;
+  a pull failure aborts before any push (web-created-kernel case, F-5).
+- `workflow_dispatch` gains an **`inspect`** operation: pull + summarize only,
+  no push.
+- **Public-repository policy:** logs and artifacts of this public repo are
+  visible to anyone, so only a *structural* summary of the pulled kernel is
+  emitted (`scripts/kaggle/summarize_kernel_backup.py`): file names, sizes,
+  SHA-256 hashes, kernel type/title/privacy, line/cell counts. **Notebook
+  source is never printed or uploaded.** If inspection shows the target
+  kernel holds meaningful content, pushing requires explicit user
+  authorization — that decision is made before `submit` is dispatched.
+
+## 6. EXECUTED test evidence (local, this mission)
+
+| Command | Result |
+|---|---|
+| `pytest tests/test_kaggle_runner_tools.py tests/test_gpu_smoke.py -q` | **41 passed, 1 skipped** (CUDA-only case skipped on CPU sandbox) |
+| `pytest -q` (full suite) | **211 passed, 3 skipped** |
+| `python -m compileall -q src scripts infra/kaggle` | OK |
+| YAML parse of `kaggle-runner.yml` | valid; 10 steps; inputs `operation`, `git_ref`, `run_mode` |
+| `src/galfold/smoke.py` CPU path | executed by tests: real `training_objective` + one Adam step, `passed: true` written to JSON |
+
+The skipped tests are the CUDA-only assertions (no GPU in this sandbox) —
+they execute for the first time inside the Kaggle kernel.
+
+## 7. Remote-run status (updated as dispatches complete)
+
+| Run | Operation | Outcome |
+|---|---|---|
+| — | — | *pending dispatch; filled in below after execution* |
+
+## 8. What this audit does NOT claim
+
+- No Kaggle run has been *observed* by this audit until §7 records one.
+- Local CPU tests are software verification, not scientific validation and
+  not proof of GPU execution — GPU proof comes only from
+  `verify_runtime_report.py` output inside a green workflow run.
+- No credential was requested, printed, or stored locally; all Kaggle API
+  interaction happens inside GitHub Actions using the existing
+  `KAGGLE_API_TOKEN` secret.
