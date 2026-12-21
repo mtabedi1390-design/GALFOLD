@@ -1,0 +1,101 @@
+# GALFOLD Decisions (Append-only)
+
+New decisions are appended with a unique ID. Do not edit or remove historical entries; supersede a decision with a new entry that names it.
+
+## D-001 — Keep intrinsic stellar mass distinct from light
+
+- **Status:** ACTIVE
+- **Decision:** Particle masses, mass-density fields, and their projections are simulation-space mass representations. They are not flux, luminosity, surface brightness, or telescope images without an explicit physical emission and observing model.
+- **Rationale:** Mass and light have different physical meanings; projection alone does not supply stellar population, dust, or instrument effects.
+- **Evidence:** `AGENTS.md` scientific safeguard 2; `README.md` current implementation status; `docs/methodology/ellipsoidal-estimator-comparison.md` unit contract.
+- **Affected tasks:** P1-001, P2-001, P3-001.
+
+## D-002 — Group all derived samples by galaxy identity
+
+- **Status:** ACTIVE
+- **Decision:** Assign partitions by stable simulation/run/snapshot/subhalo identity; all views, filters, augmentations, and derived observations inherit that partition. If multiple snapshots are included, define descendant/merger-lineage grouping before training.
+- **Rationale:** Image-level splitting leaks galaxy-specific information across partitions.
+- **Evidence:** `AGENTS.md` safeguard 1; `src/galfold/splits.py`; `tests/test_schema_splits.py` (execution evidence pending in current cycle).
+- **Affected tasks:** P1-001, P1-003, P3-001, P5-001.
+
+## D-003 — Preserve input immutability and separate mass accounting
+
+- **Status:** ACTIVE
+- **Decision:** Open canonical simulation inputs read-only. Report spatial crop/retention separately from CIC deposition error; distinguish input, in-grid, out-of-grid, and deposited mass and their denominators.
+- **Rationale:** Deposition conservation over in-grid particles does not prove the crop retained all input mass.
+- **Evidence:** `AGENTS.md` safeguards 3 and 6; `docs/TNG_LAB_RUNBOOK.md`; current adapter/projection tests pending local execution.
+- **Affected tasks:** P0-002, P1-001, P1-002, P2-001.
+
+## D-004 — Retain native Codex as primary; keep OpenRouter secondary pending tests
+
+- **Status:** ACTIVE
+- **Decision:** Do not set `model_provider` or assign provider-specific agent models until provider and model compatibility, tool calls, file access, and subagent execution are demonstrated. Agents inherit the parent model/provider. OpenRouter can be registered as a secondary endpoint without changing the primary.
+- **Rationale:** Reliable delegated tools and inherited provider compatibility take priority over speculative model routing.
+- **Evidence:** Pre-change audit of `C:\Users\F_M\.codex\config.toml` found model `gpt-6-luna`, no explicit provider selection, no OpenRouter key in the process environment, and existing MCP configuration. Current Codex subagent docs specify inherited parent provider/permissions/MCP. Provider registration and CLI validation pending.
+- **Affected tasks:** INFRA-001.
+
+## D-005 — Main orchestrator owns authoritative project memory
+
+- **Status:** ACTIVE
+- **Decision:** Agents may read and report on authoritative project-state documents but may not edit them. Only the main orchestrator updates roadmap, project state, decisions, metrics/verification status, and work log after independently integrating evidence.
+- **Rationale:** A single evidence owner prevents conflicting status claims and preserves append-only decision history.
+- **Evidence:** User-mandated delegation protocol and agent instructions under `.codex/agents/`.
+- **Affected tasks:** INFRA-001, INFRA-002, and all future delegated tasks.
+
+
+## D-006 — Keep provider-specific model routing disabled until agentic tests pass
+
+- **Status:** ACTIVE; follow-up evidence for D-004.
+- **Decision:** Register OpenRouter only as a secondary endpoint; leave `model_provider` unset and let agents inherit the parent model/provider. Do not assign the candidate slugs to agents based only on catalog presence or advertised tool parameters.
+- **Rationale:** Catalog metadata does not verify Codex Responses API compatibility, reasoning behavior, file/tool execution, or one-/two-agent orchestration.
+- **Evidence:** User config TOML parses and its existing MCP/plugin/model/reasoning/sandbox/approval values match the timestamped backup. A public catalog request listed all five supplied slugs and `tools`/`tool_choice` parameters. `OPENROUTER_API_KEY` is absent from the current process environment; live calls were not performed.
+- **Affected tasks:** INFRA-001 and INFRA-002.
+
+## D-007 — Distinguish current histogram deposition from CIC
+
+- **Status:** ACTIVE
+- **Decision:** GALFOLD's current Level 1 `project_stellar_mass()` uses weighted `numpy.histogram2d`, not a cloud-in-cell kernel. Report its deposited-versus-in-grid mass closure generically; reserve CIC-specific wording and tests for an actual CIC implementation.
+- **Rationale:** Method-specific names must match the numerical weights actually applied. Histogram deposition and CIC have different kernels and boundary behavior.
+- **Evidence:** `src/galfold/projection.py:59-60,84` documents the half-open `numpy.histogram2d` grid and calls `np.histogram2d(..., weights=masses)`. `tests/test_projection.py` exercises this implementation. The INFRA-002 Scout independently reported the distinction; the Test Validator's current full-suite run passed but does not establish CIC behavior.
+- **Affected tasks:** P1-001 and any future CIC work package.
+
+## D-008 — Keep OpenRouter unselected until an authenticated request and agent test succeed
+
+- **Status:** ACTIVE; follow-up evidence for D-004 and D-006.
+- **Decision:** A listed model slug and advertised `tools`/`tool_choice` parameters do not establish OpenRouter compatibility. Keep the native Codex provider primary and do not assign OpenRouter-only models to agents until a successful authenticated Responses request and the Codex tool/file/agent tests pass.
+- **Rationale:** Public catalog metadata tests discovery only; the transport failure prevented model behavior from being evaluated.
+- **Evidence:** The public `/api/v1/models` request listed all five supplied candidate slugs. An authenticated POST to `/api/v1/responses` using the user-configured key failed with `An existing connection was forcibly closed by the remote host`; no HTTP response or model result was returned. The key value was not emitted or logged.
+- **Affected tasks:** INFRA-001 and INFRA-002.
+
+
+## D-009 — Map hyphenated GALFOLD roles to valid Codex runtime IDs
+
+- **Status:** ACTIVE
+- **Decision:** Preserve the project role labels `scout-summarizer`, `pipeline-engineer`, `physics-auditor`, and `test-validator`, while defining Codex profile names and filenames with underscores: `scout_summarizer`, `pipeline_engineer`, `physics_auditor`, and `test_validator`.
+- **Rationale:** Codex rejected hyphens in delegated `agent_name` values. Underscore IDs were accepted and the fresh INFRA-002 process launched Scout and Validator.
+- **Evidence:** Initial trace `outputs/codex_cycles/20261210T050619Z-e2e76a50/cycle-01-attempt-00.jsonl`; successful launches and reports in `outputs/codex_cycles/20261210T064038Z-61d9e62c/cycle-01-attempt-00.jsonl`. All four TOMLs parsed and matched their filenames.
+- **Affected tasks:** INFRA-002 and all future delegated work.
+
+## D-010 — Bound noninteractive Codex child settings per process
+
+- **Status:** ACTIVE
+- **Decision:** The project runner explicitly selects the saved user model `gpt-6-luna`, sets `approval_policy=never` only for its noninteractive child, and retains the `workspace-write` sandbox. Do not rewrite the user’s global model, provider, MCP, or approval configuration.
+- **Rationale:** An inherited `gpt-6.1-terra` alias was reported unsupported by the ChatGPT account, and a noninteractive child inherited an ask-human approval policy. Per-process arguments keep the runner bounded without replacing global configuration.
+- **Evidence:** Runner implementation in `scripts/codex/Invoke-GALFOLDCycle.ps1`; the latest run records `codex_model=gpt-6-luna` in `outputs/codex_cycles/20261210T064038Z-61d9e62c/cycle-status.json`.
+- **Affected tasks:** INFRA-002 and future autonomous cycles.
+
+## D-011 — Treat exact upper-edge mass accounting as unresolved
+
+- **Status:** ACTIVE; code correction not authorized in INFRA-002.
+- **Decision:** The current crop mask classifies `lo <= x,y < hi`, while weighted `numpy.histogram2d` includes the final rightmost edge. An exact-`hi` particle can therefore be excluded from `M_in` but included in `M_dep`. Do not claim deposition closure at the boundary until a separate bounded task defines and aligns the grid convention, with independent physics review.
+- **Rationale:** Spatial retention and deposited mass must use a consistent declared domain for `M_dep - M_in` to measure deposition closure.
+- **Evidence:** `src/galfold/projection.py:59,82-87`; failing probe in `outputs/codex_cycles/20261210T064038Z-61d9e62c/validator-temporary-smoke.log`; independent test-validator report. This clarifies the boundary evidence in D-007 without changing its valid method distinction (histogram, not CIC).
+- **Affected tasks:** P1-001 and a future bounded boundary-accounting correction.
+
+## D-012 — Use one half-open projected domain for retention and deposition
+
+- **Status:** ACTIVE; supersedes the unresolved boundary status in D-011.
+- **Decision:** `project_stellar_mass()` defines its projected x/y domain as `[lo, hi)` on both axes. The existing in-grid mask is authoritative for both mass accounting and weighted `numpy.histogram2d` inputs. Exact `lo` is in-grid; exact `hi` and points outside either axis are out-of-grid and are not deposited. Interior histogram binning is unchanged. `M_dep - M_in` is generic deposition closure for this histogram method, not CIC error.
+- **Rationale:** NumPy histogramming includes the final rightmost edge, unlike the intended half-open retention mask. Filtering histogram inputs through the same mask makes the reported retained mass and deposited sample consistent while preserving crop losses.
+- **Evidence:** `src/galfold/projection.py`; regression `tests/test_projection.py::test_projection_uses_half_open_domain_on_both_axes`; boundary, projection, and full-suite logs in `outputs/codex_cycles/P1-001-validator-20261210-02/`; independent Physics Auditor report in `outputs/codex_cycles/P1-001-20261210-agent-reports/physics-auditor.md`.
+- **Affected tasks:** P1-001; future deposition implementations must declare their own boundary/kernel convention and preserve separate spatial and deposition accounting.
