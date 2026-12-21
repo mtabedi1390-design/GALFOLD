@@ -144,6 +144,27 @@ jobs:
             echo "::notice title=probe-kernels-mine::$(head -c 2000 "$RUNNER_TEMP/probe_mine.txt" | tr '\n' ' | ')"
             kaggle kernels status "$KAGGLE_KERNEL_ID" > "$RUNNER_TEMP/probe_status.txt" 2>&1 || true
             echo "::notice title=probe-kernels-status::$(head -c 1000 "$RUNNER_TEMP/probe_status.txt" | tr '\n' ' | ')"
+            # Where did the first push land? Pull the title-slug kernel and
+            # summarize (structural only) so its code hash can be compared
+            # with the locally rebuilt run-1 payload.
+            mkdir -p "$RUNNER_TEMP/probe-alt"
+            if kaggle kernels pull "tahaabedi/galfold-remote-gpu-runner" \
+                -p "$RUNNER_TEMP/probe-alt" -m > "$RUNNER_TEMP/probe_alt_pull.txt" 2>&1; then
+              python scripts/kaggle/summarize_kernel_backup.py \
+                --dir "$RUNNER_TEMP/probe-alt" \
+                --out "$RUNNER_TEMP/probe-alt-summary.json" || true
+              echo "::notice title=probe-alt-kernel-summary::$(python -c '
+              import json, sys
+              d = json.load(open(sys.argv[1]))
+              keep = ("title", "kernel_type", "language", "is_private", "structure")
+              print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+              ' "$RUNNER_TEMP/probe-alt-summary.json" | tr '\n' ' ')"
+            else
+              echo "::notice title=probe-alt-pull::$(tr '\n' ' ' < "$RUNNER_TEMP/probe_alt_pull.txt" | head -c 1000)"
+            fi
+            kaggle kernels status "tahaabedi/galfold-remote-gpu-runner" \
+              > "$RUNNER_TEMP/probe_alt_status.txt" 2>&1 || true
+            echo "::notice title=probe-alt-status::$(head -c 1000 "$RUNNER_TEMP/probe_alt_status.txt" | tr '\n' ' | ')"
             exit 1
           fi
           python scripts/kaggle/summarize_kernel_backup.py \
