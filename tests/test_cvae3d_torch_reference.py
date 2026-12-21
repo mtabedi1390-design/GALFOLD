@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-import torch
+
+torch = pytest.importorskip("torch", reason="torch not installed (extra: torch)")
 
 from galfold.models.cvae3d import CVAE3D, ModelConfig
 from galfold.models.cvae3d_torch import (
