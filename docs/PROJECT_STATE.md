@@ -23,71 +23,47 @@ Test whether useful, physically meaningful three-dimensional stellar structure c
 
 Previously audited center in simulation coordinates: approximately [34467.65625, 21022.86914, 3303.83765] ckpc/h.
 
-The catalog stellar mass was previously recorded as 4.153311729 × 10^10 Msun/h and the particle sum as 4.153311554 × 10^10 Msun/h, with relative difference approximately 4.22 × 10^-8. These remain historical audit values until source fields and conversions are checked again.
+The catalog stellar mass was previously recorded as 4.153311729 × 10^10 Msun/h and the particle sum as 4.153311554 × 10^10 Msun/h, with relative difference approximately 4.22 × 10^-8. These remain historical audit values until source fields and units are rechecked.
 
-## Historical derived products
+## Original software foundation
 
-Previously reported external files:
-- `TNG50-1_snap099_subhalo503987_canonical_v1.h5`
-- `TNG50-1_snap099_subhalo503987_CIC_fields_v1.h5`
+- Canonical stellar-particle schema and HDF5 provenance checks.
+- Deterministic identity-level dataset split and leakage guard.
+- Seeded SO(3) viewing-direction sampling.
+- Intrinsic stellar-mass projection with explicit crop and mass accounting.
+- Synthetic Plummer projection regression.
+- Phase 0.3 estimator comparison and canonical-result audit.
+- Agent role and workflow documentation.
 
-Previously reported CIC configurations:
-- CORE: 128^3, half-width 5 Rhalf, retention approximately 0.963422842.
-- EXTENDED: 256^3, half-width 50 Rhalf, retention approximately 0.999314935.
+## Phase 0.3.4 update — 17 December 2026
 
-Verify manifests, checksums, and outputs before describing these as a fresh production run.
+The canonical A/B/C ellipsoidal estimator comparison was reproduced against the audited TNG50-1 reference case. It passed its pre-registered comparison gate. See `docs/PHASE_0_3_4_CANONICAL_RESULTS.md` for the exact algorithm, tolerances, and results.
 
-## Software inventory in the integration candidate
+## Phase 1 update — 18 December 2026
 
-- `scripts/analysis/compare_ellipsoidal_estimators.py`: Phase 0.3 A/B/C ellipsoidal estimator and Variant A reproduction gate.
-- `src/galfold/schema.py`: canonical stellar-particle schema and provenance validation.
-- `src/galfold/adapters/hdf5.py`: read-only, chunked adapter for the canonical catalog schema; not a generic raw TNG snapshot reader.
-- `src/galfold/splits.py`: deterministic galaxy-identity splits and leakage checks.
-- `src/galfold/projection.py`: seeded-rotation-compatible Level 1 intrinsic stellar-mass projection with crop/deposition accounting.
-- `scripts/experiments/run_synthetic_projection_pilot.py`: synthetic Plummer projection pilot and manifest.
-- `tests/`: estimator, HDF5, schema/splits, and projection contracts.
-- `.codex/agents/`: physics auditor, pipeline engineer, and test validator profiles.
+- DR2 source angles were read from the cited literature; one global LOS transform per view is the correct intended design.
+- The full image-plane frame is not externally specified: roll and parity are calibrated and the near/far sign is not identifiable from a scalar mass map.
+- O5 is antipodal to O4 and must not be treated as an independent view.
+- Only one galaxy is locally available; no cross-galaxy empirical validation is possible.
+- O2's outer residual remains unexplained and quarantined.
+- FO/EO require velocities that are absent from the acquired cutout.
 
-The package is an initial software foundation, not an end-to-end probabilistic reconstruction model. Instrument-aware observation synthesis, model training/evaluation, and real-observation validation remain future work.
+## M1.4-R2 and M1.5 update — 18 December 2026
 
-## Test evidence and limits
+The canonical CORE grid is 64³, half-extent 5 R_half = 16.130 kpc, voxel 0.5041 kpc, and mass retention 0.963425. The earlier 83.24 % retention claim was caused by a factor-of-two box-size error and an unweighted median radius; it is not canonical. EXTENDED retains 0.999315.
 
-- Phase 0.3 synthetic suite: 24/24 passed in a historical GitHub Actions run on 8 December 2026.
-- Phase 1 branch reported 40 local synthetic tests passing on 9 December 2026 at an earlier commit; rerun after consolidation.
-- The old main branch had no CI runs at the time of the audit.
-- Synthetic tests are not canonical TNG production validation.
-- The Variant A reproduction gate and Variants B/C have not been verified against the canonical TNG50 HDF5 in this audit.
+A first NumPy cVAE baseline ran on four DR2 views of subhalo 503987 using four image bands. Its prior is image-only; its posterior also sees a coarse summary of the 3D target during training. The initial test found an incorrect KL prior log-variance derivative. The derivative has now been corrected on the import branch, including the clipping chain-rule mask, and the cVAE tests pass 10/10.
 
-## Runtime context — historical, verify before use
+The training metrics generated before this fix are invalid as scientific performance evidence. Spatial TV was approximately 0.52, the spatial reconstruction was weak, and no model-quality claim is supported. One galaxy and four correlated views do not support population generalisation or calibrated uncertainty. The original DR2 input files remain outside Git and must be supplied separately with checksum verification.
 
-Previously reported TNG Lab environment:
-- Python 3.11.4 (conda-forge)
-- Simulation root: `/home/tnguser/sims.TNG/TNG50-1`
-- Data/project area: `/home/tnguser/galfold`
-- Separate code checkout: `/home/tnguser/galfold-code`
+## Immediate engineering sequence
 
-Treat simulation source data as read-only. Check live paths, personal quota, and free space before writing. Do not assume a GitHub agent has shell, SSH, or Jupyter access.
+1. Extend the gradient finite-difference checks to more parameter coordinates and lower/upper clipping boundaries.
+2. Port the same cVAE architecture, objective, and data contract to plain PyTorch; run float64 `torch.autograd.gradcheck`.
+3. Add PyTorch Lightning after the plain PyTorch model and loss pass tests.
+4. Re-run the single-galaxy baseline using the exact input checksums; report spatial and mass metrics separately.
+5. Resolve the data/storage budget and acquire independent galaxies before any population-level claim.
 
-## Branch inventory observed 12 December 2026
+## Explicit non-claims
 
-- `main`
-- `phase-0.3/ellipsoidal-comparison`
-- `phase-0.3.3/audit-repair`
-- `docs/agent-operating-contract-v1`
-- `codex/agent-foundation`
-- `funding/ai-agent-credits-readiness`
-
-See `docs/BRANCH_AUDIT_2026-12-12.md` for head SHAs, comparisons, PR/CI observations, and consolidation decisions.
-
-## Immediate priorities
-
-1. Confirm full-project CI passes on the exact integrated default-branch SHA.
-2. Synchronize the separate TNG Lab code checkout using the exact-SHA controller.
-3. Run the real-data Variant A gate only after explicit user approval.
-4. Review gate output before interpreting or executing Variants B/C.
-5. Design the first inverse-model baseline and benchmark after data/projection contracts are stable.
-6. Keep HDF5, model weights, and large arrays outside Git.
-
-## State update rules
-
-Record UTC timestamp, evidence path/command, old and new values, whether measured/derived/inferred, and responsible commit. Never silently overwrite a historical value.
+This snapshot does not establish a validated 2D-to-3D reconstruction model, uncertainty calibration, generalisation to unseen galaxies, full DR2-cohort acquisition, telescope-realistic JWST/Hubble rendering, or validation against real telescope observations.

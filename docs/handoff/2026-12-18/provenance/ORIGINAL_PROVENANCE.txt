@@ -1,0 +1,33 @@
+HEAD: a10f8db5e74a6de46a56470b525b1e9186bc4a23
+BRANCH: handoff/m1.5-codex-pytorch-lightning
+BASE: main @ 91664561adf4ad3547d905126945586e132e080b
+DATE: 2026-12-18T06:06:23Z
+PYTHON: Python 3.13.15
+--- git log main..HEAD ---
+a10f8db handoff: track src/galfold/models/ and prepare M1.5 handoff branch
+77f7e8c M1.5: first probabilistic 2D->3D baseline on real DR2 data
+09367e0 M1.4-R2: reconcile the volume geometry; canonical CORE retains 96.34 %
+c7748cc M1.4-R: evidence-backed resource audit and CIC volume module
+bde5a52 M1.4: cohort pipeline and verified 1,154-object inventory; full acquisition BLOCKED on storage
+2f43e7e M1.3: record O3 roll curve; O4 still running
+9c2934d M1.3: record the blocked cross-galaxy gate in the state documents
+6da22bc M1.3: correct the test count in the report to the measured 159
+66bd41a M1.3: source-verified angles, cross-galaxy gate BLOCKED, roll basins found
+8ea70a1 M1 Phase 1.2: camera-frame contract and pairing-readiness decision
+1ce4451 M1 Phase 1.1: literature-anchored line of sight, revised verdict PARTIAL
+b272581 M1: record the Phase 1 PARTIAL verdict in the state documents
+cc29815 M1 Phase 1: execute the canonical DR2 acquisition and pairing gate
+cc7940f M1 Phase 1: harden acquisition against redirect, archive and truncation risks
+a57c469 M1 Phase 1: bounded DR2 acquisition with hardened credential handling
+7fe5f95 M1: record Phase 0 completion and the Phase 1 data-access blocker
+7272126 M1 Phase 1: map-comparison harness for the geometric pairing gate
+a388b64 M1 Phase 0: audit and correct the Phase 0.3.4 claims
+30cbe4d Complete canonical Phase 0.3 A/B/C comparison and fix gate-blocking defects
+--- tracked files ---
+83
+--- pip freeze (relevant) ---
+astropy==8.0.3
+astropy-iers-data==0.2026.12.14.0.39.43
+h5py==3.16.0
+numpy==2.5.5
+pytest==9.2.0

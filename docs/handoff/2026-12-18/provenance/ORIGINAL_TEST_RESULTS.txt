@@ -1,0 +1,39 @@
+..................................F..................................... [ 40%]
+........................................................................ [ 80%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_gradients_match_finite_differences ____________________
+
+    def test_gradients_match_finite_differences():
+        """The hand-written backward pass must agree with numerical gradients."""
+        m = build(in_dim=16)
+        x, s, frac, lmt = batch(m=2, d=16)
+        rng = np.random.default_rng(3)
+
+        def loss_and_grad():
+            mu_q, lv_q, _ = m.encode_posterior(x, s)
+            mu_p, lv_p, _ = m.encode_prior(x)
+            eps = np.zeros_like(mu_q)
+            z = mu_q
+            prob, lm, _, cache = m.forward(x, z=z)
+            g, ls = m.backward(x, s, frac, lmt, prob, lm, z, cache,
+                               mu_q, lv_q, mu_p, lv_p, eps)
+            return ls["total"], g
+
+        _, g = loss_and_grad()
+        for key in ("Wd1", "Wd2", "Wm1", "Wm2", "Wq1", "Wq_mu", "Wp1", "Wp_mu"):
+            idx = tuple(0 for _ in m.p[key].shape)
+            orig = m.p[key][idx]
+            h = 1e-5
+            m.p[key][idx] = orig + h
+            plus, _ = loss_and_grad()
+            m.p[key][idx] = orig - h
+            minus, _ = loss_and_grad()
+            m.p[key][idx] = orig
+            numeric = (plus - minus) / (2 * h)
+            assert abs(numeric - g[key][idx]) < 2e-4 * max(1.0, abs(numeric)), key
+
+tests/test_cvae3d.py:107: AssertionError
+E           AssertionError: Wp1
+E           assert 0.0017186323858711236 < 0.0002
+E            +  where 0.0017186323858711236 = abs((0.008191994460560181 - 0.006473362074689058))
