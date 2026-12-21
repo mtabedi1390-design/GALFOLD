@@ -36,13 +36,17 @@ data/processed/
 *.fit
 *.fits.gz
 
+# Local agent session memory (not project documentation)
+.openhands/memory/
+
 # Model weights, checkpoints, and training artifacts
 *.pt
 *.pth
 *.ckpt
 *.safetensors
-checkpoints/
-models/
+/checkpoints/
+/models/
+# anchored so src/galfold/models/ source is tracked
 
 # Generated analysis outputs
 results/
@@ -50,6 +54,11 @@ outputs/
 runs/
 wandb/
 mlruns/
+
+# Packaging artifacts
+build/
+dist/
+*.egg-info/
 
 # Editor / OS
 .DS_Store

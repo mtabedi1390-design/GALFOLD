@@ -32,9 +32,16 @@ Two methodological questions from Phase 0.2 drive this comparison:
 
 A mandatory **Variant A reproduction gate** runs first: Variant A must reproduce
 the historical cell-13 results (exact particle counts and iteration counts,
-b/a and c/a within 5e-5) for all six apertures before Variants B or C are
+b/a and c/a within 1e-6) for all six apertures before Variants B or C are
 executed. If the gate fails, B and C are NOT executed and a gate diagnostic
 artifact is written.
+
+> **Revision (21 December 2026).** The gate previously compared against a
+> four-decimal reference at `GATE_TOL = 5e-5`. The notebook records its
+> summary table with `display(summary.round(6))`, so the reference is known
+> to six decimals; `docs/audits/PHASE_0_M1_RECOVERY_AUDIT.md` §3.1 verified
+> those values as observed output and confirmed the gate passing at `1e-6`.
+> The tolerance now matches the recorded precision.
 
 ---
 
@@ -60,8 +67,8 @@ artifact is written.
   a universal physical criterion).
 - Centre-stability tolerance (Variant C): `CENTER_TOL = TOL = 1e-5`; centre
   converged when `center_disp / R <= CENTER_TOL`.
-- Gate tolerance: `GATE_TOL = 5e-5` on b/a and c/a vs the four-decimal
-  historical reference.
+- Gate tolerance: `GATE_TOL = 1e-6` on b/a and c/a vs the six-decimal
+  historical reference (see the revision note in section 1).
 
 ---
 
@@ -132,21 +139,23 @@ Executed first, before B or C:
 2. Compare each result to the historical cell-13 reference:
    - particle count `N` — exact match,
    - iteration count — exact match,
-   - `b/a` and `c/a` — within `GATE_TOL = 5e-5`.
+   - `b/a` and `c/a` — within `GATE_TOL = 1e-6`.
 3. If **any** aperture fails: STOP. Do not execute B or C. Print a detailed
    mismatch report and write `ellipsoidal_comparison_gate.json`.
 4. If all pass: execute Variants B and C.
 
-Historical reference (cell 13 of `Untitled.ipynb`):
+Historical reference (cell 13 of `Untitled.ipynb`, `display(summary.round(6))`
+table; six-decimal values verified in
+`docs/audits/PHASE_0_M1_RECOVERY_AUDIT.md` §3.1):
 
 | Rhalf factor | N | b/a | c/a | Iterations |
 |---|---|---|---|---|
-| 1 | 575540 | 0.4547 | 0.3207 | 16 |
-| 2 | 835705 | 0.6543 | 0.2430 | 22 |
-| 5 | 1026534 | 0.9591 | 0.3238 | 9 |
-| 10 | 1048448 | 0.9619 | 0.4220 | 7 |
-| 20 | 1062599 | 0.6701 | 0.3725 | 22 |
-| 50 | 1072638 | 0.8048 | 0.4020 | 6 |
+| 1 | 575540 | 0.454728 | 0.320712 | 16 |
+| 2 | 835705 | 0.654349 | 0.242951 | 22 |
+| 5 | 1026534 | 0.959102 | 0.323840 | 9 |
+| 10 | 1048448 | 0.961870 | 0.422024 | 7 |
+| 20 | 1062599 | 0.670145 | 0.372519 | 22 |
+| 50 | 1072638 | 0.804787 | 0.401956 | 6 |
 
 ---
 
