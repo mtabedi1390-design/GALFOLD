@@ -410,7 +410,7 @@ jobs:
             JOBREPORT="$(find "$OUT" -name job_report.json -print -quit)"
             for f in "$REPORT" "$MANIFEST" "$SMOKE" "$JOBREPORT"; do
               if [ -n "$f" ] && [ -f "$f" ]; then
-                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 3000)"
+                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 6000)"
               fi
             done
             if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
