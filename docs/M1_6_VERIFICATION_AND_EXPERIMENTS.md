@@ -274,3 +274,22 @@ experiment design, not from unavailable data):
    selection is noisy (final model reported, not best-val).
 7. CI without the torch extra skips the torch tests — the recorded
    evidence above comes from this environment with torch installed.
+
+## 8. Integration record
+
+- Branch: `arena/3025b694-galfold` (from `28bb60a` = previous main tip);
+  recoverable backups `backup/pre-m1.6-28bb60a` and tag
+  `backup/m1.6-base` created before work started.
+- **PR #13** → `main`, merged `9062ce4` (2026-12-21T12:11:23Z).
+  Commits: `33d342a` (M1.6 implementation + docs), `e744ded` (CI
+  collection fix: `importorskip("torch")` in the reference test — the
+  first PR head failed CI because pytest 9 re-raises ImportError raised
+  inside an `importorskip`'d module when the module exists-but-fails;
+  with torch truly absent (CI's case) it skips correctly; both paths
+  verified locally: with torch **170 passed, 2 skipped**; torch-absent
+  simulation **124 passed, 6 skipped**, exit 0).
+- CI on PR head (run `50797409752`): pass on Python 3.10, 3.11, 3.12.
+- Post-merge CI on `main` (run `50797734933`): **success**.
+- Diff review:24 files / +4080 lines then +2/-1; secret scan clean;
+  no checkpoints or datasets committed (`outputs/`, `dist/` ignored);
+  wheel `galfold-0.1.0-py3-none-any.whl` builds; YAML parses.
