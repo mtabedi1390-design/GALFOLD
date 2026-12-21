@@ -119,6 +119,43 @@ version.** Locally, resume is covered by tests (restored step, no restart
 from zero, foreign/mismatched checkpoints refused).
 See `docs/LIFECYCLE_AUDIT.md` for the failure-mode review.
 
+### 5.1 Resume identity (implemented, validated locally on CPU)
+
+Two situations are kept distinct, because conflating them is how a
+"resume" silently becomes a restart:
+
+| | `recovery` | `continuation` |
+|---|---|---|
+| source attempt | `timeout` / `cancelled` / `failed` | `completed` |
+| authorisation | implied by the lost work | explicit `continue_from_completed` |
+| target | the interrupted target | a **new** target, strictly greater |
+
+The request (`ResumeRequest`) is explicit and validated: `source_sha256`,
+`source_fingerprint`, `source_job_id`, `source_step`, `source_status`,
+optional `source_run_id` / `source_commit` / `dataset_handle` /
+`checkpoint_filename`. Unknown keys are rejected; nothing is discovered
+from the environment.
+
+Three identities are separated so that an operational change does not
+invalidate a checkpoint:
+
+* **compatibility fingerprint** — model architecture+config, objective,
+  optimizer type+hyperparameters, dataset config+seed, scientific source
+  hash, compatibility-relevant environment. Changing target steps or the
+  wall budget leaves it untouched; changing architecture, objective,
+  optimizer, dataset or science code changes it and forces a refusal.
+* **execution fingerprint** — this attempt's bounds (steps, wall, seed).
+* **provenance** — repository, commit, workflow run id.
+
+Selection verifies, in order: exact SHA-256, compatibility fingerprint,
+provenance job id, readability, model+optimizer+step structure. A
+non-empty fingerprint is not a match; only equality counts. With
+`policy=required` any failure is terminal (exit 1, `failure.txt` and a
+`job_report.json` marked `refused: true`, `steps_completed: 0`), and an
+unauthorised plan (wrong mode for the source status, or a target at/below
+the checkpoint step) is a configuration error (exit 2). Neither path
+trains.
+
 ## 6. Reporting
 
 `job_report.json` (from inside the kernel) and `job_lifecycle.py report`
@@ -233,11 +270,59 @@ different evidence class), and that optimizer updates changed the weights
 (the code path calls `backward()` + `optimizer.step()` every step and any
 failure aborts, but no parameter delta was measured).
 
+### 7.2d Checkpoint publication (implemented and tested with a mocked CLI)
+
+`scripts/kaggle/checkpoint_dataset.py` stages a checkpoint + manifest +
+private dataset metadata, publishes with `datasets create` (first time) or
+`datasets version -m`, and verifies by **re-downloading the version and
+re-hashing the bytes**. The CLI sends `is_private = not public` and
+`public` defaults to False, so publication is private unless `--public` is
+passed — this layer never passes it.
+
+Manifest fields: schema, checkpoint filename, byte size, SHA-256,
+compatibility fingerprint, source (workflow run id, commit, job id, step),
+training metadata (model / dataset / optimizer config), dataset handle,
+creation time, `private: true`.
+
+Workflow: `operation=publish-checkpoint` downloads the source run's outputs,
+refuses if the downloaded SHA does not match the requested one, cross-checks
+`job_report.json` (fingerprint and step) when present, stages, publishes and
+verifies. **Publishing requires `confirm_publish=yes`; anything else is a
+dry run.** The dataset handle comes from the repository variable
+`GALFOLD_CHECKPOINT_DATASET` (or the input), never a hardcoded slug.
+
+Mounting: `operation=job` with `resume_mode` set builds the request through
+`job_lifecycle.py continuation-plan`, appends the handle to
+`dataset_sources` in the payload's kernel metadata, and passes the request
+into `RUN_CONFIG.resume`. The kernel finds the checkpoint under
+`/kaggle/input` and applies the strict checks above.
+
+### 7.2e Evidence: two sessions on one checkpoint (local CPU, no GPU)
+
+`tests/test_job_runner_end_to_end.py` executes `infra/kaggle/job_runner.py`
+twice in separate processes, stubbing only the git clone:
+
+| check | observed |
+|---|---|
+| session 1 | `completed`, 4 steps, `checkpoint-00000004.pt` written and hash-verified |
+| session 2 selection | sha256 + fingerprint + provenance + readability + structure all verified |
+| restored state | step 4, optimizer step counters `{4}` (restored, not recreated) |
+| continuation | step 4 → 5 → 6; `step_advance {from: 4, to: 5}` |
+| first resumed update | L2 delta > 0, max-abs > 0, 30 tensors changed, `finite: true` |
+| new checkpoint | step 6, optimizer step counters `{6}`, fingerprint unchanged |
+| timing | `setup + work + finalize = wall`, `consistent: true` |
+| wrong SHA / wrong fingerprint / wrong job id | exit 1, `refused: true`, 0 steps, no checkpoint |
+| missing mount, recovery-on-completed, target==source | exit 1/2, 0 steps |
+
+This is CPU software verification. It does **not** demonstrate GPU
+execution, and no dataset version has been published.
+
 ### 7.3 Not executed — planned only
 
-- A remote GPU job under this layer: **no `operation=job` dispatch has run.**
+- ~~A remote GPU job under this layer~~ — executed: see §7.2c.
 - A real checkpoint **dataset version** and a real cross-session resume
-  through `/kaggle/input`.
+  through `/kaggle/input`: implemented and locally verified (§7.2d/§7.2e),
+  but **no version has been created and no second GPU session has run**.
 - The workflow's job path on GitHub's runners (plan step, spec-derived
   `--timeout`, persistence gate).
 

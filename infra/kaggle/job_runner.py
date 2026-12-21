@@ -23,6 +23,7 @@ be saved by Kaggle), 1 for a genuine failure.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -78,6 +79,47 @@ def clone_source(repository: str, commit: str, destination: Path) -> None:
         raise RuntimeError(f"checkout mismatch: wanted {commit}, got {head}")
 
 
+SCIENCE_SOURCE_FILES = (
+    "src/galfold/models/multiview_cvae3d.py",
+    "src/galfold/models/cvae3d_torch.py",
+    "src/galfold/evaluation.py",
+    "src/galfold/synthetic.py",
+    "src/galfold/volumes.py",
+    "src/galfold/job_runtime.py",
+)
+
+
+def science_source_hash(root: Path) -> str:
+    """Identity of the scientific code a checkpoint's weights depend on."""
+    digest = hashlib.sha256()
+    for relative in SCIENCE_SOURCE_FILES:
+        path = root / relative
+        if not path.exists():
+            raise RuntimeError(f"science source file missing: {relative}")
+        digest.update(relative.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _optimizer_steps(optimizer) -> Dict[str, int]:
+    """Per-parameter optimizer step counters (proof state was restored)."""
+    steps: Dict[str, int] = {}
+    for index, state in enumerate(optimizer.state.values()):
+        step = state.get("step")
+        if step is None:
+            continue
+        try:
+            steps[str(index)] = int(step)
+        except (TypeError, ValueError):  # pragma: no cover - odd state
+            continue
+    return steps
+
+
+def write_failure(headline: str, detail: str) -> None:
+    WORKDIR.mkdir(parents=True, exist_ok=True)
+    (WORKDIR / "failure.txt").write_text(f"{headline}\n{detail}\n", encoding="utf-8")
+
+
 def find_mounted_checkpoints() -> Optional[Path]:
     """A checkpoint dataset is mounted read-only under /kaggle/input."""
     root = INPUT_ROOT
@@ -115,10 +157,15 @@ def run_job() -> int:
         JobRuntime,
         JobSpec,
         JobSpecError,
+        ResumePolicyError,
+        ResumeRequest,
         append_history,
         choose_resume_checkpoint,
-        job_fingerprint,
+        compatibility_fingerprint,
+        execution_fingerprint,
+        plan_resume,
         sha256_file,
+        source_provenance,
     )
 
     spec_data = RUN_CONFIG.get("job_spec")
@@ -171,6 +218,79 @@ def run_job() -> int:
             f"but dataset.D={vox}; the spatial loss needs them equal"
         )
 
+    # Objective/loss configuration is part of the compatibility identity, so
+    # it must be explicit rather than hardcoded at the call site.
+    objective_cfg = {
+        "w_spatial": float(spec.config.get("objective", {}).get("w_spatial", 1.0)),
+        "w_mass": float(spec.config.get("objective", {}).get("w_mass", 1.0)),
+        "beta_kl": float(spec.config.get("objective", {}).get("beta_kl", 0.01)),
+        "w_proj": float(spec.config.get("objective", {}).get("w_proj", 0.5)),
+        "name": "training_objective",
+    }
+    optimizer_cfg = {
+        "type": "Adam",
+        "lr": float(spec.config.get("lr", 1e-3)),
+        "betas": [0.9, 0.999],
+        "eps": 1e-8,
+    }
+    compat_fp = compatibility_fingerprint(
+        model_config=model_cfg,
+        objective_config=objective_cfg,
+        optimizer_config=optimizer_cfg,
+        dataset_config=dataset_kwargs,
+        science_source=science_source_hash(source),
+        environment={
+            "torch_major_minor": ".".join(torch.__version__.split(".")[:2]),
+            "cuda_build_major": (torch.version.cuda or "cpu").split(".")[0],
+            "device_class": "cuda" if device.type == "cuda" else "cpu",
+        },
+    )
+    execution_fp = execution_fingerprint(spec)
+    provenance = source_provenance(
+        repository=RUN_CONFIG.get("repository"),
+        commit=commit,
+        run_id=RUN_CONFIG.get("workflow_run_id"),
+        workflow=RUN_CONFIG.get("workflow"),
+    )
+
+    def refuse(reason: str, detail: str, code: int, resume_state: Dict[str, Any]) -> int:
+        """Record a refusal: report first, then a human-readable failure note.
+
+        A refused resume is a terminal, reportable outcome - never a silent
+        restart at step 0 and never an untyped crash.
+        """
+        log(f"FATAL: {reason}: {detail}")
+        write_failure(reason, detail)
+        (WORKDIR / "job_report.json").write_text(
+            json.dumps(
+                {
+                    "job_id": spec.job_id,
+                    "status": "failed",
+                    "terminal": True,
+                    "commit": commit,
+                    "refused": True,
+                    "failure": reason,
+                    "steps_completed": 0,
+                    "final_checkpoint": None,
+                    "persistence": {"verified": False},
+                    "resume": resume_state,
+                    "identities": {
+                        "compatibility_fingerprint": compat_fp,
+                        "execution_fingerprint": execution_fp,
+                        "provenance": provenance,
+                    },
+                    "refused_after_seconds": round(
+                        time.monotonic() - PROCESS_START, 3
+                    ),
+                },
+                indent=2,
+                sort_keys=True,
+                default=str,
+            ),
+            encoding="utf-8",
+        )
+        return code
+
     cfg = MultiviewConfig.from_dict(model_cfg)
     torch.manual_seed(spec.seed)
     model = MultiviewCVAE3D(cfg).to(device)
@@ -180,56 +300,81 @@ def run_job() -> int:
     tensors = prepare_tensors(dataset, {"job": splits["train"]}, dtype=torch.float32)
     batch = {k: v.to(device) for k, v in tensors["job"].items()}
 
-    # ---- resume -------------------------------------------------------
-    resumed_entries: list[dict[str, Any]] = []
+    # ---- resume / continuation -----------------------------------------
+    # The request is explicit and validated; nothing is guessed from the
+    # environment. With policy=required a missing or incompatible
+    # checkpoint fails the job instead of quietly restarting at step 0.
     initial: Dict[str, Any] = {}
-    resume_meta = RUN_CONFIG.get("resume") or {}
-    mounted = find_mounted_checkpoints()
-    if spec.resume and mounted is not None:
+    resume_report: Dict[str, Any] = {"requested": False}
+    resume_config = RUN_CONFIG.get("resume")
+    if resume_config:
+        try:
+            request = ResumeRequest.from_dict(dict(resume_config))
+            plan = plan_resume(
+                request,
+                source_status=resume_config.get("source_status"),
+                target_steps=spec.steps,
+            )
+        except ResumePolicyError as exc:
+            return refuse(
+                "resume configuration refused",
+                str(exc),
+                2,
+                {"requested": True, "config": dict(resume_config)},
+            )
+        resume_report = {"requested": True, "plan": plan, "request": request.to_dict()}
+        mounted = find_mounted_checkpoints()
+
         def read_meta(path):
             state = torch.load(path, map_location="cpu", weights_only=False)
-            return {"job_id": state.get("job_id"), "fingerprint": state.get("fingerprint")}
+            return {
+                "job_id": state.get("job_id"),
+                "compat_fingerprint": state.get("compat_fingerprint"),
+                "step": state.get("step"),
+                "has_model_state": isinstance(state.get("model"), dict),
+                "has_optimizer_state": isinstance(state.get("optimizer"), dict),
+            }
 
-        chosen, reason = choose_resume_checkpoint(
-            mounted,
-            job_id=spec.job_id,
-            expected_sha256=resume_meta.get("expected_sha256"),
-            read_meta=read_meta,
+        decision = (
+            choose_resume_checkpoint(mounted, request=request, read_meta=read_meta)
+            if mounted is not None
+            else None
         )
-        log(f"resume selection: {reason}")
-        if chosen is not None:
-            try:
-                state = torch.load(chosen, map_location=device, weights_only=False)
-                # Identity is re-checked against the loaded payload, not the name.
-                if state.get("job_id") != spec.job_id:
-                    raise RuntimeError(
-                        f"checkpoint job_id {state.get('job_id')!r} != {spec.job_id!r}"
-                    )
-                expected_fp = resume_meta.get("fingerprint")
-                if expected_fp and state.get("fingerprint") != expected_fp:
-                    raise RuntimeError("checkpoint fingerprint does not match this job")
-                model.load_state_dict(state["model"])
-                optimizer.load_state_dict(state["optimizer"])
-                torch.set_rng_state(state["torch_rng"])
-                if device.type == "cuda" and state.get("torch_cuda_rng"):
-                    torch.cuda.set_rng_state_all(state["torch_cuda_rng"])
-                step = int(state.get("step", 0))
-                if spec.steps is not None and step >= spec.steps:
-                    raise RuntimeError(
-                        f"checkpoint step {step} already reached target {spec.steps}"
-                    )
-                initial = {
+        if decision is None:
+            resume_report["decision"] = {"accepted": False, "reason": "no mounted dataset"}
+        else:
+            resume_report["decision"] = decision.to_dict()
+            log(f"resume selection: {decision.reason}")
+        if decision is not None and decision.accepted:
+            state = torch.load(decision.path, map_location=device, weights_only=False)
+            model.load_state_dict(state["model"])
+            optimizer.load_state_dict(state["optimizer"])
+            torch.set_rng_state(state["torch_rng"])
+            if device.type == "cuda" and state.get("torch_cuda_rng"):
+                torch.cuda.set_rng_state_all(state["torch_cuda_rng"])
+            step = int(state.get("step", 0))
+            restored_optimizer_steps = _optimizer_steps(optimizer)
+            initial = {
+                "step": step,
+                "resume": {
+                    "mounted_from": str(decision.path),
                     "step": step,
-                    "resume": {
-                        "mounted_from": str(chosen),
-                        "step": step,
-                        "sha256": sha256_file(chosen),
-                        "selection": reason,
-                    },
-                }
-                log(f"resumed from {chosen.name} at step {step}")
-            except Exception as exc:  # noqa: BLE001 - resume must not be fatal
-                log(f"resume skipped ({type(exc).__name__}: {exc})")
+                    "sha256": sha256_file(decision.path),
+                    "mode": request.mode,
+                    "compat_fingerprint": state.get("compat_fingerprint"),
+                    "provenance": state.get("provenance"),
+                    "optimizer_state_loaded": bool(restored_optimizer_steps),
+                },
+            }
+            resume_report["restored"] = initial["resume"]
+            log(f"resumed from {decision.path.name} at step {step} ({request.mode})")
+        elif request.policy == "required":
+            return refuse(
+                "resume refused",
+                json.dumps(resume_report, indent=2, default=str),
+                1,
+                resume_report,
+            )
 
     started = time.monotonic()
 
@@ -267,7 +412,9 @@ def run_job() -> int:
                     ),
                     "commit": commit,
                     "job_id": spec.job_id,
-                    "fingerprint": fingerprint,
+                    "compat_fingerprint": compat_fp,
+                    "execution_fingerprint": execution_fp,
+                    "provenance": provenance,
                     "loss_components": payload.get("progress", {}).get(
                         "loss_components"
                     ),
@@ -277,7 +424,6 @@ def run_job() -> int:
 
         return runtime.checkpoints.save_with_writer(step, write, suffix=".pt")
 
-    fingerprint = job_fingerprint(spec, {"commit": commit, "dataset": dataset_kwargs})
     runtime = JobRuntime(
         spec,
         WORKDIR,
@@ -292,6 +438,27 @@ def run_job() -> int:
 
     last_progress: Dict[str, Any] = {}
 
+    # Snapshot taken after restoration and before the first new update, so the
+    # delta measures the resumed optimizer step - not a restart from scratch.
+    delta_state: Dict[str, Any] = {
+        "snapshot_taken": False,
+        "restored_step": initial.get("step"),
+        "restored_optimizer_steps": None,
+        "measured": False,
+    }
+
+    def snapshot_parameters() -> Dict[str, Any]:
+        # Copies live only in this process; tensors are never logged or stored.
+        return {
+            name: param.detach().clone()
+            for name, param in model.named_parameters()
+        }
+
+    parameter_snapshot = snapshot_parameters()
+    delta_state["snapshot_taken"] = True
+    if initial.get("resume"):
+        delta_state["restored_optimizer_steps"] = _optimizer_steps(optimizer)
+
     def step_fn(progress: Dict[str, Any]) -> Dict[str, Any]:
         components, _ = training_objective(
             model,
@@ -300,10 +467,10 @@ def run_job() -> int:
             batch["target_frac"],
             batch["target_summary"],
             batch["log_mass_true"],
-            w_spatial=1.0,
-            w_mass=1.0,
-            beta_kl=0.01,
-            w_proj=0.5,
+            w_spatial=objective_cfg["w_spatial"],
+            w_mass=objective_cfg["w_mass"],
+            beta_kl=objective_cfg["beta_kl"],
+            w_proj=objective_cfg["w_proj"],
             clean_views=batch["clean_views"],
         )
         total = components["total"]
@@ -313,6 +480,43 @@ def run_job() -> int:
         total.backward()
         optimizer.step()
         step = int(progress.get("step", 0)) + 1
+
+        if not delta_state["measured"]:
+            before_snapshot = parameter_snapshot
+            total_sq = 0.0
+            max_abs = 0.0
+            changed = 0
+            finite = True
+            for name, param in model.named_parameters():
+                before = before_snapshot.get(name)
+                if before is None:
+                    continue
+                diff = param.detach() - before
+                if not torch.isfinite(diff).all() or not torch.isfinite(param).all():
+                    finite = False
+                tensor_max = float(diff.abs().max()) if diff.numel() else 0.0
+                max_abs = max(max_abs, tensor_max)
+                if tensor_max > 0.0:
+                    changed += 1
+                total_sq += float((diff.double() ** 2).sum())
+            delta_state.update(
+                {
+                    "measured": True,
+                    "first_new_step": step,
+                    "restored_step": initial.get("step", 0),
+                    "parameter_delta_l2": total_sq ** 0.5,
+                    "parameter_delta_max_abs": max_abs,
+                    "changed_tensors": changed,
+                    "tensors_compared": len(before_snapshot),
+                    "finite": finite,
+                    "optimizer_steps_after_first_update": _optimizer_steps(optimizer),
+                }
+            )
+            log(
+                f"parameter delta after first update: l2={delta_state['parameter_delta_l2']:.6g} "
+                f"max_abs={max_abs:.6g} changed={changed} finite={finite}"
+            )
+
         result: Dict[str, Any] = {
             "step": step,
             "total": float(total.detach()),
@@ -348,7 +552,27 @@ def run_job() -> int:
         "final_components": last_progress.get("loss_components"),
     }
     report["commit"] = commit
-    report["fingerprint"] = fingerprint
+    report["identities"] = {
+        "compatibility_fingerprint": compat_fp,
+        "execution_fingerprint": execution_fp,
+        "provenance": provenance,
+        "compatibility_components": {
+            "model": model_cfg,
+            "objective": objective_cfg,
+            "optimizer": optimizer_cfg,
+            "dataset": dataset_kwargs,
+        },
+    }
+    report["resume"] = resume_report
+    report["continuation_evidence"] = delta_state
+    report["continuation_evidence"]["checkpoint_written"] = bool(
+        report.get("final_checkpoint")
+    )
+    if initial.get("step") is not None and delta_state.get("measured"):
+        report["continuation_evidence"]["step_advance"] = {
+            "from": int(initial.get("step", 0)),
+            "to": int(delta_state.get("first_new_step") or 0),
+        }
     report["environment"] = {
         "python": sys.version.split()[0],
         "torch": torch.__version__,
@@ -381,6 +605,9 @@ def run_job() -> int:
         "persistence": report["persistence"],
         "commit": commit,
         "environment": report["environment"],
+        "compatibility_fingerprint": compat_fp,
+        "continuation_evidence": report["continuation_evidence"],
+        "resume": report["resume"],
     }
     (WORKDIR / "runtime_report.json").write_text(
         json.dumps(compat, indent=2, sort_keys=True), encoding="utf-8"

@@ -29,6 +29,7 @@ on:
           - status
           - collect
           - inspect
+          - publish-checkpoint
         default: submit
       git_ref:
         description: 'Optional branch, tag, or commit to run (defaults to this workflow ref)'
@@ -44,6 +45,43 @@ on:
         type: string
       job_spec:
         description: 'Path to a bounded job spec JSON (required for operation=job), e.g. infra/kaggle/jobs/bounded_probe.json'
+        required: false
+        type: string
+      resume_mode:
+        description: 'Explicit resume mode for operation=job: empty starts fresh, recovery|continuation restores a verified checkpoint'
+        required: false
+        type: choice
+        options:
+          - ''
+          - recovery
+          - continuation
+        default: ''
+      source_step:
+        description: 'Step stored in the checkpoint being resumed/published (required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      source_run_id:
+        description: 'Workflow run ID that produced the checkpoint (provenance; required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      checkpoint_sha256:
+        description: 'Expected SHA-256 of the checkpoint file (required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      compatibility_fingerprint:
+        description: 'Expected compatibility fingerprint recorded in the checkpoint (64 hex)'
+        required: false
+        type: string
+      source_status:
+        description: 'Status of the source attempt for resume authorisation: completed|cancelled|failed|timeout'
+        required: false
+        type: string
+      checkpoint_dataset:
+        description: 'Private dataset handle owner/slug for checkpoints (defaults to repository variable GALFOLD_CHECKPOINT_DATASET)'
+        required: false
+        type: string
+      confirm_publish:
+        description: 'Type yes to actually create a dataset version; anything else is a dry run'
         required: false
         type: string
 
@@ -65,6 +103,14 @@ jobs:
       RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
       EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_commit || '' }}
       JOB_SPEC_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.job_spec || '' }}
+      RESUME_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_mode || '' }}
+      SOURCE_STEP_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.source_step || '' }}
+      SOURCE_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id || '' }}
+      CHECKPOINT_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.checkpoint_sha256 || '' }}
+      COMPAT_FINGERPRINT: ${{ github.event_name == 'workflow_dispatch' && inputs.compatibility_fingerprint || '' }}
+      SOURCE_STATUS: ${{ github.event_name == 'workflow_dispatch' && inputs.source_status || '' }}
+      CHECKPOINT_DATASET: ${{ (github.event_name == 'workflow_dispatch' && inputs.checkpoint_dataset) || vars.GALFOLD_CHECKPOINT_DATASET }}
+      CONFIRM_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_publish || '' }}
       # Bounded polling: 45 attempts x 45 s = 33.75 min maximum wait.
       POLL_INTERVAL_SECONDS: '45'
       POLL_MAX_ATTEMPTS: '45'
@@ -231,6 +277,35 @@ jobs:
           # handle into a public repository's artifacts.
           echo "::notice title=Kernel handle fingerprint::$(python -c 'import hashlib,os; k=os.environ["KAGGLE_KERNEL_ID"]; print("segments=%s sha256_12=%s chars=%d" % ([len(x) for x in k.split("/")], hashlib.sha256(k.encode()).hexdigest()[:12], len(k)))')"
 
+      - name: Authorise the explicit resume request (identity checked before any GPU is requested)
+        if: env.RUN_OPERATION == 'job' && env.RESUME_MODE != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in SOURCE_STEP_INPUT CHECKPOINT_SHA256 COMPAT_FINGERPRINT SOURCE_RUN_ID SOURCE_STATUS; do
+            if [ -z "${!required:-}" ]; then
+              echo "::error::resume_mode=${RESUME_MODE} requires the ${required} input; no identity is ever inferred."
+              exit 1
+            fi
+          done
+          if [ -z "${CHECKPOINT_DATASET:-}" ]; then
+            echo "::error::resume_mode=${RESUME_MODE} requires a checkpoint dataset: set the GALFOLD_CHECKPOINT_DATASET repository variable or the checkpoint_dataset input."
+            exit 1
+          fi
+          TARGET_STEPS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["steps"])' "$JOB_SPEC_INPUT")"
+          if ! RESUME_OUT="$(python scripts/kaggle/job_lifecycle.py continuation-plan \
+              --mode "$RESUME_MODE" --job-id "$(python -c 'import json; print(json.load(open("'"$JOB_SPEC_INPUT"'"))["job_id"])')" \
+              --checkpoint-sha256 "$CHECKPOINT_SHA256" --fingerprint "$COMPAT_FINGERPRINT" \
+              --source-step "$SOURCE_STEP_INPUT" --target-steps "$TARGET_STEPS" \
+              --source-status "$SOURCE_STATUS" --source-run-id "$SOURCE_RUN_ID" \
+              --source-commit "$(git rev-parse HEAD)" --dataset-handle "$CHECKPOINT_DATASET" 2>&1)"; then
+            echo "::error::resume refused: $(printf '%s' "$RESUME_OUT" | tr '\n' ' ' | head -c 1500)"
+            exit 1
+          fi
+          printf '%s' "$RESUME_OUT" | python -c 'import json,sys; json.dump(json.load(sys.stdin)["request"], open(sys.argv[1],"w"), indent=2, sort_keys=True)' "$RUNNER_TEMP/resume-config.json"
+          echo "RESUME_CONFIG_PATH=$RUNNER_TEMP/resume-config.json" >> "$GITHUB_ENV"
+          echo "::notice title=Resume authorised::$(tr -d '\n' < "$RUNNER_TEMP/resume-config.json" | head -c 1500)"
+
       - name: Submit source to private Kaggle GPU kernel
         if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'job'
         shell: bash
@@ -273,6 +348,16 @@ jobs:
             # again here so a bad deadline can never reach Kaggle.
             TEMPLATE="infra/kaggle/job_runner.py"
             MODE_ARGS=(--mode job --job-spec "$JOB_SPEC_INPUT")
+            if [ -n "${RESUME_CONFIG_PATH:-}" ]; then
+              MODE_ARGS+=(--resume-config "$RESUME_CONFIG_PATH")
+              echo "Resuming with explicit configuration from ${RESUME_CONFIG_PATH}."
+            fi
+            if [ -n "${CHECKPOINT_DATASET:-}" ]; then
+              # Mounting is what makes the checkpoint reachable inside the
+              # fresh session; the dataset is private, so only this account
+              # can mount it.
+              MODE_ARGS+=(--extra-dataset-source "$CHECKPOINT_DATASET")
+            fi
             echo "Pushing bounded job from $JOB_SPEC_INPUT (cap ${JOB_HARD_CAP_SECONDS}s)."
           elif [ -n "${RUN_MODE_INPUT:-}" ]; then
             MODE_ARGS=(--mode "$RUN_MODE_INPUT")
@@ -377,6 +462,93 @@ jobs:
           fetch_logs
           # Stale-run guard: a too-fast "complete" may belong to a previous
           # run; the expected-commit check in the verify step catches that.
+
+      - name: Fetch the source run's checkpoint and report
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in SOURCE_STEP_INPUT CHECKPOINT_SHA256 COMPAT_FINGERPRINT SOURCE_RUN_ID; do
+            if [ -z "${!required:-}" ]; then
+              echo "::error::publish-checkpoint requires the ${required} input; the manifest is never guessed."
+              exit 1
+            fi
+          done
+          if [ -z "${CHECKPOINT_DATASET:-}" ]; then
+            echo "::error::publish-checkpoint requires the GALFOLD_CHECKPOINT_DATASET repository variable (owner/slug), never a hardcoded handle."
+            exit 1
+          fi
+          OUT="$RUNNER_TEMP/source-outputs"
+          mkdir -p "$OUT"
+          if ! kaggle kernels output "$KAGGLE_KERNEL_ID" -p "$OUT" \
+              --file-pattern '(job_report\.json|checkpoint-[0-9]+\.pt)' --force \
+              > "$RUNNER_TEMP/source-outputs.txt" 2>&1; then
+            echo "::error::could not download source kernel outputs: $(tail -c 1200 "$RUNNER_TEMP/source-outputs.txt")"
+            exit 1
+          fi
+          CKPT="$(find "$OUT" -name 'checkpoint-*.pt' | sort | tail -1)"
+          if [ -z "$CKPT" ]; then
+            echo "::error::no checkpoint-*.pt found in the source outputs; Kaggle /kaggle/working is not durable beyond the run's version."
+            exit 1
+          fi
+          echo "CHECKPOINT_PATH=$CKPT" >> "$GITHUB_ENV"
+          echo "::notice title=Source checkpoint::$(basename "$CKPT") sha256=$(sha256sum "$CKPT" | cut -d' ' -f1)"
+
+      - name: Confirm the downloaded checkpoint matches the claimed identity
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL="$(sha256sum "$CHECKPOINT_PATH" | cut -d' ' -f1)"
+          if [ "$ACTUAL" != "$CHECKPOINT_SHA256" ]; then
+            echo "::error::downloaded checkpoint sha256 ${ACTUAL} does not match the requested ${CHECKPOINT_SHA256}; refusing to publish an unverified artefact."
+            exit 1
+          fi
+          REPORT="$RUNNER_TEMP/source-outputs/job_report.json"
+          if [ -f "$REPORT" ]; then
+            if ! CHECK_OUT="$(python scripts/kaggle/checkpoint_dataset.py check-report \
+                --report "$REPORT" --fingerprint "$COMPAT_FINGERPRINT" \
+                --source-step "$SOURCE_STEP_INPUT" 2>&1)"; then
+              echo "::error::report does not match the claimed identity: $(printf '%s' "$CHECK_OUT" | tr '\n' ' ' | head -c 1200)"
+              exit 1
+            fi
+            echo "::notice title=Report identity::$(printf '%s' "$CHECK_OUT" | tr -d '\n' | head -c 800)"
+          else
+            echo "::warning::job_report.json was not part of the downloaded outputs; manifest provenance rests on the dispatch inputs alone."
+          fi
+
+      - name: Publish the private checkpoint dataset version
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATASET_DIR="$RUNNER_TEMP/ckpt-dataset"
+          python scripts/kaggle/checkpoint_dataset.py prepare \
+            --dataset-dir "$DATASET_DIR" \
+            --checkpoint "$CHECKPOINT_PATH" \
+            --handle "$CHECKPOINT_DATASET" \
+            --title "GALFOLD private checkpoints" \
+            --source-run-id "$SOURCE_RUN_ID" \
+            --source-commit "$(git rev-parse HEAD)" \
+            --source-job-id "$(basename "$CHECKPOINT_PATH" .pt)" \
+            --source-step "$SOURCE_STEP_INPUT" \
+            --fingerprint "$COMPAT_FINGERPRINT" \
+            --expected-sha256 "$CHECKPOINT_SHA256"
+          CONFIRM_ARGS=()
+          if [ "${CONFIRM_PUBLISH:-}" = "yes" ]; then
+            CONFIRM_ARGS=(--confirm)
+          else
+            echo "::notice::Dry run: no dataset version was created. Re-dispatch with confirm_publish=yes to publish."
+          fi
+          python scripts/kaggle/checkpoint_dataset.py publish \
+            --dir "$DATASET_DIR" \
+            --message "checkpoint step ${SOURCE_STEP_INPUT} from run ${SOURCE_RUN_ID}" \
+            "${CONFIRM_ARGS[@]}"
+          if [ ${#CONFIRM_ARGS[@]} -gt 0 ]; then
+            python scripts/kaggle/checkpoint_dataset.py verify \
+              --dir "$DATASET_DIR" --workdir "$RUNNER_TEMP/ckpt-roundtrip" --confirm
+            echo "::notice::Published and re-downloaded ${CHECKPOINT_DATASET}; handle is private and mountable as /kaggle/input/<slug>."
+          fi
 
       - name: Download and verify remote diagnostics
         if: env.RUN_OPERATION == 'collect' || (env.RUN_OPERATION == 'submit' && success()) || (env.RUN_OPERATION == 'job' && success())

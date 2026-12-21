@@ -7,6 +7,7 @@ process exits at a terminal state, and nothing waits around afterwards.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -18,7 +19,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from galfold.job_runtime import (  # noqa: E402
     ALLOWED_TRANSITIONS,
+    ResumePolicyError,
+    ResumeRequest,
     choose_resume_checkpoint,
+    compatibility_fingerprint,
+    execution_fingerprint,
+    plan_resume,
     KAGGLE_SESSION_LIMIT_SECONDS,
     CheckpointError,
     CheckpointStore,
@@ -406,76 +412,333 @@ class TestJobRuntime:
 
 # ------------------------------------------------------ resume integrity
 
+SHA_A = "a" * 64
+SHA_B = "b" * 64
+FP_A = "1" * 64
+FP_B = "2" * 64
 
-class TestResumeSelection:
-    """A mounted dataset is untrusted: never resume from a foreign checkpoint."""
 
-    def _ckpt(self, directory, step, payload=b"weights"):
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"checkpoint-{step:08d}.pt"
-        path.write_bytes(payload)
-        return path
+def resume_request(**overrides):
+    data = {
+        "mode": "recovery",
+        "source_sha256": SHA_A,
+        "source_fingerprint": FP_A,
+        "source_job_id": "my-job",
+        "source_step": 4,
+        "policy": "required",
+    }
+    data.update(overrides)
+    return ResumeRequest.from_dict(data)
 
-    def test_expected_sha256_selects_the_published_checkpoint(self, tmp_path):
-        import hashlib
 
-        good = self._ckpt(tmp_path, 10, b"good")
-        self._ckpt(tmp_path, 20, b"impostor")
+def write_checkpoint(directory: Path, step: int, payload: bytes = b"weights") -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"checkpoint-{step:08d}.pt"
+    path.write_bytes(payload)
+    return path
+
+
+def meta_for(path: Path, *, fingerprint=FP_A, job_id="my-job", **overrides):
+    meta = {
+        "has_model_state": True,
+        "has_optimizer_state": True,
+        "step": 4,
+        "compat_fingerprint": fingerprint,
+        "job_id": job_id,
+    }
+    meta.update(overrides)
+    return meta
+
+
+class TestStrictResumeSelection:
+    """Every acceptance requires sha256 + fingerprint + provenance + structure."""
+
+    def test_valid_checkpoint_and_provenance_is_accepted(self, tmp_path):
+        ckpt = write_checkpoint(tmp_path, 4, b"good")
         digest = hashlib.sha256(b"good").hexdigest()
-        chosen, reason = choose_resume_checkpoint(tmp_path, expected_sha256=digest)
-        assert chosen == good
-        assert "sha256 matched" in reason
-
-    def test_expected_sha256_absent_means_no_resume(self, tmp_path):
-        self._ckpt(tmp_path, 10, b"x")
-        chosen, reason = choose_resume_checkpoint(tmp_path, expected_sha256="0" * 64)
-        assert chosen is None
-        assert "no checkpoint matched" in reason
-
-    def test_foreign_job_id_is_refused(self, tmp_path):
-        self._ckpt(tmp_path, 10)
-        chosen, reason = choose_resume_checkpoint(
+        decision = choose_resume_checkpoint(
             tmp_path,
-            job_id="other-job",
-            read_meta=lambda p: {"job_id": "different-job", "fingerprint": "f"},
+            request=resume_request(source_sha256=digest),
+            read_meta=lambda p: meta_for(p),
         )
-        assert chosen is None
-        assert "matching job_id" in reason
+        assert decision.accepted is True
+        assert decision.path == ckpt
+        assert decision.checks["sha256_match"] and decision.checks["fingerprint_match"]
+        assert decision.checks["provenance_match"] and decision.checks["structure_ok"]
 
-    def test_matching_job_id_and_fingerprint_is_accepted(self, tmp_path):
-        self._ckpt(tmp_path, 5)
-        chosen, reason = choose_resume_checkpoint(
+    def test_same_job_id_wrong_fingerprint_is_refused(self, tmp_path):
+        write_checkpoint(tmp_path, 4, b"good")
+        digest = hashlib.sha256(b"good").hexdigest()
+        decision = choose_resume_checkpoint(
             tmp_path,
-            job_id="my-job",
-            read_meta=lambda p: {"job_id": "my-job", "fingerprint": "abc"},
+            request=resume_request(source_sha256=digest),
+            read_meta=lambda p: meta_for(p, fingerprint=FP_B),
         )
-        assert chosen is not None
-        assert "fingerprint recorded" in reason
+        assert decision.accepted is False
+        assert "compatibility fingerprint" in decision.reason
 
-    def test_checkpoint_without_fingerprint_is_refused(self, tmp_path):
-        self._ckpt(tmp_path, 5)
-        chosen, _ = choose_resume_checkpoint(
-            tmp_path, job_id="my-job", read_meta=lambda p: {"job_id": "my-job"}
+    def test_correct_fingerprint_wrong_sha_is_refused(self, tmp_path):
+        write_checkpoint(tmp_path, 4, b"actual")
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(source_sha256=SHA_B),  # not the file's hash
+            read_meta=lambda p: meta_for(p),
         )
-        assert chosen is None
+        assert decision.accepted is False
+        assert "sha256 does not match" in decision.reason
 
-    def test_unreadable_candidate_is_skipped(self, tmp_path):
-        self._ckpt(tmp_path, 5, b"broken")
-        self._ckpt(tmp_path, 9, b"fine")
+    def test_correct_sha_incompatible_fingerprint_is_refused(self, tmp_path):
+        payload = b"exact"
+        write_checkpoint(tmp_path, 4, payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(source_sha256=digest, source_fingerprint=FP_B),
+            read_meta=lambda p: meta_for(p, fingerprint=FP_A),
+        )
+        assert decision.accepted is False
+        assert "!=" in decision.reason
+
+    def test_corrupted_checkpoint_is_refused(self, tmp_path):
+        write_checkpoint(tmp_path, 4, b"corrupt")
+        digest = hashlib.sha256(b"corrupt").hexdigest()
 
         def read_meta(path):
-            if path.name.endswith("00000009.pt"):
-                return {"job_id": "my-job", "fingerprint": "abc"}
-            raise RuntimeError("corrupt")
+            raise RuntimeError("pickle load failed")
 
-        chosen, _ = choose_resume_checkpoint(tmp_path, job_id="my-job", read_meta=read_meta)
-        assert chosen is not None and chosen.name.endswith("00000009.pt")
+        decision = choose_resume_checkpoint(
+            tmp_path, request=resume_request(source_sha256=digest), read_meta=read_meta
+        )
+        assert decision.accepted is False
+        assert "unreadable" in decision.reason
 
-    def test_empty_directory(self, tmp_path):
-        chosen, reason = choose_resume_checkpoint(tmp_path)
-        assert chosen is None
-        assert "no checkpoint files" in reason
+    def test_wrong_model_configuration_is_refused(self, tmp_path):
+        """A checkpoint trained with a different model config is incompatible."""
+        write_checkpoint(tmp_path, 4, b"model32")
+        digest = hashlib.sha256(b"model32").hexdigest()
+        other_model_fp = compatibility_fingerprint(
+            model_config={"out_vox": 32, "latent": 8},
+            objective_config={"w_spatial": 1.0},
+            optimizer_config={"type": "Adam", "lr": 1e-3},
+            dataset_config={"D": 16, "n_systems": 6},
+            science_source="src-hash",
+            environment={"torch_major_minor": "2.11"},
+        )
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(source_sha256=digest, source_fingerprint=FP_A),
+            read_meta=lambda p: meta_for(p, fingerprint=other_model_fp),
+        )
+        assert decision.accepted is False
+        assert "compatibility fingerprint" in decision.reason
 
+    def test_missing_optimizer_state_is_refused(self, tmp_path):
+        write_checkpoint(tmp_path, 4, b"no-opt")
+        digest = hashlib.sha256(b"no-opt").hexdigest()
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(source_sha256=digest),
+            read_meta=lambda p: meta_for(p, has_optimizer_state=False),
+        )
+        assert decision.accepted is False
+        assert "missing model/optimizer/step" in decision.reason
+
+    def test_wrong_source_job_is_refused(self, tmp_path):
+        write_checkpoint(tmp_path, 4, b"other-job")
+        digest = hashlib.sha256(b"other-job").hexdigest()
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(source_sha256=digest),
+            read_meta=lambda p: meta_for(p, job_id="another-job"),
+        )
+        assert decision.accepted is False
+        assert "source job" in decision.reason
+
+    def test_filename_pin_is_honoured(self, tmp_path):
+        write_checkpoint(tmp_path, 9, b"nine")
+        digest = hashlib.sha256(b"nine").hexdigest()
+        decision = choose_resume_checkpoint(
+            tmp_path,
+            request=resume_request(
+                source_sha256=digest, checkpoint_filename="checkpoint-00000004.pt"
+            ),
+            read_meta=lambda p: meta_for(p),
+        )
+        assert decision.accepted is False
+
+    def test_empty_directory_is_refused(self, tmp_path):
+        decision = choose_resume_checkpoint(
+            tmp_path, request=resume_request(), read_meta=lambda p: meta_for(p)
+        )
+        assert decision.accepted is False
+        assert "no checkpoint files" in decision.reason
+
+
+class TestFingerprintSemantics:
+    def _kwargs(self, **overrides):
+        base = dict(
+            model_config={"out_vox": 16, "latent": 8},
+            objective_config={"w_spatial": 1.0, "beta_kl": 0.01},
+            optimizer_config={"type": "Adam", "lr": 1e-3},
+            dataset_config={"D": 16, "n_systems": 6, "seed": 0},
+            science_source="src-sha",
+            environment={"torch_major_minor": "2.11"},
+        )
+        base.update(overrides)
+        return base
+
+    def test_fingerprint_is_stable(self):
+        assert compatibility_fingerprint(**self._kwargs()) == compatibility_fingerprint(
+            **self._kwargs()
+        )
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"model_config": {"out_vox": 32, "latent": 8}},
+            {"objective_config": {"w_spatial": 2.0, "beta_kl": 0.01}},
+            {"optimizer_config": {"type": "Adam", "lr": 2e-3}},
+            {"dataset_config": {"D": 16, "n_systems": 6, "seed": 1}},
+            {"science_source": "other-src"},
+            {"environment": {"torch_major_minor": "2.12"}},
+        ],
+    )
+    def test_compatibility_changes_on_scientific_inputs(self, change):
+        assert compatibility_fingerprint(**self._kwargs()) != compatibility_fingerprint(
+            **self._kwargs(**change)
+        )
+
+    def test_operational_limits_do_not_affect_compatibility(self):
+        """A bigger budget or step target must not invalidate a checkpoint."""
+        fp_small = compatibility_fingerprint(**self._kwargs())
+        spec_a = make_spec(max_wall_seconds=100, checkpoint_every_seconds=20, steps=4)
+        spec_b = make_spec(max_wall_seconds=900, checkpoint_every_seconds=60, steps=400)
+        # execution identity differs...
+        assert execution_fingerprint(spec_a) != execution_fingerprint(spec_b)
+        # ...but compatibility identity is unchanged.
+        assert compatibility_fingerprint(**self._kwargs()) == fp_small
+
+    def test_missing_component_is_rejected(self):
+        with pytest.raises(JobSpecError, match="missing required components"):
+            compatibility_fingerprint(
+                model_config={},
+                objective_config={"w": 1.0},
+                optimizer_config={"type": "Adam"},
+                dataset_config={"D": 16},
+                science_source="x",
+                environment={"torch_major_minor": "2.11"},
+            )
+
+
+class TestResumePolicy:
+    def test_recovery_accepts_incomplete_source(self):
+        plan = plan_resume(
+            resume_request(mode="recovery"), source_status="timeout", target_steps=100
+        )
+        assert plan["authorised"] and plan["mode"] == "recovery"
+
+    def test_recovery_refuses_completed_source(self):
+        with pytest.raises(ResumePolicyError, match="completed runs need mode=continuation"):
+            plan_resume(
+                resume_request(mode="recovery"), source_status="completed", target_steps=100
+            )
+
+    def test_continuation_requires_explicit_authorisation(self):
+        with pytest.raises(ResumePolicyError, match="continue_from_completed"):
+            ResumeRequest(
+                mode="continuation",
+                source_sha256=SHA_A,
+                source_fingerprint=FP_A,
+                source_job_id="my-job",
+                source_step=4,
+            ).validate()
+
+    def test_continuation_accepts_completed_source(self):
+        plan = plan_resume(
+            resume_request(mode="continuation", continue_from_completed=True),
+            source_status="completed",
+            target_steps=104,
+        )
+        assert plan["authorised"] and plan["remaining_steps"] == 100
+
+    def test_continuation_refuses_missing_target(self):
+        with pytest.raises(ResumePolicyError, match="must exceed the checkpoint step"):
+            plan_resume(
+                resume_request(mode="continuation", continue_from_completed=True),
+                source_status="completed",
+                target_steps=4,
+            )
+
+    def test_continuation_refuses_incomplete_source(self):
+        with pytest.raises(ResumePolicyError, match="requires a completed source"):
+            plan_resume(
+                resume_request(mode="continuation", continue_from_completed=True),
+                source_status="failed",
+                target_steps=100,
+            )
+
+    @pytest.mark.parametrize(
+        "field,value,match",
+        [
+            ("source_sha256", "xyz", "source_sha256"),
+            ("source_fingerprint", "short", "source_fingerprint"),
+            ("source_job_id", "Bad Id", "source_job_id"),
+            ("source_commit", "abc", "source_commit"),
+            ("dataset_handle", "not-a-handle", "dataset_handle"),
+            ("mode", "guess", "resume mode"),
+        ],
+    )
+    def test_request_validation(self, field, value, match):
+        with pytest.raises(ResumePolicyError, match=match):
+            resume_request(**{field: value})
+
+
+class TestTimingArithmetic:
+    def test_fields_do_not_overlap_and_sum_to_wall(self, tmp_path):
+        clock = FakeClock()
+        runtime = JobRuntime(
+            make_spec(max_wall_seconds=200, checkpoint_every_seconds=20),
+            tmp_path / "work",
+            clock=clock,
+            install_signal_handlers=False,
+            started_at=clock.now - 12.0,   # 12s of setup before the loop
+        )
+
+        def step(state):
+            clock.advance(5)
+            return {"step": state["step"] + 1, "done": True}
+
+        report = runtime.run(step)
+        timing = report["timing"]
+        assert timing["setup_seconds"] == 12.0
+        assert timing["work_seconds"] == 5.0        # only the loop
+        assert timing["finalize_seconds"] >= 0.0
+        assert timing["wall_seconds"] == pytest.approx(17.0, abs=0.05)
+        assert timing["consistent"] is True
+        assert timing["budget_overshoot_seconds"] == 0.0
+        # top-level wall is the process lifetime, not the loop duration
+        assert report["wall_seconds"] == pytest.approx(17.0, abs=0.05)
+
+    def test_overshoot_uses_complete_elapsed_time(self, tmp_path):
+        clock = FakeClock()
+        runtime = JobRuntime(
+            make_spec(max_wall_seconds=60, checkpoint_every_seconds=10),
+            tmp_path / "work",
+            clock=clock,
+            install_signal_handlers=False,
+            started_at=clock.now - 20.0,   # setup eats a third of a 60s budget
+        )
+
+        def step(state):
+            clock.advance(5)
+            return {"step": state["step"] + 1}
+
+        report = runtime.run(step)
+        timing = report["timing"]
+        assert timing["setup_seconds"] == 20.0
+        assert timing["budget_overshoot_seconds"] >= 0.0
+        assert timing["wall_seconds"] <= 30.0 + 0.05
+        assert timing["consistent"] is True
 
 # ------------------------------------------------------- helpers/report
 

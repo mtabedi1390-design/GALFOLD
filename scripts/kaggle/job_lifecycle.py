@@ -111,6 +111,13 @@ def cmd_record(args: argparse.Namespace) -> int:
         "steps_completed": report.get("steps_completed"),
         "final_checkpoint": report.get("final_checkpoint"),
         "persistence_verified": bool(report.get("persistence", {}).get("verified")),
+        "resume_mode": ((report.get("resume") or {}).get("request") or {}).get("mode"),
+        "continued_from_step": (
+            (report.get("continuation_evidence") or {}).get("restored_step")
+        ),
+        "compatibility_fingerprint": (report.get("identities") or {}).get(
+            "compatibility_fingerprint"
+        ),
         "finished_utc": report.get("finished_utc"),
     }
     registry["records"].append(record)
@@ -119,6 +126,47 @@ def cmd_record(args: argparse.Namespace) -> int:
         json.dumps(registry, indent=2, sort_keys=True), encoding="utf-8"
     )
     print(json.dumps(record, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_continuation_plan(args: argparse.Namespace) -> int:
+    """Build the explicit resume request for a deliberately authorised follow-up.
+
+    Unlike ``resume-plan`` (ordinary failure recovery), this path only covers
+    continuing a *completed* run into a new target, and it invents no
+    identity: the checkpoint hash, fingerprint and provenance are supplied
+    from the source run.
+    """
+    from galfold.job_runtime import ResumePolicyError, ResumeRequest, plan_resume
+
+    data = {
+        "mode": args.mode,
+        "policy": "required",
+        "continue_from_completed": True,
+        "source_sha256": args.checkpoint_sha256,
+        "source_fingerprint": args.fingerprint,
+        "source_job_id": args.job_id,
+        "source_step": args.source_step,
+        "source_run_id": args.source_run_id,
+        "source_commit": args.source_commit,
+        "dataset_handle": args.dataset_handle,
+        "checkpoint_filename": args.checkpoint_filename,
+    }
+    try:
+        request = ResumeRequest.from_dict(
+            {k: v for k, v in data.items() if v is not None}
+        )
+        plan = plan_resume(
+            request, source_status=args.source_status, target_steps=args.target_steps
+        )
+    except ResumePolicyError as exc:
+        print(json.dumps({"authorised": False, "reasons": [str(exc)]}, indent=2))
+        return 1
+    print(
+        json.dumps(
+            {"authorised": True, "request": request.to_dict(), "plan": plan}, indent=2
+        )
+    )
     return 0
 
 
@@ -178,6 +226,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_record.add_argument("--run-id", default=None)
     p_record.add_argument("--commit", default=None)
     p_record.set_defaults(func=cmd_record)
+
+    p_cont = sub.add_parser("continuation-plan")
+    p_cont.add_argument("--mode", choices=("continuation", "recovery"),
+                        default="continuation")
+    p_cont.add_argument("--job-id", required=True)
+    p_cont.add_argument("--checkpoint-sha256", required=True)
+    p_cont.add_argument("--fingerprint", required=True)
+    p_cont.add_argument("--source-step", required=True, type=int)
+    p_cont.add_argument("--target-steps", type=int, default=None)
+    p_cont.add_argument("--source-status", default="completed")
+    p_cont.add_argument("--source-run-id", default=None)
+    p_cont.add_argument("--source-commit", default=None)
+    p_cont.add_argument("--dataset-handle", default=None)
+    p_cont.add_argument("--checkpoint-filename", default=None)
+    p_cont.set_defaults(func=cmd_continuation_plan)
 
     p_report = sub.add_parser("report")
     p_report.add_argument("--registry", default=str(DEFAULT_REGISTRY))

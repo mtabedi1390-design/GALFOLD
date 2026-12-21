@@ -379,6 +379,37 @@ class CheckpointStore:
 # --------------------------------------------------------------------------
 
 
+def _timing_block(
+    *,
+    setup_seconds: float,
+    work_seconds: float,
+    finalize_seconds: float,
+    wall_seconds: float,
+    budget_seconds: float,
+) -> Dict[str, Any]:
+    """Non-overlapping timing fields, all relative to process start.
+
+    ``wall_seconds`` is the complete process lifetime, so
+    ``setup + work + finalize`` equals it up to rounding. The budget
+    overshoot compares that complete duration against the application
+    budget, which is what the session cap is derived from.
+    """
+    setup = round(max(0.0, setup_seconds), 3)
+    work = round(max(0.0, work_seconds), 3)
+    finalize = round(max(0.0, finalize_seconds), 3)
+    wall = round(max(0.0, wall_seconds), 3)
+    return {
+        "setup_seconds": setup,
+        "work_seconds": work,
+        "finalize_seconds": finalize,
+        "wall_seconds": wall,
+        "sum_seconds": round(setup + work + finalize, 3),
+        "budget_seconds": budget_seconds,
+        "budget_overshoot_seconds": round(max(0.0, wall - budget_seconds), 3),
+        "consistent": abs((setup + work + finalize) - wall) <= 0.05,
+    }
+
+
 class JobState:
     """Minimal state machine; there is deliberately no idle/waiting state."""
 
@@ -483,7 +514,9 @@ class JobRuntime:
         spec = self.spec
         self.state.transition("running")
         started = time.time()
+        # Everything before this point is setup (process start -> loop start).
         setup_seconds = round(self.deadline.elapsed, 3)
+        work_start_elapsed = self.deadline.elapsed
         progress: Dict[str, Any] = {**{"step": 0}, **self._initial_progress}
         checkpoints: List[Dict[str, Any]] = []
         last_checkpoint_elapsed = 0.0
@@ -519,6 +552,7 @@ class JobRuntime:
                 raise
         finally:
             finalize_started = self.deadline.elapsed
+            work_seconds = round(finalize_started - work_start_elapsed, 3)
             report = self._finalize(
                 status=status,
                 progress=progress,
@@ -527,7 +561,7 @@ class JobRuntime:
                 error_text=error_text,
                 resume_info=resume_info,
                 setup_seconds=setup_seconds,
-                work_seconds=round(finalize_started, 3),
+                work_seconds=work_seconds,
             )
             self._restore_signal_handlers()
         return report
@@ -574,7 +608,8 @@ class JobRuntime:
             "terminal": True,
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
             "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(finished)),
-            "wall_seconds": round(finished - started, 3),
+            # Process lifetime (setup + work + finalize), not just the loop.
+            "wall_seconds": round(self.deadline.elapsed, 3),
             "budget_seconds": self.spec.max_wall_seconds,
             "finalize_reserve_seconds": self.spec.finalize_reserve_seconds,
             "steps_completed": int(progress.get("step", 0)),
@@ -591,17 +626,13 @@ class JobRuntime:
                 "final_checkpoint_bytes": final_entry["bytes"],
             },
             "resume": resume_info,
-            "timing": {
-                "setup_seconds": setup_seconds,
-                "work_seconds": work_seconds,
-                "finalize_seconds": round(self.deadline.elapsed - finalize_t0, 3),
-                # Positive means a single step overran and ate into the
-                # reserve: the audit signal that the budget was too tight or
-                # the reserve too small for one step.
-                "budget_overshoot_seconds": round(
-                    max(0.0, work_seconds - self.spec.max_wall_seconds), 3
-                ),
-            },
+            "timing": _timing_block(
+                setup_seconds=setup_seconds,
+                work_seconds=work_seconds,
+                finalize_seconds=self.deadline.elapsed - finalize_t0,
+                wall_seconds=self.deadline.elapsed,
+                budget_seconds=self.spec.max_wall_seconds,
+            ),
             "state_transitions": [s for s, _ in self.state.transitions],
             "idle_session_seconds": 0.0,
         }
@@ -630,25 +661,286 @@ class JobRuntime:
         return report
 
 
+# --------------------------------------------------------------------------
+# Identity: training compatibility vs execution vs provenance
+# --------------------------------------------------------------------------
+
+COMPAT_SCHEMA_VERSION = 1
+
+# Checkpoint compatibility covers exactly the things that make restoring a
+# checkpoint meaningful. Operational limits (target steps, wall budget,
+# cadence, reserve, accelerator) are deliberately excluded: raising a step
+# target must not invalidate an otherwise compatible checkpoint.
+COMPAT_REQUIRED_KEYS = (
+    "model",
+    "objective",
+    "optimizer",
+    "dataset",
+    "science_source",
+    "environment",
+)
+
+
+def compatibility_payload(
+    *,
+    model_config: Dict[str, Any],
+    objective_config: Dict[str, Any],
+    optimizer_config: Dict[str, Any],
+    dataset_config: Dict[str, Any],
+    science_source: str,
+    environment: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Canonical payload of everything a checkpoint's weights depend on."""
+    payload = {
+        "schema": COMPAT_SCHEMA_VERSION,
+        "model": _canonical(model_config),
+        "objective": _canonical(objective_config),
+        "optimizer": _canonical(optimizer_config),
+        "dataset": _canonical(dataset_config),
+        "science_source": str(science_source),
+        "environment": _canonical(environment),
+    }
+    missing = [key for key in COMPAT_REQUIRED_KEYS if not payload.get(key)]
+    if missing:
+        raise JobSpecError(
+            f"compatibility identity is missing required components: {missing}"
+        )
+    return payload
+
+
+def _canonical(value: Any) -> Any:
+    """Stable representation: dicts sorted, numbers normalised."""
+    if isinstance(value, dict):
+        return {str(k): _canonical(v) for k, v in sorted(value.items())}
+    if isinstance(value, (list, tuple)):
+        return [_canonical(v) for v in value]
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float):
+        return round(value, 12)
+    return value
+
+
+def compatibility_fingerprint(**kwargs: Any) -> str:
+    """SHA-256 over :func:`compatibility_payload`.
+
+    A change here means a checkpoint cannot be trusted to continue the same
+    training run.
+    """
+    payload = compatibility_payload(**kwargs)
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def execution_fingerprint(spec: JobSpec) -> str:
+    """Job/execution identity: which bounded run this is, not what it trains."""
+    payload = {
+        "schema": COMPAT_SCHEMA_VERSION,
+        "job_id": spec.job_id,
+        "mode": spec.mode,
+        "steps": spec.steps,
+        "max_wall_seconds": spec.max_wall_seconds,
+        "checkpoint_every_seconds": spec.checkpoint_every_seconds,
+        "finalize_reserve_seconds": spec.finalize_reserve_seconds,
+        "accelerator": spec.accelerator,
+        "seed": spec.seed,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def source_provenance(
+    *,
+    repository: Optional[str],
+    commit: Optional[str],
+    run_id: Optional[str] = None,
+    workflow: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Where a checkpoint came from. Provenance only; never compatibility."""
+    return {
+        "repository": repository,
+        "commit": commit,
+        "workflow_run_id": run_id,
+        "workflow": workflow,
+    }
+
+
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+COMMIT40_RE = re.compile(r"^[0-9a-f]{40}$")
+DATASET_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$")
+
+RESUME_MODES = ("recovery", "continuation")
+RESUME_POLICIES = ("required", "optional")
+
+
+class ResumePolicyError(ValueError):
+    """Raised when a continuation/recovery request violates the policy."""
+
+
+@dataclass(frozen=True)
+class ResumeRequest:
+    """Explicit, validated instruction to continue an earlier checkpoint.
+
+    ``mode`` distinguishes two situations that must not be conflated:
+
+    * ``recovery``     - the source attempt ended incomplete (timeout,
+      cancelled, failed) and we are recovering lost work;
+    * ``continuation`` - the source attempt finished cleanly and a
+      deliberately authorised follow-up asks to keep training from its
+      checkpoint.
+
+    Nothing here is guessed from the environment: the exact checkpoint
+    hash, the compatibility fingerprint and the provenance are supplied by
+    the caller (the workflow), which obtained them from the source run.
+    """
+
+    mode: str
+    source_sha256: str
+    source_fingerprint: str
+    source_job_id: str
+    source_step: int
+    policy: str = "required"
+    # Status of the source attempt as observed by the caller; authorisation
+    # depends on it (a completed run may only be continued, never "recovered").
+    source_status: Optional[str] = None
+    source_run_id: Optional[str] = None
+    source_commit: Optional[str] = None
+    dataset_handle: Optional[str] = None
+    continue_from_completed: bool = False
+    checkpoint_filename: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ResumeRequest":
+        if not isinstance(data, dict):
+            raise ResumePolicyError("resume config must be a JSON object")
+        known = {f for f in cls.__dataclass_fields__}  # type: ignore[attr-defined]
+        unknown = sorted(set(data) - known)
+        if unknown:
+            raise ResumePolicyError(f"unknown resume config keys: {unknown}")
+        request = cls(**data)
+        request.validate()
+        return request
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    def validate(self) -> None:
+        if self.mode not in RESUME_MODES:
+            raise ResumePolicyError(
+                f"resume mode must be one of {RESUME_MODES}, got {self.mode!r}"
+            )
+        if self.policy not in RESUME_POLICIES:
+            raise ResumePolicyError(
+                f"resume policy must be one of {RESUME_POLICIES}, got {self.policy!r}"
+            )
+        if not SHA256_RE.match(str(self.source_sha256 or "")):
+            raise ResumePolicyError("source_sha256 must be a 64-hex SHA-256")
+        if not SHA256_RE.match(str(self.source_fingerprint or "")):
+            raise ResumePolicyError("source_fingerprint must be a 64-hex SHA-256")
+        if not JOB_ID_RE.match(str(self.source_job_id or "")):
+            raise ResumePolicyError("source_job_id must be a valid job id")
+        if not isinstance(self.source_step, int) or isinstance(self.source_step, bool):
+            raise ResumePolicyError("source_step must be an int")
+        if self.source_step < 0:
+            raise ResumePolicyError("source_step must be >= 0")
+        if self.source_commit is not None and not COMMIT40_RE.match(self.source_commit):
+            raise ResumePolicyError("source_commit must be a full 40-hex commit")
+        if self.dataset_handle is not None and not DATASET_RE.match(self.dataset_handle):
+            raise ResumePolicyError(
+                "dataset_handle must look like owner/dataset-slug"
+            )
+        if self.mode == "continuation" and not self.continue_from_completed:
+            raise ResumePolicyError(
+                "mode=continuation requires continue_from_completed=true: a "
+                "finished run must be continued deliberately, not by accident"
+            )
+        if self.checkpoint_filename is not None:
+            name = self.checkpoint_filename
+            if "/" in name or not name.startswith("checkpoint-"):
+                raise ResumePolicyError(
+                    "checkpoint_filename must be a bare checkpoint-* filename"
+                )
+
+
+def plan_resume(
+    request: ResumeRequest,
+    *,
+    source_status: Optional[str],
+    target_steps: Optional[int],
+) -> Dict[str, Any]:
+    """Authorise (or refuse) a resume before any work happens."""
+    if target_steps is not None and target_steps <= request.source_step:
+        raise ResumePolicyError(
+            f"target steps ({target_steps}) must exceed the checkpoint step "
+            f"({request.source_step}); resuming at or beyond a finished target "
+            "needs a new continuation target"
+        )
+    status = source_status if source_status is not None else request.source_status
+    if request.mode == "recovery":
+        if status not in {"timeout", "cancelled", "failed"}:
+            raise ResumePolicyError(
+                f"recovery requires an incomplete source attempt, got "
+                f"status={status!r}; completed runs need mode=continuation"
+            )
+    else:
+        if status != "completed":
+            raise ResumePolicyError(
+                f"continuation requires a completed source attempt, got "
+                f"status={status!r}; use mode=recovery for incomplete runs"
+            )
+        if not request.continue_from_completed:
+            raise ResumePolicyError("continuation was not explicitly authorised")
+    return {
+        "authorised": True,
+        "mode": request.mode,
+        "policy": request.policy,
+        "source_step": request.source_step,
+        "target_steps": target_steps,
+        "remaining_steps": (
+            None if target_steps is None else target_steps - request.source_step
+        ),
+    }
+
+
+@dataclass
+class ResumeDecision:
+    """Outcome of strict checkpoint selection."""
+
+    path: Optional[Path]
+    accepted: bool
+    reason: str
+    checks: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "accepted": self.accepted,
+            "reason": self.reason,
+            "checkpoint": self.path.name if self.path else None,
+            "checks": self.checks,
+        }
+
+
 def choose_resume_checkpoint(
     directory: Path,
     *,
-    job_id: Optional[str] = None,
-    expected_sha256: Optional[str] = None,
-    read_meta: Optional[Callable[[Path], Dict[str, Any]]] = None,
-) -> Tuple[Optional[Path], str]:
-    """Pick a checkpoint that provably belongs to this job.
+    request: ResumeRequest,
+    read_meta: Callable[[Path], Dict[str, Any]],
+) -> ResumeDecision:
+    """Select a checkpoint only if every identity check passes.
 
-    A mounted dataset is untrusted input: it may hold a checkpoint from a
-    different job, a different configuration, or a truncated file. Selection
-    is therefore explicit, newest-first, and refuses rather than guesses:
+    A mounted dataset is untrusted input. Acceptance requires, in order:
 
-    * when ``expected_sha256`` is given (the CI side knows exactly which
-      checkpoint it published) only a byte-identical file is accepted;
-    * otherwise ``read_meta(path)`` must report a matching ``job_id``;
-    * every candidate is size/hash-checked by the caller before use.
+    1. the exact published SHA-256;
+    2. the expected compatibility fingerprint;
+    3. provenance: the checkpoint records the requested source job;
+    4. readability: the file loads and exposes the required state;
+    5. structure: model + optimizer + step are present.
 
-    Returns ``(path, reason)``; ``path`` is None when nothing qualifies.
+    A non-empty fingerprint is not a match; only equality counts. When
+    nothing satisfies all five, the decision is a refusal - the caller must
+    fail rather than restart training and call it a resume.
     """
     directory = Path(directory)
     candidates = sorted(
@@ -657,28 +949,84 @@ def choose_resume_checkpoint(
         reverse=True,
     )
     if not candidates:
-        return None, "no checkpoint files present"
+        return ResumeDecision(None, False, "no checkpoint files present")
 
+    attempts: List[Dict[str, Any]] = []
     for candidate in candidates:
+        checks: Dict[str, Any] = {"filename": candidate.name}
         digest = sha256_file(candidate)
-        if expected_sha256:
-            if digest == expected_sha256:
-                return candidate, "sha256 matched the published checkpoint"
+        checks["sha256"] = digest
+        if request.checkpoint_filename and candidate.name != request.checkpoint_filename:
+            checks["filename_match"] = False
+            attempts.append(checks)
             continue
-        if read_meta is not None:
-            try:
-                meta = read_meta(candidate) or {}
-            except Exception as exc:  # noqa: BLE001 - untrusted file
-                continue
-            if job_id is not None and meta.get("job_id") != job_id:
-                continue
-            if not meta.get("fingerprint"):
-                continue
-            return candidate, "job_id and fingerprint recorded in the checkpoint"
-        return candidate, "no identity constraint supplied"
-    if expected_sha256:
-        return None, "no checkpoint matched the published sha256"
-    return None, "no checkpoint carried a matching job_id/fingerprint"
+        checks["filename_match"] = True
+        if digest != request.source_sha256:
+            checks["sha256_match"] = False
+            attempts.append(checks)
+            continue
+        checks["sha256_match"] = True
+
+        try:
+            meta = read_meta(candidate) or {}
+        except Exception as exc:  # noqa: BLE001 - untrusted input
+            checks["readable"] = False
+            checks["error"] = f"{type(exc).__name__}: {exc}"
+            attempts.append(checks)
+            continue
+        checks["readable"] = True
+
+        structure_ok = (
+            meta.get("has_model_state") is True
+            and meta.get("has_optimizer_state") is True
+            and isinstance(meta.get("step"), int)
+        )
+        checks["structure_ok"] = structure_ok
+        checks["checkpoint_step"] = meta.get("step")
+        checks["fingerprint"] = meta.get("compat_fingerprint")
+        checks["job_id"] = meta.get("job_id")
+
+        checks["fingerprint_match"] = (
+            meta.get("compat_fingerprint") == request.source_fingerprint
+        )
+        checks["provenance_match"] = meta.get("job_id") == request.source_job_id
+
+        attempts.append(checks)
+        if structure_ok and checks["fingerprint_match"] and checks["provenance_match"]:
+            return ResumeDecision(
+                candidate,
+                True,
+                "sha256, compatibility fingerprint, provenance, readability and "
+                "structure all verified",
+                checks,
+            )
+
+    reasons = []
+    for attempt in attempts:
+        if attempt.get("sha256_match") is False:
+            reasons.append(f"{attempt['filename']}: sha256 does not match the published hash")
+        elif attempt.get("readable") is False:
+            reasons.append(f"{attempt['filename']}: unreadable ({attempt.get('error')})")
+        elif attempt.get("fingerprint_match") is False:
+            reasons.append(
+                f"{attempt['filename']}: compatibility fingerprint "
+                f"{attempt.get('fingerprint')} != expected {request.source_fingerprint}"
+            )
+        elif attempt.get("provenance_match") is False:
+            reasons.append(
+                f"{attempt['filename']}: source job {attempt.get('job_id')!r} != "
+                f"expected {request.source_job_id!r}"
+            )
+        elif attempt.get("structure_ok") is False:
+            reasons.append(f"{attempt['filename']}: missing model/optimizer/step state")
+        elif attempt.get("filename_match") is False:
+            reasons.append(f"{attempt['filename']}: not the requested filename")
+    return ResumeDecision(
+        None,
+        False,
+        "; ".join(reasons) or "no candidate satisfied the resume identity checks",
+        {"attempts": attempts},
+    )
 
 
 def _step_from_name(name: str) -> int:
@@ -725,9 +1073,14 @@ def summarize_registry(records: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
         by_status[status] = by_status.get(status, 0) + 1
         gpu_seconds += float(record.get("gpu_seconds") or 0.0)
         wall_seconds += float(record.get("wall_seconds") or 0.0)
+    by_mode: Dict[str, int] = {}
+    for record in records:
+        mode = record.get("resume_mode") or "fresh"
+        by_mode[mode] = by_mode.get(mode, 0) + 1
     return {
         "jobs": len(records),
         "by_status": by_status,
+        "by_resume_mode": by_mode,
         "total_gpu_seconds": round(gpu_seconds, 3),
         "total_gpu_hours": round(gpu_seconds / 3600.0, 4),
         "total_wall_seconds": round(wall_seconds, 3),

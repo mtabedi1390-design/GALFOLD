@@ -348,6 +348,55 @@ class TestWorkflowDependencies:
         assert "::error::job spec validation failed" in run
         assert "::error::plan generation failed" in run
 
+    def test_publish_operation_is_confirmation_gated(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        publish = next(
+            s for s in steps
+            if s.get("name", "").startswith("Publish the private checkpoint")
+        )
+        run = publish["run"]
+        # Publishing is a dry run unless the operator types yes.
+        assert 'CONFIRM_PUBLISH:-}" = "yes"' in run
+        assert "--public" not in run
+        assert "datasets create" not in run, "dataset creation is the module's decision"
+        assert "checkpoint_dataset.py publish" in run
+
+    def test_publish_operation_never_touches_the_kernel(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        submit = next(s for s in steps if s.get("name", "").startswith("Submit source"))
+        assert "publish-checkpoint" not in submit["if"], (
+            "publication must not push a kernel or allocate a GPU"
+        )
+        fetch = next(
+            s for s in steps if s.get("name", "").startswith("Fetch the source run")
+        )
+        assert "publish-checkpoint" in fetch["if"]
+
+    def test_resume_requires_explicit_identity_inputs(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        auth = next(
+            s for s in steps
+            if s.get("name", "").startswith("Authorise the explicit resume request")
+        )
+        run = auth["run"]
+        for flag in (
+            "SOURCE_STEP_INPUT",
+            "CHECKPOINT_SHA256",
+            "COMPAT_FINGERPRINT",
+            "SOURCE_RUN_ID",
+            "SOURCE_STATUS",
+        ):
+            assert flag in run, f"resume must refuse without {flag}"
+        assert "no identity is ever inferred" in run
+
+    def test_resume_config_reaches_the_payload(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        submit = next(s for s in steps if s.get("name", "").startswith("Submit source"))
+        run = submit["run"]
+        assert "--resume-config" in run
+        assert "--extra-dataset-source" in run
+        assert "RESUME_CONFIG_PATH" in run
+
     def test_plan_operation_is_read_only(self, workflow):
         steps = workflow["jobs"]["kaggle"]["steps"]
         plan_step = next(s for s in steps if s.get("name", "").startswith("Plan the bounded job"))
