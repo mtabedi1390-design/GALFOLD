@@ -135,6 +135,15 @@ jobs:
           if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m \
               > "$RUNNER_TEMP/pull_out.txt" 2>&1; then
             echo "::error::Kernel pull failed: $(tr '\n' ' ' < "$RUNNER_TEMP/pull_out.txt" | head -c 2000)"
+            # Discovery probes (structural, no credentials): what can this
+            # token see? Helps distinguish deleted kernel vs wrong account.
+            SLUG="${KAGGLE_KERNEL_ID##*/}"
+            kaggle kernels list -s "$SLUG" > "$RUNNER_TEMP/probe_search.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-search::$(head -c 2000 "$RUNNER_TEMP/probe_search.txt" | tr '\n' ' | ')"
+            kaggle kernels list --mine > "$RUNNER_TEMP/probe_mine.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-mine::$(head -c 2000 "$RUNNER_TEMP/probe_mine.txt" | tr '\n' ' | ')"
+            kaggle kernels status "$KAGGLE_KERNEL_ID" > "$RUNNER_TEMP/probe_status.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-status::$(head -c 1000 "$RUNNER_TEMP/probe_status.txt" | tr '\n' ' | ')"
             exit 1
           fi
           python scripts/kaggle/summarize_kernel_backup.py \
