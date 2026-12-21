@@ -122,6 +122,13 @@ class JobSpec:
             raise JobSpecError("finalize_reserve_seconds must be an int")
         if self.finalize_reserve_seconds <= 0:
             raise JobSpecError("finalize_reserve_seconds must be positive")
+        if self.finalize_reserve_seconds >= self.max_wall_seconds:
+            raise JobSpecError(
+                f"finalize_reserve_seconds ({self.finalize_reserve_seconds}s) "
+                f"must be smaller than max_wall_seconds "
+                f"({self.max_wall_seconds}s); otherwise the deadline is "
+                "exhausted before any work runs"
+            )
         budget = self.max_wall_seconds + self.finalize_reserve_seconds
         if budget > KAGGLE_SESSION_LIMIT_SECONDS:
             raise JobSpecError(

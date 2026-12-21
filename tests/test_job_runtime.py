@@ -86,6 +86,11 @@ class TestSpec:
                 finalize_reserve_seconds=120,
             )
 
+    def test_rejects_reserve_that_swallows_the_budget(self):
+        """A reserve >= budget leaves no time to work: caught before dispatch."""
+        with pytest.raises(JobSpecError, match="must be smaller than max_wall_seconds"):
+            make_spec(max_wall_seconds=90, checkpoint_every_seconds=30, finalize_reserve_seconds=120)
+
     def test_rejects_checkpoint_cadence_larger_than_half_budget(self):
         with pytest.raises(JobSpecError, match="at most half"):
             make_spec(max_wall_seconds=100, checkpoint_every_seconds=80)

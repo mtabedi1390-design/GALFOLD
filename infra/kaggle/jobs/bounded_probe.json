@@ -7,7 +7,7 @@
   "steps": 4,
   "accelerator": "NvidiaTeslaT4",
   "resume": true,
-  "finalize_reserve_seconds": 120,
+  "finalize_reserve_seconds": 20,
   "config": {
     "lr": 0.001,
     "dataset": {"n_systems": 6, "D": 16, "seed": 0, "noise_frac": 0.05}
