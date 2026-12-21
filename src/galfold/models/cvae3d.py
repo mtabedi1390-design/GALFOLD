@@ -109,15 +109,26 @@ class CVAE3D:
         f=c.out_vox//c.coarse
         dcoarse=dlogits_fine.reshape(n,c.coarse,f,c.coarse,f,c.coarse,f).sum(axis=(2,4,6))
         dlogits=dcoarse.reshape(n,-1)*w_spatial
+        proj_mse=0.0
         if w_proj and target_proj is not None:
+            # Projection consistency: L_proj = w_proj * mean((proj - target)^2)
+            # over every (sample, pixel) element. The analytic gradient must
+            # be the gradient of exactly this reported loss: 2*(proj-target)
+            # scaled by w_proj / element-count. An earlier version scaled the
+            # gradient by element-count/n instead, i.e. n times the gradient
+            # of the reported mean, and omitted w_proj from the reported
+            # loss; both inconsistencies are now fixed and covered by
+            # finite-difference tests with w_proj > 0.
             vol=prob.reshape(n,c.out_vox,c.out_vox,c.out_vox)
             proj=vol.sum(axis=2)/vol.sum(axis=2).sum(axis=(1,2),keepdims=True)
-            dproj=2.0*(proj-target_proj)/(proj.size/n)*w_proj
+            residual=proj-target_proj
+            proj_mse=float((residual**2).mean())
+            dproj=2.0*residual*(w_proj/proj.size)
             dvol=np.repeat(dproj[:,:,None,:],c.out_vox,axis=2)
             dlogits_proj=prob*(dvol.reshape(n,-1)-(prob*dvol.reshape(n,-1)).sum(axis=1,keepdims=True))
             dcoarse_p=dlogits_proj.reshape(n,c.coarse,f,c.coarse,f,c.coarse,f).sum(axis=(2,4,6))
             dlogits+=dcoarse_p.reshape(n,-1)
-            loss+=float(((proj-target_proj)**2).mean())
+            loss+=w_proj*proj_mse
         hd=cache["hd"]; g["Wd2"]=hd.T@dlogits; g["bd2"]=dlogits.sum(axis=0)
         dhd=dlogits@p["Wd2"].T
         dpre=dhd*(cache["z"]@p["Wd1"]+p["bd1"]>0)
@@ -144,4 +155,5 @@ class CVAE3D:
         g["Wp_lv"]=hp.T@dlv_p; g["bp_lv"]=dlv_p.sum(axis=0)
         dhp=(dmu_p@p["Wp_mu"].T+dlv_p@p["Wp_lv"].T)*(hp>0)
         g["Wp1"]=x.T@dhp; g["bp1"]=dhp.sum(axis=0)
-        return g,{"spatial_nll":nll,"mass_huber":l_mass,"kl":kl,"total":loss}
+        return g,{"spatial_nll":nll,"mass_huber":l_mass,"kl":kl,
+                 "projection_mse":proj_mse,"total":loss}
