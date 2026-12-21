@@ -1,0 +1,9 @@
+{
+  "kernel_slug": "galfold-remote-gpu-runner",
+  "kernel_title": "GALFOLD Remote GPU Runner",
+  "mode": "runtime_smoke",
+  "accelerator": "NvidiaTeslaT4",
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": []
+}
