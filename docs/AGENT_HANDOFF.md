@@ -274,3 +274,42 @@ model-quality or generalisation claim.
 recommended on 17 December 2026 (parametric 3D-to-2D forward model with a
 likelihood on projected second moments and an explicit degeneracy analysis)
 before further learned-model work, reusing the galaxy-level split manifests.
+
+---
+
+## M1.6 handoff update (21 December 2026, `arena/3025b694-galfold`)
+
+**Supersedes** the "Still unverified" note above regarding items 2-3
+(PyTorch port/gradcheck): the port now exists and is verified — see
+`docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md` §2 and decisions D-013…D-017.
+
+**Completed in M1.6:**
+- Independent cVAE audit with reproducible probes
+  (`docs/M1_6_MODEL_AUDIT.md`, `scripts/analysis/m1_6_audit_probes.py`).
+- Float64 PyTorch reference port equivalent to the NumPy model (forward,
+  losses, gradients; `gradcheck` on inputs and parameters; closed-form KL;
+  FD regressions for the historical defect blocks).
+- Conditional multi-view cVAE with disjoint prior/posterior interfaces,
+  differentiable forward operators (quantity-separated), torch-free
+  synthetic data framework, deterministic training loop with
+  metadata-rich checkpoints, mode-labelled evaluation + null-space bounds.
+- CPU synthetic experiment (2000 steps, ~7.5 min): prior-only TV 0.3949
+  vs mean baseline 0.4129, mass rel.err 0.059 vs 0.642, projection rel.MSE
+  0.295 vs 1.034 on 15 held-out systems; posterior 0.3626; noise +30 %
+  → TV 0.4384; null-space floor 0.3414 (projection invariance 3.5e-18).
+  Synthetic evidence only.
+
+**Still unverified / blocked:** canonical TNG50 gate re-execution, DR2
+cohort acquisition (no data files or credentials exist in this
+environment — exact blocker in `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`
+§6), calibration experiments, population generalisation, 64³/GPU runs.
+
+**Known limitations carried forward:** KL gap widens during training at
+β=0.01 (prior lags posterior); val split small/harder than test; views
+are redundant so the missing-view ablation is weak; torch tests skip in
+CI without the `torch` extra.
+
+**Recommended next task:** provision a fresh data credential + acquire the
+canonical galaxy inputs (§6 requirements), or — if data remains
+unavailable — raise the KL/capacity schedule and re-run the synthetic
+experiment at 64³ with GPU before any real-data claim.

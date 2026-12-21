@@ -99,3 +99,43 @@ New decisions are appended with a unique ID. Do not edit or remove historical en
 - **Rationale:** NumPy histogramming includes the final rightmost edge, unlike the intended half-open retention mask. Filtering histogram inputs through the same mask makes the reported retained mass and deposited sample consistent while preserving crop losses.
 - **Evidence:** `src/galfold/projection.py`; regression `tests/test_projection.py::test_projection_uses_half_open_domain_on_both_axes`; boundary, projection, and full-suite logs in `outputs/codex_cycles/P1-001-validator-20261210-02/`; independent Physics Auditor report in `outputs/codex_cycles/P1-001-20261210-agent-reports/physics-auditor.md`.
 - **Affected tasks:** P1-001; future deposition implementations must declare their own boundary/kernel convention and preserve separate spatial and deposition accounting.
+
+## D-013 — Prove a float64 PyTorch port equivalent before trusting PyTorch results
+
+- **Status:** ACTIVE (M1.6).
+- **Decision:** The NumPy `galfold.models.cvae3d` remains the primary mathematical reference. A mechanical float64 port (`galfold.models.cvae3d_torch.TorchCVAE3DReference`) must match it on forward outputs, sampling, loss components, and parameter gradients, pass `torch.autograd.gradcheck` (inputs and parameters), match an independent closed-form KL derivation, and pass central-difference regressions on the exact parameter blocks of the historical gradient defects, before any PyTorch-only model is used for reported results.
+- **Rationale:** The project's only fully verified gradients are the NumPy analytic backward; equivalence makes every later torch result comparable to that verified baseline instead of a fresh unverified implementation.
+- **Evidence:** `tests/test_cvae3d_torch_reference.py` (11 tests); `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`.
+- **Affected tasks:** P3-001; all M1.6+ torch model work.
+
+## D-014 — Redesign the trainable model as a conditional multi-view VAE
+
+- **Status:** ACTIVE (M1.6).
+- **Decision:** The trainable model (`galfold.models.multiview_cvae3d.MultiviewCVAE3D`) is not a line-by-line port: decoder and mass head are conditioned on fused multi-view image features; K views fuse by masked mean pooling with an explicit mask (missing views supported); inputs use fixed-scale `log1p(I/i0)` features (no per-image max normalisation); the decoder refines a learned coarse feature volume with interleaved nearest-upsample + 3D conv stages instead of fixed 8³ nearest blocks; activations are smooth SiLU; the posterior takes an explicitly named target-derived summary only on training/diagnostic paths.
+- **Rationale:** The audit (`docs/M1_6_MODEL_AUDIT.md` Q1–Q10) showed the baseline is an autoencoder through a 16-dim bottleneck rather than a conditional VAE, destroys absolute flux scale in inputs, is block-limited to ~4 kpc structure, and makes posterior/prior confusion too easy.
+- **Evidence:** `docs/M1_6_MODEL_AUDIT.md`; `tests/test_multiview_cvae3d.py` (interface separation + full-parameter gradcheck).
+- **Affected tasks:** P3-001.
+
+## D-015 — Plain PyTorch training loop with metadata-rich checkpoints
+
+- **Status:** ACTIVE (M1.6).
+- **Decision:** Training uses a plain deterministic loop (seeded manual batching, no DataLoader workers, no Lightning): Adam, linear KL warmup, optional cosine LR decay, optional view dropout (never dropping the last present view), optional grad clipping, validation every `log_every` in both labelled modes, and checkpoints storing model config, train config, history, step, split membership, dataset identity, and environment versions.
+- **Rationale:** The loop is small enough to audit directly; reproducibility and post-hoc auditability outweigh framework features at this stage; CPU-first with device/dtype in config for later GPU runs.
+- **Evidence:** `galfold/training.py`; `tests/test_training_evaluation.py` (reproducibility, round-trip, metadata).
+- **Affected tasks:** P3-001.
+
+## D-016 — Keep synthetic data generation torch-free with an independent observation implementation
+
+- **Status:** ACTIVE (M1.6).
+- **Decision:** `galfold.synthetic` (dataset families, projections, observation stage, splits) is pure NumPy and does not import torch; its Gaussian blur is an independent implementation cross-tested against the torch `galfold.forward.gaussian_blur` at float64. All synthetic quantities declare arbitrary simulation units (a.u.); inputs are declared synthetic observations of surface mass density, never radiative-transfer intensity. Splits are by system id with a hard leakage assertion; rotations of a system never count as separate systems.
+- **Rationale:** Keeps data generation usable without the torch extra, catches operator bugs through two independent implementations, and prevents unit/quantity and leakage errors by construction.
+- **Evidence:** `tests/test_synthetic.py`, `tests/test_forward_operator.py` (torch/numpy parity).
+- **Affected tasks:** P3-001; future real-data pipelines must declare their own units/quantities.
+
+## D-017 — Projection consistency compares mass to mass
+
+- **Status:** ACTIVE (M1.6).
+- **Decision:** Any projection-consistency loss or metric involving model outputs uses the predicted mass volume `prob * exp(log_mass)` against clean intrinsic projections in mass units, with a dimensionless relative MSE. Unit-sum `prob` must never be compared against mass-unit projections.
+- **Rationale:** An M1.6 experiment iteration exposed exactly this mismatch: the term evaluated ≈1 (pure scale mismatch) and contributed no meaningful gradient; a regression test now pins the correct behaviour for the mean predictor.
+- **Evidence:** fix in `training_objective` / `evaluate_systems` / `mean_predictor_baseline`; `tests/test_training_evaluation.py::test_baseline_projection_mse_zero_for_identical_train_eval`.
+- **Affected tasks:** P3-001; P2-001 future observation-model work.

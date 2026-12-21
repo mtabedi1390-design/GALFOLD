@@ -145,3 +145,23 @@ python -m pytest -q tests/test_cvae3d_training.py    # 1 passed
 python -m pytest -q                                  # full suite, see
                                                      # docs/BRANCH_INTEGRATION_AUDIT.md
 ```
+
+## M1.6 regression coverage (2026-12-21, later)
+
+The M1.6 PyTorch line pins every defect class recorded above with
+permanent regression tests in `tests/test_cvae3d_torch_reference.py`:
+
+- **Prior-head KL terms (`Wp1`/`Wp2`/`Wp3`)** — `test_fd_regression_prior_head_kl_terms`
+  re-derives central finite differences on the prior head in the failure
+  regime (`mu_q != mu_p`, `lv_p` far from `lv_q`) and
+  `test_kl_gradients_match_closed_form` checks the closed-form derivatives
+  against autograd in three regimes.
+- **Projection-branch posterior terms** —
+  `test_fd_regression_projection_branch_posterior_terms` runs FD on
+  posterior and decoder parameters with `w_proj > 0`.
+- **Full analytic-backward equivalence** —
+  `test_parameter_gradient_equivalence_vs_numpy` compares torch autograd
+  to the NumPy analytic backward for every parameter with the projection
+  term both off and on.
+
+See `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md` §2.1 for the recorded run.

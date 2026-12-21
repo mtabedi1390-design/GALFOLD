@@ -108,3 +108,45 @@ bounded task. Item 4 (re-run with exact checksums) and item 5 (cohort
 acquisition) remain blocked on data access and storage.
 
 See `docs/BRANCH_INTEGRATION_AUDIT.md` for the full audit.
+
+## M1.6 — PyTorch probabilistic reconstruction (2026-12-21)
+
+- **Environment correction.** The earlier "no CPU-only PyTorch channel"
+  note above is SUPERSEDED: plain `pip install torch` from PyPI works in
+  this environment (torch 2.16.0, CPU; `torch.cuda.is_available()` is
+  False). Hardware: 2 CPU cores, 3 GB RAM, no GPU.
+- **Data readiness (unchanged blocker).** No TNG50 snapshot data, no
+  DR2/SKIRT atlas files, and no data credentials exist in this
+  environment; the canonical-input acquisition scripts remain
+  unrecoverable. All M1.6 evidence is therefore synthetic + software
+  verification; the exact blocker and required inputs are recorded in
+  `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`.
+- **Audit.** An independent 10-question audit of the cVAE with four
+  reproducible probes is in `docs/M1_6_MODEL_AUDIT.md`
+  (`scripts/analysis/m1_6_audit_probes.py`). Key findings: the posterior
+  is image-driven (summary nearly inert on the closure problem); the
+  prior matches the posterior on deterministic toys but sample diversity
+  is tiny (0.032 TV) so ambiguity is unrepresented; per-image max
+  normalisation destroys absolute mass scale; 8³ nearest outputs are
+  block-limited to ~4.03 kpc; the projection MSE as originally scaled is
+  numerically irrelevant next to the NLL.
+- **Implementation.** Decisions D-013…D-017. A float64 PyTorch reference
+  port proven equivalent to the NumPy model (forward, losses, gradients,
+  `gradcheck` inputs+parameters, closed-form KL, FD regressions for the
+  historical defects) in `tests/test_cvae3d_torch_reference.py`. The
+  trainable model is a redesigned conditional multi-view cVAE
+  (`galfold.models.multiview_cvae3d`) with disjoint prior/posterior
+  interfaces, masked view fusion, fixed-scale inputs, a fine conv
+  decoder, and SiLU activations; plus `galfold.forward` (differentiable,
+  quantity-separated operators), `galfold.synthetic` (torch-free dataset
+  framework with an independent numpy observation stage), and a plain
+  deterministic training pipeline with metadata-rich checkpoints
+  (`galfold.training`) and mode-labelled evaluation
+  (`galfold.evaluation`).
+- **Tests.** `torch` is an optional extra (`galfold[torch]`); torch tests
+  skip via `importorskip` when absent. Local full suite (with torch):
+  see `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md` for the exact recorded
+  run.
+- **Still not done:** real-data evaluation, radiative-transfer intensity
+  inputs, calibration experiments, population-level claims, 64³-scale
+  GPU training, and any Lightning adoption (explicitly unneeded).

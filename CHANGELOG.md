@@ -5,6 +5,36 @@ version tags of the form `vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added — M1.6 PyTorch probabilistic reconstruction line
+
+- Independent 10-question cVAE audit with four reproducible probes
+  (`docs/M1_6_MODEL_AUDIT.md`, `scripts/analysis/m1_6_audit_probes.py`).
+- Float64 PyTorch reference port of the NumPy cVAE, proven equivalent on
+  forward outputs, loss components, and parameter gradients; passing
+  `torch.autograd.gradcheck` (inputs and parameters), an independent
+  closed-form KL derivation, and central-difference regressions for the
+  historical gradient defects (`src/galfold/models/cvae3d_torch.py`,
+  `tests/test_cvae3d_torch_reference.py`, decision D-013).
+- Redesigned conditional multi-view cVAE with disjoint prior/posterior
+  interfaces, masked view fusion with missing-view support, fixed-scale
+  `log1p` inputs, image-conditioned mass head, fine conv decoder, and
+  smooth SiLU activations (`src/galfold/models/multiview_cvae3d.py`,
+  D-014).
+- Differentiable, quantity-separated forward operators with torch/numpy
+  blur parity (`src/galfold/forward.py`) and a torch-free synthetic
+  galaxy framework covering five shape families, rotations, PSF+noise
+  observation stage, declared a.u. units, and leakage-checked splits
+  (`src/galfold/synthetic.py`, D-016).
+- Plain deterministic PyTorch training pipeline with KL warmup, view
+  dropout, validation in labelled modes, and metadata-rich checkpoints
+  (`src/galfold/training.py`, D-015), plus mode-separated evaluation
+  (prior-only vs posterior-assisted vs mean baseline), sensitivity runs,
+  and exact projection-null-space bounds (`src/galfold/evaluation.py`).
+- Optional `torch` extra (`galfold[torch]`); torch tests skip when absent.
+- CPU synthetic experiment record beating the mean baseline on held-out
+  systems (`docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`, decisions
+  D-013…D-017).
+
 ### Added — M1.5 research line (merged from `codex/m1.5-cvae-gradient-audit`, PR #10)
 
 - Camera-frame gauge with source-verified observer angles and explicit

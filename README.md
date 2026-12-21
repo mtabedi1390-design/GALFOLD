@@ -29,6 +29,8 @@
 
 > **Branch integration — 21 December 2026.** The audited M1.5 line (PR #10) and the scientific-governance assets of the research prototype branch have been consolidated with repairs: two latent production-path defects in the Phase 0.3 gate (CSV writer crash on text columns; the 50 × R½ aperture mis-keyed as 49 by float64 truncation), a projection-consistency gradient/loss scaling inconsistency in the cVAE, and dangling documentation references from the handoff import. See the [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md).
 
+> **M1.6 PyTorch update — 21 December 2026.** The cVAE has been independently audited (10 questions, reproducible probes) and a PyTorch line established: a float64 reference port proven equivalent to the verified NumPy gradients (incl. `gradcheck` and historical-defect FD regressions), a redesigned conditional multi-view cVAE with strictly separated prior-only vs posterior-assisted interfaces, differentiable quantity-separated forward operators, a deterministic training/evaluation pipeline, and a CPU synthetic experiment in which the deployable prior beats a mean-predictor baseline on held-out synthetic systems. Real-data evaluation remains blocked (no TNG50/DR2 data or credentials in this environment); no calibration or population claims are made. See the [M1.6 audit](docs/M1_6_MODEL_AUDIT.md) and [verification record](docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md).
+
 ---
 
 ## The idea
