@@ -85,12 +85,27 @@ jobs:
           if ! python -c "
           import os, re, sys
           kid = os.environ['KAGGLE_KERNEL_ID'].strip()
-          ok = re.fullmatch(r'[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*', kid)
-          sys.exit(0 if ok else 1)
+          # Accept a bare handle or a full Kaggle kernel URL; normalize case.
+          m = re.search(
+              r'kaggle\.com/(?:code/)?([A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9-]*)',
+              kid,
+          )
+          norm = m.group(1).lower() if m else kid.lower()
+          ok = re.fullmatch(r'[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*', norm)
+          if not ok:
+              # Masked diagnostics only — never echo the value itself.
+              first = kid[:1]
+              cls = 'alnum' if first.isalnum() else repr(first)
+              print('::error::KAGGLE_KERNEL_ID is set but not a valid '
+                    'username/kernel-slug handle (length=%d, contains_slash=%s, '
+                    'has_url=%s, first_char_class=%s)'
+                    % (len(kid), '/' in kid, 'kaggle.com' in kid.lower(), cls))
+              sys.exit(1)
+          open(os.environ['GITHUB_ENV'], 'a').write('KAGGLE_KERNEL_ID=%s\n' % norm)
           "; then
-            echo "::error::KAGGLE_KERNEL_ID is set but not a valid username/kernel-slug handle"
             exit 1
           fi
+          echo "Kernel handle format OK (value not displayed)."
           echo "Kaggle credentials are configured. Values are not displayed."
           echo "Authoritative kernel: ${KAGGLE_KERNEL_ID}"
 
