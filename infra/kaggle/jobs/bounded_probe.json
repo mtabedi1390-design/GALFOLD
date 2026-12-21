@@ -1,0 +1,15 @@
+{
+  "job_id": "bounded-probe",
+  "mode": "probe",
+  "max_wall_seconds": 90,
+  "checkpoint_every_seconds": 30,
+  "seed": 0,
+  "steps": 4,
+  "accelerator": "NvidiaTeslaT4",
+  "resume": true,
+  "finalize_reserve_seconds": 120,
+  "config": {
+    "lr": 0.001,
+    "dataset": {"n_systems": 6, "D": 16, "seed": 0, "noise_frac": 0.05}
+  }
+}

@@ -13,9 +13,9 @@ name: GALFOLD Kaggle GPU Runner
 # slug, account name, or credential.
 
 on:
-  push:
-    paths:
-      - 'infra/kaggle/requests/**'
+  # Explicit trigger only. A `push` trigger here would be able to start a
+  # real GPU session as a side effect of committing a file, which is
+  # exactly the idle/accidental consumption this layer exists to prevent.
   workflow_dispatch:
     inputs:
       operation:
@@ -23,6 +23,7 @@ on:
         required: true
         type: choice
         options:
+          - job
           - submit
           - status
           - collect
@@ -38,6 +39,10 @@ on:
         type: string
       expected_commit:
         description: 'Optional 40-hex commit SHA that diagnostics must have run (collect/submit verification pin)'
+        required: false
+        type: string
+      job_spec:
+        description: 'Path to a bounded job spec JSON (required for operation=job), e.g. infra/kaggle/jobs/bounded_probe.json'
         required: false
         type: string
 
@@ -58,6 +63,7 @@ jobs:
       RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
       RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
       EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_commit || '' }}
+      JOB_SPEC_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.job_spec || '' }}
       # Bounded polling: 45 attempts x 45 s = 33.75 min maximum wait.
       POLL_INTERVAL_SECONDS: '45'
       POLL_MAX_ATTEMPTS: '45'
@@ -184,8 +190,30 @@ jobs:
           echo "Current remote status (informational):"
           kaggle kernels status "$KAGGLE_KERNEL_ID" || true
 
+      - name: Plan the bounded job (deadline, cap, checkpoint cadence)
+        if: env.RUN_OPERATION == 'job'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${JOB_SPEC_INPUT:-}" ]; then
+            echo "::error::operation=job requires the job_spec input."
+            exit 1
+          fi
+          python scripts/kaggle/job_lifecycle.py validate --spec "$JOB_SPEC_INPUT" \
+            | tee "$RUNNER_TEMP/job-plan-validate.json"
+          python scripts/kaggle/job_lifecycle.py plan --spec "$JOB_SPEC_INPUT" \
+            > "$RUNNER_TEMP/job-plan.json"
+          HARD_CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["hard_cap_seconds"])' "$RUNNER_TEMP/job-plan.json")"
+          # Politeness margin so our waiter outlives the kernel's own deadline.
+          WAIT_SECONDS="$((HARD_CAP + 300))"
+          ATTEMPTS=$(( (WAIT_SECONDS + 44) / 45 ))
+          echo "JOB_HARD_CAP_SECONDS=${HARD_CAP}" >> "$GITHUB_ENV"
+          echo "KERNEL_RUN_TIMEOUT_SECONDS=${HARD_CAP}" >> "$GITHUB_ENV"
+          echo "POLL_MAX_ATTEMPTS=${ATTEMPTS}" >> "$GITHUB_ENV"
+          echo "::notice title=Job plan::$(tr -d '\n' < "$RUNNER_TEMP/job-plan.json" | head -c 1500)"
+
       - name: Submit source to private Kaggle GPU kernel
-        if: env.RUN_OPERATION == 'submit'
+        if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'job'
         shell: bash
         run: |
           set -euo pipefail
@@ -220,12 +248,19 @@ jobs:
 
           PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
           MODE_ARGS=()
-          if [ -n "${RUN_MODE_INPUT:-}" ]; then
+          TEMPLATE="infra/kaggle/remote_runner.py"
+          if [ "$RUN_OPERATION" = "job" ]; then
+            # One bounded job == one GPU session. The spec is validated
+            # again here so a bad deadline can never reach Kaggle.
+            TEMPLATE="infra/kaggle/job_runner.py"
+            MODE_ARGS=(--mode job --job-spec "$JOB_SPEC_INPUT")
+            echo "Pushing bounded job from $JOB_SPEC_INPUT (cap ${JOB_HARD_CAP_SECONDS}s)."
+          elif [ -n "${RUN_MODE_INPUT:-}" ]; then
             MODE_ARGS=(--mode "$RUN_MODE_INPUT")
           fi
           python scripts/kaggle/build_payload.py \
             --config infra/kaggle/submit.json \
-            --template infra/kaggle/remote_runner.py \
+            --template "$TEMPLATE" \
             --output "$PAYLOAD" \
             --commit "${REQUESTED_COMMIT}" \
             "${MODE_ARGS[@]}"
@@ -238,7 +273,7 @@ jobs:
           echo "REQUESTED_COMMIT=${REQUESTED_COMMIT}" >> "$GITHUB_ENV"
 
       - name: Wait for terminal remote state (bounded polling)
-        if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'status'
+        if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'status' || env.RUN_OPERATION == 'job'
         shell: bash
         run: |
           set -euo pipefail
@@ -325,7 +360,7 @@ jobs:
           # run; the expected-commit check in the verify step catches that.
 
       - name: Download and verify remote diagnostics
-        if: env.RUN_OPERATION == 'collect' || (env.RUN_OPERATION == 'submit' && success())
+        if: env.RUN_OPERATION == 'collect' || (env.RUN_OPERATION == 'submit' && success()) || (env.RUN_OPERATION == 'job' && success())
         shell: bash
         run: |
           set -euo pipefail
@@ -341,7 +376,7 @@ jobs:
           fi
           kaggle kernels output "$KAGGLE_KERNEL_ID" \
             --path "$OUT" \
-            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json)' \
+            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json|job_report\.json|checkpoint-[0-9]+\.(pt|json))' \
             --force
           REPORT="$(find "$OUT" -name runtime_report.json -print -quit)"
           MANIFEST="$(find "$OUT" -name run_manifest.json -print -quit)"
@@ -361,6 +396,13 @@ jobs:
             if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
               echo "::notice title=Smoke-output-lines::$(grep -aiE 'step|loss|smoke|gpu' "$RUNNER_TEMP/kernel_logs.txt" | tail -c 2500 | tr '\n' ' ')"
             fi
+          fi
+
+          if [ "$RUN_OPERATION" = "job" ]; then
+            # A job is verified against its persisted outputs, not the
+            # compile-only runtime report; its own gate follows below.
+            echo "Job mode: verification handled by the job-persistence gate."
+            exit 0
           fi
 
           ARGS=(--report "${REPORT:-/nonexistent/runtime_report.json}")
@@ -403,6 +445,50 @@ jobs:
           fi
           NOTICE="$(printf '%s' "$VERIFY_OUT" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' 2>/dev/null || printf '%s' "$VERIFY_OUT")"
           echo "::notice title=Remote diagnostics verified::${NOTICE}"
+
+      - name: Verify job persistence and record lifecycle evidence
+        if: env.RUN_OPERATION == 'job'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/galfold-kaggle-output"
+          REPORT_PATH="$(find "$OUT" -name job_report.json -print -quit)"
+          if [ -z "$REPORT_PATH" ]; then
+            echo "::error::No job_report.json downloaded; the job did not persist outputs."
+            exit 1
+          fi
+
+          set +e
+          VERDICT="$(python scripts/kaggle/verify_job_artifacts.py \
+            --output-dir "$OUT" \
+            ${REQUESTED_COMMIT:+--expected-commit "$REQUESTED_COMMIT"} 2>&1)"
+          JRC=$?
+          set -e
+          echo "$VERDICT"
+          COMPACT="$(printf '%s' "$VERDICT" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' 2>/dev/null || printf '%s' "$VERDICT")"
+          JOB_STATUS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status"))' "$REPORT_PATH")"
+
+          # Persisted outputs are the gate. A timeout/cancel still means the
+          # checkpoint landed, so those are recorded, not failed.
+          if [ "$JRC" -ne 0 ]; then
+            echo "::error::Job persistence verification failed (exit ${JRC})."
+            echo "::notice title=Job artifacts::${COMPACT}"
+            exit "$JRC"
+          fi
+          echo "::notice title=Job verified::${COMPACT}"
+
+          REGISTRY="$RUNNER_TEMP/galfold-jobs/registry.json"
+          python scripts/kaggle/job_lifecycle.py record \
+            --job-report "$REPORT_PATH" \
+            --registry "$REGISTRY" \
+            --kernel-ref "$KAGGLE_KERNEL_ID" \
+            --run-id "${GITHUB_RUN_ID}" \
+            ${REQUESTED_COMMIT:+--commit "$REQUESTED_COMMIT"} > "$RUNNER_TEMP/job-record.json" || true
+          echo "::notice title=Job lifecycle report::$(python scripts/kaggle/job_lifecycle.py report --registry "$REGISTRY" | tr -d '\n' | head -c 1500)"
+
+          # Terminal state is what releases the GPU.
+          echo "Remote state terminal (${JOB_STATUS}); the kernel exited and its GPU is released."
+          echo "::notice title=GPU idle time::0s between jobs - no persistent session, no polling between runs"
 
       - name: Stage logs and summaries for the artifact
         if: always()

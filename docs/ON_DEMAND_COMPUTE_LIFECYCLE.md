@@ -1,0 +1,141 @@
+# On-Demand Compute Lifecycle (GALFOLD)
+
+Status: implemented and locally verified. One remote GPU job has **not** been
+executed under this layer yet — see §7 for the exact split between what is
+executed evidence and what is planned.
+
+Objective: the GPU exists only while a bounded job is running. This layer
+removes idle sessions, idle notebooks, idle workers and long-lived polling
+processes — it does **not** make computation quota-free. Every GPU minute a
+job uses is a GPU minute spent against the account's weekly quota.
+
+## 1. What Kaggle actually does (inspected, not assumed)
+
+Checked against Kaggle's documentation, the Kaggle CLI source (v2.2.5, the
+version this repo pins), and our own observed kernel runs.
+
+| Question | Observed behaviour | Consequence for this design |
+|---|---|---|
+| Does a pushed kernel keep a GPU idle? | No. `kaggle kernels push` starts a **batch** session: it runs the script top to bottom and the session ends when the script ends. Batch sessions are not subject to the interactive idle timeout. | A batch push *is* the on-demand primitive. No session is kept open between jobs. |
+| Does an interactive session hold the GPU? | Yes — an interactive session counts against quota while it is open, and stops only after an idle timeout (docs say 20 min; the GPU-tips page says 60). | GALFOLD never creates interactive sessions. Nothing in this repo opens a notebook editor session. |
+| Is there a server-side time cap I can use? | Yes. `kernels push --timeout N` sets `session_timeout_seconds` on the save-kernel request (verified in the CLI source: `request.session_timeout_seconds = int(timeout)`). A CPU/GPU session is otherwise cut off at 12 h. | The workflow derives `--timeout` from the job spec's hard cap, so Kaggle itself terminates the session even if our waiter dies. |
+| Where do outputs survive? | Only `/kaggle/working` (20 GB) is persisted with the version. Everything else is scratch and disappears with the session. | Checkpoints and reports are written only under `/kaggle/working`. |
+| Can I push extra files (e.g. a checkpoint) with the kernel? | No. `push` reads only the code file and sends its text; other files in the folder are ignored (verified in the CLI source). | Resume cannot ride along with the push. It must use Kaggle data plumbing (§5). |
+| How do I know the script ended? | Status can lag: the kernel status may read RUNNING for minutes after the script finished. The log shows `[NbConvertApp] Converting notebook … to html` / `Writing … __results__.html` when the script is done and Kaggle is saving. | The waiter treats the terminal status as authoritative but bounded, and the kernel enforces its own deadline from inside. |
+| What are the ceilings? | 12 h per CPU/GPU session, 20 GB saved disk, ~30 h/week GPU quota (resets weekly; sometimes higher), 2× Tesla T4, possible queue at busy times. | The spec validation refuses any job whose budget cannot finalize inside 12 h (§3). |
+
+The important correction to the premise: a Kaggle GPU session that has
+finished is already released — the platform does not bill an idle finished
+batch session. The idle consumption this layer removes is the one we could
+create ourselves: interactive sessions, scheduled re-runs, keep-alive
+polling, and retry loops that hold a session open while nothing progresses.
+
+## 2. Lifecycle
+
+```
+        explicit dispatch (workflow_dispatch, operation=job)
+                              │
+                       validate spec ──► refuse if unbounded
+                              │
+                    build payload + push  ──► GPU allocated here
+                              │
+                    kernel runs bounded work
+                              │  checkpoint every N s (atomic + fsync)
+                              │  self-deadline: max_wall_seconds
+                              ▼
+        ┌──────────── terminal: completed │ timeout │ cancelled │ failed
+        │             (final checkpoint → verify hash → write report)
+        │                              │
+        │                     process exits ⇒ session ends ⇒ GPU released
+        ▼
+   waiter downloads outputs, verifies persistence, records the job, exits
+```
+
+There is no state in which GALFOLD holds a GPU without work in flight.
+
+## 3. Bounds (enforced, not advisory)
+
+`src/galfold/job_runtime.py` — `JobSpec.validate()` refuses:
+
+- `max_wall_seconds < 30` (a job that short does not justify a GPU session);
+- `max_wall + finalize_reserve > 12 h` (Kaggle would kill the session before
+  outputs are persisted);
+- `checkpoint_every_seconds > max_wall / 2` (bounded work-at-risk);
+- unknown keys, malformed `job_id`, non-integer budgets, non-boolean resume.
+
+`scripts/kaggle/job_lifecycle.py plan` emits the resolved bounds, and the
+workflow sets `KERNEL_RUN_TIMEOUT_SECONDS` and the poll budget **from the
+spec** rather than from a hardcoded constant, so the server-side cap and the
+client-side wait can never disagree with the job's own deadline.
+
+## 4. Persistence before termination
+
+Termination order is the safety-critical part and is enforced in
+`JobRuntime._finalize`:
+
+1. write the final checkpoint (temp file → `fsync` → `rename` → `fsync` dir);
+2. re-read it and compare size + SHA-256 (`CheckpointError` on mismatch);
+3. only then write `job_report.json` (also fsync + rename);
+4. the process returns and exits.
+
+So a report on disk implies a verified checkpoint on disk. A failed write
+leaves the previous checkpoint intact — an interrupted write can never
+destroy the checkpoint you would have resumed from.
+
+`scripts/kaggle/verify_job_artifacts.py` re-checks that promise from
+outside the kernel: it requires the report, re-hashes every referenced
+checkpoint against the recorded bytes/SHA-256, requires the report's own
+`persistence.verified`, checks the commit, and requires `failure.txt` exactly
+when the status is `failed`. A timeout or cancellation still counts as
+persisted-but-incomplete; a missing or corrupt checkpoint does not.
+
+## 5. Resume
+
+A resumed job restores model weights, optimizer state, step counter and RNG
+state, then continues from the checkpointed step instead of restarting.
+
+Mechanism (Kaggle-native, no new framework): a checkpoint dataset. The
+workflow downloads the previous run's `/kaggle/working` output, publishes the
+checkpoint files as a Kaggle dataset version, and lists that dataset in
+`dataset_sources`; inside the kernel the runner looks for `checkpoint-*`
+under `/kaggle/input` (`find_mounted_checkpoints`) and restores the newest
+one. `job_lifecycle.py resume-plan` decides whether a resume is allowed at
+all: only a **verified** checkpoint from a `timeout`/`cancelled`/`failed`
+attempt qualifies.
+
+**Status: implemented, not yet exercised against a real Kaggle dataset
+version.** Locally, resume is covered by tests (restored step, no restart
+from zero).
+
+## 6. Reporting
+
+`job_report.json` (from inside the kernel) and `job_lifecycle.py report`
+(from the registry) provide:
+
+- status (`completed` / `timeout` / `cancelled` / `failed`) and terminal flag;
+- wall seconds, GPU seconds, steps completed, peak GPU memory if CUDA;
+- every checkpoint with path, bytes, SHA-256 and creation time;
+- the final checkpoint and whether persistence was verified;
+- the commit, spec fingerprint, dataset/model config and library versions
+  (reproducibility);
+- `idle_session_seconds: 0` and `idle_gpu_seconds_between_jobs: 0` — both
+  are structural zeros, not measured claims: nothing in the design can hold a
+  session between jobs.
+
+## 7. Executed vs planned
+
+Executed and observed:
+- Kaggle execution/termination semantics above, from docs + CLI source +
+  our own kernel runs' logs and reports;
+- the lifecycle runtime, CLI, verifier and workflow wiring, with
+  `tests/test_job_runtime.py` and `tests/test_job_lifecycle.py` passing on
+  CPU (deadline, atomicity, resume, failure paths, no-idle invariants).
+
+Not yet executed:
+- a remote GPU job under this layer (no `operation=job` dispatch has run);
+- a real checkpoint dataset version and a real cross-session resume;
+- the workflow's job path on GitHub's runners.
+
+Those are software-verification claims only. Nothing here says the model
+trains better, faster, or at all on a T4 — that requires an executed
+`gpu_smoke`-style run, which is a separate, still-open item.
