@@ -29,6 +29,10 @@ test = ["pytest>=7"]
 # Optional agent-infrastructure extras (never required by the science package):
 # - experiment: FITS input for scripts/experiments/m1_5_cvae_baseline.py
 # - model-mesh: OS credential-store access for src/galfold/providers/
+# - torch: PyTorch models/training/evaluation (M1.6); the NumPy reference
+#   and all non-torch science work without it, and torch-dependent tests
+#   skip via importorskip when the extra is absent.
+torch = ["torch>=2.1"]
 experiment = ["astropy>=5.0"]
 model-mesh = ["keyring>=24"]
 

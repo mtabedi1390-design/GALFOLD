@@ -45,3 +45,19 @@ For every run, append the exact command, exit code, passed/failed/skipped counts
 - Current local synthetic validation cannot establish canonical TNG50 adapter correctness, reproduce the Phase 0.3 gate, validate astrophysical assumptions, or establish cross-galaxy generalization.
 - Canonical run remains blocked until the input path/schema/checksum/count/units/provenance are verified read-only, a new output directory is selected, relevant tests pass, and authorized TNG Lab artifacts are reviewed.
 - No synthetic substitute may be passed off as canonical simulation data.
+
+## M1.6 evidence (2026-12-21, torch extra installed)
+
+| Command | Scope | Result |
+|---|---|---|
+| `python scripts/analysis/m1_6_audit_probes.py` | cVAE audit probes A1–A4 | PASS: JSON printed; posterior/prior/baseline TVs 0.222/0.222/0.528, sample diversity 0.032 (quoted in `docs/M1_6_MODEL_AUDIT.md`) |
+| `python -m pytest tests/test_cvae3d_torch_reference.py -q` | NumPy↔PyTorch equivalence + gradcheck + FD regressions | PASS: 11 passed, exit 0 |
+| `python -m pytest tests/test_multiview_cvae3d.py tests/test_forward_operator.py tests/test_synthetic.py -q` | improved model, forward operators, synthetic framework | PASS: 31 passed, exit 0 |
+| `python -m pytest tests/test_training_evaluation.py -q` | training loop, checkpoints, mode separation, null space | PASS: 13 passed, exit 0 |
+| `python -m pytest -q` | full local suite (torch 2.16.0 CPU) | PASS: 169 passed, 2 skipped (keyring absent; DR2 atlas absent), exit 0 |
+| `python scripts/experiments/m1_6_torch_multiview_synthetic.py --out outputs/m1_6_run2 --steps 2000 --n-systems 96 --log-every 250 --n-samples 8 --scheduler cosine` | held-out synthetic reconstruction experiment | PASS: exit 0, 439.3 s; prior-only TV 0.3949 vs mean baseline 0.4129; full record `outputs/m1_6_run2/m1_6_results.json`; evidence class: synthetic only |
+
+Scope notes: these runs establish software verification and synthetic
+reconstruction evidence only (see `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`
+§0 for the evidence-class table). No canonical-data, calibration, or
+population claim is attached to them.

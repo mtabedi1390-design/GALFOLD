@@ -250,3 +250,23 @@ candidate. Consequences for the packages above:
 
 Full provenance, validation commands, and limitations:
 `docs/BRANCH_INTEGRATION_AUDIT.md`.
+
+### M1.6 integration note (2026-12-21, `arena/3025b694-galfold`)
+
+The M1.6 PyTorch work advances **P3-001** with decisions D-013…D-017:
+
+- **Verified torch foundation:** a float64 PyTorch reference port of the
+  NumPy cVAE proven equivalent (forward/losses/gradients), passing
+  `torch.autograd.gradcheck` and FD regressions for the historical
+  gradient defects (`tests/test_cvae3d_torch_reference.py`).
+- **Redesigned trainable model:** conditional multi-view cVAE with
+  disjoint prior/posterior interfaces, masked view fusion, fixed-scale
+  inputs, fine conv decoder, SiLU; plain deterministic training loop with
+  metadata-rich checkpoints; mode-labelled evaluation (prior-only vs
+  posterior-assisted vs mean baseline) plus null-space ambiguity bounds.
+- **Audit:** `docs/M1_6_MODEL_AUDIT.md` (10 questions, reproducible
+  probes); verification record: `docs/M1_6_VERIFICATION_AND_EXPERIMENTS.md`.
+- **Evidence class:** synthetic reconstruction on held-out synthetic
+  systems + software verification. Real-data evaluation remains BLOCKED
+  (no TNG50/DR2 files or credentials in this environment); no
+  calibration or population claims are made.
