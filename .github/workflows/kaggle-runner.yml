@@ -229,12 +229,27 @@ jobs:
                 ;;
               error|cancelled)
                 fetch_logs
+                # Surface the raw status line (contains Kaggle's Failure
+                # message) as an annotation — log download hosts may be
+                # unreachable from operator sandboxes.
+                echo "::error::Remote kernel ended in state '${STATE}': $(tr '\n' ' ' < "$RAW" | head -c 3000)"
                 # Best-effort failure diagnostics; the step still fails below.
                 kaggle kernels output "$KAGGLE_KERNEL_ID" \
                   --path "$RUNNER_TEMP/galfold-kaggle-output" \
                   --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json)' \
                   --force || true
-                echo "::error::Remote kernel ended in state '${STATE}'. A successful local push is not a successful remote run."
+                FAILF="$(find "$RUNNER_TEMP/galfold-kaggle-output" -name failure.txt -print -quit 2>/dev/null || true)"
+                if [ -n "$FAILF" ]; then
+                  echo "::error::failure.txt: $(head -c 3000 "$FAILF" | tr '\n' ' ')"
+                fi
+                RF="$(find "$RUNNER_TEMP/galfold-kaggle-output" -name runtime_report.json -print -quit 2>/dev/null || true)"
+                if [ -n "$RF" ]; then
+                  echo "::error::runtime_report.json: $(head -c 3000 "$RF" | tr '\n' ' ')"
+                fi
+                if [ -f "$LOGS" ]; then
+                  echo "::notice title=Remote-kernel-log-tail::$(tail -c 3000 "$LOGS" | tr '\n' ' ')"
+                fi
+                echo "::error::A successful local push is not a successful remote run."
                 exit 1
                 ;;
               queued|running)
