@@ -131,14 +131,38 @@ def run_job() -> int:
     from galfold.synthetic import build_dataset, split_ids
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    cfg = MultiviewConfig.from_dict(spec.config.get("model", {}))
-    torch.manual_seed(spec.seed)
-    model = MultiviewCVAE3D(cfg).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=spec.config.get("lr", 1e-3))
-
     dataset_kwargs = spec.config.get(
         "dataset", {"n_systems": 6, "D": 16, "seed": spec.seed, "noise_frac": 0.05}
     )
+    vox = int(dataset_kwargs.get("D", 16))
+
+    # The spatial loss compares the decoder output against a D^3 target, so
+    # the model's out_vox must equal the dataset side length. Derive it when
+    # the spec is silent and refuse a mismatched spec loudly instead of
+    # failing deep inside the objective.
+    model_cfg = dict(spec.config.get("model") or {})
+    if not model_cfg:
+        model_cfg = {
+            "out_vox": vox,
+            "decoder_coarse": 4,
+            "latent": 8,
+            "feat_dim": 16,
+            "encoder_channels": [8, 16],
+            "decoder_base": 4,
+            "head_hidden": 32,
+            "summary_n": 2,
+            "seed": spec.seed,
+        }
+    elif int(model_cfg.get("out_vox", vox)) != vox:
+        raise RuntimeError(
+            f"job spec inconsistency: model.out_vox={model_cfg.get('out_vox')} "
+            f"but dataset.D={vox}; the spatial loss needs them equal"
+        )
+
+    cfg = MultiviewConfig.from_dict(model_cfg)
+    torch.manual_seed(spec.seed)
+    model = MultiviewCVAE3D(cfg).to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=spec.config.get("lr", 1e-3))
     dataset = build_dataset(**dataset_kwargs)
     splits = split_ids(dataset["system_ids"], seed=spec.seed + 1)
     tensors = prepare_tensors(dataset, {"job": splits["train"]}, dtype=torch.float32)
