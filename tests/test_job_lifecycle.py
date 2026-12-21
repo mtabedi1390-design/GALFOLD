@@ -271,3 +271,54 @@ class TestNoIdleInvariants:
     def test_runner_has_single_entrypoint_exit(self):
         source = (ROOT / "infra" / "kaggle" / "job_runner.py").read_text()
         assert "exiting now; the session and its GPU are released on exit" in source
+
+class TestLogExtraction:
+    """The annotation evidence channel: kernel logs back to plain lines."""
+
+    def test_decodes_iopub_event_stream(self):
+        from extract_log_lines import extract
+
+        raw = (
+            '[{"stream_name":"stdout","time":1.0,"data":"[galfold-job] step 1 total=1.5\\n"},'
+            ' {"stream_name":"stdout","time":2.0,"data":"noise line\\n"},'
+            ' {"stream_name":"stdout","time":3.0,"data":"[galfold-job] step 2 total=1.2\\n"}]'
+        )
+        text = extract(raw, pattern="[galfold-job]")
+        assert "step 1 total=1.5" in text
+        assert "step 2 total=1.2" in text
+        assert "noise line" not in text
+
+    def test_plain_text_log_is_supported(self):
+        from extract_log_lines import extract
+
+        assert "keep me" in extract("drop\nkeep me\ndrop", pattern="keep")
+
+    def test_output_is_single_line_and_bounded(self):
+        from extract_log_lines import extract
+
+        raw = "\n".join(f"[galfold-job] step {i}" for i in range(500))
+        text = extract(raw, pattern="[galfold-job]", max_chars=200)
+        assert "\n" not in text
+        assert len(text) <= 201
+
+    def test_cli_returns_2_for_missing_file(self, tmp_path):
+        from extract_log_lines import main
+
+        assert main(["--path", str(tmp_path / "nope.txt")]) == 2
+
+
+def test_append_history_is_bounded():
+    from galfold.job_runtime import append_history
+
+    history = []
+    for step in range(1, 8):
+        history = append_history(history, {"step": step, "total": 1.0}, cap=3)
+    assert [h["step"] for h in history] == [5, 6, 7]
+
+
+def test_job_runner_records_optimization_evidence():
+    """The report must carry per-step losses, not merely a step count."""
+    source = (ROOT / "infra" / "kaggle" / "job_runner.py").read_text()
+    assert 'report["optimization"]' in source
+    assert '"losses"' in source
+    assert "final_components" in source

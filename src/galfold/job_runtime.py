@@ -696,6 +696,13 @@ def job_fingerprint(spec: JobSpec, extra: Optional[Dict[str, Any]] = None) -> st
     ).hexdigest()
 
 
+def append_history(history: List[Dict[str, Any]], entry: Dict[str, Any], cap: int = 50) -> List[Dict[str, Any]]:
+    """Keep the most recent ``cap`` entries (bounded report size)."""
+    history = list(history or [])
+    history.append(entry)
+    return history[-max(1, int(cap)):]
+
+
 def format_duration(seconds: float) -> str:
     seconds = int(max(0, seconds))
     hours, remainder = divmod(seconds, 3600)

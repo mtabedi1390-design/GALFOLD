@@ -211,6 +211,9 @@ jobs:
           echo "KERNEL_RUN_TIMEOUT_SECONDS=${HARD_CAP}" >> "$GITHUB_ENV"
           echo "POLL_MAX_ATTEMPTS=${ATTEMPTS}" >> "$GITHUB_ENV"
           echo "::notice title=Job plan::$(tr -d '\n' < "$RUNNER_TEMP/job-plan.json" | head -c 1500)"
+          # Which kernel this dispatch targets, proven without printing the
+          # handle into a public repository's artifacts.
+          echo "::notice title=Kernel handle fingerprint::$(python -c 'import hashlib,os; k=os.environ["KAGGLE_KERNEL_ID"]; print("segments=%s sha256_12=%s chars=%d" % ([len(x) for x in k.split("/")], hashlib.sha256(k.encode()).hexdigest()[:12], len(k)))')"
 
       - name: Submit source to private Kaggle GPU kernel
         if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'job'
@@ -476,6 +479,13 @@ jobs:
             exit "$JRC"
           fi
           echo "::notice title=Job verified::${COMPACT}"
+
+          if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
+            echo "::notice title=Job log lines::$(python scripts/kaggle/extract_log_lines.py --path "$RUNNER_TEMP/kernel_logs.txt" --pattern '[galfold-job]' --max-chars 3000)"
+          fi
+          if [ -f "$REPORT_PATH" ]; then
+            echo "::notice title=Optimization evidence::$(python -c 'import json,sys; d=json.load(open(sys.argv[1])); o=d.get("optimization") or {}; print(json.dumps({k:o.get(k) for k in ("optimizer","steps_recorded","final_step","final_total","final_components")}, separators=(",",":")))' "$REPORT_PATH")"
+          fi
 
           REGISTRY="$RUNNER_TEMP/galfold-jobs/registry.json"
           python scripts/kaggle/job_lifecycle.py record \

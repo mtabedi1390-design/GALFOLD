@@ -115,6 +115,7 @@ def run_job() -> int:
         JobRuntime,
         JobSpec,
         JobSpecError,
+        append_history,
         choose_resume_checkpoint,
         job_fingerprint,
         sha256_file,
@@ -289,6 +290,8 @@ def run_job() -> int:
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
 
+    last_progress: Dict[str, Any] = {}
+
     def step_fn(progress: Dict[str, Any]) -> Dict[str, Any]:
         components, _ = training_objective(
             model,
@@ -315,13 +318,35 @@ def run_job() -> int:
             "total": float(total.detach()),
             "loss_components": {k: float(v.detach()) for k, v in components.items()},
         }
+        result["losses"] = append_history(
+            progress.get("losses") or [],
+            {
+                "step": step,
+                "total": result["total"],
+                "components": result["loss_components"],
+            },
+        )
+        last_progress.update(result)
         if spec.steps is not None and step >= spec.steps:
             result["done"] = True
-        if step % 25 == 0:
+        # Short (probe) jobs print every step; long jobs every 25th.
+        if step % 25 == 0 or (spec.steps is not None and spec.steps <= 25):
             log(f"step {step} total={result['total']:.6f}")
         return result
 
     report = runtime.run(step_fn)
+
+    # Optimization evidence: per-step totals plus the final component split.
+    # Recorded from inside the kernel so the report proves the forward pass,
+    # loss evaluation, backward pass and optimizer update actually ran.
+    report["optimization"] = {
+        "optimizer": f"Adam(lr={spec.config.get('lr', 1e-3)})",
+        "steps_recorded": len(last_progress.get("losses") or []),
+        "losses": last_progress.get("losses") or [],
+        "final_step": last_progress.get("step"),
+        "final_total": last_progress.get("total"),
+        "final_components": last_progress.get("loss_components"),
+    }
     report["commit"] = commit
     report["fingerprint"] = fingerprint
     report["environment"] = {
