@@ -1,0 +1,115 @@
+name: GALFOLD Kaggle GPU Runner
+
+on:
+  # First integration commit does not launch a kernel.
+  # An agent explicitly requests a run by committing under infra/kaggle/requests/.
+  push:
+    paths:
+      - 'infra/kaggle/requests/**'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Remote operation'
+        required: true
+        type: choice
+        options:
+          - submit
+          - status
+          - collect
+        default: submit
+      git_ref:
+        description: 'Optional branch, tag, or commit to run (defaults to this workflow ref)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galfold-kaggle-kernel
+  cancel-in-progress: false
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+      RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.git_ref != '' && inputs.git_ref || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Validate credentials without printing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
+            echo "Missing GitHub Actions secret: KAGGLE_API_TOKEN" >&2
+            exit 1
+          fi
+          if [[ -z "${KAGGLE_KERNEL_ID:-}" ]]; then
+            echo "Missing GitHub Actions variable: KAGGLE_KERNEL_ID (username/kernel-slug)" >&2
+            exit 1
+          fi
+          echo "Kaggle credentials are configured. Values are not displayed."
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --disable-pip-version-check --upgrade kaggle
+
+      - name: Submit source to private Kaggle GPU kernel
+        if: env.RUN_OPERATION == 'submit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
+          python scripts/kaggle/build_payload.py \
+            --config infra/kaggle/submit.json \
+            --template infra/kaggle/remote_runner.py \
+            --output "$PAYLOAD" \
+            --commit "$(git rev-parse HEAD)"
+          ACCELERATOR="$(python -c 'import json; print(json.load(open("infra/kaggle/submit.json", encoding="utf-8")).get("accelerator", "NvidiaTeslaT4"))')"
+          kaggle kernels push --path "$PAYLOAD" --accelerator "$ACCELERATOR"
+          echo "Kernel submission request completed."
+
+      - name: Inspect remote status
+        if: env.RUN_OPERATION == 'status' || env.RUN_OPERATION == 'submit'
+        shell: bash
+        run: |
+          set +e
+          kaggle kernels status "$KAGGLE_KERNEL_ID"
+          kaggle kernels logs "$KAGGLE_KERNEL_ID" --follow
+          exit 0
+
+      - name: Prepare diagnostics directory
+        if: always()
+        run: mkdir -p "$RUNNER_TEMP/galfold-kaggle-output"
+
+      - name: Download completed diagnostics
+        if: env.RUN_OPERATION == 'collect'
+        shell: bash
+        run: |
+          set -euo pipefail
+          kaggle kernels status "$KAGGLE_KERNEL_ID"
+          kaggle kernels output "$KAGGLE_KERNEL_ID" \
+            --path "$RUNNER_TEMP/galfold-kaggle-output" \
+            --file-pattern '(runtime_report\\.json|run_manifest\\.json|failure\\.txt)' \
+            --force
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: galfold-kaggle-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/galfold-kaggle-output/
+          if-no-files-found: ignore
+          retention-days: 30
