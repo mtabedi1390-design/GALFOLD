@@ -107,7 +107,13 @@ def run_job() -> int:
     clone_source(RUN_CONFIG["repository"], commit, source)
     sys.path.insert(0, str(source / "src"))
 
-    from galfold.job_runtime import JobRuntime, JobSpec, JobSpecError, job_fingerprint
+    from galfold.job_runtime import (
+        JobRuntime,
+        JobSpec,
+        JobSpecError,
+        job_fingerprint,
+        sha256_file,
+    )
 
     spec_data = RUN_CONFIG.get("job_spec")
     if not isinstance(spec_data, dict):
@@ -187,7 +193,7 @@ def run_job() -> int:
                     "resume": {
                         "mounted_from": str(latest),
                         "step": step,
-                        "sha256": state.get("sha256", "unknown"),
+                        "sha256": sha256_file(latest),
                     },
                 }
                 log(f"resumed from {latest.name} at step {step}")

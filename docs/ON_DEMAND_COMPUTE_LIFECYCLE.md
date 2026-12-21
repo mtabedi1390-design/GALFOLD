@@ -124,18 +124,53 @@ from zero).
 
 ## 7. Executed vs planned
 
-Executed and observed:
-- Kaggle execution/termination semantics above, from docs + CLI source +
-  our own kernel runs' logs and reports;
-- the lifecycle runtime, CLI, verifier and workflow wiring, with
-  `tests/test_job_runtime.py` and `tests/test_job_lifecycle.py` passing on
-  CPU (deadline, atomicity, resume, failure paths, no-idle invariants).
+### 7.1 Executed and observed (local, CPU — no GPU, no Kaggle run)
 
-Not yet executed:
-- a remote GPU job under this layer (no `operation=job` dispatch has run);
-- a real checkpoint dataset version and a real cross-session resume;
-- the workflow's job path on GitHub's runners.
+The built payload was executed end-to-end: `build_payload.py` rendered
+`infra/kaggle/job_runner.py` with an injected spec, the runner cloned the
+repository at the exact commit, ran the real model path, wrote checkpoints and
+the report, and `verify_job_artifacts.py` verified the downloaded artifacts.
 
-Those are software-verification claims only. Nothing here says the model
-trains better, faster, or at all on a T4 — that requires an executed
-`gpu_smoke`-style run, which is a separate, still-open item.
+| Scenario | Spec | Observed |
+|---|---|---|
+| Bounded completion | `steps=4`, 90 s budget, 20 s reserve | `status=completed`, 4 steps, final checkpoint 187,887 B, verifier `passed: true`, `persistence_verified: true` |
+| Self-deadline | no step limit, 40 s budget, 10 s reserve, 10 s cadence | work stopped at **30.014 s** (budget − reserve), `status=timeout`, **3 checkpoints** on cadence (steps 1056/2059/3176), process exited at 33 s wall, `idle_session_seconds: 0.0` |
+| Cross-session resume | previous checkpoints mounted read-only under the input root | log `resumed from checkpoint-00003176.pt at step 3176`; finished at step 3400 in 1.86 s; final checkpoint verified |
+
+Registry reporting over those three runs: `jobs: 3`,
+`by_status {completed: 2, timeout: 1}`, `total_gpu_seconds: 31.95`,
+`idle_gpu_seconds_between_jobs: 0`; `resume-plan` returned the verified
+3176-step checkpoint and `attempt: 3`.
+
+Test suite: **266 passed, 3 skipped** (the new files contribute 54 tests:
+deadline/reserve arithmetic, atomic-write atomicity, corruption rejection,
+pruning, resume-from-step, failure recording, lifecycle CLI round trips,
+artifact-hash verification, and the no-idle static invariants).
+
+### 7.2 Defects found *by* executing it
+
+Executing the payload rather than only unit-testing it caught three real
+defects, all fixed: the runner imported project code before the pinned
+checkout existed; a spec whose finalization reserve exceeded its budget
+exhausted the deadline before the first step (now refused by validation); and
+an empty model config defaulted to `out_vox=32` against a `D=16` dataset,
+which blew up inside the spatial loss (now derived from the dataset and
+mismatches refused).
+
+Also removed: the workflow's `push:` trigger on `infra/kaggle/requests/**`.
+It could start a real GPU session as a side effect of committing a file —
+precisely the accidental consumption this layer exists to prevent. The
+workflow is now `workflow_dispatch`-only, asserted by a test.
+
+### 7.3 Not executed — planned only
+
+- A remote GPU job under this layer: **no `operation=job` dispatch has run.**
+- A real checkpoint **dataset version** and a real cross-session resume
+  through `/kaggle/input`.
+- The workflow's job path on GitHub's runners (plan step, spec-derived
+  `--timeout`, persistence gate).
+
+Those remain software-verification claims. Nothing here demonstrates GPU
+compute, training quality, or speed — the functional GPU model-path run
+(`gpu_smoke`) is still the outstanding item, and a `job` dispatch would now
+be the way to exercise both at once.
