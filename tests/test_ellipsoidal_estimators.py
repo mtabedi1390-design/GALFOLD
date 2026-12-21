@@ -216,6 +216,68 @@ def test_gate_rejects_noninteger_aperture_factor():
     assert mod.check_variant_a_gate(rows)[0] is False
 
 
+def test_report_rhalf_factor_normalises_integer_valued_ratios():
+    r = mod.DEFAULT_RHALF_KPC
+    # The canonical 50 x R_half ratio is 49.99999999999999 in float64;
+    # truncating it with int() used to mis-key the gate reference as 49.
+    assert 50 * r / r == 49.99999999999999
+    assert mod._report_rhalf_factor(50 * r, r) == 50.0
+    assert mod._report_rhalf_factor(1 * r, r) == 1.0
+    # Genuinely non-integer factors pass through unchanged (not snapped to
+    # an integer) so the gate still rejects them.
+    passthrough = mod._report_rhalf_factor(1.5 * r, r)
+    assert passthrough == pytest.approx(1.5)
+    assert passthrough not in (1.0, 2.0)
+
+
+def test_gate_accepts_float64_aperture_factor_artifacts():
+    """Regression: (50 * r) / r must not be int()-truncated to 49."""
+    r = mod.DEFAULT_RHALF_KPC
+    rows = []
+    for k in mod.APERTURE_FACTORS:
+        row = _reference_result(k)
+        row["rhalf_factor"] = k * r / r  # float64 artifact for k = 50
+        rows.append(row)
+    passed, mismatches = mod.check_variant_a_gate(rows)
+    assert passed is True, mismatches
+    assert mismatches == []
+
+
+def test_estimator_result_reports_normalised_rhalf_factor():
+    r = mod.DEFAULT_RHALF_KPC
+    xyz, mass = cloud()
+    result, rows = mod.run_ellipsoidal_estimator(
+        xyz, mass, R=50 * r, variant="A", rhalf_kpc=r
+    )
+    assert result["rhalf_factor"] == 50.0
+    assert all(row["rhalf_factor"] == 50.0 for row in rows)
+
+
+def test_summary_csv_writes_text_columns_without_crashing(tmp_path):
+    """Regression: variant labels such as "A" must not raise ValueError."""
+    xyz, mass = cloud()
+    result, _ = mod.run_ellipsoidal_estimator(xyz, mass, R=2.0, variant="A")
+    path = mod.write_summary_csv([result], tmp_path)
+    content = path.read_text()
+    assert "variant" in content.splitlines()[0]
+    assert content.splitlines()[1].startswith("A,")
+    # Iteration CSV also carries text columns (variant) and bool/None fields.
+    _, rows = mod.run_ellipsoidal_estimator(xyz, mass, R=2.0, variant="B")
+    ipath = mod.write_iterations_csv(rows, tmp_path)
+    assert "variant" in ipath.read_text().splitlines()[0]
+
+
+def test_gate_tolerance_matches_recorded_six_decimal_precision():
+    assert mod.GATE_TOL == 1e-6
+    for ref in mod.HISTORICAL_REFERENCE.values():
+        for key in ("b_a", "c_a"):
+            value = ref[key]
+            # The reference carries six-decimal notebook precision...
+            assert value == round(value, 6)
+            # ...and is not the superseded four-decimal value.
+            assert value != round(value, 4)
+
+
 def test_input_contract_rejects_wrong_particle_count(tmp_path):
     path = tmp_path / "wrong_count.h5"
     n = mod.EXPECTED_PARTICLE_COUNT - 1

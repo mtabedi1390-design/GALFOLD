@@ -20,7 +20,8 @@ TNG50-1 galaxy particle dataset:
 
 A mandatory Variant A reproduction gate runs first: Variant A must reproduce
 the historical cell-13 results (exact particle counts and iteration counts,
-b/a and c/a within 5e-5) for all six apertures before B or C are executed.
+b/a and c/a within 1e-6 of the six-decimal reference) for all six apertures
+before B or C are executed.
 
 Designed to run in TNG JupyterLab against the canonical HDF5 file.
 Read-only with respect to the input HDF5 ('r' mode, never modified).
@@ -58,17 +59,26 @@ CENTER_TOL = TOL
 EXPECTED_TOTAL_MASS_MSUN = 6.131254e10
 EXPECTED_PARTICLE_COUNT = 1_073_719
 
-# Gate tolerance for b/a and c/a vs the four-decimal historical reference.
-GATE_TOL = 5e-5
+# Gate tolerance for b/a and c/a. The historical notebook records its
+# summary table with `display(summary.round(6))`, so the reference values
+# below are known to six decimals and a rounding error of at most 5e-7.
+# GATE_TOL = 1e-6 matches that recorded precision. This revision from the
+# earlier four-decimal/5e-5 pairing is justified by docs/audits/
+# PHASE_0_M1_RECOVERY_AUDIT.md section 3.1, which verified the six-decimal
+# values as observed notebook output and confirmed the gate passing at 1e-6.
+# The gate remains a determinism check, never a statistical agreement test
+# (the particle-sampling floor on b/a is ~1e-3 to 5e-3; see the audit).
+GATE_TOL = 1e-6
 
-# Historical cell-13 reference values for Variant A (Untitled.ipynb).
+# Historical cell-13 reference values for Variant A (Untitled.ipynb,
+# `display(summary.round(6))` table of cell 13).
 HISTORICAL_REFERENCE: Dict[int, Dict] = {
-    1: {"N": 575540, "b_a": 0.4547, "c_a": 0.3207, "iterations": 16},
-    2: {"N": 835705, "b_a": 0.6543, "c_a": 0.2430, "iterations": 22},
-    5: {"N": 1026534, "b_a": 0.9591, "c_a": 0.3238, "iterations": 9},
-    10: {"N": 1048448, "b_a": 0.9619, "c_a": 0.4220, "iterations": 7},
-    20: {"N": 1062599, "b_a": 0.6701, "c_a": 0.3725, "iterations": 22},
-    50: {"N": 1072638, "b_a": 0.8048, "c_a": 0.4020, "iterations": 6},
+    1: {"N": 575540, "b_a": 0.454728, "c_a": 0.320712, "iterations": 16},
+    2: {"N": 835705, "b_a": 0.654349, "c_a": 0.242951, "iterations": 22},
+    5: {"N": 1026534, "b_a": 0.959102, "c_a": 0.323840, "iterations": 9},
+    10: {"N": 1048448, "b_a": 0.961870, "c_a": 0.422024, "iterations": 7},
+    20: {"N": 1062599, "b_a": 0.670145, "c_a": 0.372519, "iterations": 22},
+    50: {"N": 1072638, "b_a": 0.804787, "c_a": 0.401956, "iterations": 6},
 }
 
 DEFAULT_INPUT_PATH = (
@@ -288,6 +298,25 @@ def _mask_diagnostics(
     return jaccard, entering, leaving, change_fraction
 
 
+def _report_rhalf_factor(R: float, rhalf_kpc: float) -> float:
+    """Report the aperture factor as the canonical integer when it is one.
+
+    ``R / rhalf_kpc`` for the canonical 50 x R_half aperture evaluates to
+    ``49.99999999999999`` in IEEE-754 double precision (50 * r is not
+    exactly representable). Truncating that value with ``int()`` yields 49
+    and mis-keys the historical reference lookup in the production gate.
+    Normalising here keeps CSV/markdown reporting and downstream keying
+    exact, while a genuinely non-integer factor (synthetic/development
+    apertures) is passed through unchanged so it is still rejected by the
+    gate.
+    """
+    value = float(R) / float(rhalf_kpc)
+    nearest = round(value)
+    if math.isclose(value, float(nearest), rel_tol=0.0, abs_tol=1e-9):
+        return float(nearest)
+    return value
+
+
 
 def run_ellipsoidal_estimator(
     xyz: np.ndarray,
@@ -395,7 +424,7 @@ def run_ellipsoidal_estimator(
         rows.append(
             {
                 "variant": variant,
-                "rhalf_factor": R / rhalf_kpc,
+                "rhalf_factor": _report_rhalf_factor(R, rhalf_kpc),
                 "R_kpc": R,
                 "iteration": iteration,
                 "q": q_val,
@@ -611,7 +640,7 @@ def run_ellipsoidal_estimator(
     final_centre = last_centroid
     result = {
         "variant": variant,
-        "rhalf_factor": R / rhalf_kpc,
+        "rhalf_factor": _report_rhalf_factor(R, rhalf_kpc),
         "R_kpc": R,
         "N": last_n_sel,
         "b_a": float(q),
@@ -645,7 +674,14 @@ def check_variant_a_gate(
     Requires:
       - exact particle count (N) match,
       - exact iteration count match,
-      - b/a and c/a within GATE_TOL (5e-5) of the four-decimal reference.
+      - b/a and c/a within GATE_TOL (1e-6) of the six-decimal reference.
+
+    Aperture identity is validated positionally against APERTURE_FACTORS
+    with an ``isclose`` tolerance, then keyed by the canonical integer
+    factor. The historical ``int(rhalf_factor)`` keying was unsafe: for the
+    50 x R_half aperture the double-precision ratio is 49.99999999999999
+    and truncation produced 49, which has no reference entry and failed the
+    production gate spuriously.
 
     Returns (gate_passed, mismatch_reports). If gate_passed is False, B and C
     must NOT be executed.
@@ -666,11 +702,22 @@ def check_variant_a_gate(
             "error": "Variant A gate requires exactly the canonical aperture factors in order.",
             "got": factors, "expected": list(APERTURE_FACTORS),
         })
-    for result in a_results:
+    for expected_factor, result in zip(APERTURE_FACTORS, a_results):
         if result.get("variant") != "A":
             mismatch_reports.append({"rhalf_factor": result.get("rhalf_factor"), "error": "non-Variant-A result"})
             continue
-        factor = int(result["rhalf_factor"])
+        factor = expected_factor
+        raw_factor = result.get("rhalf_factor")
+        if raw_factor is None or not math.isfinite(float(raw_factor)) or not math.isclose(
+            float(raw_factor), float(factor), rel_tol=0.0, abs_tol=1e-9
+        ):
+            mismatch_reports.append(
+                {
+                    "rhalf_factor": raw_factor,
+                    "error": f"aperture factor does not match canonical factor {factor} positionally",
+                }
+            )
+            continue
         ref = HISTORICAL_REFERENCE.get(factor)
         if ref is None:
             mismatch_reports.append(
@@ -810,7 +857,9 @@ def _nan_to_str(value) -> str:
     try:
         if math.isnan(float(value)):
             return ""
-    except TypeError:
+    except (TypeError, ValueError):
+        # Non-numeric values (variant labels such as "A", plain strings)
+        # must fall through to their string form instead of raising.
         pass
     return f"{value}"
 
