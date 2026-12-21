@@ -154,11 +154,11 @@ jobs:
                 --dir "$RUNNER_TEMP/probe-alt" \
                 --out "$RUNNER_TEMP/probe-alt-summary.json" || true
               echo "::notice title=probe-alt-kernel-summary::$(python -c '
-              import json, sys
-              d = json.load(open(sys.argv[1]))
-              keep = ("title", "kernel_type", "language", "is_private", "structure")
-              print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
-              ' "$RUNNER_TEMP/probe-alt-summary.json" | tr '\n' ' ')"
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/probe-alt-summary.json")"
             else
               echo "::notice title=probe-alt-pull::$(tr '\n' ' ' < "$RUNNER_TEMP/probe_alt_pull.txt" | head -c 1000)"
             fi
