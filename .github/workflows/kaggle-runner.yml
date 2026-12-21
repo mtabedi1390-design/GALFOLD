@@ -350,6 +350,19 @@ jobs:
           echo "Downloaded diagnostics:"
           find "$OUT" -type f -printf '  %P (%s bytes)\n'
 
+          if [ "$RUN_OPERATION" = "collect" ]; then
+            # Evidence channel for this sandbox: artifact blobs are not
+            # reachable, so surface the small JSON diagnostics as notices.
+            for f in "$REPORT" "$MANIFEST" "$SMOKE"; do
+              if [ -n "$f" ] && [ -f "$f" ]; then
+                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 3000)"
+              fi
+            done
+            if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
+              echo "::notice title=Smoke-output-lines::$(grep -aiE 'step|loss|smoke|gpu' "$RUNNER_TEMP/kernel_logs.txt" | tail -c 2500 | tr '\n' ' ')"
+            fi
+          fi
+
           ARGS=(--report "${REPORT:-/nonexistent/runtime_report.json}")
           ARGS+=(--manifest "${MANIFEST:-/nonexistent/run_manifest.json}")
           ARGS+=(--require-gpu)
