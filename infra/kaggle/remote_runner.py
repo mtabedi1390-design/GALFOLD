@@ -15,7 +15,7 @@ RUN_CONFIG: dict[str, Any] = {}
 
 
 def run_command(command: list[str], *, cwd: Path | None = None) -> None:
-    print("\\n$", " ".join(command), flush=True)
+    print("\n$", " ".join(command), flush=True)
     subprocess.run(command, cwd=str(cwd) if cwd else None, check=True)
 
 
@@ -148,7 +148,7 @@ def main() -> int:
     (output_dir / "run_manifest.json").write_text(
         json.dumps(RUN_CONFIG, indent=2), encoding="utf-8"
     )
-    print(f"\\nGALFOLD_KAGGLE_RESULT={output_dir}", flush=True)
+    print(f"\nGALFOLD_KAGGLE_RESULT={output_dir}", flush=True)
     return 0
 
 
@@ -159,7 +159,7 @@ if __name__ == "__main__":
         out = Path("/kaggle/working/galfold-run")
         out.mkdir(parents=True, exist_ok=True)
         (out / "failure.txt").write_text(
-            f"{type(exc).__name__}: {exc}\\n\\n{traceback.format_exc()}",
+            f"{type(exc).__name__}: {exc}\n\n{traceback.format_exc()}",
             encoding="utf-8",
         )
         print(f"GALFOLD_KAGGLE_FAILED={type(exc).__name__}: {exc}", flush=True)
