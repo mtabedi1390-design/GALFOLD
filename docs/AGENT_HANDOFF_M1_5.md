@@ -147,7 +147,8 @@ values were not clipped, so clipping did not cause that particular mismatch.
 The branch corrects the KL derivative and applies the chain-rule masks for
 both clipped log-variance outputs. The decoder ReLU mask was checked and is
 consistent with its pre-activation; the projection branch was disabled and did
-not cause the observed failure. See `docs/GRADIENT_AUDIT_2026-12-18.md`.
+not cause the observed failure. See `docs/GRADIENT_AUDIT_2026-12-21.md` (the original
+`docs/GRADIENT_AUDIT_2026-12-18.md` was not included in the GitHub import).
 
 The cVAE test file now passes 10/10. This fix does not validate the original
 M1.5 optimization run: all its training metrics remain provisional until the
@@ -264,8 +265,9 @@ The branch now includes this term, propagates gradients through the existing
 `clip(logvar, -8, 6)` operations with explicit masks, extends finite-difference
 coverage to the posterior/prior log-variance weight heads, and tests saturated
 log-variance bias gradients. The cVAE-specific test file passes 10/10.
-See `docs/GRADIENT_AUDIT_2026-12-18.md` for the derivation and numerical
-comparison.
+See `docs/GRADIENT_AUDIT_2026-12-21.md` for the derivation, the extended
+numerical comparison, and the projection-term scaling repair (the original
+`docs/GRADIENT_AUDIT_2026-12-18.md` was not included in the GitHub import).
 
 This repair does not retroactively validate M1.5. The recorded NLL/TV/mass
 metrics were produced before the correction and must be reproduced after

@@ -59,3 +59,26 @@ Do not claim integrated CI success until the new workflow passes for the exact c
 3. Run the canonical Variant A gate only with explicit user approval.
 4. Review scientific outputs before deciding whether to run B/C.
 5. Establish a measured AI API/coding-agent cost baseline for credit applications.
+
+
+## Update — 21 December 2026 (branch integration)
+
+- Integration branch: `arena/8ffbe98b-galfold`; base `main` @ `ffc3358`.
+- Merged: `codex/m1.5-cvae-gradient-audit` @ `a171846` (PR #10 content),
+  plus selected assets from `research/synthetic-mass-space-prototype`.
+- Local full suite on the integration head: **122 passed, 1 skipped**
+  (the skip is the raw-DR2-atlas check; the FITS data is intentionally
+  outside Git). Wheel build succeeds. See `docs/BRANCH_INTEGRATION_AUDIT.md`
+  for the exact commands.
+- New verification: extended cVAE gradient audit (400+ finite-difference
+  checks across all parameters and all loss terms) and a synthetic training
+  closure test — both passing. Gradient correctness still does not validate
+  the M1.5 metrics, which remain invalid as performance evidence.
+- Repaired in this integration: Phase 0.3 CSV-writer crash, Phase 0.3
+  50 x R_half gate mis-key, cVAE projection-term scaling, and four dangling
+  documentation references from the import.
+
+Unchanged and still not established: canonical TNG50 production gate,
+cross-galaxy generalisation, calibrated uncertainty, instrument-realistic
+observation synthesis, real-telescope validation, and any neural
+reconstruction-performance claim.

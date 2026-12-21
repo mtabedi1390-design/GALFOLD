@@ -67,3 +67,44 @@ The training metrics generated before this fix are invalid as scientific perform
 ## Explicit non-claims
 
 This snapshot does not establish a validated 2D-to-3D reconstruction model, uncertainty calibration, generalisation to unseen galaxies, full DR2-cohort acquisition, telescope-realistic JWST/Hubble rendering, or validation against real telescope observations.
+
+
+## Branch integration update — 21 December 2026
+
+The M1.5 line (`codex/m1.5-cvae-gradient-audit`, PR #10) and selected
+research-branch governance assets are now integrated. Relative to the
+18 December snapshot:
+
+- **Gradient checks extended (sequence item 1 complete).**
+  `tests/test_cvae3d_gradients.py` verifies all 20 parameter arrays at four
+  coordinates each under five objective-term configurations with non-zero
+  reparameterisation noise, plus loss-decomposition, projection-scaling,
+  and clip-boundary tests. See `docs/GRADIENT_AUDIT_2026-12-21.md`.
+- **Projection-term repair.** The disabled projection-consistency branch had
+  a gradient/loss scaling inconsistency; it is repaired and regression-tested.
+- **Synthetic training closure.** `tests/test_cvae3d_training.py` runs the
+  M1.5 Adam loop on a controlled synthetic problem: every objective term
+  decreases and KL stays bounded (0.62 after 300 steps, versus 7629 at
+  step 250 in the historical pre-correction run). Software evidence only.
+- **Phase 0.3 production-path repairs.** Two defects confirmed present in
+  `main` and fixed with regression tests: the summary CSV writer crashed on
+  text columns, and the 50 x R_half aperture was mis-keyed as 49 by
+  `int(49.99999999999999)` in the reproduction gate. The gate reference is
+  now the six-decimal notebook table at `GATE_TOL = 1e-6` per
+  `docs/audits/PHASE_0_M1_RECOVERY_AUDIT.md` §3.1.
+- **Lost-document references repaired.** Four documents referenced by the
+  import but absent from it (`GRADIENT_AUDIT_2026-12-18`,
+  `M1_5_FIRST_PROBABILISTIC_BASELINE`, `PHASE_0_3_4_CANONICAL_RESULTS`,
+  `PHASE_1_2_READINESS`) now either point to surviving evidence or carry
+  clearly labelled reconstructions.
+- **Governance assets added** from `research/synthetic-mass-space-prototype`:
+  `ROADMAP.md`, `docs/DECISIONS.md`, `docs/science/METRICS.md`,
+  `docs/science/VERIFICATION.md`, `docs/WORK_LOG.md`, the underscore Codex
+  runtime agent IDs (D-009), and the optional SenseNova provider adapter.
+
+Sequence items 2-3 (PyTorch port and Lightning) remain **not done**; this
+environment has no CPU-only PyTorch channel and the port must be a separate
+bounded task. Item 4 (re-run with exact checksums) and item 5 (cohort
+acquisition) remain blocked on data access and storage.
+
+See `docs/BRANCH_INTEGRATION_AUDIT.md` for the full audit.

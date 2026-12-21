@@ -26,7 +26,10 @@ local OpenHands memory file.
 - `experiment_records/`: machine-readable M1.5 and CIC-volume records.
 - `../../AGENT_HANDOFF_M1_5.md`: full engineering handoff, followed by a dated
   audit addendum.
-- `../../GRADIENT_AUDIT_2026-12-18.md`: corrected derivative, tests, and limits.
+- `../../GRADIENT_AUDIT_2026-12-21.md`: corrected derivative, extended
+  finite-difference audit, projection-term repair, tests, and limits. (The
+  original `GRADIENT_AUDIT_2026-12-18.md` referenced in the handoff was not
+  part of the GitHub import.)
 - `../../STATUS_2026-12-18.md`: current scientific/engineering status.
 
 ## M1.5 data required to reproduce

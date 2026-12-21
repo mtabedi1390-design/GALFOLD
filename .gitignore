@@ -55,6 +55,11 @@ runs/
 wandb/
 mlruns/
 
+# Packaging artifacts
+build/
+dist/
+*.egg-info/
+
 # Editor / OS
 .DS_Store
 Thumbs.db

@@ -50,7 +50,10 @@ d      = (sin θ cos φ, sin θ sin φ, cos θ)
 > so the configuration cannot identify absolute axes, handedness or the sign of
 > the observer vector. What follows is an internal-consistency check on the
 > transcribed angles, not a derivation of the convention. See
-> `docs/PHASE_1_2_READINESS.md` §2 and `docs/CAMERA_FRAME_CONTRACT.md` §2.
+> `docs/CAMERA_FRAME_CONTRACT.md` §2. (The original
+> `docs/PHASE_1_2_READINESS.md` was not included in the GitHub import; its
+> §2 content is summarised in the camera-frame contract and in
+> `docs/PHASE_1_3_CROSS_GALAXY_VALIDATION.md` §3.)
 
 **Internal consistency of the transcribed angles.** With this convention the
 published set satisfies, to the rounding floor of the six-decimal values:
@@ -63,8 +66,10 @@ That is the optimal five-direction arrangement the paper describes, and it
 confirms the five angles are mutually consistent. It does **not** confirm the
 convention: an azimuth convention differing by an x–y swap reproduces these
 relations exactly, and a polar-versus-equatorial difference is distinguishable
-only by testing against data (which favours the polar reading weakly; see
-`docs/PHASE_1_2_READINESS.md` §2).
+only by testing against data (which was reported to favour the polar reading
+weakly in `docs/PHASE_1_2_READINESS.md` §2 — that document was not included
+in the GitHub import, so the supporting test is not available for review
+here).
 
 ## 4. What the angles do *not* determine
 

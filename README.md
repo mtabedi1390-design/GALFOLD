@@ -23,9 +23,11 @@
   <a href="#roadmap">Roadmap</a>
 </p>
 
-> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. The repository includes the Phase 0.3 estimator comparison and an initial Python foundation for canonical particle schemas, provenance-aware HDF5 ingestion, galaxy-level splits, seeded viewing rotations, and Level 1 intrinsic stellar-mass projections. An end-to-end neural 2D-to-3D reconstruction system, canonical TNG production validation, instrument-aware observation synthesis, validation on real telescope observations, and scientific reconstruction-performance claims are **not yet completed**.
+> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. The repository includes the Phase 0.3 estimator comparison and an initial Python foundation for canonical particle schemas, provenance-aware HDF5 ingestion, galaxy-level splits, seeded viewing rotations, and Level 1 intrinsic stellar-mass projections, together with the M1.5 line: a source-verified camera-frame gauge, mass-conserving CIC volume construction, map-comparison validation, DR2 cohort acquisition tooling, and a NumPy cVAE baseline whose hand-written gradients now pass an extended finite-difference audit. An end-to-end neural 2D-to-3D reconstruction system, canonical TNG production validation, instrument-aware observation synthesis, validation on real telescope observations, and scientific reconstruction-performance claims are **not yet completed**.
 
-> **M1.5 research update — 18 December 2026.** A first NumPy cVAE prototype was executed on four DR2 views of one simulated galaxy. It is not a validated reconstruction model: the original training metrics predate a corrected KL-gradient implementation, the spatial reconstruction was weak, and no cross-galaxy generalisation or calibrated uncertainty has been demonstrated. See [current status](docs/STATUS_2026-12-18.md), [handoff review](docs/REVIEW_AND_IMPORT_2026-12-18.md), and [gradient audit](docs/GRADIENT_AUDIT_2026-12-18.md).
+> **M1.5 research update — 18 December 2026.** A first NumPy cVAE prototype was executed on four DR2 views of one simulated galaxy. It is not a validated reconstruction model: the original training metrics predate a corrected KL-gradient implementation, the spatial reconstruction was weak, and no cross-galaxy generalisation or calibrated uncertainty has been demonstrated. See [current status](docs/STATUS_2026-12-18.md), [handoff review](docs/REVIEW_AND_IMPORT_2026-12-18.md), and [gradient audit](docs/GRADIENT_AUDIT_2026-12-21.md).
+
+> **Branch integration — 21 December 2026.** The audited M1.5 line (PR #10) and the scientific-governance assets of the research prototype branch have been consolidated with repairs: two latent production-path defects in the Phase 0.3 gate (CSV writer crash on text columns; the 50 × R½ aperture mis-keyed as 49 by float64 truncation), a projection-consistency gradient/loss scaling inconsistency in the cVAE, and dangling documentation references from the handoff import. See the [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md).
 
 ---
 
@@ -225,9 +227,9 @@ The Phase 0.3 A/B/C estimator comparison, Variant A reproduction gate, methodolo
 | 0 | TNG50 reference extraction and numerical accounting | **Established** |
 | 0 | Multi-scale CIC density fields and diagnostics | **Established** |
 | 0.3 | Ellipsoidal estimator comparison and synthetic tests | **24/24 synthetic tests passing; real TNG run pending** |
-| 1 | Reproducible simulation adapters and dataset schema | Initial schema, canonical HDF5 adapter, galaxy-level split manifest, and projection foundation implemented; production input validation pending |
+| 1 | Reproducible simulation adapters and dataset schema | Schema, canonical HDF5 adapter, galaxy-level split manifest, projection foundation, **camera-frame gauge, CIC volume contract, map-comparison validation, and DR2 cohort acquisition tooling implemented**; cross-galaxy cohort acquisition blocked on storage/credentials |
 | 2 | Synthetic observations: stellar populations, dust, filters, PSF, noise | Planned |
-| 3 | Transparent 2D-to-3D baseline and benchmark protocol | Planned |
+| 3 | Transparent 2D-to-3D baseline and benchmark protocol | **NumPy cVAE baseline executed on one galaxy (4 views); gradients audited; results provisional and unvalidated** — see [status](docs/STATUS_2026-12-18.md) and [gradient audit](docs/GRADIENT_AUDIT_2026-12-21.md) |
 | 4 | Probabilistic volumetric reconstruction and calibrated uncertainty | Planned |
 | 5 | Held-out simulation evaluation and real-observation validation | Planned |
 
@@ -281,7 +283,11 @@ The full CI workflow is designed to run the package tests and wheel build on Pyt
 - [Agent roles](docs/AGENT_ROLES.md)
 - [Execution and data safety](docs/EXECUTION_SAFETY.md)
 - [Project state](docs/PROJECT_STATE.md)
+- [Research roadmap and work packages](ROADMAP.md)
+- [Append-only decision log](docs/DECISIONS.md)
+- [Scientific metric definitions](docs/science/METRICS.md) and [verification rules](docs/science/VERIFICATION.md)
 - [Six-branch audit](docs/BRANCH_AUDIT_2026-12-12.md)
+- [Branch integration audit (21 December 2026)](docs/BRANCH_INTEGRATION_AUDIT.md)
 
 Specialist Codex profiles are included. Their presence does not mean a persistent autonomous swarm or self-organizing runtime is already deployed.
 
@@ -289,21 +295,32 @@ Specialist Codex profiles are included. Their presence does not mean a persisten
 
 ```text
 GALFOLD/
-├── .codex/agents/              # physics, pipeline, and test specialist profiles
+├── .codex/agents/              # scout, physics, pipeline, and test specialist profiles
+├── .agents/skills/             # bounded work-cycle skill
 ├── .github/workflows/          # full package/test CI
 ├── assets/                     # credited research visuals
-├── docs/                       # methods, safety, handoff, TNG, and funding
+├── ROADMAP.md                  # research phases and bounded work packages
+├── docs/                       # methods, audits, handoff, Phase 1 records, governance
+│   ├── science/                # metric definitions and verification rules
+│   ├── audits/                 # recovery and notebook audits
+│   └── handoff/                # M1.5 provenance, experiment records
 ├── scripts/analysis/           # Phase 0.3 estimator comparison
-├── scripts/experiments/        # reproducible synthetic projection pilot
-├── src/galfold/                # schemas, splits, projection, HDF5 adapter
-├── tests/                      # estimator, schema, HDF5, and projection tests
+├── scripts/experiments/        # synthetic pilot and M1.5 cVAE baseline
+├── scripts/data/               # storage-budgeted DR2 cohort acquisition
+├── scripts/codex/              # bounded orchestration runner (historical INFRA evidence)
+├── src/galfold/                # schema, splits, projection, HDF5 adapter,
+│   │                           # camera gauge, CIC volumes, validation,
+│   │                           # cohort acquisition, cVAE model, providers
+├── tests/                      # estimator, schema, HDF5, projection, camera,
+│                               # volumes, validation, leakage, cVAE, gradient,
+│   │                           # training-closure, and provider tests
 ├── pyproject.toml
 ├── AGENTS.md
 ├── README.md
 └── Untitled.ipynb              # preserved historical notebook
 ```
 
-The estimator comparison, Python package foundation, tests, governance documents, and reproducible TNG Lab procedures are included in this main-branch integration. See the [branch audit](docs/BRANCH_AUDIT_2026-12-12.md) for consolidation decisions.
+The estimator comparison, Python package foundation, M1.5 research line, tests, governance documents, and reproducible TNG Lab procedures are included in this integration. See the [branch audit](docs/BRANCH_AUDIT_2026-12-12.md) for the original consolidation decisions and the [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md) for the 21 December 2026 integration.
 
 ## Collaboration
 

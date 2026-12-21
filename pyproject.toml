@@ -26,6 +26,11 @@ Repository = "https://github.com/mtabedi1390-design/GALFOLD"
 [project.optional-dependencies]
 tng = ["h5py>=3.8"]
 test = ["pytest>=7"]
+# Optional agent-infrastructure extras (never required by the science package):
+# - experiment: FITS input for scripts/experiments/m1_5_cvae_baseline.py
+# - model-mesh: OS credential-store access for src/galfold/providers/
+experiment = ["astropy>=5.0"]
+model-mesh = ["keyring>=24"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}

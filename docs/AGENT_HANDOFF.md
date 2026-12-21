@@ -224,11 +224,53 @@ and `docs/PHASE_1_PAIRING_RESULT.md`.
 
 ## Update 18 December 2026 — M1.5 first probabilistic baseline
 
-The detailed model, paired-data, and test record is in
-`docs/M1_5_FIRST_PROBABILISTIC_BASELINE.md`. The model is a NumPy cVAE with
+The original detailed report `docs/M1_5_FIRST_PROBABILISTIC_BASELINE.md`
+was part of the OpenHands export but was not included in the GitHub import;
+the machine-readable run record survives at
+`docs/handoff/2026-12-18/experiment_records/phase1_5b_m1_5_result.json`
+and the summary is in `docs/STATUS_2026-12-18.md`. The model is a NumPy cVAE with
 manually written gradients, run on O1–O4 of **one** galaxy. The first training
 run was discarded because an array-wide log-softmax normalised different views
 together. A later run produced NLL ≈ 9.76 and TV ≈ 0.52, but its gradient check
 failed; these are not valid performance results. The decoder's coarse 8³ grid
 also limits spatial detail. There is no population-level or calibrated-
 uncertainty claim.
+
+
+---
+
+## Update 21 December 2026 — branch integration
+
+**Branch:** `arena/8ffbe98b-galfold` (integration branch for `main`).
+**Merged:** `codex/m1.5-cvae-gradient-audit` @ `a171846` — the audited M1.5
+baseline, camera gauge, CIC volumes, cohort tooling, Phase 1 records, and
+the corrected KL gradient (PR #10). Selective assets from
+`research/synthetic-mass-space-prototype`: roadmap, decision log, metric and
+verification definitions, work log, underscore Codex runtime agent IDs
+(D-009), and the optional SenseNova provider.
+
+**Repaired during integration (details in `docs/BRANCH_INTEGRATION_AUDIT.md`):**
+
+1. `write_summary_csv` crashed on text columns (`ValueError` from
+   `float("A")`); the Phase 0.3.4 fix never reached `main`.
+2. The Variant A gate mis-keyed the 50 x R_half aperture as 49 because
+   `int((50*r)/r)` truncates `49.99999999999999`; the production gate would
+   have failed spuriously on the canonical input.
+3. The cVAE projection-consistency term's gradient did not match its
+   reported loss (batch-size scaling error, missing `w_proj`); repaired and
+   covered by finite-difference tests with `w_proj > 0`.
+4. Four documents referenced by the M1.5 import were absent from the import;
+   references now resolve to surviving evidence or labelled reconstructions.
+
+**Validation executed:** full pytest suite (122 passed, 1 skipped),
+`compileall` over `src` and `scripts`, wheel build, extended gradient audit
+(9 tests), synthetic training closure (1 test).
+
+**Still unverified:** canonical TNG50 gate re-execution, the PyTorch
+port/gradcheck (sequence items 2-3), DR2 cohort acquisition, any
+model-quality or generalisation claim.
+
+**Recommended next task:** implement the first inverse-problem baseline
+recommended on 17 December 2026 (parametric 3D-to-2D forward model with a
+likelihood on projected second moments and an explicit degeneracy analysis)
+before further learned-model work, reusing the galaxy-level split manifests.

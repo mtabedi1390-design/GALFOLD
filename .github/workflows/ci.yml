@@ -4,12 +4,15 @@ on:
   push:
     branches:
       - main
+      - "arena/**"
       - "codex/**"
       - "docs/**"
       - "funding/**"
       - "integration/**"
       - "phase-0.3/**"
       - "phase-0.3.3/**"
+      - "research/**"
+      - "website/**"
   pull_request:
     branches:
       - main
@@ -42,7 +45,7 @@ jobs:
       - name: Install package and test dependencies
         run: |
           python -m pip install --upgrade pip build
-          python -m pip install -e ".[test,tng]"
+          python -m pip install -e ".[test,tng,model-mesh]"
       - name: Compile source and scripts
         run: python -m compileall -q src scripts
       - name: Run complete test suite
