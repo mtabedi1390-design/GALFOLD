@@ -98,6 +98,15 @@ def find_mounted_checkpoints() -> Optional[Path]:
 
 
 def run_job() -> int:
+    commit = RUN_CONFIG["commit"]
+    WORKDIR.mkdir(parents=True, exist_ok=True)
+
+    # The project code lives in the repository, so the exact-commit checkout
+    # has to happen before anything from galfold can be imported.
+    source = SOURCE_DIR
+    clone_source(RUN_CONFIG["repository"], commit, source)
+    sys.path.insert(0, str(source / "src"))
+
     from galfold.job_runtime import JobRuntime, JobSpec, JobSpecError, job_fingerprint
 
     spec_data = RUN_CONFIG.get("job_spec")
@@ -109,14 +118,7 @@ def run_job() -> int:
     except JobSpecError as exc:
         log(f"FATAL: invalid job spec: {exc}")
         return 2
-
-    commit = RUN_CONFIG["commit"]
     log(f"job {spec.job_id} commit={commit} budget={spec.max_wall_seconds}s")
-
-    WORKDIR.mkdir(parents=True, exist_ok=True)
-    source = SOURCE_DIR
-    clone_source(RUN_CONFIG["repository"], commit, source)
-    sys.path.insert(0, str(source / "src"))
 
     import torch
 
