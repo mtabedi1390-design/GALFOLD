@@ -102,15 +102,67 @@ machine-readable JSON summary (never contains credentials).
 The skipped tests are the CUDA-only assertions (no GPU in this sandbox) —
 they execute for the first time inside the Kaggle kernel.
 
-## 7. Remote-run status (updated as dispatches complete)
+## 7. Remote-run status (OBSERVED)
+
+Kernel identity changed during the mission: the pre-existing placeholder
+`notebookdebd2d8a4b` disappeared (404 `GetKernel`) and the pushed payload now
+lives under the title-derived slug `galfold-remote-gpu-runner`. Confirmed by
+matching the remote `code_sha256`
+(`f01137d37230b706ca281459875201f1459ed9994ed5925a5cce827d508cf73d`) against a
+locally rebuilt copy of the same commit's payload.
 
 | Run | Operation | Outcome |
 |---|---|---|
-| — | — | *pending dispatch; filled in below after execution* |
+| `50861901016` | `inspect` | **success** — Gate B structural backup of the then-existing kernel |
+| `50862156853` | `submit` (`runtime_smoke`) | push succeeded; polling hit the vanished slug, failed closed |
+| `50863011091` | `submit` (`runtime_smoke`) | failed at pre-push pull (404) — refused to push |
+| `50863556341` | `inspect` | probes only (by design) — established the slug relocation |
+| `50864545294` | `inspect` | probes only; remote status `COMPLETE`, code hash matched |
+| `50876527558` | `collect` | **success** — diagnostics downloaded and verified |
+| `50876832254` | `collect` | **success** — same, plus diagnostic file contents as notices |
+
+### 7.1 Verified remote evidence (run `50876832254`, expected commit pinned)
+
+`verify_runtime_report.py` output (workflow re-emits it as a notice):
+
+```json
+{"passed":true,"reasons":[],
+ "requested_commit":"79425fa76499b4c7e9a571e68539291a85da64e7",
+ "checked_out_commit":"79425fa76499b4c7e9a571e68539291a85da64e7",
+ "cuda_available":true,"gpu_count":2,
+ "gpus":[{"index":0,"name":"Tesla T4","total_memory_gib":14.56,"multiprocessor_count":40},
+         {"index":1,"name":"Tesla T4","total_memory_gib":14.56,"multiprocessor_count":40}],
+ "repository_checkout":"verified","source_compile":"passed",
+ "torch_version":"2.11.0+cu130","torch_cuda_build":"13.0",
+ "python":"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+ "cpu_count":4,"ram_gib":31.35,"status":"passed"}
+```
+
+`run_manifest.json`:
+
+```json
+{"repository":"https://github.com/mtabedi1390-design/GALFOLD.git",
+ "commit":"79425fa76499b4c7e9a571e68539291a85da64e7","mode":"runtime_smoke",
+ "accelerator":"NvidiaTeslaT4","enable_gpu":true}
+```
+
+Remote kernel log confirms the exact-SHA sequence:
+`git fetch --depth 1 origin 79425fa…` → `git checkout --detach FETCH_HEAD`
+(`HEAD is now at 79425fa`) → `python3 -m compileall -q src` (no output, exit 0);
+report written at `2026-12-21T17:50:22Z`.
+
+**Scope caveat (important):** `runtime_smoke` mode runs `compileall` only. It
+proves GPU *allocation*, CUDA availability, exact-commit checkout and source
+compilation — it does **not** execute the model path. The functional smoke
+(`training_objective` + one Adam step on the GPU, producing `gpu_smoke.json`,
+including `loss_components` and `step_wall_time_s`) is the separate `gpu_smoke`
+mode and has **not** been run yet. No GPU tensor math has been observed.
 
 ## 8. What this audit does NOT claim
 
-- No Kaggle run has been *observed* by this audit until §7 records one.
+- §7 records observed runs. What remains unobserved is GPU *compute*: no
+  `gpu_smoke` mode run has executed, so nothing here demonstrates the model
+  path running on a T4.
 - Local CPU tests are software verification, not scientific validation and
   not proof of GPU execution — GPU proof comes only from
   `verify_runtime_report.py` output inside a green workflow run.
