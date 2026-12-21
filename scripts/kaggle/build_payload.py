@@ -8,34 +8,39 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest"}
+ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke"}
 KERNEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Build a private Kaggle kernel payload.")
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--template", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--commit", required=True)
     parser.add_argument(
+        "--mode", default=None,
+        help="Override the runtime mode from the config file (audited per run)",
+    )
+    parser.add_argument(
         "--repository",
         default="https://github.com/mtabedi1390-design/GALFOLD.git",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     config: dict[str, Any] = json.loads(args.config.read_text(encoding="utf-8"))
     kernel_id = os.getenv("KAGGLE_KERNEL_ID", "").strip()
     if not kernel_id or not KERNEL_ID_RE.fullmatch(kernel_id):
         raise SystemExit(
-            "KAGGLE_KERNEL_ID must be a Kaggle handle like "
-            "username/galfold-remote-gpu-runner. Set it as a GitHub Actions variable."
+            "KAGGLE_KERNEL_ID must be set to the authoritative Kaggle handle "
+            "(username/kernel-slug) as a GitHub Actions repository variable. "
+            "It is the single source of the kernel identifier."
         )
     if not COMMIT_RE.fullmatch(args.commit):
         raise SystemExit("--commit must be a full 40-character Git commit SHA.")
 
-    mode = config.get("mode", "runtime_smoke")
+    mode = args.mode or config.get("mode", "runtime_smoke")
     if mode not in ALLOWED_MODES:
         raise SystemExit(f"Unsupported mode {mode!r}; allowed: {sorted(ALLOWED_MODES)}")
     accelerator = config.get("accelerator", "NvidiaTeslaT4")

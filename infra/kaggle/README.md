@@ -6,8 +6,15 @@ GitHub Actions is the control plane; a private Kaggle Kernel is the compute plan
 
 1. In Kaggle, generate an API token at <https://www.kaggle.com/settings/api>.
 2. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Add the token as `KAGGLE_API_TOKEN`. Do not commit it, put it in a notebook, or paste it into logs or chat.
-3. Under **Variables**, add `KAGGLE_KERNEL_ID` with the value `your-kaggle-username/galfold-remote-gpu-runner`.
-4. The first submission creates that private kernel. Later submissions update it.
+3. Under **Variables**, add `KAGGLE_KERNEL_ID` with the value
+   `your-kaggle-username/galfold-remote-gpu-runner` (any slug you own).
+   This variable is the **single authoritative kernel identifier**: the
+   workflow never embeds a slug, account name, or credential anywhere else.
+4. Before the first push, run the `inspect` operation (next section): it
+   pulls the target kernel through the official CLI so its content and type
+   are known. A kernel created only in the web editor rejects `push` until
+   you open it once and choose **Save & Run All**; the workflow aborts
+   instead of overwriting blind if the pull fails.
 
 Kaggle documents `KAGGLE_API_TOKEN` authentication and the `kernels push/status/logs/output` CLI commands:
 - <https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md>
@@ -15,14 +22,44 @@ Kaggle documents `KAGGLE_API_TOKEN` authentication and the `kernels push/status/
 
 ## First run
 
-The initial integration commit deliberately does not trigger Kaggle. After both GitHub Actions settings exist, open **Actions → GALFOLD Kaggle GPU Runner → Run workflow** and choose `submit`. The first run is a runtime smoke test, not model training.
+After both GitHub Actions settings exist, open **Actions → GALFOLD Kaggle
+GPU Runner → Run workflow** and choose `inspect` first: it pulls the target
+kernel and prints a **structural summary only** (file names, sizes, SHA-256
+hashes, kernel type, cell/line counts). This repository, its logs, and its
+artifacts are public — notebook source is never printed or uploaded. If the
+summary shows meaningful existing content, obtain explicit authorization
+before overwriting it.
 
-A later run can also be requested by committing a harmless marker file under `infra/kaggle/requests/`. The workflow then submits the exact Git commit containing that marker. Request files must never contain credentials.
+Then dispatch `submit`. The first run is a runtime smoke test, not model
+training.
+
+A run can also be requested by committing a harmless marker file under
+`infra/kaggle/requests/`. The workflow then submits the exact Git commit
+containing that marker. Request files must never contain credentials.
 
 Operations:
-- `submit`: package this source commit and push/run the private Kaggle kernel.
-- `status`: inspect the latest kernel run.
-- `collect`: download only runtime diagnostics.
+- `inspect`: pull the existing kernel (backup check) and summarize it
+  without pushing anything.
+- `submit`: pull-then-package this source commit and push/run the private
+  Kaggle kernel; bounded status polling; download and verify diagnostics.
+- `status`: poll the latest kernel run to a terminal state (fails on
+  error/cancelled/timeout).
+- `collect`: download only runtime diagnostics and verify them.
+
+Optional `run_mode` input overrides the runtime mode for one `submit`
+(`runtime_smoke`, `compile`, `project_import`, `pytest`, `gpu_smoke`).
+
+### What a green run means
+
+A green `submit` run requires **all** of: remote status reached
+`KernelWorkerStatus.COMPLETE` within the bounded poll budget (45 × 45 s);
+`runtime_report.json` + `run_manifest.json` downloaded; and
+`scripts/kaggle/verify_runtime_report.py` confirmed the exact pushed
+commit (`requested == checked_out == manifest commit`), a verified
+checkout, compilation (for smoke modes), `cuda_available=true`,
+`gpu_count>=1`, and no `failure.txt`. Terminal failure, cancelled runs,
+timeouts, and unparseable status output all fail the job. A successful
+local push alone never greens the run.
 
 ## Runtime modes
 
@@ -33,6 +70,10 @@ Supported modes:
 - `compile`: source compilation after hardware diagnostics.
 - `project_import`: install the package and verify `import galfold`.
 - `pytest`: install the package and run pytest.
+- `gpu_smoke`: compile, then execute `python -m galfold.smoke` on CUDA —
+  a real `training_objective` + one Adam step through
+  `MultiviewCVAE3D` with machine-readable results (`gpu_smoke.json`)
+  that the workflow verifies (`passed == true`).
 
 This bootstrap does not invent a model-training command. A training entrypoint should be connected only after its data contract and invocation are verified.
 
@@ -45,3 +86,9 @@ This bootstrap does not invent a model-training command. A training entrypoint s
 - Checkpoints and datasets must remain in Kaggle or move through a separately authenticated private storage route. The public GitHub Actions artifacts contain diagnostics only.
 
 The default accelerator is `NvidiaTeslaT4` (Kaggle CLI documents this as the T4 ×2 pool). Actual allocation and quota remain controlled by Kaggle. A requested GPU run fails if PyTorch cannot see CUDA.
+
+Diagnostics artifact: every run uploads `galfold-kaggle-diagnostics-<run id>`
+(runtime report, manifest, failure diagnostics if any, kernel logs,
+structural backup summary). It contains no credentials and no notebook
+source. See `docs/KAGGLE_GPU_RUNNER_AUDIT.md` for the full control-plane
+contract and test evidence.

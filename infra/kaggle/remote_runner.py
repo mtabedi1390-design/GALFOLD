@@ -39,7 +39,6 @@ def runtime_report() -> dict[str, Any]:
         "ram_gib": memory_gib(),
         "working_directory": str(Path.cwd()),
         "kaggle_kernel_run_type": os.getenv("KAGGLE_KERNEL_RUN_TYPE"),
-        "kaggle_kernel_slug": os.getenv("KAGGLE_KERNEL_SLUG"),
         "cuda_available": False,
         "gpu_count": 0,
         "gpus": [],
@@ -124,9 +123,31 @@ def main() -> int:
 
     repository = checkout_repository(Path("/kaggle/working/GALFOLD"))
     mode = RUN_CONFIG.get("mode", "runtime_smoke")
-    if mode in {"runtime_smoke", "compile"}:
+    if mode in {"runtime_smoke", "compile", "gpu_smoke"}:
         run_command([sys.executable, "-m", "compileall", "-q", "src"], cwd=repository)
-    elif mode == "project_import":
+    if mode == "gpu_smoke":
+        run_command([sys.executable, "-m", "pip", "install", "."], cwd=repository)
+        run_command(
+            [
+                sys.executable, "-m", "galfold.smoke",
+                "--device", "cuda", "--require-cuda",
+                "--out", str(output_dir / "gpu_smoke.json"),
+            ],
+            cwd=repository,
+        )
+        smoke = json.loads(
+            (output_dir / "gpu_smoke.json").read_text(encoding="utf-8")
+        )
+        report["gpu_smoke"] = {
+            "passed": smoke.get("passed"),
+            "device": smoke.get("device"),
+            "gpu": smoke.get("gpu"),
+            "loss_components": smoke.get("loss_components"),
+            "step_wall_time_s": smoke.get("step_wall_time_s"),
+        }
+        if not smoke.get("passed"):
+            raise RuntimeError(f"functional smoke failed: {smoke.get('reasons')}")
+    if mode == "project_import":
         run_command([sys.executable, "-m", "pip", "install", "."], cwd=repository)
         run_command(
             [sys.executable, "-c", "import galfold; print('GALFOLD import: OK')"],
@@ -135,14 +156,19 @@ def main() -> int:
     elif mode == "pytest":
         run_command([sys.executable, "-m", "pip", "install", ".", "pytest"], cwd=repository)
         run_command([sys.executable, "-m", "pytest", "-q"], cwd=repository)
-    else:
+    elif mode not in {"runtime_smoke", "compile", "gpu_smoke"}:
         raise ValueError(f"Unsupported run mode: {mode!r}")
+    # runtime_smoke/compile/gpu_smoke already ran compileall above; the
+    # gpu_smoke branch additionally executed the functional smoke test.
 
     report["repository_checkout"] = "verified"
     report["checked_out_commit"] = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=str(repository), text=True
     ).strip()
-    report["source_compile"] = "passed" if mode in {"runtime_smoke", "compile"} else "not_requested"
+    report["source_compile"] = (
+        "passed" if mode in {"runtime_smoke", "compile", "gpu_smoke"}
+        else "not_requested"
+    )
     report["status"] = "passed"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     (output_dir / "run_manifest.json").write_text(
