@@ -36,6 +36,10 @@ on:
         description: 'Optional runtime mode override for submit (runtime_smoke, compile, project_import, pytest, gpu_smoke); empty uses the config file'
         required: false
         type: string
+      expected_commit:
+        description: 'Optional 40-hex commit SHA that diagnostics must have run (collect/submit verification pin)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
       KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
       RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
       RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
+      EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_commit || '' }}
       # Bounded polling: 45 attempts x 45 s = 33.75 min maximum wait.
       POLL_INTERVAL_SECONDS: '45'
       POLL_MAX_ATTEMPTS: '45'
@@ -326,6 +331,14 @@ jobs:
           set -euo pipefail
           OUT="$RUNNER_TEMP/galfold-kaggle-output"
           mkdir -p "$OUT"
+          if [ "$RUN_OPERATION" = "collect" ]; then
+            kaggle kernels status "$KAGGLE_KERNEL_ID" \
+              > "$RUNNER_TEMP/status_raw.txt" 2>&1 || true
+            echo "::notice title=Remote-status::$(tr '\n' ' ' < "$RUNNER_TEMP/status_raw.txt" | head -c 1000)"
+            kaggle kernels logs "$KAGGLE_KERNEL_ID" \
+              > "$RUNNER_TEMP/kernel_logs.txt" 2>&1 || true
+            echo "::notice title=Remote-log-tail::$(tail -c 4000 "$RUNNER_TEMP/kernel_logs.txt" | tr '\n' ' ')"
+          fi
           kaggle kernels output "$KAGGLE_KERNEL_ID" \
             --path "$OUT" \
             --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json)' \
@@ -342,6 +355,8 @@ jobs:
           ARGS+=(--require-gpu)
           if [ -n "${REQUESTED_COMMIT:-}" ]; then
             ARGS+=(--expected-commit "$REQUESTED_COMMIT")
+          elif [ -n "${EXPECTED_COMMIT:-}" ]; then
+            ARGS+=(--expected-commit "$EXPECTED_COMMIT")
           fi
           if [ -n "$MANIFEST" ]; then
             MODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("mode",""))' "$MANIFEST" 2>/dev/null || true)"

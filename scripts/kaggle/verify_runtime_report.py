@@ -137,6 +137,8 @@ def verify(
         "cuda_available": report.get("cuda_available"),
         "gpu_count": report.get("gpu_count"),
         "gpus": report.get("gpus"),
+        "repository_checkout": report.get("repository_checkout"),
+        "source_compile": report.get("source_compile"),
         "torch_version": report.get("torch_version"),
         "torch_cuda_build": report.get("torch_cuda_build"),
         "python": report.get("python"),
