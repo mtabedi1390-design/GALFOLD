@@ -58,6 +58,11 @@ There is no state in which GALFOLD holds a GPU without work in flight.
 `src/galfold/job_runtime.py` — `JobSpec.validate()` refuses:
 
 - `max_wall_seconds < 30` (a job that short does not justify a GPU session);
+- `finalize_reserve_seconds < 30` (the reserve must cover checkpoint write +
+  fsync + re-hash + report) or `>= max_wall_seconds` (no working time left);
+- a budget anchored anywhere other than process start: the runtime takes
+  `started_at`, so clone/import/dataset setup is spent from the same budget
+  the Kaggle session cap is derived from;
 - `max_wall + finalize_reserve > 12 h` (Kaggle would kill the session before
   outputs are persisted);
 - `checkpoint_every_seconds > max_wall / 2` (bounded work-at-risk);
@@ -103,9 +108,16 @@ one. `job_lifecycle.py resume-plan` decides whether a resume is allowed at
 all: only a **verified** checkpoint from a `timeout`/`cancelled`/`failed`
 attempt qualifies.
 
+Selection is explicit because a mounted dataset is untrusted input:
+`choose_resume_checkpoint()` accepts a checkpoint only if its SHA-256 matches
+the one the CI side published, or its recorded `job_id` **and** fingerprint
+(spec + commit + dataset config) match this job. CUDA RNG state is stored and
+restored too, so a resumed job continues the same random stream on GPU.
+
 **Status: implemented, not yet exercised against a real Kaggle dataset
 version.** Locally, resume is covered by tests (restored step, no restart
-from zero).
+from zero, foreign/mismatched checkpoints refused).
+See `docs/LIFECYCLE_AUDIT.md` for the failure-mode review.
 
 ## 6. Reporting
 

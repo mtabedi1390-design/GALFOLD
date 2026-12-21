@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from galfold.job_runtime import (  # noqa: E402
     ALLOWED_TRANSITIONS,
+    choose_resume_checkpoint,
     KAGGLE_SESSION_LIMIT_SECONDS,
     CheckpointError,
     CheckpointStore,
@@ -47,7 +48,7 @@ def make_spec(**overrides) -> JobSpec:
         "job_id": "test-job",
         "max_wall_seconds": 120,
         "checkpoint_every_seconds": 30,
-        "finalize_reserve_seconds": 10,
+        "finalize_reserve_seconds": 30,
         "seed": 0,
     }
     data.update(overrides)
@@ -85,6 +86,11 @@ class TestSpec:
                 checkpoint_every_seconds=60,
                 finalize_reserve_seconds=120,
             )
+
+    def test_rejects_reserve_below_the_finalization_floor(self):
+        """Too small a reserve can be consumed before anything is written."""
+        with pytest.raises(JobSpecError, match="at least 30s"):
+            make_spec(max_wall_seconds=600, checkpoint_every_seconds=60, finalize_reserve_seconds=5)
 
     def test_rejects_reserve_that_swallows_the_budget(self):
         """A reserve >= budget leaves no time to work: caught before dispatch."""
@@ -314,6 +320,54 @@ class TestJobRuntime:
         assert report["status"] == "completed"
         assert report["resume"]["step"] == 4
 
+    def test_setup_time_is_spent_from_the_budget(self, tmp_path):
+        """Anchoring at process start keeps setup inside the session cap.
+
+        A 100 s budget with a 30 s reserve leaves 70 s of work. A process
+        that already spent 60 s setting up must therefore get ~10 s, not
+        another 100 s on top of its setup.
+        """
+        clock = FakeClock()
+        runtime = JobRuntime(
+            make_spec(max_wall_seconds=100, checkpoint_every_seconds=20),
+            tmp_path / "work",
+            clock=clock,
+            install_signal_handlers=False,
+            started_at=clock.now - 60.0,
+        )
+        steps = []
+
+        def step(state):
+            clock.advance(5)
+            steps.append(state["step"] + 1)
+            return {"step": state["step"] + 1}
+
+        report = runtime.run(step)
+        assert report["status"] == "timeout"
+        assert report["timing"]["setup_seconds"] == 60.0
+        assert len(steps) == 2, f"expected 10s of work, got {len(steps)} steps"
+        assert report["timing"]["work_seconds"] <= 100
+        assert report["persistence"]["verified"] is True
+
+    def test_slow_setup_skips_work_but_still_persists(self, tmp_path):
+        """If setup eats the whole budget, the job must not start work."""
+        clock = FakeClock()
+        runtime = JobRuntime(
+            make_spec(max_wall_seconds=100, checkpoint_every_seconds=20),
+            tmp_path / "work",
+            clock=clock,
+            install_signal_handlers=False,
+            started_at=clock.now - 80.0,  # only 20 s left, inside the reserve
+        )
+
+        def step(state):  # pragma: no cover - must never run
+            raise AssertionError("no work may start once the reserve is reached")
+
+        report = runtime.run(step)
+        assert report["status"] == "timeout"
+        assert report["steps_completed"] == 0
+        assert report["persistence"]["verified"] is True
+
     def test_report_records_zero_idle_and_resources(self, tmp_path):
         clock = FakeClock()
         runtime = JobRuntime(
@@ -328,11 +382,99 @@ class TestJobRuntime:
         assert report["resources"]["device"] == "cpu"
         assert "budget_seconds" in report
 
+    def test_report_records_timing_accounting(self, tmp_path):
+        clock = FakeClock()
+        runtime = self._runtime(tmp_path, clock)
+
+        def step(state):
+            clock.advance(5)
+            return {"step": state["step"] + 1, "done": True}
+
+        report = runtime.run(step)
+        timing = report["timing"]
+        assert timing["setup_seconds"] == 0.0
+        assert timing["work_seconds"] == 5.0
+        assert timing["finalize_seconds"] >= 0.0
+        assert timing["budget_overshoot_seconds"] == 0.0
+
     def test_no_idle_state_exists_in_machine(self):
         for status in ALLOWED_TRANSITIONS:
             assert "idle" not in status
             assert "waiting" not in status
         assert not set(ALLOWED_TRANSITIONS["completed"])
+
+
+# ------------------------------------------------------ resume integrity
+
+
+class TestResumeSelection:
+    """A mounted dataset is untrusted: never resume from a foreign checkpoint."""
+
+    def _ckpt(self, directory, step, payload=b"weights"):
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"checkpoint-{step:08d}.pt"
+        path.write_bytes(payload)
+        return path
+
+    def test_expected_sha256_selects_the_published_checkpoint(self, tmp_path):
+        import hashlib
+
+        good = self._ckpt(tmp_path, 10, b"good")
+        self._ckpt(tmp_path, 20, b"impostor")
+        digest = hashlib.sha256(b"good").hexdigest()
+        chosen, reason = choose_resume_checkpoint(tmp_path, expected_sha256=digest)
+        assert chosen == good
+        assert "sha256 matched" in reason
+
+    def test_expected_sha256_absent_means_no_resume(self, tmp_path):
+        self._ckpt(tmp_path, 10, b"x")
+        chosen, reason = choose_resume_checkpoint(tmp_path, expected_sha256="0" * 64)
+        assert chosen is None
+        assert "no checkpoint matched" in reason
+
+    def test_foreign_job_id_is_refused(self, tmp_path):
+        self._ckpt(tmp_path, 10)
+        chosen, reason = choose_resume_checkpoint(
+            tmp_path,
+            job_id="other-job",
+            read_meta=lambda p: {"job_id": "different-job", "fingerprint": "f"},
+        )
+        assert chosen is None
+        assert "matching job_id" in reason
+
+    def test_matching_job_id_and_fingerprint_is_accepted(self, tmp_path):
+        self._ckpt(tmp_path, 5)
+        chosen, reason = choose_resume_checkpoint(
+            tmp_path,
+            job_id="my-job",
+            read_meta=lambda p: {"job_id": "my-job", "fingerprint": "abc"},
+        )
+        assert chosen is not None
+        assert "fingerprint recorded" in reason
+
+    def test_checkpoint_without_fingerprint_is_refused(self, tmp_path):
+        self._ckpt(tmp_path, 5)
+        chosen, _ = choose_resume_checkpoint(
+            tmp_path, job_id="my-job", read_meta=lambda p: {"job_id": "my-job"}
+        )
+        assert chosen is None
+
+    def test_unreadable_candidate_is_skipped(self, tmp_path):
+        self._ckpt(tmp_path, 5, b"broken")
+        self._ckpt(tmp_path, 9, b"fine")
+
+        def read_meta(path):
+            if path.name.endswith("00000009.pt"):
+                return {"job_id": "my-job", "fingerprint": "abc"}
+            raise RuntimeError("corrupt")
+
+        chosen, _ = choose_resume_checkpoint(tmp_path, job_id="my-job", read_meta=read_meta)
+        assert chosen is not None and chosen.name.endswith("00000009.pt")
+
+    def test_empty_directory(self, tmp_path):
+        chosen, reason = choose_resume_checkpoint(tmp_path)
+        assert chosen is None
+        assert "no checkpoint files" in reason
 
 
 # ------------------------------------------------------- helpers/report

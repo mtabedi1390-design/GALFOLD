@@ -35,6 +35,10 @@ from typing import Any, Dict, Optional
 
 RUN_CONFIG: dict[str, Any] = {}
 
+# Anchors the job budget at process start, so checkout/import/dataset setup
+# is spent from the same budget the Kaggle session cap is derived from.
+PROCESS_START = time.monotonic()
+
 # Defaults match Kaggle; the env overrides exist so the same code can be
 # executed end-to-end on a laptop/CI box without a GPU.
 WORKDIR = Path(os.getenv("GALFOLD_JOB_WORKDIR", "/kaggle/working/galfold-job"))
@@ -111,6 +115,7 @@ def run_job() -> int:
         JobRuntime,
         JobSpec,
         JobSpecError,
+        choose_resume_checkpoint,
         job_fingerprint,
         sha256_file,
     )
@@ -177,26 +182,51 @@ def run_job() -> int:
     # ---- resume -------------------------------------------------------
     resumed_entries: list[dict[str, Any]] = []
     initial: Dict[str, Any] = {}
+    resume_meta = RUN_CONFIG.get("resume") or {}
     mounted = find_mounted_checkpoints()
     if spec.resume and mounted is not None:
-        candidates = sorted(mounted.glob("checkpoint-*"))
-        if candidates:
-            latest = candidates[-1]
+        def read_meta(path):
+            state = torch.load(path, map_location="cpu", weights_only=False)
+            return {"job_id": state.get("job_id"), "fingerprint": state.get("fingerprint")}
+
+        chosen, reason = choose_resume_checkpoint(
+            mounted,
+            job_id=spec.job_id,
+            expected_sha256=resume_meta.get("expected_sha256"),
+            read_meta=read_meta,
+        )
+        log(f"resume selection: {reason}")
+        if chosen is not None:
             try:
-                state = torch.load(latest, map_location=device, weights_only=False)
+                state = torch.load(chosen, map_location=device, weights_only=False)
+                # Identity is re-checked against the loaded payload, not the name.
+                if state.get("job_id") != spec.job_id:
+                    raise RuntimeError(
+                        f"checkpoint job_id {state.get('job_id')!r} != {spec.job_id!r}"
+                    )
+                expected_fp = resume_meta.get("fingerprint")
+                if expected_fp and state.get("fingerprint") != expected_fp:
+                    raise RuntimeError("checkpoint fingerprint does not match this job")
                 model.load_state_dict(state["model"])
                 optimizer.load_state_dict(state["optimizer"])
                 torch.set_rng_state(state["torch_rng"])
+                if device.type == "cuda" and state.get("torch_cuda_rng"):
+                    torch.cuda.set_rng_state_all(state["torch_cuda_rng"])
                 step = int(state.get("step", 0))
+                if spec.steps is not None and step >= spec.steps:
+                    raise RuntimeError(
+                        f"checkpoint step {step} already reached target {spec.steps}"
+                    )
                 initial = {
                     "step": step,
                     "resume": {
-                        "mounted_from": str(latest),
+                        "mounted_from": str(chosen),
                         "step": step,
-                        "sha256": sha256_file(latest),
+                        "sha256": sha256_file(chosen),
+                        "selection": reason,
                     },
                 }
-                log(f"resumed from {latest.name} at step {step}")
+                log(f"resumed from {chosen.name} at step {step}")
             except Exception as exc:  # noqa: BLE001 - resume must not be fatal
                 log(f"resume skipped ({type(exc).__name__}: {exc})")
 
@@ -229,6 +259,11 @@ def run_job() -> int:
                     "optimizer": optimizer.state_dict(),
                     "step": step,
                     "torch_rng": torch.get_rng_state(),
+                    "torch_cuda_rng": (
+                        torch.cuda.get_rng_state_all()
+                        if torch.cuda.is_available()
+                        else None
+                    ),
                     "commit": commit,
                     "job_id": spec.job_id,
                     "fingerprint": fingerprint,
@@ -245,6 +280,7 @@ def run_job() -> int:
     runtime = JobRuntime(
         spec,
         WORKDIR,
+        started_at=PROCESS_START,
         gpu_stats=gpu_stats,
         checkpoint_writer=checkpoint_writer,
         initial_progress=initial,

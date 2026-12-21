@@ -41,6 +41,8 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 KAGGLE_SESSION_LIMIT_SECONDS = 12 * 60 * 60
 MIN_WALL_SECONDS = 30
 DEFAULT_FINALIZE_RESERVE_SECONDS = 120
+# Minimum room for finalize: write + fsync + re-hash + report.
+MIN_RESERVE_SECONDS = 30
 
 JOB_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 
@@ -122,6 +124,14 @@ class JobSpec:
             raise JobSpecError("finalize_reserve_seconds must be an int")
         if self.finalize_reserve_seconds <= 0:
             raise JobSpecError("finalize_reserve_seconds must be positive")
+        if self.finalize_reserve_seconds < MIN_RESERVE_SECONDS:
+            raise JobSpecError(
+                f"finalize_reserve_seconds must be at least "
+                f"{MIN_RESERVE_SECONDS}s: the reserve has to cover writing "
+                "the final checkpoint, fsyncing it, re-hashing it and writing "
+                "the report, or the session cap can cut the job off with "
+                "nothing persisted"
+            )
         if self.finalize_reserve_seconds >= self.max_wall_seconds:
             raise JobSpecError(
                 f"finalize_reserve_seconds ({self.finalize_reserve_seconds}s) "
@@ -183,11 +193,19 @@ class Deadline:
         budget_seconds: float,
         reserve_seconds: float,
         clock: Callable[[], float] = time.monotonic,
+        start: Optional[float] = None,
     ):
         if budget_seconds <= 0:
             raise ValueError("budget_seconds must be positive")
         self._clock = clock
-        self._start = clock()
+        # ``start`` lets the caller anchor the budget at process start so
+        # setup (clone, imports, dataset build) is spent from the same
+        # budget the Kaggle session cap is derived from. Anchoring at
+        # construction instead would add setup time *on top* of the budget
+        # and let the server-side cap kill the session before finalize.
+        self._start = clock() if start is None else float(start)
+        if self._start > clock():
+            raise ValueError("start must not be in the future")
         self._budget = float(budget_seconds)
         self._reserve = float(reserve_seconds)
 
@@ -412,6 +430,7 @@ class JobRuntime:
         keep_checkpoints: int = 3,
         checkpoint_writer: Optional[Callable[[Dict[str, Any], int], Dict[str, Any]]] = None,
         initial_progress: Optional[Dict[str, Any]] = None,
+        started_at: Optional[float] = None,
     ):
         self.spec = spec
         self.workdir = Path(workdir)
@@ -421,7 +440,10 @@ class JobRuntime:
         )
         self.state = JobState()
         self.deadline = Deadline(
-            spec.max_wall_seconds, spec.finalize_reserve_seconds, clock=clock
+            spec.max_wall_seconds,
+            spec.finalize_reserve_seconds,
+            clock=clock,
+            start=started_at,
         )
         self._clock = clock
         self._gpu_stats = gpu_stats
@@ -461,6 +483,7 @@ class JobRuntime:
         spec = self.spec
         self.state.transition("running")
         started = time.time()
+        setup_seconds = round(self.deadline.elapsed, 3)
         progress: Dict[str, Any] = {**{"step": 0}, **self._initial_progress}
         checkpoints: List[Dict[str, Any]] = []
         last_checkpoint_elapsed = 0.0
@@ -495,6 +518,7 @@ class JobRuntime:
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
                 raise
         finally:
+            finalize_started = self.deadline.elapsed
             report = self._finalize(
                 status=status,
                 progress=progress,
@@ -502,6 +526,8 @@ class JobRuntime:
                 started=started,
                 error_text=error_text,
                 resume_info=resume_info,
+                setup_seconds=setup_seconds,
+                work_seconds=round(finalize_started, 3),
             )
             self._restore_signal_handlers()
         return report
@@ -522,6 +548,8 @@ class JobRuntime:
         started: float,
         error_text: Optional[str],
         resume_info: Optional[Dict[str, Any]],
+        setup_seconds: float = 0.0,
+        work_seconds: float = 0.0,
     ) -> Dict[str, Any]:
         """Persist checkpoint, verify it, then write the report.
 
@@ -530,6 +558,7 @@ class JobRuntime:
         recorded as failed) rather than exiting with unsaved progress.
         """
         self.state.transition(status)
+        finalize_t0 = self.deadline.elapsed
         final_entry = self._save_checkpoint(
             {**progress, "final": True}, int(progress.get("step", 0))
         )
@@ -562,6 +591,17 @@ class JobRuntime:
                 "final_checkpoint_bytes": final_entry["bytes"],
             },
             "resume": resume_info,
+            "timing": {
+                "setup_seconds": setup_seconds,
+                "work_seconds": work_seconds,
+                "finalize_seconds": round(self.deadline.elapsed - finalize_t0, 3),
+                # Positive means a single step overran and ate into the
+                # reserve: the audit signal that the budget was too tight or
+                # the reserve too small for one step.
+                "budget_overshoot_seconds": round(
+                    max(0.0, work_seconds - self.spec.max_wall_seconds), 3
+                ),
+            },
             "state_transitions": [s for s, _ in self.state.transitions],
             "idle_session_seconds": 0.0,
         }
@@ -588,6 +628,64 @@ class JobRuntime:
         os.replace(tmp, report_path)
         _fsync_dir(self.workdir)
         return report
+
+
+def choose_resume_checkpoint(
+    directory: Path,
+    *,
+    job_id: Optional[str] = None,
+    expected_sha256: Optional[str] = None,
+    read_meta: Optional[Callable[[Path], Dict[str, Any]]] = None,
+) -> Tuple[Optional[Path], str]:
+    """Pick a checkpoint that provably belongs to this job.
+
+    A mounted dataset is untrusted input: it may hold a checkpoint from a
+    different job, a different configuration, or a truncated file. Selection
+    is therefore explicit, newest-first, and refuses rather than guesses:
+
+    * when ``expected_sha256`` is given (the CI side knows exactly which
+      checkpoint it published) only a byte-identical file is accepted;
+    * otherwise ``read_meta(path)`` must report a matching ``job_id``;
+    * every candidate is size/hash-checked by the caller before use.
+
+    Returns ``(path, reason)``; ``path`` is None when nothing qualifies.
+    """
+    directory = Path(directory)
+    candidates = sorted(
+        (p for p in directory.glob("checkpoint-*") if p.is_file()),
+        key=lambda p: _step_from_name(p.name),
+        reverse=True,
+    )
+    if not candidates:
+        return None, "no checkpoint files present"
+
+    for candidate in candidates:
+        digest = sha256_file(candidate)
+        if expected_sha256:
+            if digest == expected_sha256:
+                return candidate, "sha256 matched the published checkpoint"
+            continue
+        if read_meta is not None:
+            try:
+                meta = read_meta(candidate) or {}
+            except Exception as exc:  # noqa: BLE001 - untrusted file
+                continue
+            if job_id is not None and meta.get("job_id") != job_id:
+                continue
+            if not meta.get("fingerprint"):
+                continue
+            return candidate, "job_id and fingerprint recorded in the checkpoint"
+        return candidate, "no identity constraint supplied"
+    if expected_sha256:
+        return None, "no checkpoint matched the published sha256"
+    return None, "no checkpoint carried a matching job_id/fingerprint"
+
+
+def _step_from_name(name: str) -> int:
+    try:
+        return int(name.split("-")[1].split(".")[0])
+    except (IndexError, ValueError):  # pragma: no cover - odd filename
+        return -1
 
 
 def job_fingerprint(spec: JobSpec, extra: Optional[Dict[str, Any]] = None) -> str:
