@@ -102,7 +102,7 @@ jobs:
           kaggle kernels status "$KAGGLE_KERNEL_ID"
           kaggle kernels output "$KAGGLE_KERNEL_ID" \
             --path "$RUNNER_TEMP/galfold-kaggle-output" \
-            --file-pattern '(runtime_report\\.json|run_manifest\\.json|failure\\.txt)' \
+            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt)' \
             --force
 
       - name: Upload diagnostics
