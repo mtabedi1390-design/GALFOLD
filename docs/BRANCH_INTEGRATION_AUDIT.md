@@ -36,9 +36,11 @@ requests**. All branches were fetched and compared against `main`.
 | `editorial/research-identity-cleanup` | 0 ahead | Fully merged |
 | `website/research-platform-v1` | 6 ahead, 5 behind | Static website + Pages workflow; PR #7 closed unmerged by its author |
 
-Pull-request history: #1, #4, #6, #8, #9 merged; #5, #7 closed; #2, #3 open
-but superseded by earlier consolidations; #10 (M1.5) open draft with green
-CI on Python 3.10/3.11/3.12.
+Pull-request history at integration time: #1, #4, #6, #8, #9 merged; #5, #7
+closed; #2, #3 open but superseded by earlier consolidations; #10 (M1.5)
+open draft with green CI on Python 3.10/3.11/3.12. After this integration:
+#11 merged (this work), #10 auto-marked merged (its commits are in `main`),
+#2 and #3 closed with supersession comments.
 
 ### 1.2 The lost-and-recovered lines (critical finding)
 
@@ -237,8 +239,9 @@ PyTorch port.
 - **Cohort acquisition** (2/1,154 atlases at last audit), FO/EO views, O2
   outer-annulus residual, roll's ~180° twin basins, depth-sign gauge —
   all as recorded in the Phase 1 reports.
-- **CI on this exact head** must pass on GitHub before merge is treated as
-  validated (the local suite is the same suite CI runs).
+- ~~CI on this exact head~~ — **resolved**: GitHub Actions passed on all
+  three Python versions for PR #11's head and for the merge commit on
+  `main` (run 50767910319).
 
 ## 6. Preservation of branches and history
 
@@ -258,10 +261,19 @@ PyTorch port.
 ## 7. Integration artefacts
 
 - Branch: `arena/8ffbe98b-galfold` (this branch), pushed to `origin`.
-- Pull request: to `main`, describing this audit.
-- Merged sources: `codex/m1.5-cvae-gradient-audit` @ `a171846` (merge
-  commit), selective paths from `research/synthetic-mass-space-prototype`
-  @ `a7e8421`.
+- Pull request: **PR #11**, "Upgrade main: audited M1.5 research line,
+  research-branch governance, production-gate repairs, and extended
+  gradient audit" — **MERGED** into `main` at merge commit `3207201`
+  (21 December 2026) with a merge commit, preserving the M1.5 commit
+  history.
+- CI on the exact PR head: all three Python versions (3.10/3.11/3.12)
+  passed; CI on `main` after the merge also passed (run 50767910319).
+- Merged sources: `codex/m1.5-cvae-gradient-audit` @ `a171846` (PR #10,
+  now auto-marked MERGED because its commits are in `main`), selective
+  paths from `research/synthetic-mass-space-prototype` @ `a7e8421`.
+- PR housekeeping: superseded PRs #2 and #3 closed with explanatory
+  comments; PRs #5 and #7 were already closed by their author; no branch
+  was deleted.
 - Backup: `backup/pre-integration-ffc3358`, `backup/v0.1.0-main`.
 - Key new documents: `docs/BRANCH_INTEGRATION_AUDIT.md` (this file),
   `docs/GRADIENT_AUDIT_2026-12-21.md`,
