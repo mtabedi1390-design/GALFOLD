@@ -104,6 +104,7 @@ jobs:
                   'has_percent': '%' in kid,
                   'has_upper': any(c.isupper() for c in kid),
                   'has_url': 'kaggle.com' in kid.lower(),
+                  'segment_lengths': [len(x) for x in kid.split('/')],
               }
               print('::error::KAGGLE_KERNEL_ID is set but not a valid '
                     'username/kernel-slug handle: ' + repr(flags))
