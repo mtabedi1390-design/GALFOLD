@@ -100,7 +100,7 @@ jobs:
                   'has_comma': ',' in kid,
                   'has_colon': ':' in kid,
                   'has_braces': ('{' in kid) or ('}' in kid),
-                  'has_quote': ('"' in kid) or (chr(39) in kid),
+                  'has_quote': (chr(34) in kid) or (chr(39) in kid),
                   'has_percent': '%' in kid,
                   'has_upper': any(c.isupper() for c in kid),
                   'has_url': 'kaggle.com' in kid.lower(),
