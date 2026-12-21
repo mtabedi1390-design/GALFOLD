@@ -84,22 +84,29 @@ jobs:
           fi
           if ! python -c "
           import os, re, sys
-          kid = os.environ['KAGGLE_KERNEL_ID'].strip()
-          # Accept a bare handle or a full Kaggle kernel URL; normalize case.
-          m = re.search(
-              r'kaggle\.com/(?:code/)?([A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9-]*)',
-              kid,
-          )
-          norm = m.group(1).lower() if m else kid.lower()
+          kid = os.environ['KAGGLE_KERNEL_ID']
+          v = kid.strip().lower()
+          # Tolerate scheme/host/code-path wrappers and trailing punctuation.
+          v = re.sub(r'^(?:https?://)?(?:www\.)?kaggle\.com/(?:code/)?', '', v)
+          v = v.split('?')[0].split('#')[0].strip().rstrip('/')
+          norm = v
           ok = re.fullmatch(r'[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*', norm)
           if not ok:
-              # Masked diagnostics only — never echo the value itself.
-              first = kid[:1]
-              cls = 'alnum' if first.isalnum() else repr(first)
+              # Masked structural diagnostics only — never echo the value.
+              flags = {
+                  'length': len(kid),
+                  'num_slashes': kid.count('/'),
+                  'has_space': any(c.isspace() for c in kid),
+                  'has_comma': ',' in kid,
+                  'has_colon': ':' in kid,
+                  'has_braces': ('{' in kid) or ('}' in kid),
+                  'has_quote': ('"' in kid) or (chr(39) in kid),
+                  'has_percent': '%' in kid,
+                  'has_upper': any(c.isupper() for c in kid),
+                  'has_url': 'kaggle.com' in kid.lower(),
+              }
               print('::error::KAGGLE_KERNEL_ID is set but not a valid '
-                    'username/kernel-slug handle (length=%d, contains_slash=%s, '
-                    'has_url=%s, first_char_class=%s)'
-                    % (len(kid), '/' in kid, 'kaggle.com' in kid.lower(), cls))
+                    'username/kernel-slug handle: ' + repr(flags))
               sys.exit(1)
           open(os.environ['GITHUB_ENV'], 'a').write('KAGGLE_KERNEL_ID=%s\n' % norm)
           "; then
