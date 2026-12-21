@@ -64,9 +64,11 @@ def main() -> int:
     sentinel = "RUN_CONFIG: dict[str, Any] = {}"
     if template.count(sentinel) != 1:
         raise SystemExit("Runner template must contain exactly one RUN_CONFIG sentinel.")
+    # JSON booleans/null are not Python literals; parse a quoted JSON string at runtime.
+    encoded_config = repr(json.dumps(run_config, ensure_ascii=False))
     rendered = template.replace(
         sentinel,
-        "RUN_CONFIG: dict[str, Any] = " + json.dumps(run_config, ensure_ascii=False),
+        f"RUN_CONFIG: dict[str, Any] = json.loads({encoded_config})",
         1,
     )
     (args.output / "galfold_remote_runner.py").write_text(rendered, encoding="utf-8")
