@@ -132,7 +132,11 @@ jobs:
           # content and type are known BEFORE any push. This repository is
           # public: only a metadata summary (sizes, hashes, structure) is
           # written to the log/artifact — never notebook content.
-          kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m
+          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m \
+              > "$RUNNER_TEMP/pull_out.txt" 2>&1; then
+            echo "::error::Kernel pull failed: $(tr '\n' ' ' < "$RUNNER_TEMP/pull_out.txt" | head -c 2000)"
+            exit 1
+          fi
           python scripts/kaggle/summarize_kernel_backup.py \
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
           cat "$RUNNER_TEMP/kernel-backup-summary.json"
@@ -158,9 +162,15 @@ jobs:
           # "Save & Run"-ed), stop instead of overwriting blind.
           BACKUP="$RUNNER_TEMP/kernel-backup"
           mkdir -p "$BACKUP"
-          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m; then
-            echo "::error::Pre-push inspection failed; refusing to push. If the kernel was created in the Kaggle web editor, open it and choose 'Save & Run All' once, then re-run."
-            exit 1
+          PULL_LOG="$RUNNER_TEMP/pull_out.txt"
+          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
+            echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
+            sleep 30
+            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
+              echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
+              exit 1
+            fi
+            echo "::notice::Pre-push pull succeeded on retry."
           fi
           python scripts/kaggle/summarize_kernel_backup.py \
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
