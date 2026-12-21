@@ -322,3 +322,36 @@ def test_job_runner_records_optimization_evidence():
     assert 'report["optimization"]' in source
     assert '"losses"' in source
     assert "final_components" in source
+
+class TestWorkflowDependencies:
+    """The runner must be able to import the code it executes."""
+
+    def test_workflow_installs_project_before_scripts(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        install_run = next(
+            s["run"] for s in steps if s.get("name", "").startswith("Install project")
+        )
+        assert "pip install" in install_run and "-e ." in install_run
+
+        names = [s.get("name", "") for s in steps]
+        install_idx = next(i for i, n in enumerate(names) if n.startswith("Install project"))
+        plan_idx = next(i for i, n in enumerate(names) if n.startswith("Plan the bounded job"))
+        assert install_idx < plan_idx, "project must be installed before it is imported"
+
+    def test_plan_step_failures_are_annotated(self, workflow):
+        step = next(
+            s for s in workflow["jobs"]["kaggle"]["steps"]
+            if s.get("name", "").startswith("Plan the bounded job")
+        )
+        run = step["run"]
+        # A failed plan must surface its stderr, not just an exit code.
+        assert "::error::job spec validation failed" in run
+        assert "::error::plan generation failed" in run
+
+    def test_plan_operation_is_read_only(self, workflow):
+        steps = workflow["jobs"]["kaggle"]["steps"]
+        plan_step = next(s for s in steps if s.get("name", "").startswith("Plan the bounded job"))
+        assert "env.RUN_OPERATION == 'plan'" in plan_step["if"]
+        # The plan operation must not be able to push a kernel.
+        submit = next(s for s in steps if s.get("name", "").startswith("Submit source"))
+        assert "'plan'" not in submit["if"]
