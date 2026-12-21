@@ -136,6 +136,12 @@ jobs:
           python scripts/kaggle/summarize_kernel_backup.py \
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
           cat "$RUNNER_TEMP/kernel-backup-summary.json"
+          echo "::notice title=Kernel backup summary::$(python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
           echo "Current remote status (informational):"
           kaggle kernels status "$KAGGLE_KERNEL_ID" || true
 
@@ -160,6 +166,12 @@ jobs:
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
           echo "Existing kernel to be updated (content not printed; public repo):"
           cat "$RUNNER_TEMP/kernel-backup-summary.json"
+          echo "::notice title=Kernel backup summary::$(python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
 
           PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
           MODE_ARGS=()
@@ -212,6 +224,7 @@ jobs:
             case "$STATE" in
               complete)
                 echo "Remote kernel reached COMPLETE."
+                echo "::notice title=Remote state::complete after ${ATTEMPT} poll(s)"
                 break
                 ;;
               error|cancelled)
@@ -296,7 +309,17 @@ jobs:
             ARGS+=(--failure "$FAILURE")
           fi
           # Red here unless remote evidence proves exact-commit GPU success.
-          python scripts/kaggle/verify_runtime_report.py "${ARGS[@]}"
+          set +e
+          VERIFY_OUT="$(python scripts/kaggle/verify_runtime_report.py "${ARGS[@]}" 2>&1)"
+          VRC=$?
+          set -e
+          echo "$VERIFY_OUT"
+          if [ "$VRC" -ne 0 ]; then
+            echo "::error::Remote diagnostics verification failed (exit ${VRC})."
+            exit "$VRC"
+          fi
+          NOTICE="$(printf '%s' "$VERIFY_OUT" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' 2>/dev/null || printf '%s' "$VERIFY_OUT")"
+          echo "::notice title=Remote diagnostics verified::${NOTICE}"
 
       - name: Stage logs and summaries for the artifact
         if: always()
