@@ -99,7 +99,9 @@ def main(argv=None) -> int:
     print(text)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
+        # Trailing newline so `cat` output ends a line cleanly (workflow
+        # commands such as ::notice:: are only parsed at line starts).
+        args.out.write_text(text + "\n", encoding="utf-8")
     return 0
 
 

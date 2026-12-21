@@ -136,7 +136,7 @@ jobs:
           python scripts/kaggle/summarize_kernel_backup.py \
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
           cat "$RUNNER_TEMP/kernel-backup-summary.json"
-          echo "::notice title=Kernel backup summary::$(python -c '
+          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
           import json, sys
           d = json.load(open(sys.argv[1]))
           keep = ("title", "kernel_type", "language", "is_private", "structure")
@@ -166,7 +166,7 @@ jobs:
             --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
           echo "Existing kernel to be updated (content not printed; public repo):"
           cat "$RUNNER_TEMP/kernel-backup-summary.json"
-          echo "::notice title=Kernel backup summary::$(python -c '
+          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
           import json, sys
           d = json.load(open(sys.argv[1]))
           keep = ("title", "kernel_type", "language", "is_private", "structure")
