@@ -407,7 +407,8 @@ jobs:
           if [ "$RUN_OPERATION" = "collect" ]; then
             # Evidence channel for this sandbox: artifact blobs are not
             # reachable, so surface the small JSON diagnostics as notices.
-            for f in "$REPORT" "$MANIFEST" "$SMOKE"; do
+            JOBREPORT="$(find "$OUT" -name job_report.json -print -quit)"
+            for f in "$REPORT" "$MANIFEST" "$SMOKE" "$JOBREPORT"; do
               if [ -n "$f" ] && [ -f "$f" ]; then
                 echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 3000)"
               fi
@@ -421,6 +422,23 @@ jobs:
             # A job is verified against its persisted outputs, not the
             # compile-only runtime report; its own gate follows below.
             echo "Job mode: verification handled by the job-persistence gate."
+            exit 0
+          fi
+
+          # `collect` may be reading a job's outputs: gate on the job
+          # artifacts when a job_report.json is present.
+          if [ -n "$(find "$OUT" -name job_report.json -print -quit)" ]; then
+            set +e
+            JOB_VERDICT="$(python scripts/kaggle/verify_job_artifacts.py \
+              --output-dir "$OUT" ${EXPECTED_COMMIT:+--expected-commit "$EXPECTED_COMMIT"} 2>&1)"
+            JVRC=$?
+            set -e
+            echo "$JOB_VERDICT"
+            if [ "$JVRC" -ne 0 ]; then
+              echo "::error::Collected job artifacts failed verification (exit ${JVRC})."
+              exit "$JVRC"
+            fi
+            echo "::notice title=Collected job artifacts verified::$(printf '%s' "$JOB_VERDICT" | tr -d '\n' | head -c 1200)"
             exit 0
           fi
 
