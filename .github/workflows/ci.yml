@@ -289,7 +289,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
-      contents: read
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -335,6 +335,16 @@ jobs:
           pathlib.Path("audit_tail.json").write_text(json.dumps({"shard": shard, "tail": lines}, indent=2))
           PY
           exit ${rc}
+      - name: Record the shard log so a failure explains itself
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -f audit_tail.json ]; then
+            python scripts/ci/record_evidence.py audit_tail.json \
+              "docs/evidence/r2_camera_audit/tail_shard_${{ matrix.shard }}.json" || true
+          fi
       - name: Upload shard evidence
         if: always()
         uses: actions/upload-artifact@v4
