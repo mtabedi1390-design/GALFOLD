@@ -46,6 +46,10 @@ on:
         description: "Private dataset slug for the cohort"
         required: false
         default: "galfold-tng-cohort"
+      cohort_workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "3"
 
 permissions:
   contents: read
@@ -146,4 +150,5 @@ jobs:
       max_minutes: "55"
       publish_dataset: ${{ inputs.cohort_publish_dataset }}
       dataset_slug: ${{ inputs.cohort_dataset_slug }}
+      workers: ${{ inputs.cohort_workers }}
     secrets: inherit

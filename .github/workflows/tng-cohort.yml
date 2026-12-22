@@ -32,6 +32,11 @@ on:
         required: false
         default: "galfold-tng-cohort"
         type: string
+      workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "3"
+        type: string
   workflow_dispatch:
     inputs:
       count:
@@ -66,6 +71,8 @@ jobs:
   cohort:
     name: Acquire and verify a DR2 + PartType4 cohort
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to record the redacted manifest as evidence
     timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
     steps:
       - name: Checkout exact commit
@@ -104,6 +111,7 @@ jobs:
           python scripts/data/acquire_cohort.py \
             --count "${{ inputs.count }}" \
             --max-gb "${{ inputs.max_gb }}" \
+            --workers "${{ inputs.workers || '3' }}" \
             --out cohort
 
       - name: Summarise the cohort and report disk used
@@ -170,3 +178,12 @@ jobs:
             || kaggle datasets version -p cohort --dir-mode zip \
                  -m "cohort $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           kaggle datasets files "${KAGGLE_USERNAME}/${SLUG_INPUT}"
+
+      - name: Record the redacted manifest as repository evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py \
+            "cohort/cohort_manifest.json" "docs/evidence/tng_cohort_${{ inputs.count }}.json"

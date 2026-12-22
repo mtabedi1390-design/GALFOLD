@@ -35,6 +35,8 @@ import hashlib
 import json
 import os
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -89,6 +91,13 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--max-gb", type=float, default=12.0)
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--out", type=Path, default=Path("cohort"))
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=3,
+        help="Parallel galaxies. The TNG server throttles a single stream to roughly "
+             "1.5 MB/s, so a few concurrent galaxies is what makes a cohort fit the job cap.",
+    )
     args = parser.parse_args(argv)
 
     if not os.environ.get("TNG_API_KEY"):
@@ -119,49 +128,62 @@ def main(argv: List[str] | None = None) -> int:
         )
         return 2
 
+    lock = threading.Lock()
     records: Dict[str, Any] = {}
     failures: List[Dict[str, Any]] = []
-    for row in selected:
+
+    def acquire_one(row: Dict[str, float]) -> Dict[str, Any]:
         sid = int(row["subhalo_id"])
         galaxy_dir = out / str(sid)
         galaxy_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            probe = probe_api(sid, os.environ["TNG_API_KEY"])
-            paths = {
-                "atlas": galaxy_dir / f"skirt_atlas2_{sid}.tar.gz",
-                "cutout": galaxy_dir / f"cutout_{sid}.hdf5",
-            }
-            products = {}
-            for kind, dest in paths.items():
-                record = download(product_url(sid, kind), dest)
-                record["url"] = product_url(sid, kind)
-                products[kind] = record
-            atlas_check = verify_atlas(paths["atlas"])
-            cutout_check = verify_cutout(paths["cutout"])
-            api_mass = probe["fields"].get("mass_stars")
-            ratio = None
-            if api_mass:
-                ratio = float(cutout_check["mass_sum_code"]) / float(api_mass)
-                if not 0.5 <= ratio <= 2.0:
-                    raise SystemExit(
-                        f"VERIFY FAILED: cutout mass is {ratio:.3f}x the API mass_stars"
-                    )
-            records[str(sid)] = {
-                "subhalo_id": sid,
-                "catalogue": row,
-                "api_probe": probe,
-                "identity_matched": probe["fields"].get("id") == sid,
-                "products": products,
-                "verification": {
-                    "atlas": atlas_check,
-                    "cutout": cutout_check,
-                    "mass_ratio_cutout_over_api": ratio,
-                },
-            }
-            print(f"OK {sid}: cutout/API mass {ratio:.6f}, {cutout_check['n_particles']} particles")
-        except (SystemExit, AcquisitionError, OSError) as exc:
-            failures.append({"subhalo_id": sid, "error": str(exc)})
-            print(f"FAILED {sid}: {exc}", file=sys.stderr)
+        probe = probe_api(sid, os.environ["TNG_API_KEY"])
+        paths = {
+            "atlas": galaxy_dir / f"skirt_atlas2_{sid}.tar.gz",
+            "cutout": galaxy_dir / f"cutout_{sid}.hdf5",
+        }
+        products = {}
+        for kind, dest in paths.items():
+            record = download(product_url(sid, kind), dest)
+            record["url"] = product_url(sid, kind)
+            products[kind] = record
+        atlas_check = verify_atlas(paths["atlas"])
+        cutout_check = verify_cutout(paths["cutout"])
+        api_mass = probe["fields"].get("mass_stars")
+        ratio = None
+        if api_mass:
+            ratio = float(cutout_check["mass_sum_code"]) / float(api_mass)
+            if not 0.5 <= ratio <= 2.0:
+                raise SystemExit(f"VERIFY FAILED: cutout mass is {ratio:.3f}x the API mass_stars")
+        return {
+            "subhalo_id": sid,
+            "catalogue": row,
+            "api_probe": probe,
+            "identity_matched": probe["fields"].get("id") == sid,
+            "products": products,
+            "verification": {
+                "atlas": atlas_check,
+                "cutout": cutout_check,
+                "mass_ratio_cutout_over_api": ratio,
+            },
+        }
+
+    print(f"acquiring {len(selected)} galaxies with {args.workers} worker(s)")
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        futures = {pool.submit(acquire_one, row): int(row["subhalo_id"]) for row in selected}
+        for future in as_completed(futures):
+            sid = futures[future]
+            try:
+                record = future.result()
+                with lock:
+                    records[str(sid)] = record
+                ratio = record["verification"]["mass_ratio_cutout_over_api"]
+                print(f"OK {sid}: cutout/API mass {ratio:.6f}, "
+                      f"{record['verification']['cutout']['n_particles']} particles, "
+                      f"BUNIT {record['verification']['atlas']['first_image_header'].get('BUNIT')}")
+            except (SystemExit, AcquisitionError, OSError) as exc:
+                with lock:
+                    failures.append({"subhalo_id": sid, "error": str(exc)})
+                print(f"FAILED {sid}: {exc}", file=sys.stderr)
 
     if not records:
         print("VERIFY FAILED: no galaxy in the cohort verified", file=sys.stderr)
@@ -183,7 +205,8 @@ def main(argv: List[str] | None = None) -> int:
             "galaxies_in_catalogue": len(catalogue),
             "selection": "top-N by catalogue stellar mass, deterministic",
         },
-        "requested": {"count": args.count, "max_gb": args.max_gb, "seed": args.seed},
+        "requested": {"count": args.count, "max_gb": args.max_gb, "seed": args.seed,
+                      "workers": args.workers},
         "acquired": {
             "n_galaxies": len(records),
             "subhalo_ids": sorted(int(s) for s in records),

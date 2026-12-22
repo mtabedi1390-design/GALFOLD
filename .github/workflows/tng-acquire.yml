@@ -51,6 +51,8 @@ jobs:
   acquire:
     name: Acquire and verify one DR2 + PartType4 pair
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to record the redacted manifest as evidence
     timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
     steps:
       - name: Checkout exact commit
@@ -157,3 +159,12 @@ jobs:
           print("parttype4 count  :", v["cutout"]["n_particles"])
           print("dataset publish  :", os.environ.get("PUBLISH") or "see earlier step")
           PY
+
+      - name: Record the redacted manifest as repository evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py \
+            "acquired/manifest.json" "docs/evidence/tng_pair_${{ inputs.subhalo }}.json"
