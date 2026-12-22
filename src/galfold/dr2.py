@@ -65,21 +65,40 @@ def index_members(names: Iterable[str]) -> List[AtlasMember]:
     return members
 
 
+def is_broadband_intensity_band(band: str) -> bool:
+    """True only for named DR2 broadband instruments, never physical map layers."""
+    prefixes = (
+        "GALEX_", "PACS_", "SCUBA2_", "SDSS_", "SPIRE_",
+        "UKIDSS_", "WISE_", "2MASS_", "VISTA_",
+    )
+    return band.startswith(prefixes)
+
+
 def select_members(
     members: Sequence[AtlasMember],
     views: Sequence[str] = VIEW_TOKENS,
     max_bands: int = 6,
     drop_nodust: bool = True,
 ) -> Dict[str, List[AtlasMember]]:
-    """Pick a stable, documented subset: ``max_bands`` bands per view."""
+    """Select broadband *intensity* bands only, capped per view.
+
+    Physical atlas layers (stellarmass, gasmass, SFR, metallicity, etc.) are
+    intentionally excluded. Their units and meanings are different from the
+    MJy/sr imaging inputs and they must never enter this image stack by rank.
+    """
+    if max_bands <= 0:
+        raise ValueError("max_bands must be positive")
     chosen: Dict[str, List[AtlasMember]] = {}
-    pool = [m for m in members if (not m.nodust or not drop_nodust)]
+    pool = [
+        m for m in members
+        if (not m.nodust or not drop_nodust) and is_broadband_intensity_band(m.band)
+    ]
     # Prefer optical/NIR bands, which trace stellar mass most directly.
-    preference = ("SDSS", "WISE", "2MASS", "VISTA", "PACS", "SPIRE", "GALEX")
+    preference = ("SDSS_", "WISE_", "2MASS_", "VISTA_", "UKIDSS_", "PACS_", "SPIRE_", "GALEX_", "SCUBA2_")
 
     def rank(member: AtlasMember) -> Tuple[int, str]:
         for position, token in enumerate(preference):
-            if token in member.band:
+            if member.band.startswith(token):
                 return (position, member.band)
         return (len(preference), member.band)
 
@@ -97,7 +116,7 @@ def select_members(
 
 
 def read_fits_member(tar: tarfile.TarFile, name: str) -> np.ndarray:
-    """Read one FITS image from an open tar archive as float64."""
+    """Read a 2D broadband intensity image and enforce its physical BUNIT."""
     from astropy.io import fits
 
     handle = tar.extractfile(name)
@@ -105,6 +124,12 @@ def read_fits_member(tar: tarfile.TarFile, name: str) -> np.ndarray:
         raise ValueError(f"cannot extract {name}")
     with fits.open(io.BytesIO(handle.read()), memmap=False) as hdul:
         data = np.asarray(hdul[0].data, dtype=np.float64)
+        bunit = str(hdul[0].header.get("BUNIT") or "").strip()
+    normalized_bunit = "".join(bunit.lower().split())
+    if normalized_bunit != "mjy/sr":
+        raise ValueError(
+            f"{name} has BUNIT={bunit!r}; expected SKIRT intensity in MJy/sr"
+        )
     if data.ndim != 2:
         raise ValueError(f"{name} is not a 2D image (shape {data.shape})")
     return data
