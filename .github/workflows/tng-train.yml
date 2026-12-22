@@ -95,11 +95,13 @@ jobs:
             fi
           done
           ls cohort | head -5
-          python -c "
-import json,pathlib
-m=json.loads(pathlib.Path('cohort/cohort_manifest.json').read_text())
-print('cohort galaxies:', m['n_galaxies'], '| splits:', {k: len(v) for k,v in m['splits'].items()}, '| audit_passed:', m['audit_passed'])
-"
+          python - <<'PY'
+          import json, pathlib
+          m = json.loads(pathlib.Path("cohort/cohort_manifest.json").read_text())
+          print("cohort galaxies:", m["n_galaxies"],
+                "| splits:", {k: len(v) for k, v in m["splits"].items()},
+                "| audit_passed:", m["audit_passed"])
+          PY
       - name: Train, select on validation, and evaluate once on test
         run: |
           python scripts/train/pilot_dr2.py \
