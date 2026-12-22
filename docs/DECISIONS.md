@@ -161,3 +161,29 @@ workflows only from the default branch — which this branch may not write — t
 manual entry point is a dispatch-gated job in the already-registered `ci.yml`
 that calls the acquisition workflow as a local reusable workflow. This adds no
 GPU path and does not modify the control plane.
+
+## D-020 — intensity is an input, never a mass, and the camera is an assumption
+
+DR2 products are SKIRT broadband intensity in MJy/sr. They are used as network
+inputs (log-scaled, self-normalised) and never as mass surface density, never as
+`observed_mass_images`, and never in a projection *loss*. Because the FITS
+headers carry no WCS or camera matrix, `FO`/`EO` frames are reconstructed from
+PartType4 masses, coordinates and velocities; projection consistency is
+therefore reported as a correlation against a shuffled-image control, not as a
+calibrated residual. Any future claim of calibrated projection consistency
+requires camera metadata that the data release does not currently provide.
+
+## D-021 — a mass-recovery metric must beat a constant predictor
+
+A cohort drawn from the most massive galaxies spans 0.0056 dex, where predicting
+the training mean scores 0.0017–0.0038 dex. Cohort selection is therefore
+stratified across the catalogue with a 0.5 dex refusal floor, and every pilot
+records a constant baseline per split plus `science_gate`, so a metric that is
+indistinguishable from a constant cannot be reported as recovery.
+
+## D-022 — a mount audit fails closed
+
+Kaggle expands `tar.gz` on ingest, so an archive digest cannot be verified from
+a mounted dataset. Acquisition records per-member SHA-256 in addition, and the
+audit fails, with the reason, when neither an archive nor member digests are
+available. "Uploaded" and "verified" are different claims.

@@ -97,3 +97,35 @@ Append one compact record per execution cycle. Store full transient output under
   and the value stays unprinted; full suite 479 passed / 3 skipped.
 - Remote: torch job success; acquisition gate step failure + acquire step skipped
   (see `docs/PROJECT_STATE.md`). Next action is a human one — add the secret.
+
+## 2026-12-21 — executing the real-data pipeline (run IDs and what they proved)
+
+- **51046833746** — torch CI job green with JUnit execution proof.
+- **51052101846** — first real pair (503987): probe 200, atlas 657 MB, cutout
+  712 MB, both verified, private dataset published. Steps 6–9 all success.
+- **51054277323** — `startup_failure`: a reusable workflow may only keep or
+  reduce the caller's token permissions, and `contents: write` in the callee
+  invalidated the whole workflow. Moved to the calling jobs.
+- **51054507302** — first cohort attempt: 3 of 5 galaxies, two HTTP 403s.
+- **51056211601** — count=2 diagnostic failed before any download: the catalogue
+  fetch raised an uncaught `URLError`. `fetch_catalogue` now retries and raises
+  `AcquisitionError` with the HTTP status, and a failed run always writes a
+  manifest explaining itself.
+- **51057474354** — 5 galaxies, 6.90 GB, pilot trained (400 steps, 106 s). Then
+  the mass-range check: 0.0056 dex spread, constant baseline 0.0017–0.0038 dex.
+  The reported 0.03–0.045 dex was worse than doing nothing. Selection rewritten.
+- **51060557879** — stratified: 6 galaxies, **2.112 dex**, 4.43 GB, pilot
+  400 steps / 96 s; model 0.054 / 0.319 / 0.155 dex on train/val/test versus
+  constant baselines 0.636 / 0.333 / 0.221; projection r 0.57–0.79 versus a
+  shuffled control of ≈0.
+- **51062794413** — Kaggle mount audit: mount succeeded (296 files), cutout
+  SHA-256 and size matched exactly, atlas arrived expanded by Kaggle so its
+  archive digest cannot match. Per-member digests added to acquisition; the
+  audit now fails closed when the atlas cannot be verified.
+
+Defects found by measurement rather than inspection, each with a test or a guard:
+`log1p` before normalisation broke scale invariance; SVD-based parity repair
+silently negated the optical axis; top-N selection destroyed the mass dynamic
+range; 4 parallel streams drew 403s; a push to the same ref cancelled a running
+dispatch; the publish step called an uninstalled `kaggle`; FITS BUNIT was never
+checked, so a mass-density product could have passed as intensity.

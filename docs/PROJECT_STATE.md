@@ -189,3 +189,77 @@ contains no `TNG_API_KEY` reference anywhere.
 **Not done, and why.** No file was downloaded, no private dataset was created, and
 no Kaggle mount/audit ran: all of them require the acquisition that gate 2 blocks.
 Nothing here should be read as evidence about TNG data quality — none was seen.
+
+## 2026-12-21 — real-data pipeline executed end to end (supervisor's branch `arena/25e818cd-galfold`)
+
+**Headline: the pipeline runs, and its first honest result is negative-then-corrected.**
+The initial pilot was meaningless and that was caught, not published.
+
+### Gate 1 — PyTorch GCBP-U CI: PASS
+`ci.yml` now has a dedicated `torch` job (Python 3.11, `.[test,tng,model-mesh,torch]`)
+plus `scripts/ci/check_gcbpu_run.py`, which fails the build when fewer than 50
+GCBP-U tests executed, any were skipped, or any failed. Every run since
+`51046833746` shows that job green alongside the untouched 3.10/3.11/3.12 matrix.
+The checker was tested in both directions locally (52 tests → exit 0;
+all-skipped report → exit 1).
+
+### Gate 2 — acquisition on the runner: PASS
+`TNG_API_KEY` exists and is used only as the `api-key` header. Real evidence:
+run **51052101846** — probe HTTP 200, both products downloaded, verified and
+**published as a private Kaggle dataset**; run **51057474354** and
+**51060557879** — cohort acquisition and pilot training, all steps green.
+
+### Products, measured rather than assumed
+Each DR2 atlas holds **294 FITS members**, `TNG<id>_<VIEW>_<BAND>[_nodust].fits`,
+800×800, `BUNIT = MJy/sr`. Views include `FO`/`EO`; bands span GALEX, SDSS,
+UKIDSS, WISE, PACS, SPIRE, SCUBA2 plus `dustmass`/`gasmass` maps. They are SKIRT
+*broadband intensity*. Nothing in this pipeline converts them to mass: images
+enter the network log-scaled and self-normalised, and mass enters only from
+PartType4, whose mass sum reproduces the API `mass_stars` to
+**ratio 0.999996–1.000102**.
+
+### Gate 3 — first pair and first cohort: PASS
+Cohort run **51060557879**: 6 galaxies `[229933, 446665, 575190, 596986, 640331,
+665976]`, **4.43 GB**, zero failures, identity matched on all six, particle
+counts 106 018–14 193 408, catalogue 1154 galaxies with
+`sha256 fcf0b5967ed95827455bacd677e4031a0ee657665817f157832b476ce467edd3`.
+
+### Gate 6 — first real-data pilot, and the correction that made it valid
+Run **51057474354** trained on the five most massive catalogue galaxies and
+reported 0.029–0.045 dex mass error. That number is worthless: those five span
+**0.0056 dex** of total stellar mass, so a constant predictor scores
+0.0017–0.0038 dex — ten times better than the model. Selection was replaced by
+stratified sampling with a 0.5 dex refusal floor, and the pilot now reports a
+constant baseline and a shuffled-image control for every split.
+
+Corrected run **51060557879** (stratified, 6 galaxies spanning **2.112 dex**,
+400 steps, 96 s, seed 2026):
+
+| split | n | model (dex) | constant baseline (dex) | shape TV | proj r | shuffled control |
+|---|---|---|---|---|---|---|
+| train | 4 | 0.054 | 0.636 | 0.396 | 0.627 | −0.036 |
+| validation | 1 | 0.319 | 0.333 | 0.548 | 0.568 | −0.071 |
+| test | 1 | 0.155 | 0.221 | 0.538 | 0.790 | −0.026 |
+
+`science_gate.mass_recovery_demonstrated = true` and
+`projection_correlation_above_shuffled_control = true`, with the caveat that
+validation and test hold **one galaxy each**: this is a pipeline validation, not
+a generalisation result, and validation barely clears its baseline (0.319 vs
+0.333). No population claim is made anywhere.
+
+Camera geometry had to be reconstructed: DR2 FITS headers carry no WCS and no
+camera matrix, so `FO` looks along the total stellar angular-momentum direction
+from PartType4 masses/coordinates/**velocities**, and `EO` along the in-plane
+principal axis. Projection consistency is therefore a correlation under a stated
+assumption, never a calibrated residual, and the projection *loss* is disabled
+(`observed_mass_images=None`) so intensity is never trained as if it were mass.
+
+### Gate 5 — private dataset and mount audit: PARTIAL, with the reason recorded
+The private dataset published. A fresh mount (**51062794413**) downloaded 296
+files and the cutout matched its recorded SHA-256 **and** byte count exactly;
+the atlas, however, arrived **expanded** — Kaggle unpacks `tar.gz` on ingest, so
+its archive digest can never match. Acquisition now records a SHA-256 per atlas
+member and the audit verifies those; when neither the archive nor member digests
+are available the audit **fails closed** rather than reporting a pass. A passing
+mount audit therefore needs one republish with the updated manifest, which was
+in flight when this entry was written.
