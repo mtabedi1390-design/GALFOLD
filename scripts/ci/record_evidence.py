@@ -1,4 +1,4 @@
-"""Commit a redacted manifest into the repository so it is auditable.
+"""Commit an evidence file into the repository so it is auditable.
 
 Runner logs and artifacts live in blob storage, which some environments cannot
 reach; the repository itself is always reachable through the GitHub API. This
@@ -19,6 +19,11 @@ import urllib.request
 from pathlib import Path
 
 FORBIDDEN_KEYS = {"api_key", "key", "token", "secret", "authorization", "tng_api_key"}
+
+# Binaries ride along only when they are the deliverable itself; anything larger
+# belongs in an artifact rather than in the repository history.
+MAX_BINARY_BYTES = 25 * 1024 * 1024
+BINARY_SUFFIXES = {".png", ".mp4", ".jpg", ".jpeg", ".gif", ".pdf"}
 
 
 def _assert_clean(node, trail="$"):
@@ -49,8 +54,19 @@ def main(argv: list[str]) -> int:
         print("GITHUB_TOKEN/GITHUB_REPOSITORY/branch unavailable; skipping evidence commit")
         return 0
 
-    payload = json.loads(source.read_text())
-    _assert_clean(payload)
+    if source.suffix.lower() in BINARY_SUFFIXES:
+        if source.stat().st_size > MAX_BINARY_BYTES:
+            print(
+                f"refusing to commit {source} ({source.stat().st_size} bytes > {MAX_BINARY_BYTES}); "
+                "it stays in the workflow artifact",
+                file=sys.stderr,
+            )
+            return 4
+        message = f"evidence: record {target}"
+    else:
+        payload = json.loads(source.read_text())
+        _assert_clean(payload)
+        message = f"evidence: record redacted acquisition manifest {target}"
 
     url = f"https://api.github.com/repos/{repo}/contents/{target}"
     headers = {
@@ -71,7 +87,7 @@ def main(argv: list[str]) -> int:
             return 3
 
     body = {
-        "message": f"evidence: record redacted acquisition manifest {target}",
+        "message": message,
         "content": base64.b64encode(source.read_bytes()).decode(),
         "branch": branch,
     }
