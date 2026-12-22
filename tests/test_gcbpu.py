@@ -13,9 +13,12 @@ import inspect
 import math
 
 import pytest
-import torch
 
-from galfold.gcbpu import (
+# torch is an optional extra (``.[torch]``); CI installs the package without it,
+# so this module must skip rather than fail collection.
+torch = pytest.importorskip("torch", reason="torch not installed (extra: torch)")
+
+from galfold.gcbpu import (  # noqa: E402
     CameraView,
     Decoder3D,
     GCBPUConfig,
