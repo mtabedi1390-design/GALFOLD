@@ -23,7 +23,10 @@ FORBIDDEN_KEYS = {"api_key", "key", "token", "secret", "authorization", "tng_api
 # Binaries ride along only when they are the deliverable itself; anything larger
 # belongs in an artifact rather than in the repository history.
 MAX_BINARY_BYTES = 25 * 1024 * 1024
-BINARY_SUFFIXES = {".png", ".mp4", ".jpg", ".jpeg", ".gif", ".pdf"}
+# Only JSON gets the credential scan; anything else (report text, PNG, MP4, npz)
+# is committed as raw bytes under the size cap. Parsing a report as JSON is how
+# the first cinematic run lost its report file.
+JSON_SUFFIXES = {".json"}
 
 
 def _assert_clean(node, trail="$"):
@@ -54,7 +57,7 @@ def main(argv: list[str]) -> int:
         print("GITHUB_TOKEN/GITHUB_REPOSITORY/branch unavailable; skipping evidence commit")
         return 0
 
-    if source.suffix.lower() in BINARY_SUFFIXES:
+    if source.suffix.lower() not in JSON_SUFFIXES:
         if source.stat().st_size > MAX_BINARY_BYTES:
             print(
                 f"refusing to commit {source} ({source.stat().st_size} bytes > {MAX_BINARY_BYTES}); "
