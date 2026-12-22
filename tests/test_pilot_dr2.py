@@ -155,3 +155,22 @@ class TestChannelMetadata:
     def test_missing_band_list_is_refused_rather_than_guessed(self):
         with pytest.raises(SystemExit, match="band list"):
             pilot.resolve_channel_metadata({}, {"1": {"meta": {}}})
+
+
+class TestUncertaintyUnits:
+    """sigma must be the exponentiated log sigma, never the log itself."""
+
+    def test_sigma_is_positive_and_matches_exponential(self):
+        import math
+
+        assert pilot.sigma_from_log(0.0) == pytest.approx(1.0)
+        assert pilot.sigma_from_log(math.log(0.2)) == pytest.approx(0.2, rel=1e-12)
+
+    def test_a_015_dex_error_inside_a_02_dex_sigma_counts_as_covered(self):
+        import math
+
+        sigma = pilot.sigma_from_log(math.log(0.2))
+        assert abs(0.15) <= sigma
+        # The naive bug: comparing against the log (-1.6) would have declared it covered for
+        # the wrong reason, and against a negative value would have called it uncovered.
+        assert not (abs(0.15) <= math.log(0.2))

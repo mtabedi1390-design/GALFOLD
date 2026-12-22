@@ -152,6 +152,17 @@ def to_tensors(example: Dict, config: GCBPUConfig) -> Dict[str, object]:
 # --------------------------------------------------------------------------- #
 # evaluation
 # --------------------------------------------------------------------------- #
+def sigma_from_log(log_sigma: float) -> float:
+    """Convert the model's predicted log standard deviation into dex.
+
+    ``split_uncertainty`` returns the raw ``log_sigma`` block and
+    ``mass_log_normal_nll`` exponentiates it, so any comparison against an error
+    must exponentiate too. Treating log sigma as sigma silently reports a
+    negative uncertainty and a meaningless coverage figure.
+    """
+    return float(math.exp(float(log_sigma)))
+
+
 def _projection_correlation(model_prob: torch.Tensor, observed_mass_proj: torch.Tensor, cameras) -> List[float]:
     """Correlation between the model's mass projection and the PartType4 mass projection.
 
@@ -188,9 +199,11 @@ def evaluate(model, tensors: Dict[str, Dict], ids: List[str], config, baseline_l
             outputs = model(images, batch["cameras"], available=batch["available"])
             predicted = float(10.0 ** outputs["log_mass"][0])
             truth = batch["total_mass"]
+            log_sigma_value = None
             sigma = None
             if "log_sigma" in outputs:
-                sigma = float(split_uncertainty(outputs["log_sigma"], config.radial_bins)["total_mass"][0])
+                log_sigma_value = float(split_uncertainty(outputs["log_sigma"], config.radial_bins)["total_mass"][0])
+                sigma = sigma_from_log(log_sigma_value)
             prob = outputs["prob"]
             vol_pred = prob.detach() * predicted
             correlations = _projection_correlation(prob, batch["observed_mass_proj"], batch["cameras"])
@@ -206,7 +219,8 @@ def evaluate(model, tensors: Dict[str, Dict], ids: List[str], config, baseline_l
                 "mass_conservation": float(vol_pred.sum() / max(predicted, 1e-30)),
                 "shape_tv": float(torch.abs(prob - target_prob).sum() / 2.0),
                 "projection_correlation": float(np.mean(correlations)) if correlations else None,
-                "sigma_log10_mass": sigma,
+                "sigma_log10_mass_dex": sigma,
+                "log_sigma_total_mass": log_sigma_value,
                 "within_1sigma": (abs(math.log10(predicted) - math.log10(truth)) <= sigma) if sigma else None,
                 "finite": bool(torch.isfinite(outputs["prob"]).all() and torch.isfinite(outputs["log_mass"]).all()),
             })
@@ -214,7 +228,7 @@ def evaluate(model, tensors: Dict[str, Dict], ids: List[str], config, baseline_l
     errors = [row["abs_log10_mass_error"] for row in rows]
     baseline_errors = [abs(math.log10(row["true_mass_code"]) - baseline_log_mass) for row in rows]
     correlations = [row["projection_correlation"] for row in rows if row["projection_correlation"] is not None]
-    sigmas = [row for row in rows if row["sigma_log10_mass"]]
+    sigmas = [row for row in rows if row["sigma_log10_mass_dex"]]
     aggregate = {
         "n_systems": len(rows),
         "mean_abs_log10_mass_error": float(np.mean(errors)),
@@ -224,7 +238,7 @@ def evaluate(model, tensors: Dict[str, Dict], ids: List[str], config, baseline_l
         "mean_projection_correlation": float(np.mean(correlations)) if correlations else None,
         "constant_baseline_median_abs_log10_mass_error": float(np.median(baseline_errors)),
         "beats_constant_baseline": bool(np.median(errors) < np.median(baseline_errors)),
-        "mean_sigma_log10_mass": float(np.mean([row["sigma_log10_mass"] for row in sigmas])) if sigmas else None,
+        "mean_sigma_log10_mass_dex": float(np.mean([row["sigma_log10_mass_dex"] for row in sigmas])) if sigmas else None,
         "coverage_within_1sigma": float(np.mean([1.0 if row["within_1sigma"] else 0.0 for row in sigmas])) if sigmas else None,
         "all_finite": bool(all(row["finite"] for row in rows)),
         "mass_conservation_max_deviation": float(np.max([abs(row["mass_conservation"] - 1.0) for row in rows])),

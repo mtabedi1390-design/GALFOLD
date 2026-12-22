@@ -125,8 +125,20 @@ jobs:
           PY
           exit "${rc}"
       - name: Run the relevant unit tests after training
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
-          python -m pytest -q tests/test_dr2.py tests/test_gcbpu.py tests/test_pilot_dr2.py
+          set +e
+          python -m pytest -q tests/test_dr2.py tests/test_gcbpu.py tests/test_pilot_dr2.py 2>&1 | tee /tmp/tests.log
+          rc=${PIPESTATUS[0]}
+          python - <<'PY'
+          import json, pathlib
+          log = pathlib.Path("/tmp/tests.log")
+          tail = log.read_text(errors="replace").splitlines()[-60:] if log.exists() else []
+          pathlib.Path("results/test_log_tail.json").write_text(json.dumps({"tail": tail}, indent=2))
+          print("\n".join(tail[-12:]))
+          PY
+          exit "${rc}"
       - name: Record the training record and checkpoint digest as evidence
         if: always()
         env:
@@ -155,6 +167,8 @@ jobs:
             "docs/evidence/gcbpu_training_record_${RUN_ID}.json" || true
           python scripts/ci/record_evidence.py results/train_log_tail.json \
             "docs/evidence/gcbpu_train_log_${RUN_ID}.json" || true
+          python scripts/ci/record_evidence.py results/test_log_tail.json \
+            "docs/evidence/gcbpu_test_log_${RUN_ID}.json" || true
       - name: Upload checkpoint and records
         if: always()
         uses: actions/upload-artifact@v4
