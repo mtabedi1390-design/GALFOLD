@@ -36,6 +36,8 @@ import json
 import os
 import sys
 import threading
+
+import numpy as np
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -91,6 +93,20 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--count", type=int, default=6)
     parser.add_argument("--max-gb", type=float, default=12.0)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument(
+        "--select",
+        choices=("stratified", "top"),
+        default="stratified",
+        help="stratified spans the catalogue mass range; top takes the most massive, "
+             "which collapses the dynamic range to almost nothing and makes a "
+             "constant predictor unbeatable.",
+    )
+    parser.add_argument(
+        "--min-dex",
+        type=float,
+        default=0.5,
+        help="Refuse a cohort whose stellar masses span less than this many dex.",
+    )
     parser.add_argument("--out", type=Path, default=Path("cohort"))
     parser.add_argument(
         "--workers",
@@ -125,8 +141,33 @@ def main(argv: List[str] | None = None) -> int:
         return 3
 
     ranked = sorted(catalogue, key=lambda row: row["stellar_mass"], reverse=True)
-    selected = ranked[: args.count]
+    if args.select == "top":
+        selected = ranked[: args.count]
+    else:
+        # Even spacing across the ranked catalogue gives a real dynamic range.
+        if len(ranked) <= args.count:
+            selected = ranked
+        else:
+            positions = np.linspace(0, len(ranked) - 1, args.count).round().astype(int)
+            selected = [ranked[int(pos)] for pos in positions]
     ids = [int(row["subhalo_id"]) for row in selected]
+
+    masses = [row["stellar_mass"] for row in selected if row["stellar_mass"] > 0]
+    log_masses = np.log10(np.asarray(masses, dtype=float)) if masses else np.array([0.0])
+    dynamic_range = float(log_masses.max() - log_masses.min()) if log_masses.size else 0.0
+    print(f"selection={args.select} mass dynamic range: {dynamic_range:.3f} dex")
+    if args.select != "top" and dynamic_range < args.min_dex:
+        print(
+            f"REFUSED: the selected cohort spans only {dynamic_range:.3f} dex, below the "
+            f"{args.min_dex} dex floor; a constant predictor would dominate and any mass "
+            "recovery metric would be meaningless.",
+            file=sys.stderr,
+        )
+        (out / "cohort_manifest.json").write_text(json.dumps(
+            {"schema": "galfold.tng_cohort_manifest/v1", "status": "insufficient_mass_range",
+             "dynamic_range_dex": dynamic_range, "min_dex": args.min_dex,
+             "requested": {"count": args.count, "select": args.select}}, indent=2, sort_keys=True))
+        return 2
 
     projection = storage_projection(len(ids))
     print(f"catalogue galaxies: {len(catalogue)}")
@@ -233,7 +274,9 @@ def main(argv: List[str] | None = None) -> int:
         "catalogue": {
             **catalogue_provenance(out / "catalogue.txt"),
             "galaxies_in_catalogue": len(catalogue),
-            "selection": "top-N by catalogue stellar mass, deterministic",
+            "selection": f"{args.select} selection, deterministic",
+            "mass_dynamic_range_dex": dynamic_range,
+            "min_dex_floor": args.min_dex,
         },
         "requested": {"count": args.count, "max_gb": args.max_gb, "seed": args.seed,
                       "workers": args.workers},

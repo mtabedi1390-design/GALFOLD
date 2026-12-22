@@ -129,7 +129,13 @@ def normalise_intensity(image: np.ndarray) -> np.ndarray:
     the target mass, which is what keeps the mass prediction honest.
     """
     positive = np.clip(image, 0.0, None)
-    scaled = np.log1p(positive)
+    peak_raw = float(positive.max())
+    if not math.isfinite(peak_raw) or peak_raw <= 0:
+        return np.zeros_like(positive)
+    # Divide by the peak *before* log-compressing. Logging first would make the
+    # result depend on the absolute intensity scale, i.e. on distance and
+    # luminosity rather than on morphology.
+    scaled = np.log1p(positive / peak_raw)
     peak = float(scaled.max())
     if not math.isfinite(peak) or peak <= 0:
         return np.zeros_like(scaled)
@@ -250,12 +256,14 @@ def rotation_for_view(frame: np.ndarray, view: str) -> np.ndarray:
         rows = [e2, e1, e3]
     else:
         raise KeyError(view)
-    rotation = np.stack(rows)
-    # Re-orthonormalise defensively, then fix parity to +1.
-    u, _, vt = np.linalg.svd(rotation)
-    rotation = u @ vt
+    rotation = np.stack([np.asarray(row, dtype=float) for row in rows])
+    rotation = rotation / np.linalg.norm(rotation, axis=1, keepdims=True)
+    # The frame is orthonormal by construction, and the declared optical axis is
+    # the last row. If the parity works out negative, negate an *in-plane* row:
+    # an SVD-based repair silently flips the optical axis instead, which would
+    # hand the projection a mirrored depth orientation.
     if np.linalg.det(rotation) < 0:
-        rotation[-1] *= -1
+        rotation[0] *= -1.0
     return rotation
 
 

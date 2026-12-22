@@ -90,11 +90,12 @@ def to_tensors(example: Dict, views: List[str]) -> Dict[str, torch.Tensor]:
     }
 
 
-def evaluate(model, examples, views, split_ids, split_name) -> Dict[str, float]:
+def evaluate(model, examples, views, split_ids, split_name, baseline_log_mass=None) -> Dict[str, float]:
     if not split_ids:
         return {"n_systems": 0}
     model.eval()
-    mass_errors, projection_r, shape_tv = [], [], []
+    mass_errors, projection_r, projection_r_control, shape_tv = [], [], [], []
+    baseline_errors = []
     with torch.no_grad():
         for sid in split_ids:
             batch = to_tensors(examples[sid], views)
@@ -112,6 +113,20 @@ def evaluate(model, examples, views, split_ids, split_name) -> Dict[str, float]:
                     correlations.append(float(np.corrcoef(projected, observed)[0, 1]))
             if correlations:
                 projection_r.append(float(np.mean(correlations)))
+            # Shuffled-image control: the same projected mass against a rolled
+            # image. If the real correlation is not clearly above this control,
+            # it is only picking up the shared central concentration.
+            control = []
+            for index, camera in enumerate(batch["cameras"]):
+                projected = project_mass(prob_volume, camera)["image"].cpu().numpy().ravel()
+                observed = np.roll(batch["images"][0, index, 0].cpu().numpy().ravel(),
+                                   projected.size // 3)
+                if projected.std() > 0 and observed.std() > 0:
+                    control.append(float(np.corrcoef(projected, observed)[0, 1]))
+            if control:
+                projection_r_control.append(float(np.mean(control)))
+            if baseline_log_mass is not None:
+                baseline_errors.append(abs(float(batch["target_log_mass"][0]) - baseline_log_mass))
     return {
         "n_systems": len(split_ids),
         "median_abs_log10_mass_error": float(np.median(mass_errors)),
@@ -119,6 +134,12 @@ def evaluate(model, examples, views, split_ids, split_name) -> Dict[str, float]:
         "mass_error_dex_per_system": {sid: err for sid, err in zip(split_ids, mass_errors)},
         "mean_shape_tv": float(np.mean(shape_tv)),
         "mean_projection_correlation": float(np.mean(projection_r)) if projection_r else None,
+        "mean_projection_correlation_shuffled_control": (
+            float(np.mean(projection_r_control)) if projection_r_control else None
+        ),
+        "median_abs_log10_mass_error_constant_baseline": (
+            float(np.median(baseline_errors)) if baseline_errors else None
+        ),
         "split": split_name,
     }
 
@@ -188,6 +209,10 @@ def main(argv=None) -> int:
             print(f"step {step:4d} total {record['total']:.4f} shape {record['shape']:.4f} "
                   f"mass {record['mass']:.4f} system {sid}")
 
+    baseline_log_mass = float(
+        np.mean([math.log10(examples[sid]["total_mass"]) for sid in usable])
+    )
+
     results = {
         "schema": "galfold.pilot_dr2_results/v1",
         "config": config.to_dict(),
@@ -223,15 +248,41 @@ def main(argv=None) -> int:
             "correlation under an assumption, not a calibrated residual."
         ),
         "evaluation": {
-            "train": evaluate(model, examples, views, usable, "train"),
-            "validation": evaluate(model, examples, views, val, "validation"),
-            "test": evaluate(model, examples, views, test, "test"),
+            "train": evaluate(model, examples, views, usable, "train", baseline_log_mass),
+            "validation": evaluate(model, examples, views, val, "validation", baseline_log_mass),
+            "test": evaluate(model, examples, views, test, "test", baseline_log_mass),
         },
+        "science_gate": {},
         "limits": (
             f"Single-seed pilot on {len(examples)} galaxies. Not a population result; no "
             "generalisation claim is made. Intensities are inputs, never masses."
         ),
     }
+
+    # A mass-recovery claim is only meaningful if the model beats predicting the
+    # training mean. Record that comparison instead of leaving it to the reader.
+    gate = {"baseline_log10_mass_train_mean": baseline_log_mass}
+    for split in ("train", "validation", "test"):
+        metrics = results["evaluation"][split]
+        if not metrics.get("n_systems") or metrics.get("median_abs_log10_mass_error_constant_baseline") is None:
+            continue
+        gate[f"{split}_model_beats_constant_baseline"] = bool(
+            metrics["median_abs_log10_mass_error"] < metrics["median_abs_log10_mass_error_constant_baseline"]
+        )
+    gate["mass_recovery_demonstrated"] = bool(
+        gate.get("validation_model_beats_constant_baseline")
+        and gate.get("test_model_beats_constant_baseline")
+    )
+    gate["projection_correlation_above_shuffled_control"] = None
+    val_metrics = results["evaluation"].get("validation") or {}
+    if val_metrics.get("mean_projection_correlation") is not None and val_metrics.get(
+        "mean_projection_correlation_shuffled_control"
+    ) is not None:
+        gate["projection_correlation_above_shuffled_control"] = bool(
+            val_metrics["mean_projection_correlation"]
+            > val_metrics["mean_projection_correlation_shuffled_control"] + 0.05
+        )
+    results["science_gate"] = gate
 
     args.out.mkdir(parents=True, exist_ok=True)
     checkpoint = args.out / "gcbpu_pilot.pt"
