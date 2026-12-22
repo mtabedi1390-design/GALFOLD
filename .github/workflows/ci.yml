@@ -30,6 +30,22 @@ on:
         description: "Publish acquired data to the private Kaggle dataset (yes/no)"
         required: false
         default: "no"
+      cohort_count:
+        description: "Acquire a cohort of N galaxies; leave empty to skip"
+        required: false
+        default: ""
+      cohort_max_gb:
+        description: "Storage cap for the cohort acquisition"
+        required: false
+        default: "12"
+      cohort_publish_dataset:
+        description: "Publish the cohort to a private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
+      cohort_dataset_slug:
+        description: "Private dataset slug for the cohort"
+        required: false
+        default: "galfold-tng-cohort"
 
 permissions:
   contents: read
@@ -115,4 +131,17 @@ jobs:
       subhalo: ${{ inputs.acquire_subhalo }}
       max_minutes: ${{ inputs.acquire_max_minutes }}
       publish_dataset: ${{ inputs.acquire_publish_dataset }}
+    secrets: inherit
+
+  cohort:
+    # Manual dispatch only, independent of the single-pair job.
+    name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' }}
+    uses: ./.github/workflows/tng-cohort.yml
+    with:
+      count: ${{ inputs.cohort_count }}
+      max_gb: ${{ inputs.cohort_max_gb }}
+      max_minutes: "55"
+      publish_dataset: ${{ inputs.cohort_publish_dataset }}
+      dataset_slug: ${{ inputs.cohort_dataset_slug }}
     secrets: inherit
