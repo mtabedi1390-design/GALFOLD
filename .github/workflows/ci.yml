@@ -74,6 +74,22 @@ on:
         description: "Publish the compact cohort privately (yes/no)"
         required: false
         default: "no"
+      cinematic_checkpoint_run_id:
+        description: "Run that produced the checkpoint artifact (blank = skip)"
+        required: false
+        default: ""
+      cinematic_checkpoint_artifact:
+        description: "Artifact name holding the checkpoint"
+        required: false
+        default: "gcbpu-training-51088633768"
+      cinematic_checkpoint_sha256:
+        description: "Expected SHA-256 of results/gcbpu_checkpoint.pt"
+        required: false
+        default: "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062"
+      cinematic_frames:
+        description: "Frames to render"
+        required: false
+        default: "168"
       train_dataset_slug:
         description: "Private cohort-cache dataset to train on; empty to skip"
         required: false
@@ -243,4 +259,21 @@ jobs:
     with:
       dataset_slug: ${{ inputs.train_dataset_slug }}
       epochs: ${{ inputs.train_epochs }}
+    secrets: inherit
+
+  cinematic:
+    # Manual dispatch only: load the trained checkpoint and render it. No training.
+    name: GCBP-U cinematic inference (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cinematic_checkpoint_run_id != '' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/galfold-cinematic.yml
+    with:
+      checkpoint_run_id: ${{ inputs.cinematic_checkpoint_run_id }}
+      checkpoint_artifact: ${{ inputs.cinematic_checkpoint_artifact }}
+      checkpoint_sha256: ${{ inputs.cinematic_checkpoint_sha256 }}
+      dataset_slug: galfold-gcbpu-cohort
+      training_record: docs/evidence/gcbpu_training_record_51088633768.json
+      frames: ${{ inputs.cinematic_frames }}
     secrets: inherit
