@@ -6,24 +6,25 @@
   "credential_present": true,
   "credential_length_class": "normal",
   "product_metadata": {
-    "metadata_status": 403,
-    "metadata_bytes": 60,
-    "metadata_mentions_skirt": false,
+    "metadata_status": 200,
+    "metadata_bytes": 2048,
+    "metadata_mentions_skirt": null,
+    "metadata_parse_error": "JSONDecodeError",
     "product_like_keys": []
   },
-  "product_metadata_status": "not_listed_or_unparsed",
+  "product_metadata_status": "readable_but_not_listed",
   "single_attempt": {
-    "status_code": 403,
-    "duration_s": 0.52,
-    "bytes_read": 60,
+    "status_code": 200,
+    "duration_s": 0.85,
+    "bytes_read": 2048,
     "safe_headers": {
-      "date": "Tue, 22 Dec 2026 18:18:49 GMT",
-      "content-length": "60",
-      "content-type": "application/json"
+      "date": "Tue, 22 Dec 2026 18:46:21 GMT",
+      "content-length": "459329086",
+      "content-type": "application/octet-stream"
     },
-    "body_excerpt": "{\"detail\":\"No valid user found with the specified API_KEY_HEADER.\"}"
+    "body_excerpt": "\u001f\ufffd\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003\ufffd{\\\u0014U\ufffd\ufffd\ufffdn\"\ufffd\n\b^\ufffdqqg\ufffd\u0006\ufffdp\ufffd\ufffd\ufffd\u001b\"\ufffd\ufffd\u0007\ufffdh\"\ufffd\ufffd\u96e0\ufffd\ufffd\ufffd\ufffdDB\ufffdWL\ufffd\ufffd4\ufffdR_\ufffd4\ufffdXY\u0012\ufffdjI\ufffd\ufffd]\ufffd|2\ufffdI\ufffdf\ufffd\ufffd\ufffdc\ufffd\u000f\ufffd^ff\ufffd,\ufffd\ufffd\ufffd33\ufffd<\ufffdy\u001efY\ufffd3\ufffd<\ufffd\ufffd9`x\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u0114\u0500\ufffda(\ufffdK\u0017\u0018\u0014\u0017:,.\ufffd\ufffd\ufffd\u0418\ufffd\u0001#Fv\ufffd4%-\ufffdE\u0002\ufffd\ufffd\u0004\ufffd\ufffd\ufffd\ufffd\u0012\ufffdc``0t\ufffd\ufffd\ufffd\ufffd`\ufffd\u0001\ufffd\ufffd\u0006\ufffd@\ufffd\ufffd\u944bj\ufffd\u0014\ufffd|\ufffd\ufffd\ufffd\u0016\ufffdR\ufffdJu\u062a\ufffd\ufffd`U|\u0694i\ufffd=apW=B]\ufffd>\ufffd3\ufffd\ufffd\u0005\u001a\ufffd6\ufffd\u0005\ufffd&Zw!\ufffd`\ufffd!\u0010\u00055s\ufffd\ufffd\u0018Yp\ufffdW\u0782\u007f\ufffd\ufffdA\ufffdA\ufffd\ufffd\ufffd#\ufffd\u0019\ufffd\ufffd\u0007\u0010\u0006\ufffd T\ufffd\ufffd\ufffd\ufffd\ufffd\u001b\ufffd\ufffd\u076aj\ufffdNV}\ufffd\u0013\ufffd\u0012_NMNb\ufffd\ufffd6=\ufffdS\ufffd\ufffd\u001f\ufffdZBT\u0110\ufffdCU\ufffd\ufffd*\u0006\ufffdU\u0001\ufffd\ufffd\ufffdI\ufffd\ufffdS\ufffd\ufffd\ufffd\u0492U\u0003\"\ufffd\ufffdT\ufffd\ufffd+)!>%\ufffdi\ufffdJ\ufffd/\"zxD\f\ufffd\ufffdN:T\ufffd/>%%~\ufffd*!>-^\ufffd6{z\"\ufffd\ufffd\u007f\u0018\ufffd7&\"J\ufffd\ufffdQ_\ufffd\ufffdi\u0013\u0012ST\u0253\ufffd4W\ufffd\ufffdJJ\ufffd\ufffd\ufffd\ufffd\u02ae\u000f2"
   },
-  "category": "C_PRODUCT_UNAVAILABLE",
-  "category_reason": "403 and the subhalo metadata lists no skirt product",
+  "category": "OK_ARCHIVE_AVAILABLE",
+  "category_reason": "product endpoint answered 200 and served archive bytes",
   "secret_absent_from_record": true
 }
