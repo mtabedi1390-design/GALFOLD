@@ -138,8 +138,20 @@ def download(url: str, destination: Path, retries: int = 4, timeout: int = 900) 
                 "status": "downloaded",
             }
         except urllib.error.HTTPError as exc:
-            if exc.code in (401, 403):
+            # 401 is a genuine credential problem and must not be retried.
+            # 403 is ambiguous: the TNG API returns it both for a product that
+            # does not exist and when too many concurrent streams are open, so
+            # back off and retry before declaring the galaxy unavailable.
+            if exc.code == 401:
                 raise AcquisitionError(f"authentication failed ({exc.code})") from None
+            if exc.code == 403:
+                if attempt == retries - 1:
+                    raise AcquisitionError(
+                        "HTTP 403 from the product endpoint: either the product is not "
+                        "published for this subhalo or the request was throttled"
+                    ) from None
+                time.sleep(5 * 2 ** attempt)
+                continue
             if exc.code == 429:
                 time.sleep(int(exc.headers.get("Retry-After", 30)))
                 continue

@@ -94,7 +94,7 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument(
         "--workers",
         type=int,
-        default=3,
+        default=2,
         help="Parallel galaxies. The TNG server throttles a single stream to roughly "
              "1.5 MB/s, so a few concurrent galaxies is what makes a cohort fit the job cap.",
     )
