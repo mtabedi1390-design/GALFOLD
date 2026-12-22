@@ -60,20 +60,27 @@ def attempt(url: str, with_key: bool, limit: int = 2048) -> dict:
 
 
 def categorise(result: dict, metadata: dict) -> tuple[str, str]:
+    """Classify from evidence only.
+
+    A 403 on the *metadata* call is not evidence that a product is absent: it
+    only means the metadata could not be read. Absence is claimed solely when
+    the metadata was actually retrieved and lists no skirt product.
+    """
     status = result.get("status_code")
     body = (result.get("body_excerpt") or "").lower()
     headers = result.get("safe_headers") or {}
+    ctype = (headers.get("content-type") or "").lower()
+    metadata_readable = metadata.get("metadata_status") == 200 and metadata.get("metadata_mentions_skirt") is not None
     mentions_skirt = bool(metadata.get("metadata_mentions_skirt"))
-    if status == 200:
-        return "OK", "product endpoint answered 200"
-    if status == 401:
-        return "A_AUTH_FAILURE", "401: credential rejected"
-    if status == 403 and ("retry-after" in headers or "throttl" in body or "rate limit" in body):
-        return "B_RATE_LIMIT", "403 with explicit rate-limit or retry signal"
-    if status == 403 and not mentions_skirt:
-        return "C_PRODUCT_UNAVAILABLE", "403 and the subhalo metadata lists no skirt product"
-    if status == 403:
-        return "B_OR_C", "403 with no rate-limit signal; metadata does mention a skirt product"
+    auth_signal = any(token in body for token in ("no valid user", "invalid", "authentication", "unauthor"))
+    if status == 200 and ("gzip" in ctype or "octet-stream" in ctype or result.get("bytes_read")):
+        return "OK_ARCHIVE_AVAILABLE", "product endpoint answered 200 and served archive bytes"
+    if status == 429 or "retry-after" in headers:
+        return "B_RATE_LIMIT", "explicit rate-limit signal"
+    if status in (401, 403) and auth_signal:
+        return "A_AUTH_FAILURE", f"HTTP {status} with a credential-rejection message in the body"
+    if status == 403 and metadata_readable and not mentions_skirt:
+        return "C_PRODUCT_UNAVAILABLE", "403 and readable metadata lists no skirt product"
     if status in (404, 400, 405):
         return "D_ENDPOINT_DEFECT", f"HTTP {status} indicates a wrong URL or method"
     return "E_INCONCLUSIVE", f"unexpected outcome (status={status}, transport={result.get('transport_error')})"
@@ -104,7 +111,10 @@ def main() -> int:
         metadata["metadata_parse_error"] = type(exc).__name__
     metadata["product_like_keys"] = product_keys[:12]
     record["product_metadata"] = metadata
-    record["product_metadata_status"] = "available" if metadata.get("metadata_mentions_skirt") else "not_listed_or_unparsed"
+    record["product_metadata_status"] = (
+        "listed" if metadata.get("metadata_mentions_skirt")
+        else ("readable_but_not_listed" if metadata.get("metadata_status") == 200
+              else "unreadable_do_not_infer_absence"))
 
     # Exactly one controlled product request.
     result = attempt(product_url(SUBHALO, "atlas"), with_key=True)
