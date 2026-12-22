@@ -50,6 +50,18 @@ on:
         description: "Parallel galaxy downloads"
         required: false
         default: "3"
+      pilot_count:
+        description: "Acquire N galaxies and train the pilot; leave empty to skip"
+        required: false
+        default: ""
+      pilot_steps:
+        description: "Optimiser steps for the pilot"
+        required: false
+        default: "400"
+      pilot_workers:
+        description: "Parallel galaxy downloads for the pilot run"
+        required: false
+        default: "2"
 
 permissions:
   contents: read
@@ -157,4 +169,18 @@ jobs:
       publish_dataset: ${{ inputs.cohort_publish_dataset }}
       dataset_slug: ${{ inputs.cohort_dataset_slug }}
       workers: ${{ inputs.cohort_workers }}
+    secrets: inherit
+
+  pilot:
+    # Manual dispatch only. Acquires a cohort and trains the bounded pilot on
+    # the same runner; never requests a GPU.
+    name: Bounded TNG real-data pilot (manual dispatch only, CPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-pilot.yml
+    with:
+      count: ${{ inputs.pilot_count }}
+      steps: ${{ inputs.pilot_steps }}
+      workers: ${{ inputs.pilot_workers }}
     secrets: inherit

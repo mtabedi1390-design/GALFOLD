@@ -1,0 +1,312 @@
+"""DR2 ingestion: SKIRT atlas images in, TNG50 PartType4 stellar mass out.
+
+What the products actually are
+------------------------------
+Measured on real archives (subhaloes 184931, 220595, 229933): each atlas holds
+294 FITS members named ``TNG<id>_<VIEW>_<BAND>[_nodust].fits``, each 800x800
+with ``BUNIT = MJy/sr``. They are **SKIRT broadband intensity maps**. They are
+not mass surface densities, and nothing in this module treats them as such:
+images enter the network as intensity (log-scaled, self-normalised), and mass
+enters only from the TNG50 PartType4 particles, in the 1e10 Msun/h code unit.
+
+The camera assumption, stated plainly
+------------------------------------
+The FITS headers carry no WCS and no camera matrix, so the projection operator
+between the simulation frame and the rendered frame is not published with the
+data. This module therefore reconstructs a physically motivated frame from the
+particles themselves: the face-on axis is the total stellar angular momentum
+direction computed from PartType4 masses, coordinates and **velocities** (which
+is why the cutout requests them), and the edge-on axis is perpendicular to it
+within the plane of the disc. Projection consistency is consequently reported
+as a correlation against observed intensity, never as a calibrated residual,
+and the assumption is recorded in every result file.
+"""
+
+from __future__ import annotations
+
+import io
+import math
+import tarfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+VIEW_TOKENS = ("FO", "EO")
+
+
+@dataclass(frozen=True)
+class AtlasMember:
+    name: str
+    view: str
+    band: str
+    nodust: bool
+
+
+def index_members(names: Iterable[str]) -> List[AtlasMember]:
+    """Classify FITS member names into ``(view, band, nodust)``."""
+    members: List[AtlasMember] = []
+    for name in names:
+        base = Path(name).name
+        if not base.lower().endswith((".fits", ".fit")):
+            continue
+        stem = base.rsplit(".", 1)[0]
+        nodust = stem.endswith("_nodust")
+        if nodust:
+            stem = stem[: -len("_nodust")]
+        parts = stem.split("_")
+        view = next((p for p in parts if p in VIEW_TOKENS), None)
+        if view is None:
+            continue
+        index = parts.index(view)
+        band = "_".join(parts[index + 1 :]) or "unknown"
+        members.append(AtlasMember(name=name, view=view, band=band, nodust=nodust))
+    return members
+
+
+def select_members(
+    members: Sequence[AtlasMember],
+    views: Sequence[str] = VIEW_TOKENS,
+    max_bands: int = 6,
+    drop_nodust: bool = True,
+) -> Dict[str, List[AtlasMember]]:
+    """Pick a stable, documented subset: ``max_bands`` bands per view."""
+    chosen: Dict[str, List[AtlasMember]] = {}
+    pool = [m for m in members if (not m.nodust or not drop_nodust)]
+    # Prefer optical/NIR bands, which trace stellar mass most directly.
+    preference = ("SDSS", "WISE", "2MASS", "VISTA", "PACS", "SPIRE", "GALEX")
+
+    def rank(member: AtlasMember) -> Tuple[int, str]:
+        for position, token in enumerate(preference):
+            if token in member.band:
+                return (position, member.band)
+        return (len(preference), member.band)
+
+    for view in views:
+        bands: Dict[str, AtlasMember] = {}
+        for member in sorted(pool, key=rank):
+            if member.view != view:
+                continue
+            bands.setdefault(member.band, member)
+            if len(bands) >= max_bands:
+                break
+        if bands:
+            chosen[view] = list(bands.values())
+    return chosen
+
+
+def read_fits_member(tar: tarfile.TarFile, name: str) -> np.ndarray:
+    """Read one FITS image from an open tar archive as float64."""
+    from astropy.io import fits
+
+    handle = tar.extractfile(name)
+    if handle is None:
+        raise ValueError(f"cannot extract {name}")
+    with fits.open(io.BytesIO(handle.read()), memmap=False) as hdul:
+        data = np.asarray(hdul[0].data, dtype=np.float64)
+    if data.ndim != 2:
+        raise ValueError(f"{name} is not a 2D image (shape {data.shape})")
+    return data
+
+
+def downsample(image: np.ndarray, size: int) -> np.ndarray:
+    """Block-average an image to ``size x size`` (crop then mean, mass preserving)."""
+    if image.ndim != 2:
+        raise ValueError("downsample expects a 2D image")
+    h, w = image.shape
+    if h < size or w < size:
+        raise ValueError(f"cannot downsample {image.shape} to {size}x{size}")
+    bh, bw = h // size, w // size
+    cropped = image[: bh * size, : bw * size]
+    return cropped.reshape(size, bh, size, bw).mean(axis=(1, 3))
+
+
+def normalise_intensity(image: np.ndarray) -> np.ndarray:
+    """Log-scale and self-normalise so only morphology and contrast survive.
+
+    Self-normalisation is per image and therefore carries no information about
+    the target mass, which is what keeps the mass prediction honest.
+    """
+    positive = np.clip(image, 0.0, None)
+    scaled = np.log1p(positive)
+    peak = float(scaled.max())
+    if not math.isfinite(peak) or peak <= 0:
+        return np.zeros_like(scaled)
+    out = scaled / peak
+    out -= out.mean()
+    std = float(out.std())
+    return out / std if std > 0 else out
+
+
+def read_parttype4(path: Path) -> Dict[str, np.ndarray]:
+    """PartType4 masses, coordinates, velocities and formation times."""
+    import h5py
+
+    with h5py.File(path, "r") as handle:
+        group = handle["PartType4"]
+        masses = np.asarray(group["Masses"][:], dtype=np.float64)
+        coords = np.asarray(group["Coordinates"][:], dtype=np.float64)
+        out = {"mass": masses, "coord": coords}
+        for key, field in (("velocity", "Velocities"), ("formation", "GFM_StellarFormationTime")):
+            if field in group:
+                out[key] = np.asarray(group[field][:], dtype=np.float64)
+    if masses.size == 0 or masses.sum() <= 0:
+        raise ValueError(f"{path} contains no positive stellar mass")
+    return out
+
+
+def mass_centroid(coords: np.ndarray, masses: np.ndarray) -> np.ndarray:
+    return (masses[:, None] * coords).sum(axis=0) / masses.sum()
+
+
+def mass_radius(coords: np.ndarray, masses: np.ndarray, centre: np.ndarray, fraction: float = 0.9) -> float:
+    """Radius enclosing ``fraction`` of the stellar mass (3D, code units)."""
+    radii = np.linalg.norm(coords - centre, axis=1)
+    order = np.argsort(radii)
+    cumulative = np.cumsum(masses[order])
+    target = fraction * masses.sum()
+    index = int(np.searchsorted(cumulative, target))
+    index = min(index, radii.size - 1)
+    return float(radii[order][index])
+
+
+def angular_momentum_frame(
+    coords: np.ndarray, velocities: np.ndarray, masses: np.ndarray
+) -> np.ndarray:
+    """Right-handed ``(e1, e2, e3)`` frame: ``e1`` is the angular-momentum axis.
+
+    Returned as rows, i.e. world -> frame. ``e1`` is the direction the face-on
+    camera looks along; ``e2`` is the major axis of the disc in the plane; ``e3``
+    completes the right-handed set and is the edge-on viewing direction.
+    """
+    centre = mass_centroid(coords, masses)
+    relative = coords - centre
+    momentum = (masses[:, None] * np.cross(relative, velocities)).sum(axis=0)
+    norm = np.linalg.norm(momentum)
+    if not np.isfinite(norm) or norm <= 0:
+        return np.eye(3)
+    e1 = momentum / norm
+
+    # In-plane major axis: principal axis of the projected inertia tensor.
+    projected = relative - np.outer(relative @ e1, e1)
+    inertia = (masses[:, None, None] * np.einsum("ni,nj->nij", projected, projected)).sum(axis=0)
+    eigenvalues, eigenvectors = np.linalg.eigh(inertia)
+    major = eigenvectors[:, int(np.argmax(eigenvalues))]
+    major = major - (major @ e1) * e1
+    major_norm = np.linalg.norm(major)
+    e2 = major / major_norm if major_norm > 0 else _perpendicular(e1)
+    e3 = np.cross(e1, e2)
+    e3 /= np.linalg.norm(e3)
+    e2 = np.cross(e3, e1)
+    return np.stack([e1, e2, e3])
+
+
+def _perpendicular(axis: np.ndarray) -> np.ndarray:
+    candidate = np.array([1.0, 0.0, 0.0])
+    if abs(axis @ candidate) > 0.9:
+        candidate = np.array([0.0, 1.0, 0.0])
+    vector = candidate - (candidate @ axis) * axis
+    return vector / np.linalg.norm(vector)
+
+
+def voxelise_mass(
+    coords: np.ndarray,
+    masses: np.ndarray,
+    centre: np.ndarray,
+    side: float,
+    n_vox: int,
+) -> np.ndarray:
+    """Mass per voxel on an ``n_vox^3`` grid indexed ``[z, y, x]``.
+
+    The grid matches ``galfold.gcbpu.voxel_centres``: flatten order ``(z, y, x)``
+    with components ``(x, y, z)``. Mass is conserved exactly apart from the
+    particles falling outside the box, which are reported by the returned count.
+    """
+    if side <= 0 or n_vox <= 0:
+        raise ValueError("side and n_vox must be positive")
+    cell = side / n_vox
+    relative = (coords - centre + 0.5 * side) / cell
+    index = np.floor(relative).astype(np.int64)
+    inside = np.all((index >= 0) & (index < n_vox), axis=1)
+    volume = np.zeros((n_vox, n_vox, n_vox), dtype=np.float64)
+    if inside.any():
+        idx = index[inside]
+        np.add.at(volume, (idx[:, 2], idx[:, 1], idx[:, 0]), masses[inside])
+    return volume
+
+
+def rotation_for_view(frame: np.ndarray, view: str) -> np.ndarray:
+    """World->camera rotation for a named view of the reconstructed frame.
+
+    ``FO`` looks along ``e1`` (the angular-momentum axis); ``EO`` looks along
+    ``e3``, the in-plane axis perpendicular to it. The third row is the optical
+    axis, which is the axis the projection integrates along.
+    """
+    e1, e2, e3 = frame
+    if view == "FO":
+        rows = [e2, e3, e1]
+    elif view == "EO":
+        rows = [e2, e1, e3]
+    else:
+        raise KeyError(view)
+    rotation = np.stack(rows)
+    # Re-orthonormalise defensively, then fix parity to +1.
+    u, _, vt = np.linalg.svd(rotation)
+    rotation = u @ vt
+    if np.linalg.det(rotation) < 0:
+        rotation[-1] *= -1
+    return rotation
+
+
+def build_example(
+    atlas_path: Path,
+    cutout_path: Path,
+    image_size: int = 32,
+    n_vox: int = 32,
+    max_bands: int = 6,
+    box_radius_factor: float = 4.0,
+) -> Dict[str, object]:
+    """Assemble one training example from a verified pair of products."""
+    particles = read_parttype4(cutout_path)
+    coords, masses = particles["coord"], particles["mass"]
+    centre = mass_centroid(coords, masses)
+    r90 = mass_radius(coords, masses, centre, 0.9)
+    side = box_radius_factor * r90
+    volume = voxelise_mass(coords, masses, centre, side, n_vox)
+
+    frame = None
+    if "velocity" in particles:
+        frame = angular_momentum_frame(coords, particles["velocity"], masses)
+    else:
+        frame = np.eye(3)
+
+    images: Dict[str, np.ndarray] = {}
+    band_names: Dict[str, List[str]] = {}
+    with tarfile.open(atlas_path, "r:gz") as tar:
+        names = [m.name for m in tar.getmembers() if m.isfile()]
+        chosen = select_members(index_members(names), max_bands=max_bands)
+        if not chosen:
+            raise ValueError(f"{atlas_path.name} has no FO/EO FITS members")
+        for view, members in chosen.items():
+            stack = []
+            for member in members:
+                image = read_fits_member(tar, member.name)
+                stack.append(normalise_intensity(downsample(image, image_size)))
+            images[view] = np.mean(stack, axis=0)
+            band_names[view] = [m.band for m in members]
+
+    total_mass = float(masses.sum())
+    return {
+        "images": images,
+        "bands": band_names,
+        "frame": frame,
+        "rotation": {view: rotation_for_view(frame, view) for view in images},
+        "volume": volume,
+        "total_mass": total_mass,
+        "box_side": float(side),
+        "r90": r90,
+        "n_particles": int(masses.size),
+        "mass_in_box_fraction": float(volume.sum() / total_mass),
+        "centre": centre,
+    }

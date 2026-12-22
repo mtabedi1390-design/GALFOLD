@@ -47,6 +47,7 @@ sys.path.insert(0, str(_REPO / "scripts" / "data"))
 
 from galfold.cohort import (  # noqa: E402
     AcquisitionError,
+    catalogue_provenance,
     download,
     fetch_catalogue,
     product_url,
@@ -107,7 +108,18 @@ def main(argv: List[str] | None = None) -> int:
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
 
-    catalogue = fetch_catalogue(out / "catalogue.txt")
+    try:
+        catalogue = fetch_catalogue(out / "catalogue.txt")
+    except AcquisitionError as exc:
+        print(f"VERIFY FAILED: {exc}", file=sys.stderr)
+        (out / "cohort_manifest.json").write_text(
+            json.dumps(
+                {"schema": "galfold.tng_cohort_manifest/v1", "status": "catalogue_failed",
+                 "error": str(exc), "requested": {"count": args.count}},
+                indent=2, sort_keys=True,
+            )
+        )
+        return 3
     if not catalogue:
         print("VERIFY FAILED: the catalogue parsed to zero galaxies", file=sys.stderr)
         return 3
@@ -180,13 +192,31 @@ def main(argv: List[str] | None = None) -> int:
                 print(f"OK {sid}: cutout/API mass {ratio:.6f}, "
                       f"{record['verification']['cutout']['n_particles']} particles, "
                       f"BUNIT {record['verification']['atlas']['first_image_header'].get('BUNIT')}")
-            except (SystemExit, AcquisitionError, OSError) as exc:
+            except BaseException as exc:  # noqa: BLE001 - recorded, and reported loudly
+                if isinstance(exc, KeyboardInterrupt):
+                    raise
                 with lock:
-                    failures.append({"subhalo_id": sid, "error": str(exc)})
+                    failures.append({"subhalo_id": sid, "error": f"{type(exc).__name__}: {exc}"})
                 print(f"FAILED {sid}: {exc}", file=sys.stderr)
 
     if not records:
         print("VERIFY FAILED: no galaxy in the cohort verified", file=sys.stderr)
+        (out / "cohort_manifest.json").write_text(
+            json.dumps(
+                {
+                    "schema": "galfold.tng_cohort_manifest/v1",
+                    "status": "no_galaxy_verified",
+                    "requested": {"count": args.count, "max_gb": args.max_gb, "seed": args.seed,
+                                  "workers": args.workers},
+                    "catalogue_galaxies": len(catalogue),
+                    "selected": ids,
+                    "failures": failures,
+                    "credential": {"name": "TNG_API_KEY", "present": True, "value_recorded": False},
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
         return 3
 
     split_info = assign_splits([int(s) for s in records], args.seed)
@@ -201,7 +231,7 @@ def main(argv: List[str] | None = None) -> int:
         "simulation": "TNG50-1",
         "snapshot": 99,
         "catalogue": {
-            "url": "https://www.tng-project.org/files/data/baes24_tng50_skirt_atlas.txt",
+            **catalogue_provenance(out / "catalogue.txt"),
             "galaxies_in_catalogue": len(catalogue),
             "selection": "top-N by catalogue stellar mass, deterministic",
         },

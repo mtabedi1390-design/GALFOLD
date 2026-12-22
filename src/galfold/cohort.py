@@ -64,12 +64,50 @@ def parse_catalogue(text: str) -> List[Dict[str, float]]:
     return rows
 
 
-def fetch_catalogue(cache: Path) -> List[Dict[str, float]]:
+def fetch_catalogue(cache: Path, retries: int = 3, timeout: int = 120) -> List[Dict[str, float]]:
+    """Fetch and cache the authoritative DR2 catalogue.
+
+    Raises ``AcquisitionError`` with the HTTP status rather than letting a
+    URLError escape: a failed catalogue fetch is a reportable acquisition
+    failure, not a traceback.
+    """
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(CATALOGUE_URL, timeout=120) as response:
-            cache.write_bytes(response.read())
+        data: Optional[bytes] = None
+        for attempt in range(retries):
+            try:
+                request = urllib.request.Request(
+                    CATALOGUE_URL, headers={"User-Agent": "galfold-cohort/1.0"}
+                )
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    data = response.read()
+                if not data:
+                    raise AcquisitionError("catalogue download was empty")
+                break
+            except urllib.error.HTTPError as exc:
+                if attempt == retries - 1:
+                    raise AcquisitionError(f"catalogue HTTP {exc.code} from {CATALOGUE_URL}") from None
+                time.sleep(2 ** attempt)
+            except (urllib.error.URLError, OSError, AcquisitionError) as exc:
+                if attempt == retries - 1:
+                    raise AcquisitionError(f"catalogue fetch failed: {exc}") from None
+                time.sleep(2 ** attempt)
+        if data is None:
+            raise AcquisitionError("catalogue fetch produced no bytes")
+        cache.write_bytes(data)
     return parse_catalogue(cache.read_text())
+
+
+def catalogue_provenance(cache: Path) -> Dict[str, object]:
+    """Catalogue identity, so a cohort can always be traced to its source file."""
+    if not cache.exists():
+        return {}
+    data = cache.read_bytes()
+    return {
+        "url": CATALOGUE_URL,
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
 
 
 def _key() -> str:
