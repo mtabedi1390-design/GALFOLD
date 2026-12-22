@@ -1,15 +1,14 @@
-name: Kaggle private-dataset mount audit (manual, bounded)
+name: Kaggle private-dataset member audit (manual, bounded)
 
-# Manual only, no GPU. Mounts a published private Kaggle dataset in a fresh
-# runner and re-verifies it against the checksums recorded at acquisition time.
-# The point is that "uploaded" is not "verified": only a fresh mount plus a
-# checksum recomputation proves the bytes survived the round trip.
+# The Kaggle bulk-download route can 404 on this expanded 294-member atlas.
+# Download manifest, cutout and FITS members individually, then verify every
+# recorded SHA-256 and the FO/EO intensity BUNIT contract.
 
 on:
   workflow_call:
     inputs:
       dataset_slug:
-        description: "Dataset slug without the owner prefix"
+        description: "Private Kaggle dataset slug without the owner prefix"
         required: true
         type: string
       max_minutes:
@@ -20,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       dataset_slug:
-        description: "Dataset slug without the owner prefix"
+        description: "Private Kaggle dataset slug without the owner prefix"
         required: true
         default: "galfold-tng-pair-503987"
       max_minutes:
@@ -37,7 +36,7 @@ concurrency:
 
 jobs:
   audit:
-    name: Mount the private dataset and verify every checksum
+    name: Download each product/member and verify its checksum
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,13 +51,13 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install mount and verification dependencies
+      - name: Install acquisition and verification dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[tng]"
-          python -m pip install kaggle six
+          python -m pip install kaggle
 
-      - name: Verify the Kaggle credential is present, without revealing it
+      - name: Verify Kaggle credential presence without revealing it
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -69,116 +68,17 @@ jobs:
           echo "::add-mask::${KAGGLE_API_TOKEN}"
           printf 'KAGGLE_API_TOKEN present and masked.\n'
 
-      - name: Mount the private dataset
+      - name: Download manifest and verify every individual member
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
           SLUG: ${{ inputs.dataset_slug }}
         run: |
           set -euo pipefail
-          # A freshly versioned dataset can be briefly unavailable while Kaggle
-          # reprocesses it, so retry the mount before declaring it broken.
-          for attempt in 1 2 3; do
-            if kaggle datasets download -d "${KAGGLE_USERNAME}/${SLUG}" -p mounted --unzip; then
-              break
-            fi
-            echo "mount attempt ${attempt} failed; retrying in $((attempt * 30))s"
-            sleep $((attempt * 30))
-            if [ "${attempt}" = "3" ]; then
-              echo "::error::could not mount the private dataset after 3 attempts"
-              exit 2
-            fi
-          done
-          ls -la mounted | head -20
-
-      - name: Re-verify the mounted bytes against the acquisition manifest
-        run: |
-          python - <<'PY'
-          import hashlib, json, pathlib, sys
-
-          mounted = pathlib.Path("mounted")
-          manifests = sorted(mounted.rglob("manifest.json"))
-          if not manifests:
-              sys.exit("no manifest.json inside the mounted dataset")
-          manifest_path = manifests[0]
-          manifest = json.loads(manifest_path.read_text())
-          base = manifest_path.parent
-          print("manifest:", manifest_path, "schema:", manifest.get("schema"))
-
-          files = {p.name: p for p in mounted.rglob("*") if p.is_file()}
-          report = {"schema": "galfold.kaggle_mount_audit/v1",
-                    "n_mounted_files": len(files), "products": {}, "atlas_members": {}}
-          ok = True
-
-          for kind, record in manifest["products"].items():
-              name = pathlib.Path(record["path"]).name
-              path = base / name
-              if not path.exists():
-                  report["products"][kind] = {"present": False,
-                                              "note": "not present as a file; see atlas_members"}
-                  print(f"{kind}: archive absent from the mount ({name})")
-                  continue
-              digest = hashlib.sha256()
-              with path.open("rb") as handle:
-                  for block in iter(lambda: handle.read(1 << 20), b""):
-                      digest.update(block)
-              entry = {"present": True, "bytes": path.stat().st_size,
-                       "sha256_matches_manifest": digest.hexdigest() == record["sha256"],
-                       "size_matches_manifest": path.stat().st_size == record["bytes"]}
-              ok = ok and entry["sha256_matches_manifest"] and entry["size_matches_manifest"]
-              report["products"][kind] = entry
-              print(f"{kind}: present sha256_match={entry['sha256_matches_manifest']} "
-                    f"size_match={entry['size_matches_manifest']}")
-
-          expected = (manifest.get("verification", {}).get("atlas", {}) or {}).get("member_sha256") or {}
-          if expected:
-              matched = missing = mismatched = 0
-              examples = []
-              for member, want in expected.items():
-                  path = files.get(pathlib.Path(member).name)
-                  if path is None:
-                      missing += 1
-                      continue
-                  digest = hashlib.sha256()
-                  with path.open("rb") as handle:
-                      for block in iter(lambda: handle.read(1 << 20), b""):
-                          digest.update(block)
-                  if digest.hexdigest() == want:
-                      matched += 1
-                  else:
-                      mismatched += 1
-                      if len(examples) < 5:
-                          examples.append(member)
-              report["atlas_members"] = {"expected": len(expected), "matched": matched,
-                                         "missing": missing, "mismatched": mismatched,
-                                         "mismatch_examples": examples}
-              ok = ok and missing == 0 and mismatched == 0 and matched == len(expected)
-              print(f"atlas members: {matched}/{len(expected)} digest-matched, "
-                    f"missing={missing} mismatched={mismatched}")
-          else:
-              report["atlas_members"] = {"expected": 0, "note": "manifest carries no member digests"}
-              print("atlas members: no per-member digests in this manifest (older acquisition)")
-
-          atlas_present = bool(report["products"].get("atlas", {}).get("present"))
-          members_verifiable = report["atlas_members"].get("expected", 0) > 0
-          if not atlas_present and not members_verifiable:
-              ok = False
-              report["atlas_verification"] = (
-                  "impossible: the archive was expanded by Kaggle on ingest and this manifest "
-                  "carries no per-member digests (it predates that recording), so no byte-level "
-                  "check of the atlas is possible from the mount"
-              )
-              print("atlas verification: IMPOSSIBLE for this manifest; failing rather than "
-                    "reporting a pass")
-          else:
-              report["atlas_verification"] = "archive digest" if atlas_present else "per-member digests"
-
-          report["all_checksums_verified"] = bool(ok)
-          pathlib.Path("audit_results.json").write_text(json.dumps(report, indent=2, sort_keys=True))
-          if not ok:
-              sys.exit("mounted dataset does not match the acquisition checksums")
-          print("AUDIT PASSED: every verifiable mounted byte matches the acquisition manifest")
-          PY
+          python scripts/data/audit_kaggle_dataset.py \
+            --handle "${KAGGLE_USERNAME}/${SLUG}" \
+            --out mounted \
+            --workers 4
 
       - name: Record the audit as repository evidence
         if: always()
