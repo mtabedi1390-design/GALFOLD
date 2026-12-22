@@ -126,16 +126,22 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, pathlib, sys
-          path = pathlib.Path("ckpt/results/gcbpu_checkpoint.pt")
-          if not path.is_file():
-              sys.exit("checkpoint missing from the artifact at ckpt/results/gcbpu_checkpoint.pt")
-          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          # upload-artifact flattens the common directory, so the file may sit at
+          # the artifact root or below it. Locate it, then verify the digest.
+          candidates = sorted(pathlib.Path("ckpt").rglob("*.pt"))
+          if not candidates:
+              sys.exit("no .pt file inside the downloaded artifact")
           expected = "${{ inputs.checkpoint_sha256 }}".lower()
-          print(f"checkpoint bytes: {path.stat().st_size}")
-          print(f"checkpoint sha256: {digest}")
-          if digest != expected:
-              sys.exit(f"::error::checkpoint SHA-256 mismatch: expected {expected}, got {digest}")
-          print("checkpoint SHA-256 verified")
+          for path in candidates:
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              print(f"candidate {path} bytes={path.stat().st_size} sha256={digest}")
+          chosen = next(
+              (p for p in candidates if hashlib.sha256(p.read_bytes()).hexdigest() == expected), None
+          )
+          if chosen is None:
+              sys.exit(f"::error::no checkpoint matches the expected SHA-256 {expected}")
+          pathlib.Path("ckpt/checkpoint_path.txt").write_text(str(chosen))
+          print(f"checkpoint SHA-256 verified: {chosen}")
           PY
 
       - name: Run held-out inference and render the predicted volume
@@ -144,7 +150,7 @@ jobs:
         run: |
           set +e
           python scripts/visualize/cinematic_inference.py \
-            --checkpoint ckpt/results/gcbpu_checkpoint.pt \
+            --checkpoint "$(cat ckpt/checkpoint_path.txt)" \
             --checkpoint-sha256 "${{ inputs.checkpoint_sha256 }}" \
             --cohort-manifest cohort/cohort_manifest.json \
             --cache-dir cohort \
