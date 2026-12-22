@@ -26,7 +26,7 @@ jobs:
           python -m pip install kaggle
           kaggle --version
 
-      - name: Verify token, inspect dataset, and test pinned-version download
+      - name: Verify token, inspect dataset, and test individual file downloads
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
@@ -59,15 +59,23 @@ jobs:
                   print("status JSON parse failed:", type(exc).__name__, str(exc))
           run("dataset files", ["kaggle", "datasets", "files", handle, "--page-size", "300", "--csv"])
           run("dataset metadata", ["kaggle", "datasets", "metadata", handle, "-p", "dataset_metadata"])
-          if version is None:
-              print("PINNED_DOWNLOAD_SKIPPED: could not resolve current_version_number")
-          else:
-              target = f"{handle}/{version}"
-              download = run("explicit version download", [
-                  "kaggle", "datasets", "download", target, "-p", "probe_mount", "--unzip"
+          if version is not None:
+              run("whole version download", [
+                  "kaggle", "datasets", "download", f"{handle}/{version}", "-p", "probe_whole", "--unzip"
               ])
-              files = [p for p in pathlib.Path("probe_mount").rglob("*") if p.is_file()] if pathlib.Path("probe_mount").exists() else []
-              print(f"PINNED_DOWNLOAD_RESULT target={target} exit={download.returncode} files={len(files)}")
-              for p in files[:10]:
-                  print("mounted:", p.as_posix(), p.stat().st_size)
+          probes = [
+              "manifest.json",
+              "cutout_503987.hdf5",
+              "skirt_atlas2_503987/TNG503987_O1_SDSS_g.fits",
+          ]
+          for index, filename in enumerate(probes):
+              run(f"individual file {index+1}", [
+                  "kaggle", "datasets", "download", handle, "-f", filename,
+                  "-p", f"probe_file_{index+1}", "--unzip"
+              ])
+              root = pathlib.Path(f"probe_file_{index+1}")
+              found = [p for p in root.rglob("*") if p.is_file()] if root.exists() else []
+              print(f"FILE_PROBE_RESULT filename={filename} files={len(found)}")
+              for p in found[:4]:
+                  print("downloaded:", p.as_posix(), p.stat().st_size)
           PY
