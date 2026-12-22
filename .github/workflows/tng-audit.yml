@@ -1,0 +1,145 @@
+name: Kaggle private-dataset mount audit (manual, bounded)
+
+# Manual only, no GPU. Mounts a published private Kaggle dataset in a fresh
+# runner and re-verifies it against the checksums recorded at acquisition time.
+# The point is that "uploaded" is not "verified": only a fresh mount plus a
+# checksum recomputation proves the bytes survived the round trip.
+
+on:
+  workflow_call:
+    inputs:
+      dataset_slug:
+        description: "Dataset slug without the owner prefix"
+        required: true
+        type: string
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: false
+        default: "30"
+        type: string
+  workflow_dispatch:
+    inputs:
+      dataset_slug:
+        description: "Dataset slug without the owner prefix"
+        required: true
+        default: "galfold-tng-pair-503987"
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: true
+        default: "30"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Mount the private dataset and verify every checksum
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install mount and verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng]"
+          python -m pip install kaggle six
+
+      - name: Verify the Kaggle credential is present, without revealing it
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN."
+            exit 2
+          fi
+          echo "::add-mask::${KAGGLE_API_TOKEN}"
+          printf 'KAGGLE_API_TOKEN present and masked.\n'
+
+      - name: Mount the private dataset
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+          SLUG: ${{ inputs.dataset_slug }}
+        run: |
+          set -euo pipefail
+          kaggle datasets download -d "${KAGGLE_USERNAME}/${SLUG}" -p mounted --unzip
+          ls -la mounted | head -20
+
+      - name: Re-verify the mounted bytes against the acquisition manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys
+
+          mounted = pathlib.Path("mounted")
+          manifests = sorted(mounted.rglob("manifest.json"))
+          if not manifests:
+              sys.exit("no manifest.json inside the mounted dataset")
+          manifest = json.loads(manifests[0].read_text())
+          print("manifest:", manifests[0], "schema:", manifest.get("schema"))
+
+          ok = True
+          report = {"schema": "galfold.kaggle_mount_audit/v1",
+                    "dataset_files": sorted(p.name for p in mounted.rglob("*") if p.is_file()),
+                    "products": {}}
+          for kind, record in manifest["products"].items():
+              name = pathlib.Path(record["path"]).name
+              path = mounted / name
+              if not path.exists():
+                  ok = False
+                  report["products"][kind] = {"present": False}
+                  print(f"MISSING {name}")
+                  continue
+              digest = hashlib.sha256()
+              with path.open("rb") as handle:
+                  for block in iter(lambda: handle.read(1 << 20), b""):
+                      digest.update(block)
+              actual = digest.hexdigest()
+              matches = actual == record["sha256"]
+              size_matches = path.stat().st_size == record["bytes"]
+              ok = ok and matches and size_matches
+              report["products"][kind] = {
+                  "present": True, "bytes": path.stat().st_size,
+                  "sha256_matches_manifest": matches,
+                  "size_matches_manifest": size_matches,
+                  "sha256": actual,
+              }
+              print(f"{kind}: {name} sha256_match={matches} size_match={size_matches}")
+
+          report["all_checksums_match"] = bool(ok)
+          pathlib.Path("audit_results.json").write_text(json.dumps(report, indent=2, sort_keys=True))
+          if not ok:
+              sys.exit("mounted dataset does not match the acquisition checksums")
+          print("AUDIT PASSED: every mounted byte matches the acquisition manifest")
+          PY
+
+      - name: Record the audit as repository evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py \
+            "audit_results.json" "docs/evidence/tng_kaggle_audit_${{ inputs.dataset_slug }}.json" || true
+
+      - name: Upload the audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tng-kaggle-audit-${{ inputs.dataset_slug }}
+          path: audit_results.json
+          retention-days: 30
+          if-no-files-found: warn

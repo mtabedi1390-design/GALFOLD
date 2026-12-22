@@ -62,6 +62,10 @@ on:
         description: "Parallel galaxy downloads for the pilot run"
         required: false
         default: "2"
+      audit_dataset:
+        description: "Private Kaggle dataset slug to mount and audit; empty to skip"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -183,4 +187,15 @@ jobs:
       count: ${{ inputs.pilot_count }}
       steps: ${{ inputs.pilot_steps }}
       workers: ${{ inputs.pilot_workers }}
+    secrets: inherit
+
+  audit:
+    # Manual dispatch only: mount a published private dataset and re-verify it.
+    name: Kaggle private-dataset mount audit (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.audit_dataset != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-audit.yml
+    with:
+      dataset_slug: ${{ inputs.audit_dataset }}
     secrets: inherit
