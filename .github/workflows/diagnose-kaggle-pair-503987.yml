@@ -13,7 +13,7 @@ permissions:
 jobs:
   diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -26,7 +26,7 @@ jobs:
           python -m pip install kaggle
           kaggle --version
 
-      - name: Verify token presence and inspect dataset metadata endpoints
+      - name: Verify token, inspect dataset, and test pinned-version download
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
@@ -39,22 +39,35 @@ jobs:
           fi
           echo "::add-mask::${KAGGLE_API_TOKEN}"
           python - <<'PY'
-          import os, subprocess, sys
+          import json, os, pathlib, subprocess
           handle = f"{os.environ['KAGGLE_USERNAME']}/{os.environ['DATASET']}"
-          commands = [
-              ["kaggle", "datasets", "status", handle, "--format", "json"],
-              ["kaggle", "datasets", "files", handle, "--page-size", "300", "--csv"],
-              ["kaggle", "datasets", "metadata", handle, "-p", "dataset_metadata"],
-          ]
-          failures = 0
-          for command in commands:
-              print("\\n###", " ".join(command), flush=True)
+          def run(label, command):
+              print(f"\\n### {label}: {' '.join(command)}", flush=True)
               result = subprocess.run(command, text=True, capture_output=True)
               print("exit_code:", result.returncode)
               if result.stdout:
                   print("stdout:\\n" + result.stdout[:30000])
               if result.stderr:
                   print("stderr:\\n" + result.stderr[:12000])
-              failures += result.returncode != 0
-          print(f"\\nDIAGNOSTIC_COMPLETE failures={failures} handle={handle}")
+              return result
+          status = run("dataset status", ["kaggle", "datasets", "status", handle, "--format", "json"])
+          version = None
+          if status.returncode == 0:
+              try:
+                  version = json.loads(status.stdout).get("current_version_number")
+              except Exception as exc:
+                  print("status JSON parse failed:", type(exc).__name__, str(exc))
+          run("dataset files", ["kaggle", "datasets", "files", handle, "--page-size", "300", "--csv"])
+          run("dataset metadata", ["kaggle", "datasets", "metadata", handle, "-p", "dataset_metadata"])
+          if version is None:
+              print("PINNED_DOWNLOAD_SKIPPED: could not resolve current_version_number")
+          else:
+              target = f"{handle}/{version}"
+              download = run("explicit version download", [
+                  "kaggle", "datasets", "download", target, "-p", "probe_mount", "--unzip"
+              ])
+              files = [p for p in pathlib.Path("probe_mount").rglob("*") if p.is_file()] if pathlib.Path("probe_mount").exists() else []
+              print(f"PINNED_DOWNLOAD_RESULT target={target} exit={download.returncode} files={len(files)}")
+              for p in files[:10]:
+                  print("mounted:", p.as_posix(), p.stat().st_size)
           PY
