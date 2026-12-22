@@ -260,6 +260,12 @@ files and the cutout matched its recorded SHA-256 **and** byte count exactly;
 the atlas, however, arrived **expanded** — Kaggle unpacks `tar.gz` on ingest, so
 its archive digest can never match. Acquisition now records a SHA-256 per atlas
 member and the audit verifies those; when neither the archive nor member digests
-are available the audit **fails closed** rather than reporting a pass. A passing
-mount audit therefore needs one republish with the updated manifest, which was
-in flight when this entry was written.
+are available the audit **fails closed** rather than reporting a pass. A republish with the updated manifest followed (run
+**51063131599**: pair re-acquired, per-member digests recorded, dataset
+versioned). The two audit attempts against that version, **51064317187** and
+**51065036940**, both failed at the *mount* step itself — the download, not the
+verification — which is what a dataset looks like while Kaggle is still
+reprocessing a new version; the same download had succeeded an hour earlier.
+Download retries with backoff were added to the audit. **So: the mount is proven
+against the earlier version (296 files, cutout byte-exact), and a fully verified
+mount of the digest-carrying version is the one gate still open.**

@@ -76,7 +76,19 @@ jobs:
           SLUG: ${{ inputs.dataset_slug }}
         run: |
           set -euo pipefail
-          kaggle datasets download -d "${KAGGLE_USERNAME}/${SLUG}" -p mounted --unzip
+          # A freshly versioned dataset can be briefly unavailable while Kaggle
+          # reprocesses it, so retry the mount before declaring it broken.
+          for attempt in 1 2 3; do
+            if kaggle datasets download -d "${KAGGLE_USERNAME}/${SLUG}" -p mounted --unzip; then
+              break
+            fi
+            echo "mount attempt ${attempt} failed; retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+            if [ "${attempt}" = "3" ]; then
+              echo "::error::could not mount the private dataset after 3 attempts"
+              exit 2
+            fi
+          done
           ls -la mounted | head -20
 
       - name: Re-verify the mounted bytes against the acquisition manifest
