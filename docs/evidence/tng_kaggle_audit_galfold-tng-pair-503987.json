@@ -1,9 +1,9 @@
 {
   "atlas_directory": "skirt_atlas2_503987",
   "atlas_members": {
-    "downloaded": 284,
+    "downloaded": 220,
     "expected": 294,
-    "matched": 284,
+    "matched": 220,
     "member_results": {
       "TNG503987_EO_GALEX_FUV.fits": {
         "bytes": 2563200,
@@ -406,9 +406,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_FO_sfr.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_FO_stellarage.fits": {
         "bytes": 2563200,
@@ -571,9 +571,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O1_WISE_W1.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O1_WISE_W1_nodust.fits": {
         "bytes": 2563200,
@@ -581,9 +581,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O1_WISE_W2.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O1_WISE_W2_nodust.fits": {
         "bytes": 2563200,
@@ -596,9 +596,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O1_WISE_W4.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O1_dustmass.fits": {
         "bytes": 2563200,
@@ -976,9 +976,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_UKIDSS_K_nodust.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_UKIDSS_Y.fits": {
         "bytes": 2563200,
@@ -986,9 +986,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_UKIDSS_Y_nodust.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_WISE_W1.fits": {
         "bytes": 2563200,
@@ -1001,9 +1001,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_WISE_W2.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_WISE_W2_nodust.fits": {
         "bytes": 2563200,
@@ -1011,9 +1011,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_WISE_W3.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_WISE_W4.fits": {
         "bytes": 2563200,
@@ -1021,9 +1021,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_dustmass.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_gasmass.fits": {
         "bytes": 2563200,
@@ -1036,9 +1036,9 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O3_sfr.fits": {
-        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
-        "present": false,
-        "sha256_matches_manifest": false
+        "bytes": 2563200,
+        "present": true,
+        "sha256_matches_manifest": true
       },
       "TNG503987_O3_stellarage.fits": {
         "bytes": 2563200,
@@ -1106,378 +1106,378 @@
         "sha256_matches_manifest": true
       },
       "TNG503987_O4_SDSS_i.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_i_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_r.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_r_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_u.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_u_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_z.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SDSS_z_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SPIRE_250.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SPIRE_350.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_SPIRE_500.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_H.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_H_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_J.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_J_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_K.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_K_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_Y.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_UKIDSS_Y_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W1.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W1_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W2.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W2_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W3.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_WISE_W4.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_dustmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_gasmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_gasmetallicity.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_sfr.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_stellarage.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_stellarmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O4_stellarmetallicity.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_GALEX_FUV.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_GALEX_FUV_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_GALEX_NUV.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_GALEX_NUV_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_PACS_100.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_PACS_160.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_PACS_70.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SCUBA2_850.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_g.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_g_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_i.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_i_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_r.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_r_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_u.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_u_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_z.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SDSS_z_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SPIRE_250.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SPIRE_350.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_SPIRE_500.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_H.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_H_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_J.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_J_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_K.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_K_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_Y.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_UKIDSS_Y_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W1.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W1_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W2.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W2_nodust.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W3.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_WISE_W4.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_dustmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_gasmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_gasmetallicity.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_sfr.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_stellarage.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_stellarmass.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       },
       "TNG503987_O5_stellarmetallicity.fits": {
-        "bytes": 2563200,
-        "present": true,
-        "sha256_matches_manifest": true
+        "download_error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/GetDatasetMetadata\n\nYou have been rate limited. Wait a little while before retrying.\n",
+        "present": false,
+        "sha256_matches_manifest": false
       }
     },
     "mismatched": 0,
-    "missing": 10
+    "missing": 74
   },
   "dataset_handle": "tahaabedi/galfold-tng-pair-503987",
   "dataset_status": {
