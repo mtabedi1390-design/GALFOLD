@@ -103,13 +103,27 @@ jobs:
                 "| audit_passed:", m["audit_passed"])
           PY
       - name: Train, select on validation, and evaluate once on test
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
+          set +e
+          mkdir -p results
           python scripts/train/pilot_dr2.py \
             --cohort-manifest cohort/cohort_manifest.json \
             --cache-dir cohort \
             --out results \
             --epochs "${{ inputs.epochs }}" \
-            --seed 2026
+            --seed 2026 2>&1 | tee /tmp/train.log
+          rc=${PIPESTATUS[0]}
+          echo "training exit code: ${rc}"
+          python - <<'PY'
+          import json, pathlib
+          log = pathlib.Path("/tmp/train.log")
+          tail = log.read_text(errors="replace").splitlines()[-80:] if log.exists() else []
+          pathlib.Path("results/train_log_tail.json").write_text(
+              json.dumps({"tail": tail, "n_lines": len(tail)}, indent=2))
+          PY
+          exit "${rc}"
       - name: Run the relevant unit tests after training
         run: |
           python -m pytest -q tests/test_dr2.py tests/test_gcbpu.py tests/test_pilot_dr2.py
@@ -139,6 +153,8 @@ jobs:
           PY
           python scripts/ci/record_evidence.py results/training_record_with_digest.json \
             "docs/evidence/gcbpu_training_record_${RUN_ID}.json" || true
+          python scripts/ci/record_evidence.py results/train_log_tail.json \
+            "docs/evidence/gcbpu_train_log_${RUN_ID}.json" || true
       - name: Upload checkpoint and records
         if: always()
         uses: actions/upload-artifact@v4
