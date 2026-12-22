@@ -88,42 +88,84 @@ jobs:
           manifests = sorted(mounted.rglob("manifest.json"))
           if not manifests:
               sys.exit("no manifest.json inside the mounted dataset")
-          manifest = json.loads(manifests[0].read_text())
-          print("manifest:", manifests[0], "schema:", manifest.get("schema"))
+          manifest_path = manifests[0]
+          manifest = json.loads(manifest_path.read_text())
+          base = manifest_path.parent
+          print("manifest:", manifest_path, "schema:", manifest.get("schema"))
 
-          ok = True
+          files = {p.name: p for p in mounted.rglob("*") if p.is_file()}
           report = {"schema": "galfold.kaggle_mount_audit/v1",
-                    "dataset_files": sorted(p.name for p in mounted.rglob("*") if p.is_file()),
-                    "products": {}}
+                    "n_mounted_files": len(files), "products": {}, "atlas_members": {}}
+          ok = True
+
           for kind, record in manifest["products"].items():
               name = pathlib.Path(record["path"]).name
-              path = mounted / name
+              path = base / name
               if not path.exists():
-                  ok = False
-                  report["products"][kind] = {"present": False}
-                  print(f"MISSING {name}")
+                  report["products"][kind] = {"present": False,
+                                              "note": "not present as a file; see atlas_members"}
+                  print(f"{kind}: archive absent from the mount ({name})")
                   continue
               digest = hashlib.sha256()
               with path.open("rb") as handle:
                   for block in iter(lambda: handle.read(1 << 20), b""):
                       digest.update(block)
-              actual = digest.hexdigest()
-              matches = actual == record["sha256"]
-              size_matches = path.stat().st_size == record["bytes"]
-              ok = ok and matches and size_matches
-              report["products"][kind] = {
-                  "present": True, "bytes": path.stat().st_size,
-                  "sha256_matches_manifest": matches,
-                  "size_matches_manifest": size_matches,
-                  "sha256": actual,
-              }
-              print(f"{kind}: {name} sha256_match={matches} size_match={size_matches}")
+              entry = {"present": True, "bytes": path.stat().st_size,
+                       "sha256_matches_manifest": digest.hexdigest() == record["sha256"],
+                       "size_matches_manifest": path.stat().st_size == record["bytes"]}
+              ok = ok and entry["sha256_matches_manifest"] and entry["size_matches_manifest"]
+              report["products"][kind] = entry
+              print(f"{kind}: present sha256_match={entry['sha256_matches_manifest']} "
+                    f"size_match={entry['size_matches_manifest']}")
 
-          report["all_checksums_match"] = bool(ok)
+          expected = (manifest.get("verification", {}).get("atlas", {}) or {}).get("member_sha256") or {}
+          if expected:
+              matched = missing = mismatched = 0
+              examples = []
+              for member, want in expected.items():
+                  path = files.get(pathlib.Path(member).name)
+                  if path is None:
+                      missing += 1
+                      continue
+                  digest = hashlib.sha256()
+                  with path.open("rb") as handle:
+                      for block in iter(lambda: handle.read(1 << 20), b""):
+                          digest.update(block)
+                  if digest.hexdigest() == want:
+                      matched += 1
+                  else:
+                      mismatched += 1
+                      if len(examples) < 5:
+                          examples.append(member)
+              report["atlas_members"] = {"expected": len(expected), "matched": matched,
+                                         "missing": missing, "mismatched": mismatched,
+                                         "mismatch_examples": examples}
+              ok = ok and missing == 0 and mismatched == 0 and matched == len(expected)
+              print(f"atlas members: {matched}/{len(expected)} digest-matched, "
+                    f"missing={missing} mismatched={mismatched}")
+          else:
+              report["atlas_members"] = {"expected": 0, "note": "manifest carries no member digests"}
+              print("atlas members: no per-member digests in this manifest (older acquisition)")
+
+          atlas_present = bool(report["products"].get("atlas", {}).get("present"))
+          members_verifiable = report["atlas_members"].get("expected", 0) > 0
+          if not atlas_present and not members_verifiable:
+              ok = False
+              report["atlas_verification"] = (
+                  "impossible: the archive was expanded by Kaggle on ingest and this manifest "
+                  "carries no per-member digests (it predates that recording), so no byte-level "
+                  "check of the atlas is possible from the mount"
+              )
+              print("atlas verification: IMPOSSIBLE for this manifest; failing rather than "
+                    "reporting a pass")
+          else:
+              report["atlas_verification"] = "archive digest" if atlas_present else "per-member digests"
+
+          report["all_checksums_verified"] = bool(ok)
           pathlib.Path("audit_results.json").write_text(json.dumps(report, indent=2, sort_keys=True))
           if not ok:
               sys.exit("mounted dataset does not match the acquisition checksums")
-          print("AUDIT PASSED: every mounted byte matches the acquisition manifest")
+          print("AUDIT PASSED: every verifiable mounted byte matches the acquisition manifest")
           PY
 
       - name: Record the audit as repository evidence

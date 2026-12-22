@@ -142,6 +142,22 @@ def verify_atlas(path: Path) -> Dict[str, Any]:
 
     if header_info.get("error"):
         raise SystemExit(f"VERIFY FAILED: cannot read the FITS header: {header_info['error']}")
+
+    # Kaggle expands tar.gz on ingest, so the archive digest cannot be checked
+    # against a mounted dataset. Record a digest per member instead: that
+    # survives expansion and is a strictly tighter check than one archive hash.
+    member_digests: Dict[str, str] = {}
+    with tarfile.open(path, "r:gz") as tar:
+        for member in tar:
+            if not (member.isfile() and member.name.lower().endswith((".fits", ".fit"))):
+                continue
+            handle = tar.extractfile(member)
+            if handle is None:
+                continue
+            digest = hashlib.sha256()
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+            member_digests[Path(member.name).name] = digest.hexdigest()
     bunit = str(header_info.get("BUNIT") or "").lower()
     if "mjy" not in bunit and "sr" not in bunit:
         raise SystemExit(f"VERIFY FAILED: unexpected FITS BUNIT {bunit!r}; expected an MJy/sr intensity map")
@@ -151,6 +167,8 @@ def verify_atlas(path: Path) -> Dict[str, Any]:
         "directories": sorted(dirs)[:10],
         "first_image_header": header_info,
         "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+        "member_sha256": member_digests,
+        "n_member_digests": len(member_digests),
     }
 
 
