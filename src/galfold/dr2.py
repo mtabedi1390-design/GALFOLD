@@ -35,6 +35,12 @@ import numpy as np
 
 VIEW_TOKENS = ("FO", "EO")
 
+# Fixed band order. Channel k of every image tensor is always CANONICAL_BANDS[k],
+# for every galaxy and every view, so a network channel means one physical band.
+# A band absent for a galaxy is zero-filled and flagged in the band mask; bands
+# are never averaged together into a grayscale image.
+CANONICAL_BANDS = ("SDSS_u", "SDSS_g", "SDSS_r", "SDSS_i", "SDSS_z", "WISE_W1")
+
 
 @dataclass(frozen=True)
 class AtlasMember:
@@ -292,15 +298,55 @@ def rotation_for_view(frame: np.ndarray, view: str) -> np.ndarray:
     return rotation
 
 
+def member_lookup(members: Sequence[AtlasMember], drop_nodust: bool = True) -> Dict[Tuple[str, str], str]:
+    """``(view, band) -> member name`` for the dust-included (default) images."""
+    lookup: Dict[Tuple[str, str], str] = {}
+    for member in members:
+        if drop_nodust and member.nodust:
+            continue
+        lookup.setdefault((member.view, member.band), member.name)
+    return lookup
+
+
+def band_stack(
+    tar: tarfile.TarFile,
+    lookup: Dict[Tuple[str, str], str],
+    view: str,
+    bands: Sequence[str],
+    image_size: int,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Fixed-order band stack plus its presence mask for one view.
+
+    Returns ``images (C, S, S)`` and ``mask (C,)``. Channels follow ``bands``
+    exactly; a missing band stays zero with mask 0, so absence is explicit
+    rather than blended into an average.
+    """
+    images = np.zeros((len(bands), image_size, image_size), dtype=np.float32)
+    mask = np.zeros((len(bands),), dtype=np.float32)
+    for index, band in enumerate(bands):
+        name = lookup.get((view, band))
+        if name is None:
+            continue
+        image = read_fits_member(tar, name)
+        images[index] = normalise_intensity(downsample(image, image_size)).astype(np.float32)
+        mask[index] = 1.0
+    return images, mask
+
+
 def build_example(
     atlas_path: Path,
     cutout_path: Path,
     image_size: int = 32,
     n_vox: int = 32,
-    max_bands: int = 6,
-    box_radius_factor: float = 4.0,
+    bands: Sequence[str] = CANONICAL_BANDS,
+    views: Sequence[str] = VIEW_TOKENS,
+    box_radius_factor: float = 5.0,
 ) -> Dict[str, object]:
-    """Assemble one training example from a verified pair of products."""
+    """Assemble one training example from a verified pair of products.
+
+    Images are SKIRT intensity in MJy/sr, log-scaled and self-normalised per
+    band; the mass target comes only from PartType4. The two are never mixed.
+    """
     particles = read_parttype4(cutout_path)
     coords, masses = particles["coord"], particles["mass"]
     centre = mass_centroid(coords, masses)
@@ -308,33 +354,35 @@ def build_example(
     side = box_radius_factor * r90
     volume = voxelise_mass(coords, masses, centre, side, n_vox)
 
-    frame = None
     if "velocity" in particles:
         frame = angular_momentum_frame(coords, particles["velocity"], masses)
     else:
         frame = np.eye(3)
 
     images: Dict[str, np.ndarray] = {}
-    band_names: Dict[str, List[str]] = {}
+    masks: Dict[str, np.ndarray] = {}
     with tarfile.open(atlas_path, "r:gz") as tar:
         names = [m.name for m in tar.getmembers() if m.isfile()]
-        chosen = select_members(index_members(names), max_bands=max_bands)
-        if not chosen:
-            raise ValueError(f"{atlas_path.name} has no FO/EO FITS members")
-        for view, members in chosen.items():
-            stack = []
-            for member in members:
-                image = read_fits_member(tar, member.name)
-                stack.append(normalise_intensity(downsample(image, image_size)))
-            images[view] = np.mean(stack, axis=0)
-            band_names[view] = [m.band for m in members]
+        lookup = member_lookup(index_members(names))
+        for view in views:
+            stack, mask = band_stack(tar, lookup, view, bands, image_size)
+            if mask.sum() == 0:
+                continue
+            images[view] = stack
+            masks[view] = mask
 
+    if not images:
+        raise ValueError(f"{atlas_path.name} has no member for any requested band/view")
+
+    used_views = list(images)
     total_mass = float(masses.sum())
     return {
-        "images": images,
-        "bands": band_names,
+        "images": np.stack([images[v] for v in used_views]),      # (V, C, S, S)
+        "band_mask": np.stack([masks[v] for v in used_views]),    # (V, C)
+        "views": used_views,
+        "bands": list(bands),
         "frame": frame,
-        "rotation": {view: rotation_for_view(frame, view) for view in images},
+        "rotation": {v: rotation_for_view(frame, v) for v in used_views},
         "volume": volume,
         "total_mass": total_mass,
         "box_side": float(side),

@@ -1,0 +1,150 @@
+name: GCBP-U real-data training (manual, bounded)
+
+# Manual only. Mounts the private compact cohort cache, trains the existing
+# GCBP-U model on it, evaluates the held-out galaxies once, reloads the
+# checkpoint for a clean inference pass, and records the evidence. It requests
+# no GPU: if the runner has one it will use FP16 AMP, otherwise it reports CPU
+# fp32 honestly rather than calling a CPU run a GPU run.
+
+on:
+  workflow_call:
+    inputs:
+      dataset_slug:
+        description: "Private Kaggle dataset holding the compact cohort cache"
+        required: true
+        type: string
+      epochs:
+        description: "Maximum epochs"
+        required: false
+        default: "40"
+        type: string
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: false
+        default: "50"
+        type: string
+  workflow_dispatch:
+    inputs:
+      dataset_slug:
+        description: "Private Kaggle dataset holding the compact cohort cache"
+        required: true
+        default: "galfold-gcbpu-cohort"
+      epochs:
+        description: "Maximum epochs"
+        required: true
+        default: "40"
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: true
+        default: "50"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: Train GCBP-U on the audited cohort and evaluate it
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "torch==2.1.2" --index-url https://pypi.org/simple
+          python -m pip install kaggle six
+      - name: Verify the Kaggle credential without revealing it
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN."
+            exit 2
+          fi
+          echo "::add-mask::${KAGGLE_API_TOKEN}"
+          printf 'KAGGLE_API_TOKEN present and masked.\n'
+      - name: Mount the private cohort cache
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+          SLUG: ${{ inputs.dataset_slug }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if kaggle datasets download -d "${KAGGLE_USERNAME}/${SLUG}" -p cohort --unzip; then
+              break
+            fi
+            echo "mount attempt ${attempt} failed; retrying"
+            sleep $((attempt * 30))
+            if [ "${attempt}" = "3" ]; then
+              echo "::error::could not mount ${SLUG}"
+              exit 2
+            fi
+          done
+          ls cohort | head -5
+          python -c "
+import json,pathlib
+m=json.loads(pathlib.Path('cohort/cohort_manifest.json').read_text())
+print('cohort galaxies:', m['n_galaxies'], '| splits:', {k: len(v) for k,v in m['splits'].items()}, '| audit_passed:', m['audit_passed'])
+"
+      - name: Train, select on validation, and evaluate once on test
+        run: |
+          python scripts/train/pilot_dr2.py \
+            --cohort-manifest cohort/cohort_manifest.json \
+            --cache-dir cohort \
+            --out results \
+            --epochs "${{ inputs.epochs }}" \
+            --seed 2026
+      - name: Run the relevant unit tests after training
+        run: |
+          python -m pytest -q tests/test_dr2.py tests/test_gcbpu.py tests/test_pilot_dr2.py
+      - name: Record the training record and checkpoint digest as evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          record = pathlib.Path("results/training_record.json")
+          if not record.exists():
+              print("no training record")
+              raise SystemExit(0)
+          data = json.loads(record.read_text())
+          checkpoint = pathlib.Path("results/gcbpu_checkpoint.pt")
+          if checkpoint.exists():
+              data["checkpoint"]["sha256_recomputed"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+              data["checkpoint"]["bytes_recomputed"] = checkpoint.stat().st_size
+          pathlib.Path("results/training_record_with_digest.json").write_text(
+              json.dumps(data, indent=2, sort_keys=True))
+          print("test median mass error:", data["evaluation"]["test"]["aggregate"]["median_abs_log10_mass_error"])
+          print("beats baseline:", data["evaluation"]["test"]["aggregate"]["beats_constant_baseline"])
+          print("reload verified:", data["checkpoint"]["reload_verified"])
+          PY
+          python scripts/ci/record_evidence.py results/training_record_with_digest.json \
+            "docs/evidence/gcbpu_training_record_${RUN_ID}.json" || true
+      - name: Upload checkpoint and records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcbpu-training-${{ github.run_id }}
+          path: |
+            results/gcbpu_checkpoint.pt
+            results/training_record.json
+            results/training_record_with_digest.json
+          retention-days: 30
+          if-no-files-found: warn

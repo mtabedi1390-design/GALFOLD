@@ -1,33 +1,39 @@
-"""Bounded first real-data GCBP-U pilot on DR2 + TNG50 PartType4.
+"""GCBP-U training entry point on real DR2 + TNG50 PartType4 data.
 
-Scope, stated before any number is produced
--------------------------------------------
-* Inputs are DR2 SKIRT *intensity* maps (MJy/sr), log-scaled and self-normalised.
-  They are never described as, or converted into, mass surface density.
-* Targets are TNG50-1 snapshot-99 PartType4 stellar masses, voxelised into a
-  32^3 grid centred on the stellar centroid.
-* ``gcbp_objective`` is called with ``observed_mass_images=None``: the projection
-  term is *not* trained against intensity, because that would silently equate
-  intensity with mass. Projection consistency is instead *measured* after
-  training as a rank/linear correlation between the model's projected mass and
-  the observed intensity under the reconstructed camera, and reported as a
-  correlation under an assumption, never as a calibrated residual.
-* Splits are the galaxy-level splits from the cohort manifest. A galaxy appears
-  in exactly one split; no view is ever treated as an independent system.
-* This is a single-seed pilot on a handful of galaxies. No population claim is
-  supportable from it, and none is made.
+This is the single training entry point. It trains the existing GCBP-U model on
+the compact cohort cache produced by ``scripts/data/build_cohort_cache.py``, and
+it keeps the physical contracts explicit:
+
+* 2D inputs are SKIRT broadband **intensity** in MJy/sr, in fixed band order with
+  an explicit band-availability plane. They are never treated as mass.
+* The 3D target is intrinsic stellar mass from PartType4, in the 1e10 Msun/h
+  code unit, voxelised at 32^3.
+* The projection term compares a **mass** projection of the predicted volume
+  against the **mass** projection of the same PartType4 volume through the same
+  camera, at the same 32x32 resolution. Intensity never enters a loss.
+* Camera frames are simulation-oracle geometry: they are reconstructed from
+  PartType4 masses, coordinates and velocities, and exist only because the
+  simulation provides the particles. They are **not** available for real
+  observations, so nothing here supports inference on real images.
+
+Selection, stopping and checkpointing are validation-based; the test split is
+touched once, after model selection.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
+import platform
+import random
+import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 _REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_REPO / "src"))
@@ -35,276 +41,464 @@ sys.path.insert(0, str(_REPO / "src"))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from galfold.dr2 import build_example  # noqa: E402
 from galfold.gcbpu import (  # noqa: E402
     CameraView,
     GCBPUConfig,
     GCBPUModel,
     gcbp_objective,
-    project_mass,
-    shape_loss,
+    split_uncertainty,
 )
 
 
-def load_examples(manifest: Dict, cohort_dir: Path, image_size: int, n_vox: int) -> Dict[str, Dict]:
-    examples: Dict[str, Dict] = {}
-    for sid in manifest["acquired"]["subhalo_ids"]:
-        key = str(sid)
-        galaxy = manifest["galaxies"][key]
-        atlas = cohort_dir / key / Path(galaxy["products"]["atlas"]["path"]).name
-        cutout = cohort_dir / key / Path(galaxy["products"]["cutout"]["path"]).name
-        try:
-            example = build_example(atlas, cutout, image_size=image_size, n_vox=n_vox,
-                                    box_radius_factor=5.0)
-        except Exception as exc:  # noqa: BLE001 - recorded, not hidden
-            print(f"skip {sid}: {type(exc).__name__}: {exc}", file=sys.stderr)
+# --------------------------------------------------------------------------- #
+# data
+# --------------------------------------------------------------------------- #
+def load_cohort(manifest_path: Path, cache_dir: Path) -> Dict[str, Dict]:
+    """Load every cached galaxy named in the cohort manifest."""
+    manifest = json.loads(Path(manifest_path).read_text())
+    galaxies: Dict[str, Dict] = {}
+    for entry in manifest["galaxies"]:
+        sid = str(entry["subhalo_id"])
+        path = Path(cache_dir) / entry["cache"]["path"]
+        if not path.exists():
             continue
-        example["total_mass"] = float(galaxy["verification"]["cutout"]["mass_sum_code"])
-        examples[key] = example
-    return examples
+        with np.load(path) as data:
+            payload = {
+                "images": data["images"].astype(np.float32),
+                "band_mask": data["band_mask"].astype(np.float32),
+                "volume": data["volume"].astype(np.float64),
+                "mass_proj": data["mass_proj"].astype(np.float32),
+                "rotation": data["rotation"].astype(np.float64),
+                "total_mass": float(data["total_mass"]),
+            }
+        payload["split"] = entry.get("split")
+        payload["meta"] = entry
+        galaxies[sid] = payload
+    return galaxies
 
 
-def to_tensors(example: Dict, views: List[str]) -> Dict[str, torch.Tensor]:
-    images = torch.tensor(
-        np.stack([example["images"][view] for view in views], axis=0)[None, :, None, :, :],
-        dtype=torch.float32,
+def to_tensors(example: Dict, config: GCBPUConfig) -> Dict[str, object]:
+    """Assemble one system: fixed band channels + mask plane, cameras, targets."""
+    images = example["images"]                      # (V, C, S, S)
+    masks = example["band_mask"]                    # (V, C)
+    views, channels = images.shape[0], images.shape[1]
+    size = images.shape[-1]
+
+    # Each band channel is followed by its own availability plane, so a missing
+    # band is a stated fact rather than an unexplained zero.
+    mask_plane = masks.reshape(views, channels, 1, 1) * np.ones(
+        (views, channels, size, size), dtype=np.float32
     )
-    volume = torch.tensor(example["volume"], dtype=torch.float64)
+    model_images = np.concatenate([images, mask_plane], axis=1)   # (V, C+1, S, S)
+
+    volume = torch.tensor(example["volume"], dtype=torch.float32)
     prob = volume / volume.sum()
+    total_mass = float(example["total_mass"])
     cameras = [
         CameraView(
-            rotation=tuple(tuple(float(x) for x in row) for row in example["rotation"][view]),
+            rotation=tuple(tuple(float(x) for x in row) for row in example["rotation"][index]),
             fov=1.0,
-            image_size=example["images"][view].shape[0],
+            image_size=size,
         )
-        for view in views
+        for index in range(views)
     ]
-    n = example["volume"].shape[0]
+    view_present = [bool(masks[index].any()) for index in range(views)]
     return {
-        "images": images,
-        # The model emits prob as (B, 1, D, D, D); shape_loss requires equal shapes.
-        "target_prob": prob.to(torch.float32).reshape(1, 1, n, n, n),
-        "target_log_mass": torch.tensor([math.log10(example["total_mass"])], dtype=torch.float32),
+        "images": torch.tensor(model_images, dtype=torch.float32)[None],   # (1, V, C+1, S, S)
         "cameras": cameras,
+        "available": torch.tensor([view_present]),
+        "target_prob": prob.reshape(1, 1, *prob.shape),
+        "target_log_mass": torch.tensor([math.log10(total_mass)], dtype=torch.float32),
+        "observed_mass_proj": torch.tensor(example["mass_proj"], dtype=torch.float32),  # (V, S, S)
+        "total_mass": total_mass,
         "volume": volume,
+        "split": example.get("split"),
     }
 
 
-def evaluate(model, examples, views, split_ids, split_name, baseline_log_mass=None) -> Dict[str, float]:
-    if not split_ids:
+# --------------------------------------------------------------------------- #
+# evaluation
+# --------------------------------------------------------------------------- #
+def _projection_correlation(model_prob: torch.Tensor, observed_mass_proj: torch.Tensor, cameras) -> List[float]:
+    """Correlation between the model's mass projection and the PartType4 mass projection.
+
+    This is mass against mass. It is a reconstruction diagnostic, not evidence of
+    uniqueness: many 3D configurations project identically.
+    """
+    from galfold.gcbpu import project_mass
+
+    volume = model_prob.double()          # unit-sum probability volume
+    correlations = []
+    for index, camera in enumerate(cameras):
+        projected = project_mass(volume, camera)["image"].reshape(-1).cpu().numpy()
+        observed = observed_mass_proj[index].reshape(-1).cpu().numpy()
+        if projected.std() > 0 and observed.std() > 0:
+            correlations.append(float(np.corrcoef(projected, observed)[0, 1]))
+    return correlations
+
+
+def evaluate(model, tensors: Dict[str, Dict], ids: List[str], config, baseline_log_mass: float,
+             shuffle_images: bool = False) -> Dict:
+    """Per-galaxy and aggregate evaluation on a galaxy-level split."""
+    if not ids:
         return {"n_systems": 0}
     model.eval()
-    mass_errors, projection_r, projection_r_control, shape_tv = [], [], [], []
-    baseline_errors = []
+    rows = []
+    order = list(ids)
     with torch.no_grad():
-        for sid in split_ids:
-            batch = to_tensors(examples[sid], views)
-            outputs = model(batch["images"], batch["cameras"])
-            pred_mass = 10.0 ** float(outputs["log_mass"][0])
-            true_mass = float(10.0 ** batch["target_log_mass"][0])
-            mass_errors.append(abs(math.log10(pred_mass / true_mass)))
-            shape_tv.append(float(shape_loss(outputs["prob"], batch["target_prob"])))
-            prob_volume = outputs["prob"].double()  # (1, 1, D, D, D), as project_mass requires
-            correlations = []
-            for index, camera in enumerate(batch["cameras"]):
-                projected = project_mass(prob_volume.double(), camera)["image"].cpu().numpy().ravel()
-                observed = batch["images"][0, index, 0].cpu().numpy().ravel()
-                if projected.std() > 0 and observed.std() > 0:
-                    correlations.append(float(np.corrcoef(projected, observed)[0, 1]))
-            if correlations:
-                projection_r.append(float(np.mean(correlations)))
-            # Shuffled-image control: the same projected mass against a rolled
-            # image. If the real correlation is not clearly above this control,
-            # it is only picking up the shared central concentration.
-            control = []
-            for index, camera in enumerate(batch["cameras"]):
-                projected = project_mass(prob_volume, camera)["image"].cpu().numpy().ravel()
-                observed = np.roll(batch["images"][0, index, 0].cpu().numpy().ravel(),
-                                   projected.size // 3)
-                if projected.std() > 0 and observed.std() > 0:
-                    control.append(float(np.corrcoef(projected, observed)[0, 1]))
-            if control:
-                projection_r_control.append(float(np.mean(control)))
-            if baseline_log_mass is not None:
-                baseline_errors.append(abs(float(batch["target_log_mass"][0]) - baseline_log_mass))
-    return {
-        "n_systems": len(split_ids),
-        "median_abs_log10_mass_error": float(np.median(mass_errors)),
-        "mean_abs_log10_mass_error": float(np.mean(mass_errors)),
-        "mass_error_dex_per_system": {sid: err for sid, err in zip(split_ids, mass_errors)},
-        "mean_shape_tv": float(np.mean(shape_tv)),
-        "mean_projection_correlation": float(np.mean(projection_r)) if projection_r else None,
-        "mean_projection_correlation_shuffled_control": (
-            float(np.mean(projection_r_control)) if projection_r_control else None
-        ),
-        "median_abs_log10_mass_error_constant_baseline": (
-            float(np.median(baseline_errors)) if baseline_errors else None
-        ),
-        "split": split_name,
+        for position, sid in enumerate(order):
+            batch = tensors[sid]
+            images = batch["images"]
+            if shuffle_images:
+                other = tensors[order[(position + 1) % len(order)]]["images"]
+                images = other
+            outputs = model(images, batch["cameras"], available=batch["available"])
+            predicted = float(10.0 ** outputs["log_mass"][0])
+            truth = batch["total_mass"]
+            sigma = None
+            if "log_sigma" in outputs:
+                sigma = float(split_uncertainty(outputs["log_sigma"], config.radial_bins)["total_mass"][0])
+            prob = outputs["prob"]
+            vol_pred = prob.detach() * predicted
+            correlations = _projection_correlation(prob, batch["observed_mass_proj"], batch["cameras"])
+            target_prob = batch["target_prob"]
+            rows.append({
+                "subhalo_id": int(sid),
+                "split": tensors[sid]["split"],
+                "true_mass_code": truth,
+                "predicted_mass_code": predicted,
+                "abs_log10_mass_error": abs(math.log10(predicted) - math.log10(truth)),
+                "signed_log10_mass_error": math.log10(predicted) - math.log10(truth),
+                "predicted_total_mass_error_fraction": (predicted - truth) / truth,
+                "mass_conservation": float(vol_pred.sum() / max(predicted, 1e-30)),
+                "shape_tv": float(torch.abs(prob - target_prob).sum() / 2.0),
+                "projection_correlation": float(np.mean(correlations)) if correlations else None,
+                "sigma_log10_mass": sigma,
+                "within_1sigma": (abs(math.log10(predicted) - math.log10(truth)) <= sigma) if sigma else None,
+                "finite": bool(torch.isfinite(outputs["prob"]).all() and torch.isfinite(outputs["log_mass"]).all()),
+            })
+
+    errors = [row["abs_log10_mass_error"] for row in rows]
+    baseline_errors = [abs(math.log10(row["true_mass_code"]) - baseline_log_mass) for row in rows]
+    correlations = [row["projection_correlation"] for row in rows if row["projection_correlation"] is not None]
+    sigmas = [row for row in rows if row["sigma_log10_mass"]]
+    aggregate = {
+        "n_systems": len(rows),
+        "mean_abs_log10_mass_error": float(np.mean(errors)),
+        "median_abs_log10_mass_error": float(np.median(errors)),
+        "max_abs_log10_mass_error": float(np.max(errors)),
+        "mean_shape_tv": float(np.mean([row["shape_tv"] for row in rows])),
+        "mean_projection_correlation": float(np.mean(correlations)) if correlations else None,
+        "constant_baseline_median_abs_log10_mass_error": float(np.median(baseline_errors)),
+        "beats_constant_baseline": bool(np.median(errors) < np.median(baseline_errors)),
+        "mean_sigma_log10_mass": float(np.mean([row["sigma_log10_mass"] for row in sigmas])) if sigmas else None,
+        "coverage_within_1sigma": float(np.mean([1.0 if row["within_1sigma"] else 0.0 for row in sigmas])) if sigmas else None,
+        "all_finite": bool(all(row["finite"] for row in rows)),
+        "mass_conservation_max_deviation": float(np.max([abs(row["mass_conservation"] - 1.0) for row in rows])),
     }
+    return {"aggregate": aggregate, "per_galaxy": rows}
+
+
+# --------------------------------------------------------------------------- #
+# training
+# --------------------------------------------------------------------------- #
+def _rng_state() -> Dict:
+    return {
+        "torch": torch.get_rng_state(),
+        "numpy": np.random.get_state(),
+        "python": random.getstate(),
+    }
+
+
+def _restore_rng(state: Dict) -> None:
+    torch.set_rng_state(state["torch"])
+    np.random.set_state(state["numpy"])
+    random.setstate(state["python"])
+
+
+def _git_commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=_REPO, text=True).strip()
+    except Exception:  # noqa: BLE001
+        return os.environ.get("GITHUB_SHA", "unknown")
+
+
+def train(args) -> int:
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    random.seed(args.seed)
+
+    use_cuda = torch.cuda.is_available() and not args.force_cpu
+    device = torch.device("cuda" if use_cuda else "cpu")
+    precision = "amp_fp16" if use_cuda else "fp32_cpu"
+    hardware = {
+        "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(0) if use_cuda else None,
+        "torch": torch.__version__,
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "precision_mode": precision,
+        "cuda_bf16_supported": bool(use_cuda and torch.cuda.is_bf16_supported()),
+    }
+    print(f"hardware: {hardware}")
+    if not use_cuda:
+        print("NOTE: no CUDA device; this run is CPU fp32 and must not be reported as a GPU run.")
+
+    galaxies = load_cohort(args.cohort_manifest, args.cache_dir)
+    if not galaxies:
+        print("no cached galaxies found", file=sys.stderr)
+        return 3
+    tensors = {sid: to_tensors(example, GCBPUConfig(out_vox=args.vox, image_size=args.image_size,
+                                                   image_channels=example["images"].shape[1] + 1))
+               for sid, example in galaxies.items()}
+    splits = {"train": [], "validation": [], "test": []}
+    for sid, example in galaxies.items():
+        split = example.get("split")
+        if split in splits:
+            splits[split].append(sid)
+    for name in splits:
+        splits[name].sort()
+    if not splits["train"]:
+        print("no training galaxies", file=sys.stderr)
+        return 3
+
+    n_bands = galaxies[next(iter(galaxies))]["images"].shape[1]
+    config = GCBPUConfig(
+        out_vox=args.vox,
+        image_size=args.image_size,
+        image_channels=2 * n_bands,      # band channels plus their availability planes
+        lambda_mass=args.lambda_mass,
+        lambda_proj=args.lambda_proj,
+    ).validate()
+    model = GCBPUModel(config).to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
+    scaler = torch.cuda.amp.GradScaler(enabled=use_cuda)
+
+    start_epoch, best_val, best_state, bad_epochs, global_step = 0, float("inf"), None, 0, 0
+
+    if args.resume and Path(args.resume).exists():
+        # Checkpoints are written by this script and contain numpy RNG state, so
+        # weights_only must be off; the file is our own artifact, not a download.
+        checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
+        model.load_state_dict(checkpoint["model"])
+        optimizer.load_state_dict(checkpoint["optimizer"])
+        scheduler.load_state_dict(checkpoint["scheduler"])
+        if checkpoint.get("scaler"):
+            scaler.load_state_dict(checkpoint["scaler"])
+        _restore_rng(checkpoint["rng"])
+        start_epoch = checkpoint["epoch"] + 1
+        best_val = checkpoint.get("best_val_loss", float("inf"))
+        best_state = checkpoint.get("best_state")
+        bad_epochs = checkpoint.get("epochs_without_improvement", 0)
+        global_step = checkpoint.get("global_step", 0)
+        print(f"resumed from {args.resume} at epoch {start_epoch}")
+
+    baseline_log_mass = float(np.mean([math.log10(tensors[sid]["total_mass"]) for sid in splits["train"]]))
+    history: List[Dict] = []
+    started = time.time()
+
+    for epoch in range(start_epoch, args.epochs):
+        model.train()
+        epoch_losses = {"total": [], "shape": [], "mass": [], "projection": []}
+        order = splits["train"][:]
+        random.shuffle(order)
+        for sid in order:
+            batch = tensors[sid]
+            images = batch["images"].to(device)
+            # projection_loss wants (B, H, W) mass images: add the batch axis.
+            observed = [batch["observed_mass_proj"][i].unsqueeze(0).to(device)
+                        for i in range(batch["observed_mass_proj"].shape[0])]
+            optimizer.zero_grad(set_to_none=True)
+            with torch.cuda.amp.autocast(enabled=use_cuda):
+                outputs = model(images, batch["cameras"], available=batch["available"].to(device))
+                losses = gcbp_objective(
+                    outputs,
+                    target_prob=batch["target_prob"].to(device),
+                    target_log_mass=batch["target_log_mass"].to(device),
+                    # Mass-against-mass under matching cameras and resolution.
+                    observed_mass_images=observed,
+                    cameras=batch["cameras"],
+                    config=config,
+                )
+            scaler.scale(losses["total"]).backward()
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(optimizer)
+            scaler.update()
+            global_step += 1
+            for key in epoch_losses:
+                if key in losses:
+                    epoch_losses[key].append(float(losses[key]))
+
+        scheduler.step()
+        validation = evaluate(model, tensors, splits["validation"] or splits["train"], config, baseline_log_mass)
+        val_loss = validation["aggregate"]["mean_shape_tv"]
+        improved = val_loss < best_val - 1e-6
+        if improved:
+            best_val = val_loss
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            bad_epochs = 0
+        else:
+            bad_epochs += 1
+        record = {
+            "epoch": epoch,
+            "step": global_step,
+            "train_loss_mean": float(np.mean(epoch_losses["total"])) if epoch_losses["total"] else None,
+            "train_shape_mean": float(np.mean(epoch_losses["shape"])) if epoch_losses["shape"] else None,
+            "train_mass_mean": float(np.mean(epoch_losses["mass"])) if epoch_losses["mass"] else None,
+            "train_projection_mean": float(np.mean(epoch_losses["projection"])) if epoch_losses["projection"] else None,
+            "val_shape_tv": val_loss,
+            "val_median_mass_error": validation["aggregate"]["median_abs_log10_mass_error"],
+            "val_beats_baseline": validation["aggregate"]["beats_constant_baseline"],
+            "lr": optimizer.param_groups[0]["lr"],
+        }
+        history.append(record)
+        print(f"epoch {epoch:3d} loss={record['train_loss_mean']:.4f} "
+              f"proj={record['train_projection_mean']} val_tv={val_loss:.4f} "
+              f"val_mass_err={record['val_median_mass_error']:.3f}")
+        if bad_epochs >= args.patience:
+            print(f"early stopping at epoch {epoch} after {bad_epochs} epochs without improvement")
+            break
+
+    duration = time.time() - started
+    if best_state is not None:
+        model.load_state_dict(best_state)
+
+    test_eval = evaluate(model, tensors, splits["test"], config, baseline_log_mass)
+    val_eval = evaluate(model, tensors, splits["validation"], config, baseline_log_mass)
+    shuffled = evaluate(model, tensors, splits["test"], config, baseline_log_mass, shuffle_images=True)
+    train_eval = evaluate(model, tensors, splits["train"], config, baseline_log_mass)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    checkpoint_path = args.out / "gcbpu_checkpoint.pt"
+    manifest_hash = hashlib.sha256(Path(args.cohort_manifest).read_bytes()).hexdigest()
+    torch.save(
+        {
+            "model": model.state_dict(),
+            "optimizer": optimizer.state_dict(),
+            "scheduler": scheduler.state_dict(),
+            "scaler": scaler.state_dict(),
+            "epoch": len(history) - 1 if history else 0,
+            "global_step": global_step,
+            "best_val_loss": best_val,
+            "epochs_without_improvement": bad_epochs,
+            "best_state": best_state,
+            "config": config.to_dict(),
+            "rng": _rng_state(),
+            "git_commit": _git_commit(),
+            "cohort_ids": sorted(galaxies),
+            "split_ids": splits,
+            "manifest_sha256": manifest_hash,
+            "seed": args.seed,
+            "hardware": hardware,
+        },
+        checkpoint_path,
+    )
+    checkpoint_bytes = checkpoint_path.stat().st_size
+    checkpoint_sha = hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+
+    # Clean reload pass: a fresh model built from the saved config must reproduce
+    # the recorded test metrics and produce finite, physical outputs.
+    reload_model = GCBPUModel(GCBPUConfig(**{k: v for k, v in config.to_dict().items()})).to(device)
+    reload_model.load_state_dict(
+        torch.load(checkpoint_path, map_location=device, weights_only=False)["model"]
+    )
+    reload_eval = evaluate(reload_model, tensors, splits["test"], config, baseline_log_mass)
+    reload_agrees = (
+        reload_eval["aggregate"]["n_systems"] == test_eval["aggregate"]["n_systems"]
+        and abs(reload_eval["aggregate"]["median_abs_log10_mass_error"]
+                - test_eval["aggregate"]["median_abs_log10_mass_error"]) < 1e-6
+        and reload_eval["aggregate"]["all_finite"]
+    )
+
+    record = {
+        "schema": "galfold.gcbpu_training_record/v1",
+        "git_commit": _git_commit(),
+        "run_id": os.environ.get("GITHUB_RUN_ID"),
+        "workflow": os.environ.get("GITHUB_WORKFLOW"),
+        "hardware": hardware,
+        "seed": args.seed,
+        "config": config.to_dict(),
+        "cohort": {
+            "n_galaxies": len(galaxies),
+            "galaxy_ids": sorted(galaxies),
+            "splits": splits,
+            "manifest_sha256": manifest_hash,
+            "bands": galaxies[next(iter(galaxies))]["meta"]["bands"],
+            "views": galaxies[next(iter(galaxies))]["meta"]["views"],
+            "label": os.environ.get("COHORT_LABEL", f"n{len(galaxies)}"),
+        },
+        "training": {
+            "epochs_completed": len(history),
+            "optimizer_steps": global_step,
+            "duration_seconds": round(duration, 2),
+            "learning_rate": args.lr,
+            "batch_policy": "one system per step (galaxy-level)",
+            "patience": args.patience,
+            "loss_contract": {
+                "shape": "TV/2 between unit-sum mass distributions",
+                "mass": "log-normal NLL on log10 total stellar mass",
+                "projection": "mass projection vs PartType4 mass projection, matched camera and 32x32 resolution",
+                "intensity_in_any_loss": False,
+            },
+            "history": history,
+        },
+        "selection": {
+            "metric": "validation shape TV (lower is better)",
+            "best_val_loss": best_val,
+            "best_epoch": int(np.argmin([h["val_shape_tv"] for h in history])) if history else None,
+        },
+        "evaluation": {
+            "train": train_eval,
+            "validation": val_eval,
+            "test": test_eval,
+            "test_shuffled_control": shuffled,
+        },
+        "checkpoint": {
+            "path": str(checkpoint_path),
+            "bytes": checkpoint_bytes,
+            "sha256": checkpoint_sha,
+            "reload_verified": bool(reload_agrees),
+            "reload_median_mass_error": reload_eval["aggregate"]["median_abs_log10_mass_error"],
+        },
+        "camera_geometry": (
+            "Simulation-oracle: reconstructed from PartType4 masses, coordinates and "
+            "velocities. Not available for real observations; no inference on real "
+            "images is claimed or possible."
+        ),
+        "limitations": [
+            f"Single seed ({args.seed}) and a small galaxy-level cohort; no population claim.",
+            "3D reconstruction is not unique: many volumes share a projection.",
+            "Images are synthetic SKIRT renders, not real observational data.",
+            "Projection correlations are reconstruction diagnostics, not calibrated photometry.",
+        ],
+    }
+    (args.out / "training_record.json").write_text(json.dumps(record, indent=2, sort_keys=True))
+    print(f"checkpoint {checkpoint_path} ({checkpoint_bytes} bytes) sha256={checkpoint_sha}")
+    print(f"reload verified: {reload_agrees}")
+    print("test aggregate:", json.dumps(test_eval["aggregate"], indent=1))
+    return 0
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Bounded real-data GCBP-U pilot")
-    parser.add_argument("--cohort", type=Path, default=Path("cohort"))
-    parser.add_argument("--steps", type=int, default=300)
+    parser = argparse.ArgumentParser(description="Train GCBP-U on real DR2 + PartType4 data")
+    parser.add_argument("--cohort-manifest", type=Path, default=Path("cohort/cohort_manifest.json"))
+    parser.add_argument("--cache-dir", type=Path, default=Path("cohort"))
+    parser.add_argument("--out", type=Path, default=Path("results"))
+    parser.add_argument("--epochs", type=int, default=40)
+    parser.add_argument("--patience", type=int, default=8)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--weight-decay", type=float, default=0.0)
+    parser.add_argument("--lambda-mass", dest="lambda_mass", type=float, default=1.0)
+    parser.add_argument("--lambda-proj", dest="lambda_proj", type=float, default=0.5)
     parser.add_argument("--image-size", type=int, default=32)
     parser.add_argument("--vox", type=int, default=32)
-    parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=2026)
-    parser.add_argument("--out", type=Path, default=Path("results"))
+    parser.add_argument("--resume", type=Path, default=None)
+    parser.add_argument("--force-cpu", action="store_true")
     args = parser.parse_args(argv)
-
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
-    torch.use_deterministic_algorithms(False)
-
-    manifest = json.loads((args.cohort / "cohort_manifest.json").read_text())
-    if manifest.get("status") or not manifest.get("acquired"):
-        print(f"cohort manifest is not usable: {manifest.get('status')}", file=sys.stderr)
-        return 3
-    splits = manifest["splits"]
-    examples = load_examples(manifest, args.cohort, args.image_size, args.vox)
-    if not examples:
-        print("no example could be built", file=sys.stderr)
-        return 3
-
-    views = ["FO", "EO"]
-    # Manifest splits are integers; example keys are strings. Normalise once.
-    usable = [str(sid) for sid in splits["train"] if str(sid) in examples]
-    val = [str(sid) for sid in splits["validation"] if str(sid) in examples]
-    test = [str(sid) for sid in splits["test"] if str(sid) in examples]
-    if not usable:
-        print("no trainable galaxy after ingestion", file=sys.stderr)
-        return 3
-
-    config = GCBPUConfig(out_vox=args.vox, image_size=args.image_size, lambda_mass=1.0, lambda_proj=0.5)
-    model = GCBPUModel(config)
-    optimiser = torch.optim.Adam(model.parameters(), lr=args.lr)
-
-    started = time.time()
-    history = []
-    model.train()
-    for step in range(1, args.steps + 1):
-        sid = usable[(step - 1) % len(usable)]
-        batch = to_tensors(examples[sid], views)
-        outputs = model(batch["images"], batch["cameras"])
-        # observed_mass_images is deliberately None: DR2 gives intensity, not mass.
-        losses = gcbp_objective(
-            outputs,
-            target_prob=batch["target_prob"],
-            target_log_mass=batch["target_log_mass"],
-            observed_mass_images=None,
-            cameras=batch["cameras"],
-            config=config,
-        )
-        optimiser.zero_grad(set_to_none=True)
-        losses["total"].backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        optimiser.step()
-        if step % 50 == 0 or step == 1:
-            record = {"step": step, "total": float(losses["total"]), "shape": float(losses["shape"]),
-                      "mass": float(losses["mass"]), "system": int(sid)}
-            history.append(record)
-            print(f"step {step:4d} total {record['total']:.4f} shape {record['shape']:.4f} "
-                  f"mass {record['mass']:.4f} system {sid}")
-
-    baseline_log_mass = float(
-        np.mean([math.log10(examples[sid]["total_mass"]) for sid in usable])
-    )
-
-    results = {
-        "schema": "galfold.pilot_dr2_results/v1",
-        "config": config.to_dict(),
-        "training": {
-            "steps": args.steps,
-            "learning_rate": args.lr,
-            "seed": args.seed,
-            "optimiser": "Adam",
-            "seconds": round(time.time() - started, 2),
-            "projection_term_active": False,
-            "projection_term_note": (
-                "observed_mass_images=None: DR2 products are intensity (MJy/sr), and "
-                "training the mass-projection term against intensity would equate the two"
-            ),
-            "history": history,
-        },
-        "splits": {"train": usable, "validation": val, "test": test, "policy": "galaxy-level"},
-        "ingestion": {
-            sid: {
-                "n_particles": examples[sid]["n_particles"],
-                "mass_in_box_fraction": examples[sid]["mass_in_box_fraction"],
-                "box_side_code": examples[sid]["box_side"],
-                "r90_code": examples[sid]["r90"],
-                "bands": examples[sid]["bands"],
-                "views": list(examples[sid]["images"]),
-            }
-            for sid in examples
-        },
-        "camera_assumption": (
-            "FITS headers carry no WCS or camera matrix. FO looks along the total stellar "
-            "angular-momentum direction from PartType4 masses/coordinates/velocities; EO looks "
-            "along the in-plane principal axis. Projection consistency is therefore a "
-            "correlation under an assumption, not a calibrated residual."
-        ),
-        "evaluation": {
-            "train": evaluate(model, examples, views, usable, "train", baseline_log_mass),
-            "validation": evaluate(model, examples, views, val, "validation", baseline_log_mass),
-            "test": evaluate(model, examples, views, test, "test", baseline_log_mass),
-        },
-        "science_gate": {},
-        "limits": (
-            f"Single-seed pilot on {len(examples)} galaxies. Not a population result; no "
-            "generalisation claim is made. Intensities are inputs, never masses."
-        ),
-    }
-
-    # A mass-recovery claim is only meaningful if the model beats predicting the
-    # training mean. Record that comparison instead of leaving it to the reader.
-    gate = {"baseline_log10_mass_train_mean": baseline_log_mass}
-    for split in ("train", "validation", "test"):
-        metrics = results["evaluation"][split]
-        if not metrics.get("n_systems") or metrics.get("median_abs_log10_mass_error_constant_baseline") is None:
-            continue
-        gate[f"{split}_model_beats_constant_baseline"] = bool(
-            metrics["median_abs_log10_mass_error"] < metrics["median_abs_log10_mass_error_constant_baseline"]
-        )
-    gate["mass_recovery_demonstrated"] = bool(
-        gate.get("validation_model_beats_constant_baseline")
-        and gate.get("test_model_beats_constant_baseline")
-    )
-    gate["projection_correlation_above_shuffled_control"] = None
-    val_metrics = results["evaluation"].get("validation") or {}
-    if val_metrics.get("mean_projection_correlation") is not None and val_metrics.get(
-        "mean_projection_correlation_shuffled_control"
-    ) is not None:
-        gate["projection_correlation_above_shuffled_control"] = bool(
-            val_metrics["mean_projection_correlation"]
-            > val_metrics["mean_projection_correlation_shuffled_control"] + 0.05
-        )
-    results["science_gate"] = gate
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    checkpoint = args.out / "gcbpu_pilot.pt"
-    torch.save(
-        {
-            "model_state": model.state_dict(),
-            "config": config.to_dict(),
-            "splits": results["splits"],
-            "seed": args.seed,
-            "steps": args.steps,
-        },
-        checkpoint,
-    )
-    (args.out / "pilot_results.json").write_text(json.dumps(results, indent=2, sort_keys=True))
-    print(f"checkpoint: {checkpoint}")
-    for split in ("train", "validation", "test"):
-        metrics = results["evaluation"][split]
-        if metrics["n_systems"]:
-            print(f"{split}: n={metrics['n_systems']} median_mass_err="
-                  f"{metrics['median_abs_log10_mass_error']:.3f} dex shape_tv={metrics['mean_shape_tv']:.4f} "
-                  f"proj_r={metrics['mean_projection_correlation']}")
-    return 0
+    return train(args)
 
 
 if __name__ == "__main__":

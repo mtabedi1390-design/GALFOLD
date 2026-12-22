@@ -62,6 +62,26 @@ on:
         description: "Parallel galaxy downloads for the pilot run"
         required: false
         default: "2"
+      cohort_cache_count:
+        description: "Build a sharded GCBP-U cohort cache of N galaxies; empty to skip"
+        required: false
+        default: ""
+      cohort_cache_shard_ids:
+        description: "JSON array of shard indices"
+        required: false
+        default: "[0,1,2,3,4,5,6,7]"
+      cohort_cache_publish:
+        description: "Publish the compact cohort privately (yes/no)"
+        required: false
+        default: "no"
+      train_dataset_slug:
+        description: "Private cohort-cache dataset to train on; empty to skip"
+        required: false
+        default: ""
+      train_epochs:
+        description: "Maximum training epochs"
+        required: false
+        default: "40"
       audit_dataset:
         description: "Private Kaggle dataset slug to mount and audit; empty to skip"
         required: false
@@ -198,4 +218,29 @@ jobs:
     uses: ./.github/workflows/tng-audit.yml
     with:
       dataset_slug: ${{ inputs.audit_dataset }}
+    secrets: inherit
+
+  cohort_cache:
+    # Manual dispatch only: sharded acquisition into a compact tensor cache.
+    name: GCBP-U cohort cache (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_cache_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-cohort-cache.yml
+    with:
+      count: ${{ inputs.cohort_cache_count }}
+      shard_ids: ${{ inputs.cohort_cache_shard_ids }}
+      publish: ${{ inputs.cohort_cache_publish }}
+    secrets: inherit
+
+  train:
+    # Manual dispatch only: train GCBP-U on the audited cohort cache.
+    name: GCBP-U real-data training (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.train_dataset_slug != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-train.yml
+    with:
+      dataset_slug: ${{ inputs.train_dataset_slug }}
+      epochs: ${{ inputs.train_epochs }}
     secrets: inherit

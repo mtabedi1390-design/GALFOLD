@@ -169,3 +169,83 @@ class TestCameraFrames:
     def test_unknown_view_is_rejected(self):
         with pytest.raises(KeyError):
             rotation_for_view(np.eye(3), "SIDE")
+
+
+class TestFixedBandChannels:
+    """Bands must stay in fixed channels with an explicit presence mask."""
+
+    @staticmethod
+    def _pair(tmp_path, bands_present, scale=None):
+        import io
+        import tarfile
+
+        import h5py
+        from astropy.io import fits
+
+        scale = scale or {}
+        rng = np.random.default_rng(5)
+        atlas = tmp_path / "atlas.tar.gz"
+        with tarfile.open(atlas, "w:gz") as tar:
+            for view in ("FO", "EO"):
+                for index, band in enumerate(bands_present):
+                    image = rng.random((64, 64)).astype(np.float32) * scale.get(band, 1.0)
+                    hdu = fits.PrimaryHDU(data=image)
+                    hdu.header["BUNIT"] = "MJy/sr"
+                    buffer = io.BytesIO()
+                    hdu.writeto(buffer)
+                    info = tarfile.TarInfo(f"TNG1_{view}_{band}.fits")
+                    info.size = buffer.tell()
+                    tar.addfile(info, io.BytesIO(buffer.getvalue()))
+
+        cutout = tmp_path / "cut.hdf5"
+        coords = rng.normal(40.0, 2.0, (500, 3))
+        with h5py.File(cutout, "w") as handle:
+            group = handle.create_group("PartType4")
+            group.create_dataset("Masses", data=rng.uniform(0.5, 1.5, 500).astype(np.float32))
+            group.create_dataset("Coordinates", data=coords.astype(np.float32))
+            group.create_dataset("Velocities", data=rng.normal(0, 20, (500, 3)).astype(np.float32))
+        return atlas, cutout
+
+    def test_channel_order_cannot_be_shuffled_by_member_order(self, tmp_path):
+        from galfold.dr2 import CANONICAL_BANDS, build_example
+
+        present = ("WISE_W1", "SDSS_z", "SDSS_r", "SDSS_u")
+        atlas, cutout = self._pair(tmp_path, present)
+        example = build_example(atlas, cutout, image_size=16, n_vox=8)
+        assert example["bands"] == list(CANONICAL_BANDS)
+        assert example["images"].shape == (2, len(CANONICAL_BANDS), 16, 16)
+
+    def test_missing_bands_are_zeroed_and_flagged_not_blended(self, tmp_path):
+        from galfold.dr2 import CANONICAL_BANDS, build_example
+
+        present = ("SDSS_u", "SDSS_r")
+        atlas, cutout = self._pair(tmp_path, present)
+        example = build_example(atlas, cutout, image_size=16, n_vox=8)
+        for band_index, band in enumerate(CANONICAL_BANDS):
+            expected = 1.0 if band in present else 0.0
+            assert example["band_mask"][0][band_index] == expected
+            if expected == 0.0:
+                assert np.all(example["images"][0][band_index] == 0.0)
+
+    def test_band_normalisation_is_independent_per_band(self, tmp_path):
+        from galfold.dr2 import CANONICAL_BANDS, build_example
+
+        present = tuple(CANONICAL_BANDS[:3])
+        atlas_a, cutout = self._pair(tmp_path, present)
+        base = build_example(atlas_a, cutout, image_size=16, n_vox=8)
+
+        other = tmp_path / "other"
+        other.mkdir()
+        atlas_b, cutout_b = self._pair(other, present, scale={present[0]: 9.0})
+        scaled = build_example(atlas_b, cutout_b, image_size=16, n_vox=8)
+
+        # A ninefold change in band 0 must not move bands 1 and 2 at all.
+        assert np.allclose(base["images"][0][1:], scaled["images"][0][1:], atol=1e-6)
+
+    def test_missing_band_does_not_enter_the_mass_target(self, tmp_path):
+        from galfold.dr2 import build_example
+
+        atlas, cutout = self._pair(tmp_path, ("SDSS_u",))
+        example = build_example(atlas, cutout, image_size=16, n_vox=8)
+        assert example["volume"].sum() <= example["total_mass"]
+        assert 0.0 < example["mass_in_box_fraction"] <= 1.0

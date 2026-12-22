@@ -408,6 +408,7 @@ class Decoder3D(nn.Module):
 class GCBPUConfig:
     out_vox: int = 32
     image_size: int = 32
+    image_channels: int = 1
     width: int = 24
     fusion_channels: int = 32
     decoder_blocks: int = 2
@@ -421,6 +422,8 @@ class GCBPUConfig:
             raise ValueError("out_vox must be positive")
         if self.image_size <= 0:
             raise ValueError("image_size must be positive")
+        if self.image_channels <= 0:
+            raise ValueError("image_channels must be positive")
         if self.radial_bins <= 0:
             raise ValueError("radial_bins must be positive")
         if self.lambda_mass < 0 or self.lambda_proj < 0:
@@ -443,7 +446,7 @@ class GCBPUModel(nn.Module):
         super().__init__()
         self.config = (config or GCBPUConfig()).validate()
         cfg = self.config
-        self.encoder = MultiScaleEncoder2D(1, cfg.width)
+        self.encoder = MultiScaleEncoder2D(cfg.image_channels, cfg.width)
         self.sampler = CameraConditionedSampler()
         self.fusion_fine = MultiViewFusion(cfg.width, cfg.fusion_channels)
         self.fusion_coarse = MultiViewFusion(cfg.width * 2, cfg.fusion_channels)
@@ -479,7 +482,12 @@ class GCBPUModel(nn.Module):
         cameras: Sequence[CameraView],
         available: Optional[torch.Tensor] = None,
     ) -> Dict[str, torch.Tensor]:
-        """``images (B, K, 1, H, W)`` plus ``K`` cameras -> predictions.
+        """``images (B, K, C, H, W)`` plus ``K`` cameras -> predictions.
+
+        ``C`` is ``config.image_channels``: fixed-order photometric band channels,
+        each optionally followed by a matching band-availability plane.
+        Bands are never averaged into a single grayscale image, so a missing band
+        stays missing instead of being silently blended away.
 
         ``cameras`` is the authoritative per-view geometry; view order is an
         invariant that must be declared by the caller, never inferred from the
@@ -490,11 +498,16 @@ class GCBPUModel(nn.Module):
         also a legitimate (if empty) observation.
         """
         if images.dim() != 5:
-            raise ValueError(f"images must be (B, K, 1, H, W), got {tuple(images.shape)}")
+            raise ValueError(f"images must be (B, K, C, H, W), got {tuple(images.shape)}")
         b, k = images.shape[0], images.shape[1]
         if len(cameras) != k:
             raise ValueError(f"got {k} images but {len(cameras)} cameras; refusing to guess")
         cfg = self.config
+        if images.shape[2] != cfg.image_channels:
+            raise ValueError(
+                f"images carry {images.shape[2]} channels but config.image_channels is "
+                f"{cfg.image_channels}; refusing to guess which channels these are"
+            )
         if images.shape[-1] != cfg.image_size or images.shape[-2] != cfg.image_size:
             raise ValueError(
                 f"images must be {cfg.image_size}x{cfg.image_size}; "
@@ -510,7 +523,7 @@ class GCBPUModel(nn.Module):
                 avail = avail.unsqueeze(0).expand(b, k)
             if avail.shape != (b, k):
                 raise ValueError(f"available must be (B, K)={(b, k)}, got {tuple(avail.shape)}")
-        flat = images.reshape(b * k, 1, cfg.image_size, cfg.image_size)
+        flat = images.reshape(b * k, cfg.image_channels, cfg.image_size, cfg.image_size)
 
         # fp32 body regardless of autocast: softmax/mass reductions are FP32.
         with torch.autocast(device_type=flat.device.type, enabled=False):
