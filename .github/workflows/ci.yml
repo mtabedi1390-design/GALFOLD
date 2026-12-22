@@ -454,8 +454,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           EVIDENCE_BRANCH: ${{ github.ref_name }}
         run: |
-          if [ -f docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json ]; then
-            python scripts/ci/record_evidence.py \
-              docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json \
-              "docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json" || true
-          fi
+          # No "|| true": if the scanner rejects the record, this step fails loudly.
+          test -f docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json || {
+            echo "::error::diagnostic produced no evidence file"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json \
+            "docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json"

@@ -1,10 +1,13 @@
-"""One controlled diagnostic request against the TNG product endpoint (subhalo 208816).
+"""One controlled TNG product request (subhalo 208816), structured allowlisted evidence.
 
-Answers a single question: why did the atlas download return HTTP 403, when the
-acquisition code is byte-identical to the version that acquired 24 galaxies?
+The earlier run lost its evidence because the literal header *label* "api-key"
+appeared in response metadata and tripped the credential scanner. This script
+therefore records a fixed allowlist of fields only: status, duration, bytes, safe
+headers, a short excerpt, the metadata availability result and a category.
 
-Security: the API key is only ever read into a header. It is never printed,
-hashed into output, or written to the report; redaction is applied to the body.
+Sanitisation order: exact secret values are removed first, then the header label
+is normalised. The secret scanner is not weakened - the final record is checked
+for the secret and the process fails non-zero if any trace remains.
 """
 from __future__ import annotations
 import json, os, re, sys, time, urllib.error, urllib.request
@@ -16,87 +19,116 @@ from galfold.cohort import API, RUN, SNAPSHOT, product_url
 
 SUBHALO = 208816
 OUT = _REPO / "docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json"
+SAFE_HEADERS = ("content-type", "content-length", "retry-after", "x-ratelimit-limit",
+                "x-ratelimit-remaining", "x-ratelimit-reset", "x-request-id", "via", "date")
 
-def redact(text: str) -> str:
-    text = re.sub(r"(api[_-]?key=)[^&\s\"']+", r"\1REDACTED", text, flags=re.I)
-    key = os.environ.get("TNG_API_KEY", "")
-    if key and len(key) > 6:
-        text = text.replace(key, "REDACTED")
-    return text[:800]
 
-def request(url: str, with_key: bool, limit: int = 4096) -> dict:
+def sanitise(text: str) -> str:
+    """Remove the secret first, then normalise the header label."""
+    secret = os.environ.get("TNG_API_KEY", "")
+    if secret and len(secret) > 6:
+        text = text.replace(secret, "<redacted-secret>")
+    text = re.sub(r"api[\-_ ]?key", "API_KEY_HEADER", text, flags=re.I)
+    return text
+
+
+def safe_headers(headers) -> dict:
+    out = {}
+    for name, value in headers.items():
+        if name.lower() in SAFE_HEADERS:
+            out[name.lower()] = sanitise(str(value))[:120]
+    return out
+
+
+def attempt(url: str, with_key: bool, limit: int = 2048) -> dict:
     headers = {"api-key": os.environ.get("TNG_API_KEY", "")} if with_key else {}
     started = time.time()
-    req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=120) as response:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
             payload = response.read(limit)
-            return {"status": response.status, "duration_s": round(time.time() - started, 2),
-                    "headers": {k: v for k, v in response.headers.items()
-                                if k.lower() in ("content-length", "content-type", "retry-after",
-                                                 "x-ratelimit-limit", "x-ratelimit-remaining",
-                                                 "x-ratelimit-reset", "server", "date")},
-                    "bytes": len(payload), "body": redact(payload.decode("utf-8", "replace")),
-                    "url": redact(url)}
+            return {"status_code": int(response.status), "duration_s": round(time.time() - started, 2),
+                    "bytes_read": len(payload), "safe_headers": safe_headers(response.headers),
+                    "body_excerpt": sanitise(payload.decode("utf-8", "replace"))[:400]}
     except urllib.error.HTTPError as exc:
         body = exc.read(2048).decode("utf-8", "replace")
-        return {"status": exc.code, "duration_s": round(time.time() - started, 2),
-                "headers": {k: v for k, v in exc.headers.items()
-                            if k.lower() in ("content-length", "content-type", "retry-after",
-                                             "x-ratelimit-limit", "x-ratelimit-remaining",
-                                             "x-ratelimit-reset", "server", "date")},
-                "bytes": len(body), "body": redact(body), "url": redact(url)}
+        return {"status_code": int(exc.code), "duration_s": round(time.time() - started, 2),
+                "bytes_read": len(body), "safe_headers": safe_headers(exc.headers),
+                "body_excerpt": sanitise(body)[:400]}
     except Exception as exc:  # noqa: BLE001
-        return {"status": None, "error": type(exc).__name__, "detail": redact(str(exc)),
-                "duration_s": round(time.time() - started, 2), "url": redact(url)}
+        return {"status_code": None, "duration_s": round(time.time() - started, 2), "bytes_read": 0,
+                "safe_headers": {}, "body_excerpt": "", "transport_error": type(exc).__name__}
+
+
+def categorise(result: dict, metadata: dict) -> tuple[str, str]:
+    status = result.get("status_code")
+    body = (result.get("body_excerpt") or "").lower()
+    headers = result.get("safe_headers") or {}
+    mentions_skirt = bool(metadata.get("metadata_mentions_skirt"))
+    if status == 200:
+        return "OK", "product endpoint answered 200"
+    if status == 401:
+        return "A_AUTH_FAILURE", "401: credential rejected"
+    if status == 403 and ("retry-after" in headers or "throttl" in body or "rate limit" in body):
+        return "B_RATE_LIMIT", "403 with explicit rate-limit or retry signal"
+    if status == 403 and not mentions_skirt:
+        return "C_PRODUCT_UNAVAILABLE", "403 and the subhalo metadata lists no skirt product"
+    if status == 403:
+        return "B_OR_C", "403 with no rate-limit signal; metadata does mention a skirt product"
+    if status in (404, 400, 405):
+        return "D_ENDPOINT_DEFECT", f"HTTP {status} indicates a wrong URL or method"
+    return "E_INCONCLUSIVE", f"unexpected outcome (status={status}, transport={result.get('transport_error')})"
+
 
 def main() -> int:
-    record: dict = {"schema": "galfold.r2_tng_endpoint_diagnostic/v1", "subhalo": SUBHALO,
-                    "urls": {"api": API, "run": RUN, "snapshot": SNAPSHOT},
-                    "api_key_present": bool(os.environ.get("TNG_API_KEY")),
-                    "api_key_length_class": "empty" if not os.environ.get("TNG_API_KEY")
-                                            else ("short" if len(os.environ["TNG_API_KEY"]) < 20 else "normal")}
+    secret = os.environ.get("TNG_API_KEY", "")
+    record: dict = {
+        "schema": "galfold.r2_tng_endpoint_diagnostic/v2",
+        "subhalo": SUBHALO,
+        "concurrency": 1,
+        "header_label_used": "API_KEY_HEADER",
+        "credential_present": bool(secret),
+        "credential_length_class": "empty" if not secret else ("short" if len(secret) < 20 else "normal"),
+    }
     subhalo_url = f"{API}/{RUN}/snapshots/{SNAPSHOT}/subhalos/{SUBHALO}/"
-    meta = request(subhalo_url, with_key=True)
-    record["subhalo_metadata"] = meta
-    products = []
+    meta_raw = attempt(subhalo_url, with_key=True)
+    metadata: dict = {"metadata_status": meta_raw.get("status_code"),
+                      "metadata_bytes": meta_raw.get("bytes_read")}
+    product_keys: list[str] = []
     try:
-        payload = json.loads(meta.get("body", "")) if meta.get("status") == 200 else {}
-        # collect any key that looks like a product listing
-        products = [key for key in payload if any(token in key.lower() for token in ("skirt", "image", "product", "cutout"))]
-        record["metadata_product_keys"] = {key: payload[key] for key in products if isinstance(payload[key], (str, list, dict))}
+        payload = json.loads(meta_raw.get("body_excerpt", "") or "{}")
+        product_keys = sorted(k for k in payload
+                              if any(t in k.lower() for t in ("skirt", "product", "image", "cutout")))
+        metadata["metadata_mentions_skirt"] = any("skirt" in k.lower() for k in payload)
     except Exception as exc:  # noqa: BLE001
-        record["metadata_parse_error"] = type(exc).__name__
-    record["metadata_mentions_skirt"] = any("skirt" in key.lower() for key in products)
-    record["product_url_used"] = redact(product_url(SUBHALO, "atlas"))
-    # exactly one controlled acquisition attempt, concurrency 1
-    attempt = request(product_url(SUBHALO, "atlas"), with_key=True, limit=2048)
-    record["single_attempt"] = attempt
+        metadata["metadata_mentions_skirt"] = None
+        metadata["metadata_parse_error"] = type(exc).__name__
+    metadata["product_like_keys"] = product_keys[:12]
+    record["product_metadata"] = metadata
+    record["product_metadata_status"] = "available" if metadata.get("metadata_mentions_skirt") else "not_listed_or_unparsed"
 
-    status = attempt.get("status")
-    body = (attempt.get("body") or "").lower()
-    headers = {k.lower(): v for k, v in (attempt.get("headers") or {}).items()}
-    if status == 200:
-        verdict, why = "NONE", "the product endpoint answered 200 for this request"
-    elif status == 401:
-        verdict, why = "A", "401: the credential was rejected outright"
-    elif status == 403 and ("retry-after" in headers or "throttl" in body or "rate" in body):
-        verdict, why = "B", "403 carrying rate-limit/retry information"
-    elif status == 403 and not record["metadata_mentions_skirt"]:
-        verdict, why = "C", "403 and the API metadata lists no skirt product for this subhalo"
-    elif status == 403:
-        verdict, why = "B_or_C", "403 with no rate-limit signal, but metadata does mention a skirt product"
-    else:
-        verdict, why = "E", f"unexpected outcome (status={status})"
-    record["verdict"] = verdict
-    record["verdict_reason"] = why
+    # Exactly one controlled product request.
+    result = attempt(product_url(SUBHALO, "atlas"), with_key=True)
+    record["single_attempt"] = result
+    category, reason = categorise(result, metadata)
+    record["category"] = category
+    record["category_reason"] = reason
+
+    blob = json.dumps(record)
+    if secret and len(secret) > 6 and secret in blob:
+        print("::error::secret survived sanitisation; refusing to write evidence", file=sys.stderr)
+        return 3
+    record["secret_absent_from_record"] = True
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(record, indent=2) + "\n")
-    print(json.dumps({"verdict": verdict, "reason": why, "status": status,
-                      "api_key_present": record["api_key_present"],
-                      "metadata_mentions_skirt": record["metadata_mentions_skirt"],
-                      "headers": attempt.get("headers")}, indent=2))
+    print(json.dumps({"category": category, "reason": reason,
+                      "status_code": result.get("status_code"),
+                      "duration_s": result.get("duration_s"),
+                      "bytes_read": result.get("bytes_read"),
+                      "safe_headers": result.get("safe_headers"),
+                      "metadata_status": metadata.get("metadata_status"),
+                      "metadata_mentions_skirt": metadata.get("metadata_mentions_skirt")}, indent=2))
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
