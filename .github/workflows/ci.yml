@@ -64,3 +64,30 @@ jobs:
 # or self-hosted TNG runner are exposed to this workflow. Production runs are
 # explicitly approved by the user in an authenticated TNG Lab session after
 # successful full CI validation of the exact main-branch commit.
+
+  torch:
+    # Dedicated PyTorch job: the 3.10-3.12 matrix deliberately installs
+    # .[test,tng,model-mesh] only, so every torch test there skips. This job
+    # installs the torch extra and then *asserts* that the GCBP-U tests ran
+    # rather than skipped, so a silently-skipped suite cannot pass as green.
+    name: Python 3.11 — PyTorch GCBP-U tests (torch extra)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install package with the torch extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,tng,model-mesh,torch]"
+      - name: Confirm torch is importable
+        run: python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Run GCBP-U tests and prove they executed
+        run: |
+          python -m pytest tests/test_gcbpu.py -q --junitxml=/tmp/gcbpu.xml
+          python scripts/ci/check_gcbpu_run.py /tmp/gcbpu.xml

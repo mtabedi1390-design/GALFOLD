@@ -1,0 +1,137 @@
+name: TNG data acquisition (bounded, manual)
+
+# Manual only, deliberately bounded. This workflow acquires and verifies data on
+# the runner; it never requests a GPU, never pushes a Kaggle kernel, and never
+# trains a model. The TNG credential is used here and nowhere else: it is not
+# passed to any Kaggle notebook, payload, dataset, log, or artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      subhalo:
+        description: "TNG50 subhalo id (exactly one per run)"
+        required: true
+        default: "503987"
+      max_minutes:
+        description: "Hard wall-clock cap for this job, in minutes (5-60)"
+        required: true
+        default: "40"
+      publish_dataset:
+        description: "Publish to the private Kaggle dataset? (yes/no)"
+        required: true
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-acquire
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    name: Acquire and verify one DR2 + PartType4 pair
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install acquisition dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng]"
+
+      - name: Verify TNG_API_KEY presence without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then
+            echo "::error::Missing GitHub Actions secret TNG_API_KEY. Add it under Settings > Secrets and variables > Actions > Secrets (name exactly TNG_API_KEY). Repository variables are not an accepted fallback. No download was attempted and no request was sent."
+            exit 2
+          fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present and masked; the value is deliberately never printed.\n'
+
+      - name: Acquire DR2 atlas and PartType4 cutout, then verify integrity
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          python scripts/data/acquire_pair.py --subhalo "${{ inputs.subhalo }}" --out acquired
+
+      - name: Show redacted manifest
+        run: |
+          python -c "import json; print(json.dumps(json.load(open('acquired/manifest.json')), indent=2, sort_keys=True))"
+
+      - name: Upload acquired data and manifest as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tng-acquire-subhalo-${{ inputs.subhalo }}
+          path: acquired/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish to the private Kaggle dataset
+        if: ${{ inputs.publish_dataset == 'yes' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+          SUBHALO: ${{ inputs.subhalo }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN; the private dataset cannot be published."
+            exit 2
+          fi
+          SLUG="galfold-tng-pair-${SUBHALO}"
+          python - <<'PY'
+          import json, os
+          subhalo = os.environ["SUBHALO"]
+          name = os.environ["KAGGLE_USERNAME"]
+          meta = {
+              "title": f"GALFOLD TNG50 pair subhalo {subhalo}",
+              "id": f"{name}/galfold-tng-pair-{subhalo}",
+              "licenses": [{"name": "other"}],
+              "isPrivate": True,
+          }
+          with open("acquired/dataset-metadata.json", "w") as handle:
+              json.dump(meta, handle, indent=2)
+          print("dataset metadata written for", meta["id"], "isPrivate", meta["isPrivate"])
+          PY
+          if kaggle datasets create -p acquired --dir-mode zip; then
+            echo "private dataset created: ${KAGGLE_USERNAME}/${SLUG}"
+          else
+            echo "dataset create failed; attempting a new version"
+            kaggle datasets version -p acquired --dir-mode zip -m "subhalo ${SUBHALO} $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "private dataset version published: ${KAGGLE_USERNAME}/${SLUG}"
+          fi
+          kaggle datasets files "${KAGGLE_USERNAME}/${SLUG}" || true
+
+      - name: Summarise verified gates
+        if: always()
+        env:
+          PUBLISH: ${{ inputs.publish_dataset }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          path = pathlib.Path("acquired/manifest.json")
+          if not path.exists():
+              print("manifest missing: acquisition did not complete")
+              raise SystemExit(0)
+          m = json.loads(path.read_text())
+          v = m["verification"]
+          print("subhalo          :", m["subhalo_id"])
+          print("credential       : present=", m["credential"]["present"], "value_recorded=", m["credential"]["value_recorded"])
+          print("api probe status :", m["api_probe"]["status"])
+          print("atlas sha256     :", m["products"]["atlas"]["sha256"])
+          print("cutout sha256    :", m["products"]["cutout"]["sha256"])
+          print("fits members     :", v["atlas"]["tar_members_fits"])
+          print("parttype4 count  :", v["cutout"]["n_particles"])
+          print("dataset publish  :", os.environ.get("PUBLISH") or "see earlier step")
+          PY
