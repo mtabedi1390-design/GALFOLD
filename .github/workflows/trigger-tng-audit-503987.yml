@@ -1,0 +1,21 @@
+name: One-shot TNG private dataset audit
+
+on:
+  push:
+    branches:
+      - "arena/25e818cd-galfold"
+    paths:
+      - ".github/workflows/trigger-tng-audit-503987.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit galfold-tng-pair-503987
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-audit.yml
+    with:
+      dataset_slug: galfold-tng-pair-503987
+    secrets: inherit
