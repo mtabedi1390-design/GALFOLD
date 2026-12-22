@@ -63,7 +63,8 @@ jobs:
       - name: Install training dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[tng,experiment]"
+          # test extra included: the post-training test step must actually run
+          python -m pip install -e ".[tng,experiment,test]"
           python -m pip install "numpy<2" "astropy==6.0.1" "torch==2.1.2" --index-url https://pypi.org/simple
           python -m pip install kaggle six
       - name: Verify the Kaggle credential without revealing it
