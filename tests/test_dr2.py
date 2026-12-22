@@ -38,6 +38,60 @@ class TestMemberIndex:
         chosen = select_members(members, views=("FO",))
         assert [m.nodust for m in chosen["FO"]] == [False]
 
+    def test_physical_map_layers_never_enter_the_intensity_stack(self):
+        members = index_members([
+            "TNG1_FO_SDSS_g.fits",
+            "TNG1_FO_SDSS_r.fits",
+            "TNG1_FO_stellarmass.fits",
+            "TNG1_FO_gasmass.fits",
+            "TNG1_FO_sfr.fits",
+            "TNG1_EO_WISE_W1.fits",
+        ])
+        chosen = select_members(members, views=("FO", "EO"), max_bands=6)
+        assert {m.band for m in chosen["FO"]} == {"SDSS_g", "SDSS_r"}
+        assert {m.band for m in chosen["EO"]} == {"WISE_W1"}
+
+    def test_zero_band_cap_is_rejected(self):
+        with pytest.raises(ValueError, match="max_bands"):
+            select_members([], max_bands=0)
+
+
+class TestFitsUnitContract:
+    def _tar_with_fits(self, tmp_path, bunit):
+        import io
+        import tarfile
+        pytest.importorskip("astropy.io.fits")
+        from astropy.io import fits
+
+        buffer = io.BytesIO()
+        header = fits.Header()
+        if bunit is not None:
+            header["BUNIT"] = bunit
+        fits.PrimaryHDU(np.ones((4, 4), dtype=np.float32), header=header).writeto(buffer)
+        payload = buffer.getvalue()
+        archive = tmp_path / "atlas.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            info = tarfile.TarInfo("TNG1_FO_SDSS_g.fits")
+            info.size = len(payload)
+            tar.addfile(info, io.BytesIO(payload))
+        return tarfile.open(archive, "r:gz")
+
+    def test_fits_member_requires_exact_mjy_per_sr_intensity(self, tmp_path):
+        from galfold.dr2 import read_fits_member
+
+        with self._tar_with_fits(tmp_path, "MJy/sr") as tar:
+            image = read_fits_member(tar, "TNG1_FO_SDSS_g.fits")
+        assert image.shape == (4, 4)
+        assert np.all(image == 1.0)
+
+    @pytest.mark.parametrize("bunit", [None, "Msun/pixel", "MJy", "MJy sr-1"])
+    def test_fits_member_rejects_missing_or_incompatible_units(self, tmp_path, bunit):
+        from galfold.dr2 import read_fits_member
+
+        with self._tar_with_fits(tmp_path, bunit) as tar:
+            with pytest.raises(ValueError, match="BUNIT"):
+                read_fits_member(tar, "TNG1_FO_SDSS_g.fits")
+
 
 class TestImageHandling:
     def test_downsample_preserves_the_mean(self):
