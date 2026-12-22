@@ -171,8 +171,8 @@ def _blur_2d(image: torch.Tensor, sigma: float = 7.0) -> torch.Tensor:
 
 
 def render_frame(volume: torch.Tensor, azimuth: float, elevation: float, width: int, height: int,
-                 steps: int = 48, zoom: float = 3.0, gain: float = 4.5, gamma: float = 1.9,
-                 depth_cue: float = 0.5, exposure: float = 3.8,
+                 steps: int = 48, zoom: float = 3.2, gain: float = 4.5, gamma: float = 1.9,
+                 depth_cue: float = 0.5, exposure: float = 4.5,
                  lut: Optional[torch.Tensor] = None) -> torch.Tensor:
     """Emission-absorption ray march of the predicted mass volume.
 
@@ -191,6 +191,15 @@ def render_frame(volume: torch.Tensor, azimuth: float, elevation: float, width: 
     right = right / right.norm()
     up = torch.cross(forward, right, dim=0)
 
+    # Framing follows the mass, not the cube: the decoder does not guarantee a
+    # centred galaxy. This is a display transform; the voxels and every metric
+    # stay in the original grid coordinates.
+    weights = density_field.reshape(-1)
+    axis = torch.arange(density_field.shape[0], dtype=torch.float32)
+    grids = torch.stack(torch.meshgrid(axis, axis, axis, indexing="ij"), dim=-1).reshape(-1, 3)
+    centroid_voxels = (weights.unsqueeze(-1) * grids).sum(0) / weights.sum().clamp_min(1e-30)
+    centroid = (centroid_voxels / (density_field.shape[0] - 1)) * 2.0 - 1.0
+
     span = 1.0 / max(zoom, 1e-6)
     us = torch.linspace(-span, span, width)
     vs = torch.linspace(span, -span, height)             # image rows run top-down
@@ -208,7 +217,7 @@ def render_frame(volume: torch.Tensor, azimuth: float, elevation: float, width: 
     with torch.no_grad():
         for start in range(0, steps, chunk):
             depths = torch.tensor([-1.0 + (index + 0.5) * step for index in range(start, min(start + chunk, steps))])
-            coords = plane.unsqueeze(0) + forward.view(1, 1, 3) * depths.view(-1, 1, 1)
+            coords = plane.unsqueeze(0) + forward.view(1, 1, 3) * depths.view(-1, 1, 1) - centroid.view(1, 1, 3)
             samples = _trilinear(density_field, coords).clamp_min(0.0)
             for offset in range(samples.shape[0]):
                 sample = samples[offset]
@@ -346,7 +355,7 @@ def comparison_figure(galaxies: Dict[str, Dict], volumes: Dict[str, np.ndarray],
 
 def still_frame(volume: torch.Tensor, output: Path, size: Tuple[int, int], steps: int, metadata: List[str]) -> None:
     frame = render_frame(volume, azimuth=38.0, elevation=24.0, width=size[0] // 2, height=size[1] // 2,
-                         steps=steps, zoom=3.0)
+                         steps=steps, zoom=3.2)
     image = Image.fromarray((frame.numpy() * 255).astype(np.uint8)).resize(size, Image.LANCZOS)
     lines = [("GALFOLD", int(size[1] * 0.030), (int(size[0] * 0.045), int(size[1] * 0.055)))]
     for index, text in enumerate(metadata):
@@ -565,18 +574,18 @@ def run_inference(args) -> Dict:
                 local = progress / 0.18
                 azimuth = 18.0 + 14.0 * local
                 elevation = 26.0 + 3.0 * local
-                zoom = 2.7
+                zoom = 2.9
             elif progress < 0.82:                     # orbital sweep
                 local = (progress - 0.18) / 0.64
                 eased = 0.5 - 0.5 * math.cos(math.pi * local)
                 azimuth = 32.0 + 186.0 * eased
                 elevation = 29.0 - 13.0 * eased
-                zoom = 2.9 + 0.30 * math.sin(math.pi * local)
+                zoom = 3.1 + 0.30 * math.sin(math.pi * local)
             else:                                     # final wide shot
                 local = (progress - 0.82) / 0.18
                 azimuth = 218.0 + 6.0 * local
                 elevation = 16.0 - 2.0 * local
-                zoom = 2.9 - 0.55 * local
+                zoom = 3.1 - 0.55 * local
             frame = render_frame(primary_volume, azimuth, elevation, width, height, steps=args.steps_thread, zoom=zoom)
             image = Image.fromarray((frame.numpy() * 255).astype(np.uint8)).resize((1920, 1080), Image.LANCZOS)
             alpha = min(1.0, progress / 0.10)
@@ -654,6 +663,7 @@ def run_inference(args) -> Dict:
             "frames": 0 if args.skip_video else args.frames,
             "ray_steps": args.steps_thread,
             "interpolation": "trilinear on display rays; scientific grid stays 32^3 and all metrics use raw voxels",
+            "display_centring": "rays are shifted by the volume's mass centroid for framing; voxels and metrics are unchanged",
             "video_path": str(output_dir / "galfold_cinematic_reconstruction.mp4"),
             "video_written": (output_dir / "galfold_cinematic_reconstruction.mp4").is_file(),
             "note": render_note,

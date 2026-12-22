@@ -161,16 +161,16 @@ jobs:
             --frames "${{ inputs.frames }}" \
             --width 960 \
             --height 540 \
-            --steps-thread 48 2>&1 | tee /tmp/cinematic.log
-          rc=${PIPESTATUS[0]}
+            --steps-thread 48 > /tmp/cinematic.log 2>&1
+          rc=$?
           echo "cinematic exit code: ${rc}"
-          if [ ${rc} -ne 0 ]; then
-            python - <<'PY'
-            import json, pathlib
-            lines = pathlib.Path("/tmp/cinematic.log").read_text(errors="replace").splitlines()[-80:]
-            pathlib.Path("cinematic_log_tail.json").write_text(json.dumps({"tail": lines}, indent=2))
-            PY
-          fi
+          tail -n 40 /tmp/cinematic.log
+          python - <<'PY'
+          import json, pathlib
+          log = pathlib.Path("/tmp/cinematic.log")
+          lines = log.read_text(errors="replace").splitlines()[-120:] if log.exists() else []
+          pathlib.Path("cinematic_log_tail.json").write_text(json.dumps({"tail": lines}, indent=2))
+          PY
           exit ${rc}
 
       - name: Summarise the validation record
@@ -221,18 +221,28 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           EVIDENCE_BRANCH: ${{ github.ref_name }}
         run: |
-          for name in inference_validation.json inference_validation_report.md \
-                      galfold_reconstruction_still.png galfold_input_prediction_reference.png \
-                      galfold_cinematic_reconstruction.mp4; do
+          record() {
+            for attempt in 1 2 3 4 5; do
+              if python scripts/ci/record_evidence.py "$1" "$2"; then
+                return 0
+              fi
+              echo "attempt ${attempt} failed for $2; retrying"
+              sleep $((attempt * 3))
+            done
+            echo "::warning::could not record $2 after retries"
+          }
+          for name in inference_validation.json inference_validation_report.md                       galfold_reconstruction_still.png galfold_input_prediction_reference.png                       galfold_cinematic_reconstruction.mp4; do
             src="docs/evidence/cinematic_inference/${name}"
             if [ -f "${src}" ]; then
-              python scripts/ci/record_evidence.py "${src}" "${src}" || true
-              sleep 2
+              record "${src}" "${src}"
             else
               echo "not produced: ${src}"
             fi
           done
+          for volume in docs/evidence/cinematic_inference/volumes/*.npz; do
+            [ -f "${volume}" ] && record "${volume}" "${volume}"
+          done
           if [ -f cinematic_log_tail.json ]; then
-            python scripts/ci/record_evidence.py cinematic_log_tail.json \
-              "docs/evidence/cinematic_inference/cinematic_log_tail_${{ github.run_id }}.json" || true
+            record cinematic_log_tail.json \
+              "docs/evidence/cinematic_inference/cinematic_log_tail_${{ github.run_id }}.json"
           fi
