@@ -1,7 +1,7 @@
 {
   "schema": "galfold.cinematic_inference/v1",
-  "git_commit": "3fec90fa871bfd04676148e2c63244f89c7c7f78",
-  "run_id": "51096384857",
+  "git_commit": "bb3937a0d6680f31a9d665f570bf51d736b63d95",
+  "run_id": "51098595396",
   "checkpoint": {
     "strict": true,
     "sha256": "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
@@ -71,8 +71,8 @@
     "precision": "fp32"
   },
   "inference": {
-    "duration_seconds": 0.967,
-    "render_duration_seconds": 273.444,
+    "duration_seconds": 0.841,
+    "render_duration_seconds": 246.955,
     "mode": "eval, no_grad, checkpoint loaded from artifact",
     "strict_state_dict_load": true
   },
@@ -84,7 +84,7 @@
       "signed_log10_mass_error": 0.1517785442042323,
       "abs_log10_mass_error": 0.1517785442042323,
       "predicted_total_mass_error_fraction": 0.41833409918216147,
-      "mass_conservation": 0.9999974966049194,
+      "mass_conservation": 0.999997615814209,
       "volume_shape": [
         32,
         32,
@@ -92,49 +92,49 @@
       ],
       "volume_finite": true,
       "volume_non_negative": true,
-      "volume_min": 2.532024439005909e-07,
-      "volume_max": 0.04760384187102318,
-      "volume_sum": 0.9030766487121582,
+      "volume_min": 2.532022733703343e-07,
+      "volume_max": 0.047603853046894073,
+      "volume_sum": 0.9030767679214478,
       "mass_in_box_fraction_reference": 0.9953473909932485,
       "projection_agreement": [
         {
           "view": 0,
-          "pearson_r": 0.881957908472233,
-          "normalized_tv": 0.2802446913858517
+          "pearson_r": 0.8819578467705089,
+          "normalized_tv": 0.28024473059205446
         },
         {
           "view": 1,
-          "pearson_r": 0.8915238523624038,
-          "normalized_tv": 0.2773675973286593
+          "pearson_r": 0.8915237752729884,
+          "normalized_tv": 0.27736764454227636
         }
       ],
-      "log_sigma_total_mass": -1.6189477443695068,
-      "normalized_3d_tv": 0.37973906752330644,
-      "normalized_3d_cosine": 0.8469473052934181,
-      "centroid_offset_voxels": 0.3688977640311843,
+      "log_sigma_total_mass": -1.6189478635787964,
+      "normalized_3d_tv": 0.37973913691350475,
+      "normalized_3d_cosine": 0.8469471839037567,
+      "centroid_offset_voxels": 0.36889786822354603,
       "training_evaluator_cross_check": {
         "abs_log10_mass_error_training_evaluator": 0.1517785442042323,
         "agrees_with_direct_inference": true,
-        "shape_tv": 0.37973880767822266,
-        "projection_correlation": 0.886740880417318,
-        "sigma_log10_mass_dex": 0.19810704870329846,
+        "shape_tv": 0.3797389268875122,
+        "projection_correlation": 0.8867408110217484,
+        "sigma_log10_mass_dex": 0.19810702508709932,
         "within_1sigma": true
       },
       "shuffled_control": {
         "abs_log10_mass_error": 0.07721282233260554,
         "signed_log10_mass_error": 0.07721282233260554,
-        "shape_tv": 0.3598674237728119,
-        "projection_correlation": 0.9504979284452764
+        "shape_tv": 0.3598673343658447,
+        "projection_correlation": 0.9504979425773665
       }
     },
     {
       "subhalo_id": 375075,
-      "predicted_mass_code": 0.8166881799697876,
+      "predicted_mass_code": 0.8166881203651428,
       "reference_mass_code": 0.8834277243495308,
-      "signed_log10_mass_error": -0.03411475443518773,
-      "abs_log10_mass_error": 0.03411475443518773,
-      "predicted_total_mass_error_fraction": -0.0755461284949865,
-      "mass_conservation": 0.9999857544898987,
+      "signed_log10_mass_error": -0.03411478613145799,
+      "abs_log10_mass_error": 0.03411478613145799,
+      "predicted_total_mass_error_fraction": -0.07554619596473318,
+      "mass_conservation": 0.9999856352806091,
       "volume_shape": [
         32,
         32,
@@ -143,47 +143,47 @@
       "volume_finite": true,
       "volume_non_negative": true,
       "volume_min": 8.003156892755214e-08,
-      "volume_max": 0.06409870088100433,
-      "volume_sum": 0.8166765570640564,
+      "volume_max": 0.06409869343042374,
+      "volume_sum": 0.8166763782501221,
       "mass_in_box_fraction_reference": 0.9968812774409573,
       "projection_agreement": [
         {
           "view": 0,
-          "pearson_r": 0.9670425554999202,
-          "normalized_tv": 0.2583578029924951
+          "pearson_r": 0.967042575729472,
+          "normalized_tv": 0.25835782076558567
         },
         {
           "view": 1,
-          "pearson_r": 0.9732758235942279,
-          "normalized_tv": 0.19613025385186267
+          "pearson_r": 0.9732758292162645,
+          "normalized_tv": 0.19613023107446004
         }
       ],
-      "log_sigma_total_mass": -1.5546369552612305,
-      "normalized_3d_tv": 0.377585874496126,
-      "normalized_3d_cosine": 0.8418072885741603,
-      "centroid_offset_voxels": 0.18426641544177988,
+      "log_sigma_total_mass": -1.554636836051941,
+      "normalized_3d_tv": 0.37758572739172097,
+      "normalized_3d_cosine": 0.8418075296861556,
+      "centroid_offset_voxels": 0.1842663538452336,
       "training_evaluator_cross_check": {
-        "abs_log10_mass_error_training_evaluator": 0.03411475443518773,
+        "abs_log10_mass_error_training_evaluator": 0.03411478613145799,
         "agrees_with_direct_inference": true,
-        "shape_tv": 0.37758299708366394,
-        "projection_correlation": 0.970159189547074,
-        "sigma_log10_mass_dex": 0.21126606775444418,
+        "shape_tv": 0.377582848072052,
+        "projection_correlation": 0.9701592024728685,
+        "sigma_log10_mass_dex": 0.21126609293932352,
         "within_1sigma": true
       },
       "shuffled_control": {
-        "abs_log10_mass_error": 0.2574849373740192,
-        "signed_log10_mass_error": 0.2574849373740192,
-        "shape_tv": 0.38081610202789307,
-        "projection_correlation": 0.9512068093661155
+        "abs_log10_mass_error": 0.2574849697660691,
+        "signed_log10_mass_error": 0.2574849697660691,
+        "shape_tv": 0.38081616163253784,
+        "projection_correlation": 0.9512067868679286
       }
     },
     {
       "subhalo_id": 563471,
-      "predicted_mass_code": 1.658071756362915,
+      "predicted_mass_code": 1.6580718755722046,
       "reference_mass_code": 1.1187956912430366,
-      "signed_log10_mass_error": 0.17085253645302653,
-      "abs_log10_mass_error": 0.17085253645302653,
-      "predicted_total_mass_error_fraction": 0.48201478548841786,
+      "signed_log10_mass_error": 0.1708525676772088,
+      "abs_log10_mass_error": 0.1708525676772088,
+      "predicted_total_mass_error_fraction": 0.4820148920398557,
       "mass_conservation": 0.999998152256012,
       "volume_shape": [
         32,
@@ -192,48 +192,48 @@
       ],
       "volume_finite": true,
       "volume_non_negative": true,
-      "volume_min": 4.222324321290216e-07,
-      "volume_max": 0.1274610459804535,
-      "volume_sum": 1.6580686569213867,
+      "volume_min": 4.2223200580338016e-07,
+      "volume_max": 0.12746116518974304,
+      "volume_sum": 1.6580687761306763,
       "mass_in_box_fraction_reference": 0.9893683061163153,
       "projection_agreement": [
         {
           "view": 0,
-          "pearson_r": 0.6586112584573081,
-          "normalized_tv": 0.3876117498248647
+          "pearson_r": 0.6586110825129922,
+          "normalized_tv": 0.38761181923413246
         },
         {
           "view": 1,
-          "pearson_r": 0.585935288068612,
-          "normalized_tv": 0.4735458203471574
+          "pearson_r": 0.5859352762772898,
+          "normalized_tv": 0.4735458258360211
         }
       ],
-      "log_sigma_total_mass": -1.799723744392395,
-      "normalized_3d_tv": 0.6331290813732173,
-      "normalized_3d_cosine": 0.3035902130500509,
-      "centroid_offset_voxels": 0.8101556170801332,
+      "log_sigma_total_mass": -1.799723505973816,
+      "normalized_3d_tv": 0.6331291040500062,
+      "normalized_3d_cosine": 0.3035901769442578,
+      "centroid_offset_voxels": 0.8101557362610924,
       "training_evaluator_cross_check": {
-        "abs_log10_mass_error_training_evaluator": 0.17085253645302653,
+        "abs_log10_mass_error_training_evaluator": 0.1708525676772088,
         "agrees_with_direct_inference": true,
         "shape_tv": 0.6331284642219543,
-        "projection_correlation": 0.6222732732629594,
-        "sigma_log10_mass_dex": 0.1653445592745404,
+        "projection_correlation": 0.6222731793951406,
+        "sigma_log10_mass_dex": 0.16534459869576,
         "within_1sigma": false
       },
       "shuffled_control": {
-        "abs_log10_mass_error": 0.24091331037775648,
-        "signed_log10_mass_error": 0.24091331037775648,
+        "abs_log10_mass_error": 0.2409133635224962,
+        "signed_log10_mass_error": 0.2409133635224962,
         "shape_tv": 0.5610334873199463,
-        "projection_correlation": 0.7014250634063384
+        "projection_correlation": 0.7014251917167771
       }
     },
     {
       "subhalo_id": 633614,
-      "predicted_mass_code": 1.8687396049499512,
+      "predicted_mass_code": 1.8687397241592407,
       "reference_mass_code": 0.6946985792753253,
-      "signed_log10_mass_error": 0.4297523791672051,
-      "abs_log10_mass_error": 0.4297523791672051,
-      "predicted_total_mass_error_fraction": 1.6900006142222523,
+      "signed_log10_mass_error": 0.4297524068714048,
+      "abs_log10_mass_error": 0.4297524068714048,
+      "predicted_total_mass_error_fraction": 1.6900007858208321,
       "mass_conservation": 0.9999997615814209,
       "volume_shape": [
         32,
@@ -243,53 +243,53 @@
       "volume_finite": true,
       "volume_non_negative": true,
       "volume_min": 8.462383789265004e-07,
-      "volume_max": 0.07872281223535538,
-      "volume_sum": 1.868739128112793,
+      "volume_max": 0.07872280478477478,
+      "volume_sum": 1.8687392473220825,
       "mass_in_box_fraction_reference": 0.9984328642223185,
       "projection_agreement": [
         {
           "view": 0,
-          "pearson_r": 0.9216542752077449,
-          "normalized_tv": 0.27148684730939265
+          "pearson_r": 0.9216542738715354,
+          "normalized_tv": 0.27148685764880753
         },
         {
           "view": 1,
-          "pearson_r": 0.9048758611931897,
-          "normalized_tv": 0.317676194303786
+          "pearson_r": 0.9048758666413043,
+          "normalized_tv": 0.31767617170739865
         }
       ],
-      "log_sigma_total_mass": -1.8412965536117554,
-      "normalized_3d_tv": 0.4527917157672245,
-      "normalized_3d_cosine": 0.7745327976716271,
-      "centroid_offset_voxels": 0.29010781177439965,
+      "log_sigma_total_mass": -1.841296672821045,
+      "normalized_3d_tv": 0.45279170455986983,
+      "normalized_3d_cosine": 0.7745328083280962,
+      "centroid_offset_voxels": 0.2901077452081191,
       "training_evaluator_cross_check": {
-        "abs_log10_mass_error_training_evaluator": 0.4297523791672051,
+        "abs_log10_mass_error_training_evaluator": 0.4297524068714048,
         "agrees_with_direct_inference": true,
-        "shape_tv": 0.45279163122177124,
-        "projection_correlation": 0.913265068200467,
-        "sigma_log10_mass_dex": 0.1586116442319362,
+        "shape_tv": 0.452791690826416,
+        "projection_correlation": 0.9132650702564188,
+        "sigma_log10_mass_dex": 0.1586116253239559,
         "within_1sigma": false
       },
       "shuffled_control": {
         "abs_log10_mass_error": 0.1593782576594231,
         "signed_log10_mass_error": 0.1593782576594231,
-        "shape_tv": 0.43435055017471313,
-        "projection_correlation": 0.8573190149531968
+        "shape_tv": 0.43435052037239075,
+        "projection_correlation": 0.8573190049169904
       }
     }
   ],
   "aggregate": {
     "n_galaxies": 4,
-    "median_abs_log10_mass_error": 0.16131554032862944,
-    "max_abs_log10_mass_error": 0.4297523791672051,
-    "mean_normalized_3d_tv": 0.46081143478996855,
-    "mean_normalized_3d_cosine": 0.6917194011473141,
-    "mean_centroid_offset_voxels": 0.41335690208187426,
-    "mean_projection_pearson_r": 0.848109602856955,
-    "mass_conservation_max_abs_deviation": 1.424551010131836e-05,
+    "median_abs_log10_mass_error": 0.16131555594072056,
+    "max_abs_log10_mass_error": 0.4297524068714048,
+    "mean_normalized_3d_tv": 0.46081141822877547,
+    "mean_normalized_3d_cosine": 0.6917194247155666,
+    "mean_centroid_offset_voxels": 0.4133569258844978,
+    "mean_projection_pearson_r": 0.8481095657865444,
+    "mass_conservation_max_abs_deviation": 1.436471939086914e-05,
     "all_volumes_finite": true,
     "all_volumes_non_negative": true,
-    "shuffled_control_median_abs_log10_mass_error": 0.2001457840185898
+    "shuffled_control_median_abs_log10_mass_error": 0.20014581059095965
   },
   "training_record_comparison": {
     "path": "docs/evidence/gcbpu_training_record_51088633768.json",
@@ -298,7 +298,7 @@
     "test_median_abs_log10_mass_error": 0.16131549605240864,
     "test_mean_projection_correlation": 0.8481095441772981,
     "test_shuffled_median_abs_log10_mass_error": 0.20014575820254102,
-    "reproduced_median_abs_log10_mass_error": 0.16131554032862944,
+    "reproduced_median_abs_log10_mass_error": 0.16131555594072056,
     "reproduced_match": true,
     "checkpoint_sha_matches_record": true
   },
@@ -317,6 +317,7 @@
     "frames": 168,
     "ray_steps": 48,
     "interpolation": "trilinear on display rays; scientific grid stays 32^3 and all metrics use raw voxels",
+    "display_centring": "rays are shifted by the volume's mass centroid for framing; voxels and metrics are unchanged",
     "video_path": "docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4",
     "video_written": true,
     "note": null,
