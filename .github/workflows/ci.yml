@@ -51,8 +51,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Manual dispatches run real acquisitions, so they must never be cancelled by
+  # a later push to the same ref; only redundant push/PR runs are superseded.
+  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   tests:
