@@ -6,6 +6,8 @@ on:
       - "arena/25e818cd-galfold"
     paths:
       - ".github/workflows/trigger-tng-audit-503987.yml"
+      - ".github/workflows/tng-audit.yml"
+      - "scripts/data/audit_kaggle_dataset.py"
 
 permissions:
   contents: read
