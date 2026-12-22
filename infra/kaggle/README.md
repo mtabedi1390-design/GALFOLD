@@ -92,3 +92,37 @@ Diagnostics artifact: every run uploads `galfold-kaggle-diagnostics-<run id>`
 structural backup summary). It contains no credentials and no notebook
 source. See `docs/KAGGLE_GPU_RUNNER_AUDIT.md` for the full control-plane
 contract and test evidence.
+
+## On-demand job lifecycle (operation=job)
+
+A job is one bounded GPU session. Dispatch it explicitly; nothing here keeps
+a session, notebook, worker or poller alive between jobs.
+
+```
+gh workflow run kaggle-runner.yml --ref <branch> \
+  -f operation=job -f job_spec=infra/kaggle/jobs/bounded_probe.json
+```
+
+Job specs live in `infra/kaggle/jobs/`. Contract enforced by
+`src/galfold/job_runtime.py`:
+
+- `max_wall_seconds` is a hard budget; the kernel stops itself with a
+  finalization reserve before Kaggle's 12 h session cap;
+- `checkpoint_every_seconds` must be at most half the budget;
+- checkpoints are written atomically to `/kaggle/working` and hash-verified
+  **before** `job_report.json` is written, so a report implies persisted
+  outputs;
+- the push carries the spec's hard cap as Kaggle's `--timeout`, so the
+  session is terminated server-side even if the waiter dies;
+- `job_lifecycle.py resume-plan` only resumes from a verified checkpoint of a
+  `timeout`/`cancelled`/`failed` attempt.
+
+Inspect with:
+
+```
+python scripts/kaggle/job_lifecycle.py validate --spec infra/kaggle/jobs/bounded_probe.json
+python scripts/kaggle/job_lifecycle.py plan     --spec infra/kaggle/jobs/bounded_probe.json
+python scripts/kaggle/job_lifecycle.py report   --registry .galfold/jobs/registry.json
+```
+
+Full rationale and the inspected Kaggle behaviour: `docs/ON_DEMAND_COMPUTE_LIFECYCLE.md`.

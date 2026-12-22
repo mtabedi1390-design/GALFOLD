@@ -5,11 +5,13 @@ import json
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
-ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke"}
+ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke", "job"}
 KERNEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*$")
+DATASET_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -22,6 +24,25 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--mode", default=None,
         help="Override the runtime mode from the config file (audited per run)",
+    )
+    parser.add_argument(
+        "--resume-config",
+        default=None,
+        type=Path,
+        help="Validated resume/continuation config JSON injected into RUN_CONFIG",
+    )
+    parser.add_argument(
+        "--extra-dataset-source",
+        action="append",
+        default=None,
+        metavar="OWNER/SLUG",
+        help="Additional private Kaggle dataset to mount (repeatable)",
+    )
+    parser.add_argument(
+        "--job-spec",
+        default=None,
+        type=Path,
+        help="Bounded job spec JSON; required when --mode job",
     )
     parser.add_argument(
         "--repository",
@@ -53,6 +74,25 @@ def main(argv=None) -> int:
     ):
         raise SystemExit("dataset_sources must be a list of Kaggle dataset handles")
 
+    job_spec = None
+    if mode == "job":
+        if args.job_spec is None:
+            raise SystemExit("--mode job requires --job-spec")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+        from galfold.job_runtime import JobSpec, JobSpecError
+
+        try:
+            job_spec = JobSpec.from_dict(
+                json.loads(args.job_spec.read_text(encoding="utf-8"))
+            )
+        except (JobSpecError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"invalid job spec: {exc}")
+        if job_spec.accelerator != accelerator:
+            raise SystemExit(
+                "job spec accelerator "
+                f"{job_spec.accelerator!r} != config accelerator {accelerator!r}"
+            )
+
     run_config = {
         "repository": args.repository,
         "commit": args.commit,
@@ -60,6 +100,39 @@ def main(argv=None) -> int:
         "accelerator": accelerator,
         "enable_gpu": bool(config.get("enable_gpu", True)),
     }
+    if job_spec is not None:
+        run_config["job_spec"] = job_spec.to_dict()
+
+    if args.resume_config is not None:
+        if mode != "job":
+            raise SystemExit("--resume-config is only meaningful with --mode job")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+        from galfold.job_runtime import ResumePolicyError, ResumeRequest
+
+        try:
+            request = ResumeRequest.from_dict(
+                json.loads(args.resume_config.read_text(encoding="utf-8"))
+            )
+        except (ResumePolicyError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"invalid resume config: {exc}")
+        if job_spec is not None and request.source_step >= (job_spec.steps or 0):
+            raise SystemExit(
+                "resume target must exceed the source checkpoint step "
+                f"({request.source_step} >= {job_spec.steps})"
+            )
+        run_config["resume"] = request.to_dict()
+        if request.dataset_handle:
+            extra = list(args.extra_dataset_source or [])
+            if request.dataset_handle not in extra and request.dataset_handle not in dataset_sources:
+                extra.append(request.dataset_handle)
+                args.extra_dataset_source = extra
+
+    extra_sources = list(args.extra_dataset_source or [])
+    for handle in extra_sources:
+        if not DATASET_RE.match(handle):
+            raise SystemExit(f"invalid dataset handle {handle!r}; want owner/slug")
+        if handle not in dataset_sources:
+            dataset_sources.append(handle)
 
     if args.output.exists():
         shutil.rmtree(args.output)
@@ -76,12 +149,13 @@ def main(argv=None) -> int:
         f"RUN_CONFIG: dict[str, Any] = json.loads({encoded_config})",
         1,
     )
-    (args.output / "galfold_remote_runner.py").write_text(rendered, encoding="utf-8")
+    code_file = "galfold_job_runner.py" if mode == "job" else "galfold_remote_runner.py"
+    (args.output / code_file).write_text(rendered, encoding="utf-8")
 
     metadata = {
         "id": kernel_id,
         "title": config.get("kernel_title", "GALFOLD Remote GPU Runner"),
-        "code_file": "galfold_remote_runner.py",
+        "code_file": code_file,
         "language": "python",
         "kernel_type": "script",
         "is_private": "true",
@@ -103,6 +177,8 @@ def main(argv=None) -> int:
                 "kernel_id": kernel_id,
                 "mode": mode,
                 "commit": args.commit,
+                "dataset_sources": dataset_sources,
+                "resume": run_config.get("resume", {}).get("mode"),
             },
             indent=2,
         )
