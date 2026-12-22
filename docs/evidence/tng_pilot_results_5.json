@@ -1,0 +1,283 @@
+{
+  "camera_assumption": "FITS headers carry no WCS or camera matrix. FO looks along the total stellar angular-momentum direction from PartType4 masses/coordinates/velocities; EO looks along the in-plane principal axis. Projection consistency is therefore a correlation under an assumption, not a calibrated residual.",
+  "config": {
+    "decoder_blocks": 2,
+    "fusion_channels": 32,
+    "image_size": 32,
+    "lambda_mass": 1.0,
+    "lambda_proj": 0.5,
+    "out_vox": 32,
+    "radial_bins": 8,
+    "uncertainty": true,
+    "width": 24
+  },
+  "evaluation": {
+    "test": {
+      "mass_error_dex_per_system": {
+        "208811": 0.044724092458329104
+      },
+      "mean_abs_log10_mass_error": 0.044724092458329104,
+      "mean_projection_correlation": 0.6617799073973873,
+      "mean_shape_tv": 0.624036431312561,
+      "median_abs_log10_mass_error": 0.044724092458329104,
+      "n_systems": 1,
+      "split": "test"
+    },
+    "train": {
+      "mass_error_dex_per_system": {
+        "184931": 0.01728450320405523,
+        "229933": 0.04706716045599489,
+        "253861": 0.031448132166049136
+      },
+      "mean_abs_log10_mass_error": 0.03193326527536642,
+      "mean_projection_correlation": 0.7215808106264401,
+      "mean_shape_tv": 0.6098204453786215,
+      "median_abs_log10_mass_error": 0.031448132166049136,
+      "n_systems": 3,
+      "split": "train"
+    },
+    "validation": {
+      "mass_error_dex_per_system": {
+        "220595": 0.02924333938364598
+      },
+      "mean_abs_log10_mass_error": 0.02924333938364598,
+      "mean_projection_correlation": 0.729535571487432,
+      "mean_shape_tv": 0.6833783388137817,
+      "median_abs_log10_mass_error": 0.02924333938364598,
+      "n_systems": 1,
+      "split": "validation"
+    }
+  },
+  "ingestion": {
+    "184931": {
+      "bands": {
+        "EO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ],
+        "FO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ]
+      },
+      "box_side_code": 583.4334313071598,
+      "mass_in_box_fraction": 0.9764799590256514,
+      "n_particles": 13695953,
+      "r90_code": 116.68668626143196,
+      "views": [
+        "FO",
+        "EO"
+      ]
+    },
+    "208811": {
+      "bands": {
+        "EO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ],
+        "FO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ]
+      },
+      "box_side_code": 377.46452070701883,
+      "mass_in_box_fraction": 0.9814116374952658,
+      "n_particles": 13895197,
+      "r90_code": 75.49290414140377,
+      "views": [
+        "FO",
+        "EO"
+      ]
+    },
+    "220595": {
+      "bands": {
+        "EO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ],
+        "FO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ]
+      },
+      "box_side_code": 696.6439564158743,
+      "mass_in_box_fraction": 0.998275502897516,
+      "n_particles": 13754907,
+      "r90_code": 139.32879128317487,
+      "views": [
+        "FO",
+        "EO"
+      ]
+    },
+    "229933": {
+      "bands": {
+        "EO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ],
+        "FO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ]
+      },
+      "box_side_code": 481.9786565241495,
+      "mass_in_box_fraction": 0.9900806304835162,
+      "n_particles": 14193408,
+      "r90_code": 96.39573130482991,
+      "views": [
+        "FO",
+        "EO"
+      ]
+    },
+    "253861": {
+      "bands": {
+        "EO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ],
+        "FO": [
+          "SDSS_g",
+          "SDSS_i",
+          "SDSS_r",
+          "SDSS_u",
+          "SDSS_z",
+          "WISE_W1"
+        ]
+      },
+      "box_side_code": 496.2597618821849,
+      "mass_in_box_fraction": 0.9787942659870431,
+      "n_particles": 13561846,
+      "r90_code": 99.25195237643698,
+      "views": [
+        "FO",
+        "EO"
+      ]
+    }
+  },
+  "limits": "Single-seed pilot on 5 galaxies. Not a population result; no generalisation claim is made. Intensities are inputs, never masses.",
+  "schema": "galfold.pilot_dr2_results/v1",
+  "splits": {
+    "policy": "galaxy-level",
+    "test": [
+      "208811"
+    ],
+    "train": [
+      "184931",
+      "229933",
+      "253861"
+    ],
+    "validation": [
+      "220595"
+    ]
+  },
+  "training": {
+    "history": [
+      {
+        "mass": 1.7084439992904663,
+        "shape": 0.8930314779281616,
+        "step": 1,
+        "system": 184931,
+        "total": 2.601475477218628
+      },
+      {
+        "mass": -3.9237256050109863,
+        "shape": 0.6153619289398193,
+        "step": 50,
+        "system": 229933,
+        "total": -3.308363676071167
+      },
+      {
+        "mass": -3.2485435009002686,
+        "shape": 0.7458247542381287,
+        "step": 100,
+        "system": 184931,
+        "total": -2.502718687057495
+      },
+      {
+        "mass": 0.4289717674255371,
+        "shape": 0.5193920731544495,
+        "step": 150,
+        "system": 253861,
+        "total": 0.9483638405799866
+      },
+      {
+        "mass": 10.758522033691406,
+        "shape": 0.5948797464370728,
+        "step": 200,
+        "system": 229933,
+        "total": 11.353402137756348
+      },
+      {
+        "mass": 0.053891897201538086,
+        "shape": 0.5892341136932373,
+        "step": 250,
+        "system": 184931,
+        "total": 0.6431260108947754
+      },
+      {
+        "mass": -2.397451877593994,
+        "shape": 0.5833948254585266,
+        "step": 300,
+        "system": 253861,
+        "total": -1.8140571117401123
+      },
+      {
+        "mass": -2.8669307231903076,
+        "shape": 0.49913156032562256,
+        "step": 350,
+        "system": 229933,
+        "total": -2.3677992820739746
+      },
+      {
+        "mass": -3.582496404647827,
+        "shape": 0.5346647500991821,
+        "step": 400,
+        "system": 184931,
+        "total": -3.0478315353393555
+      }
+    ],
+    "learning_rate": 0.001,
+    "optimiser": "Adam",
+    "projection_term_active": false,
+    "projection_term_note": "observed_mass_images=None: DR2 products are intensity (MJy/sr), and training the mass-projection term against intensity would equate the two",
+    "seconds": 106.2,
+    "seed": 2026,
+    "steps": 400
+  }
+}
