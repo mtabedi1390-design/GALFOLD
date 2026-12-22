@@ -1,0 +1,692 @@
+{
+  "acquired": {
+    "n_galaxies": 6,
+    "storage_bytes": 4428206582,
+    "storage_gb": 4.428206582,
+    "subhalo_ids": [
+      229933,
+      446665,
+      575190,
+      596986,
+      640331,
+      665976
+    ]
+  },
+  "catalogue": {
+    "bytes": 90024,
+    "galaxies_in_catalogue": 1154,
+    "mass_dynamic_range_dex": 2.1121582631208913,
+    "min_dex_floor": 0.5,
+    "selection": "stratified selection, deterministic",
+    "sha256": "fcf0b5967ed95827455bacd677e4031a0ee657665817f157832b476ce467edd3",
+    "url": "https://www.tng-project.org/files/data/baes24_tng50_skirt_atlas.txt"
+  },
+  "credential": {
+    "name": "TNG_API_KEY",
+    "present": true,
+    "value_recorded": false
+  },
+  "failures": [],
+  "galaxies": {
+    "229933": {
+      "api_probe": {
+        "fields": {
+          "id": 229933,
+          "mass_stars": 55.6184,
+          "pos_x": 209.298,
+          "pos_y": 30175.6,
+          "pos_z": 19260.0
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 24359463000000.0,
+        "gas_mass": 2570047200000.0,
+        "sfr": 5.74293,
+        "stellar_mass": 821056980000.0,
+        "subhalo_id": 229933
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 661760941,
+          "path": "cohort/229933/skirt_atlas2_229933.tar.gz",
+          "sha256": "79dba29a25c42cdd3036200bc5d36c755a1425f252c8a46841d1d7c636cc70b3",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/229933/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 738131968,
+          "path": "cohort/229933/cutout_229933.hdf5",
+          "sha256": "1200d2787536e6caa6c996ebd1b4736f39f259fce588cefefcca93fe04a8783b",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/229933/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 229933,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG229933_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG229933_EO_GALEX_FUV.fits",
+            "TNG229933_EO_GALEX_FUV_nodust.fits",
+            "TNG229933_EO_GALEX_NUV.fits",
+            "TNG229933_EO_GALEX_NUV_nodust.fits",
+            "TNG229933_EO_PACS_100.fits",
+            "TNG229933_EO_PACS_160.fits",
+            "TNG229933_EO_PACS_70.fits",
+            "TNG229933_EO_SCUBA2_850.fits",
+            "TNG229933_EO_SDSS_g.fits",
+            "TNG229933_EO_SDSS_g_nodust.fits",
+            "TNG229933_EO_SDSS_i.fits",
+            "TNG229933_EO_SDSS_i_nodust.fits",
+            "TNG229933_EO_SDSS_r.fits",
+            "TNG229933_EO_SDSS_r_nodust.fits",
+            "TNG229933_EO_SDSS_u.fits",
+            "TNG229933_EO_SDSS_u_nodust.fits",
+            "TNG229933_EO_SDSS_z.fits",
+            "TNG229933_EO_SDSS_z_nodust.fits",
+            "TNG229933_EO_SPIRE_250.fits",
+            "TNG229933_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            34999.98633081152,
+            30810.46835159493,
+            19920.164193828554
+          ],
+          "coord_min": [
+            0.0039648255711601035,
+            29575.538823298393,
+            18550.77408246439
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 55.62189865112305,
+          "mass_sum_code": 55.62189865112305,
+          "n_particles": 14193408,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 1.0000629045625737
+      }
+    },
+    "446665": {
+      "api_probe": {
+        "fields": {
+          "id": 446665,
+          "mass_stars": 3.78751,
+          "pos_x": 15075.0,
+          "pos_y": 21328.0,
+          "pos_z": 21932.5
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 1878196000000.0,
+        "gas_mass": 79165190000.0,
+        "sfr": 0.710275,
+        "stellar_mass": 55912459000.0,
+        "subhalo_id": 446665
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 558614156,
+          "path": "cohort/446665/skirt_atlas2_446665.tar.gz",
+          "sha256": "f279e01b90a79c7ea67c963f623998cd09797415b9bb990ec33732175d89e0d5",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/446665/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 50790400,
+          "path": "cohort/446665/cutout_446665.hdf5",
+          "sha256": "a273419751af57f035a070d265970e8736d469b8ddfcc2b3374702bb18e5c056",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/446665/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 446665,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG446665_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG446665_EO_GALEX_FUV.fits",
+            "TNG446665_EO_GALEX_FUV_nodust.fits",
+            "TNG446665_EO_GALEX_NUV.fits",
+            "TNG446665_EO_GALEX_NUV_nodust.fits",
+            "TNG446665_EO_PACS_100.fits",
+            "TNG446665_EO_PACS_160.fits",
+            "TNG446665_EO_PACS_70.fits",
+            "TNG446665_EO_SCUBA2_850.fits",
+            "TNG446665_EO_SDSS_g.fits",
+            "TNG446665_EO_SDSS_g_nodust.fits",
+            "TNG446665_EO_SDSS_i.fits",
+            "TNG446665_EO_SDSS_i_nodust.fits",
+            "TNG446665_EO_SDSS_r.fits",
+            "TNG446665_EO_SDSS_r_nodust.fits",
+            "TNG446665_EO_SDSS_u.fits",
+            "TNG446665_EO_SDSS_u_nodust.fits",
+            "TNG446665_EO_SDSS_z.fits",
+            "TNG446665_EO_SDSS_z_nodust.fits",
+            "TNG446665_EO_SPIRE_250.fits",
+            "TNG446665_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            15377.029640226416,
+            21557.19699443121,
+            22304.612492802753
+          ],
+          "coord_min": [
+            14624.241415570386,
+            20983.433017080057,
+            21756.708034906424
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 3.787731170654297,
+          "mass_sum_code": 3.787731170654297,
+          "n_particles": 976410,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 1.0000583947380461
+      }
+    },
+    "575190": {
+      "api_probe": {
+        "fields": {
+          "id": 575190,
+          "mass_stars": 1.74326,
+          "pos_x": 6565.4,
+          "pos_y": 10131.0,
+          "pos_z": 6775.16
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 531170650000.0,
+        "gas_mass": 69776203000.0,
+        "sfr": 3.29914,
+        "stellar_mass": 25734573000.0,
+        "subhalo_id": 575190
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 625391060,
+          "path": "cohort/575190/skirt_atlas2_575190.tar.gz",
+          "sha256": "74712548ab3ac3272a4d9949b8c8475ca8a262f5cfd7849cec4a64db9360f20b",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/575190/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 22806528,
+          "path": "cohort/575190/cutout_575190.hdf5",
+          "sha256": "74566fd018c916477f12cf7e3394c6d04406ec4a534efd1531da8b0c67677aa5",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/575190/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 575190,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG575190_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG575190_EO_GALEX_FUV.fits",
+            "TNG575190_EO_GALEX_FUV_nodust.fits",
+            "TNG575190_EO_GALEX_NUV.fits",
+            "TNG575190_EO_GALEX_NUV_nodust.fits",
+            "TNG575190_EO_PACS_100.fits",
+            "TNG575190_EO_PACS_160.fits",
+            "TNG575190_EO_PACS_70.fits",
+            "TNG575190_EO_SCUBA2_850.fits",
+            "TNG575190_EO_SDSS_g.fits",
+            "TNG575190_EO_SDSS_g_nodust.fits",
+            "TNG575190_EO_SDSS_i.fits",
+            "TNG575190_EO_SDSS_i_nodust.fits",
+            "TNG575190_EO_SDSS_r.fits",
+            "TNG575190_EO_SDSS_r_nodust.fits",
+            "TNG575190_EO_SDSS_u.fits",
+            "TNG575190_EO_SDSS_u_nodust.fits",
+            "TNG575190_EO_SDSS_z.fits",
+            "TNG575190_EO_SDSS_z_nodust.fits",
+            "TNG575190_EO_SPIRE_250.fits",
+            "TNG575190_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            6679.834585004783,
+            10252.590691985833,
+            6935.459910963787
+          ],
+          "coord_min": [
+            6442.352993555175,
+            10021.119409984456,
+            6608.359382035802
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 1.743260145187378,
+          "mass_sum_code": 1.743260145187378,
+          "n_particles": 437594,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 1.000000083284982
+      }
+    },
+    "596986": {
+      "api_probe": {
+        "fields": {
+          "id": 596986,
+          "mass_stars": 1.05897,
+          "pos_x": 19921.4,
+          "pos_y": 4712.09,
+          "pos_z": 4924.89
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 380107760000.0,
+        "gas_mass": 49013729000.0,
+        "sfr": 1.42277,
+        "stellar_mass": 15632861000.0,
+        "subhalo_id": 596986
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 641108803,
+          "path": "cohort/596986/skirt_atlas2_596986.tar.gz",
+          "sha256": "c87438961713a864df0ea634d0e96b7af3d2cb8e9dac917fae64bb3f4b4dd624",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/596986/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 13762560,
+          "path": "cohort/596986/cutout_596986.hdf5",
+          "sha256": "a4017f1a561cb73b9df06aa5513e80cb8e55fc45abd0cfd3b7920c786b8b3fb5",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/596986/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 596986,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG596986_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG596986_EO_GALEX_FUV.fits",
+            "TNG596986_EO_GALEX_FUV_nodust.fits",
+            "TNG596986_EO_GALEX_NUV.fits",
+            "TNG596986_EO_GALEX_NUV_nodust.fits",
+            "TNG596986_EO_PACS_100.fits",
+            "TNG596986_EO_PACS_160.fits",
+            "TNG596986_EO_PACS_70.fits",
+            "TNG596986_EO_SCUBA2_850.fits",
+            "TNG596986_EO_SDSS_g.fits",
+            "TNG596986_EO_SDSS_g_nodust.fits",
+            "TNG596986_EO_SDSS_i.fits",
+            "TNG596986_EO_SDSS_i_nodust.fits",
+            "TNG596986_EO_SDSS_r.fits",
+            "TNG596986_EO_SDSS_r_nodust.fits",
+            "TNG596986_EO_SDSS_u.fits",
+            "TNG596986_EO_SDSS_u_nodust.fits",
+            "TNG596986_EO_SDSS_z.fits",
+            "TNG596986_EO_SDSS_z_nodust.fits",
+            "TNG596986_EO_SPIRE_250.fits",
+            "TNG596986_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            20021.51049982887,
+            4790.941152683259,
+            5031.159725156705
+          ],
+          "coord_min": [
+            19792.36838919247,
+            4603.602189060646,
+            4837.386499119339
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 1.0589661598205566,
+          "mass_sum_code": 1.0589661598205566,
+          "n_particles": 264254,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 0.999996373665502
+      }
+    },
+    "640331": {
+      "api_probe": {
+        "fields": {
+          "id": 640331,
+          "mass_stars": 0.648164,
+          "pos_x": 20298.7,
+          "pos_y": 17120.0,
+          "pos_z": 25902.5
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 290838500000.0,
+        "gas_mass": 15753469000.0,
+        "sfr": 0.68698,
+        "stellar_mass": 9568408600.0,
+        "subhalo_id": 640331
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 565403612,
+          "path": "cohort/640331/skirt_atlas2_640331.tar.gz",
+          "sha256": "8527e9d91ec3d26e61427c7eeafdb2ffeb391d6c52d944a30160e9eec40b0d67",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/640331/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 8388608,
+          "path": "cohort/640331/cutout_640331.hdf5",
+          "sha256": "3220132bb19522f121517071c3950806289c1c32a62c1c62a558d954a50cdd35",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/640331/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 640331,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG640331_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG640331_EO_GALEX_FUV.fits",
+            "TNG640331_EO_GALEX_FUV_nodust.fits",
+            "TNG640331_EO_GALEX_NUV.fits",
+            "TNG640331_EO_GALEX_NUV_nodust.fits",
+            "TNG640331_EO_PACS_100.fits",
+            "TNG640331_EO_PACS_160.fits",
+            "TNG640331_EO_PACS_70.fits",
+            "TNG640331_EO_SCUBA2_850.fits",
+            "TNG640331_EO_SDSS_g.fits",
+            "TNG640331_EO_SDSS_g_nodust.fits",
+            "TNG640331_EO_SDSS_i.fits",
+            "TNG640331_EO_SDSS_i_nodust.fits",
+            "TNG640331_EO_SDSS_r.fits",
+            "TNG640331_EO_SDSS_r_nodust.fits",
+            "TNG640331_EO_SDSS_u.fits",
+            "TNG640331_EO_SDSS_u_nodust.fits",
+            "TNG640331_EO_SDSS_z.fits",
+            "TNG640331_EO_SDSS_z_nodust.fits",
+            "TNG640331_EO_SPIRE_250.fits",
+            "TNG640331_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            20384.858562981433,
+            17227.45462673239,
+            26005.99963450029
+          ],
+          "coord_min": [
+            20198.184806157526,
+            17032.359714277114,
+            25825.34969518761
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 0.6481640338897705,
+          "mass_sum_code": 0.6481640338897705,
+          "n_particles": 160060,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 1.0000000522857957
+      }
+    },
+    "665976": {
+      "api_probe": {
+        "fields": {
+          "id": 665976,
+          "mass_stars": 0.429596,
+          "pos_x": 28876.4,
+          "pos_y": 13025.5,
+          "pos_z": 4095.92
+        },
+        "status": 200
+      },
+      "catalogue": {
+        "dm_mass": 183379100000.0,
+        "gas_mass": 12696959000.0,
+        "sfr": 0.812201,
+        "stellar_mass": 6341836400.0,
+        "subhalo_id": 665976
+      },
+      "identity_matched": true,
+      "products": {
+        "atlas": {
+          "bytes": 536477386,
+          "path": "cohort/665976/skirt_atlas2_665976.tar.gz",
+          "sha256": "a5d504f9878f17cb950e71cc2c4074de625f05c3670bc1ee2f40922625572de9",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/665976/skirt/skirt_atlas2.tar.gz"
+        },
+        "cutout": {
+          "bytes": 5570560,
+          "path": "cohort/665976/cutout_665976.hdf5",
+          "sha256": "c7dc4669446d3b5e7ed8764f11496a2552e10bf63517fe92657a9f23fa0c98d3",
+          "status": "downloaded",
+          "url": "https://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/665976/cutout.hdf5?stars=Coordinates,Velocities,Masses,GFM_StellarFormationTime,ParticleIDs"
+        }
+      },
+      "subhalo_id": 665976,
+      "verification": {
+        "atlas": {
+          "directories": [],
+          "first_image_header": {
+            "BUNIT": "MJy/sr",
+            "HDUCOUNT": 1,
+            "NAXIS": 2,
+            "NAXIS1": 800,
+            "NAXIS2": 800,
+            "OBJECT": null,
+            "TELESCOP": null,
+            "member": "TNG665976_EO_GALEX_FUV.fits"
+          },
+          "fits_names_sorted": [
+            "TNG665976_EO_GALEX_FUV.fits",
+            "TNG665976_EO_GALEX_FUV_nodust.fits",
+            "TNG665976_EO_GALEX_NUV.fits",
+            "TNG665976_EO_GALEX_NUV_nodust.fits",
+            "TNG665976_EO_PACS_100.fits",
+            "TNG665976_EO_PACS_160.fits",
+            "TNG665976_EO_PACS_70.fits",
+            "TNG665976_EO_SCUBA2_850.fits",
+            "TNG665976_EO_SDSS_g.fits",
+            "TNG665976_EO_SDSS_g_nodust.fits",
+            "TNG665976_EO_SDSS_i.fits",
+            "TNG665976_EO_SDSS_i_nodust.fits",
+            "TNG665976_EO_SDSS_r.fits",
+            "TNG665976_EO_SDSS_r_nodust.fits",
+            "TNG665976_EO_SDSS_u.fits",
+            "TNG665976_EO_SDSS_u_nodust.fits",
+            "TNG665976_EO_SDSS_z.fits",
+            "TNG665976_EO_SDSS_z_nodust.fits",
+            "TNG665976_EO_SPIRE_250.fits",
+            "TNG665976_EO_SPIRE_350.fits"
+          ],
+          "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
+          "tar_members_fits": 294
+        },
+        "cutout": {
+          "coord_max": [
+            28920.7905501117,
+            13102.889589961867,
+            4145.857054797914
+          ],
+          "coord_min": [
+            28836.095376471392,
+            12974.207848797889,
+            4039.926609540646
+          ],
+          "hdf5_attrs": {},
+          "mass_sum_1e10_msun_over_h": 0.42960241436958313,
+          "mass_sum_code": 0.42960241436958313,
+          "n_particles": 106018,
+          "parttype4_datasets": [
+            "Coordinates",
+            "GFM_StellarFormationTime",
+            "Masses",
+            "ParticleIDs",
+            "Velocities"
+          ],
+          "top_level": [
+            "Header",
+            "PartType4"
+          ]
+        },
+        "mass_ratio_cutout_over_api": 1.0000149311669178
+      }
+    }
+  },
+  "generated_utc": "2026-12-22T12:51:48.516337+00:00",
+  "limits": "Pilot cohort, not the full DR2 sample. Selection by mass biases the population; no population-level claim may be made from it.",
+  "requested": {
+    "count": 6,
+    "max_gb": 10.0,
+    "seed": 2026,
+    "workers": 2
+  },
+  "schema": "galfold.tng_cohort_manifest/v1",
+  "simulation": "TNG50-1",
+  "snapshot": 99,
+  "split_policy": "galaxy-level; a galaxy contributes all views to exactly one split",
+  "split_repairs": [
+    {
+      "note": "splits are rank-based, so no empty-split repair was needed"
+    }
+  ],
+  "splits": {
+    "test": [
+      446665
+    ],
+    "train": [
+      229933,
+      575190,
+      640331,
+      665976
+    ],
+    "validation": [
+      596986
+    ]
+  },
+  "units": {
+    "dr2_products": "SKIRT broadband intensity, MJy/sr - intensity, NOT mass",
+    "parttype4_coordinates": "ckpc / h (TNG code units)",
+    "parttype4_masses": "1e10 Msun / h (TNG code units)"
+  }
+}
