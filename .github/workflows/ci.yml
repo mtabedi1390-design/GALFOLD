@@ -17,6 +17,19 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      acquire_subhalo:
+        description: "TNG50 subhalo id; leave empty for normal CI (acquisition only)"
+        required: false
+        default: ""
+      acquire_max_minutes:
+        description: "Wall-clock cap for the acquisition job"
+        required: false
+        default: "45"
+      acquire_publish_dataset:
+        description: "Publish acquired data to the private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
 
 permissions:
   contents: read
@@ -91,3 +104,15 @@ jobs:
         run: |
           python -m pytest tests/test_gcbpu.py -q --junitxml=/tmp/gcbpu.xml
           python scripts/ci/check_gcbpu_run.py /tmp/gcbpu.xml
+
+  acquire:
+    # Manual dispatch only. Empty acquire_subhalo means normal CI, so pushes and
+    # pull requests never reach this job and never touch the network.
+    name: Bounded TNG acquisition (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.acquire_subhalo != '' }}
+    uses: ./.github/workflows/tng-acquire.yml
+    with:
+      subhalo: ${{ inputs.acquire_subhalo }}
+      max_minutes: ${{ inputs.acquire_max_minutes }}
+      publish_dataset: ${{ inputs.acquire_publish_dataset }}
+    secrets: inherit

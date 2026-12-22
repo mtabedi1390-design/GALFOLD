@@ -6,6 +6,25 @@ name: TNG data acquisition (bounded, manual)
 # passed to any Kaggle notebook, payload, dataset, log, or artifact.
 
 on:
+  # Callable from the already-registered ci.yml, because GitHub only registers
+  # workflow_dispatch workflows that exist on the default branch, and this
+  # branch is not allowed to write there.
+  workflow_call:
+    inputs:
+      subhalo:
+        description: "TNG50 subhalo id (exactly one per run)"
+        required: true
+        type: string
+      max_minutes:
+        description: "Hard wall-clock cap for this job, in minutes"
+        required: false
+        default: "40"
+        type: string
+      publish_dataset:
+        description: "Publish to the private Kaggle dataset? (yes/no)"
+        required: false
+        default: "no"
+        type: string
   workflow_dispatch:
     inputs:
       subhalo:
