@@ -53,15 +53,34 @@ from galfold.gcbpu import (  # noqa: E402
 # --------------------------------------------------------------------------- #
 # data
 # --------------------------------------------------------------------------- #
-def load_cohort(manifest_path: Path, cache_dir: Path) -> Dict[str, Dict]:
-    """Load every cached galaxy named in the cohort manifest."""
+def load_cohort(manifest_path: Path, cache_dir: Path, verify_digest: bool = True) -> Dict[str, Dict]:
+    """Load every cached galaxy named in the cohort manifest.
+
+    The manifest is written twice in a cohort's life: once per acquisition shard
+    (with ``cache.path``) and once by the merge audit (with ``cache_sha256`` and
+    the cache file named after the subhalo). Both shapes are accepted, and the
+    recorded digest is checked when present, so a cache swapped underneath the
+    run cannot silently train the model.
+    """
     manifest = json.loads(Path(manifest_path).read_text())
     galaxies: Dict[str, Dict] = {}
     for entry in manifest["galaxies"]:
         sid = str(entry["subhalo_id"])
-        path = Path(cache_dir) / entry["cache"]["path"]
-        if not path.exists():
+        candidates: List[str] = []
+        cached = entry.get("cache")
+        if isinstance(cached, dict) and cached.get("path"):
+            candidates.append(cached["path"])
+        if entry.get("cache_path"):
+            candidates.append(entry["cache_path"])
+        candidates.append(f"{sid}.npz")
+        path = next((Path(cache_dir) / name for name in candidates if (Path(cache_dir) / name).exists()), None)
+        if path is None:
             continue
+        expected = entry.get("cache_sha256") or (cached or {}).get("sha256")
+        if verify_digest and expected and len(str(expected)) == 64:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != expected:
+                raise SystemExit(f"cache digest mismatch for subhalo {sid}: {path}")
         with np.load(path) as data:
             payload = {
                 "images": data["images"].astype(np.float32),

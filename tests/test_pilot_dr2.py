@@ -97,3 +97,43 @@ class TestEvaluation:
         straight = pilot.evaluate(model, tensors, ["1", "2"], config, baseline_log_mass=1.7)
         shuffled = pilot.evaluate(model, tensors, ["1", "2"], config, baseline_log_mass=1.7, shuffle_images=True)
         assert straight["aggregate"]["n_systems"] == shuffled["aggregate"]["n_systems"]
+
+
+class TestCohortLoading:
+    """The merged manifest shape must load, and a swapped cache must be refused."""
+
+    @staticmethod
+    def _write(tmp_path, sidecar=True, digest=None):
+        import hashlib
+        import json
+
+        import numpy as np
+
+        cache = tmp_path / "123.npz"
+        np.savez_compressed(
+            cache,
+            images=np.zeros((2, 6, 8, 8), dtype=np.float32),
+            band_mask=np.ones((2, 6), dtype=np.float32),
+            volume=np.ones((8, 8, 8), dtype=np.float32) / 512,
+            mass_proj=np.zeros((2, 8, 8), dtype=np.float32),
+            rotation=np.stack([np.eye(3)] * 2),
+            total_mass=np.float64(10.0),
+        )
+        entry = {"subhalo_id": 123, "split": "train"}
+        if sidecar:
+            entry["cache"] = {"path": "123.npz", "sha256": digest or hashlib.sha256(cache.read_bytes()).hexdigest()}
+        entry["cache_sha256"] = digest if digest is not None else hashlib.sha256(cache.read_bytes()).hexdigest()
+        manifest = tmp_path / "cohort_manifest.json"
+        manifest.write_text(json.dumps({"galaxies": [entry]}))
+        return manifest
+
+    def test_merged_manifest_without_cache_path_still_loads(self, tmp_path):
+        manifest = self._write(tmp_path, sidecar=False)
+        galaxies = pilot.load_cohort(manifest, tmp_path)
+        assert list(galaxies) == ["123"]
+        assert galaxies["123"]["split"] == "train"
+
+    def test_cache_digest_mismatch_is_refused(self, tmp_path):
+        manifest = self._write(tmp_path, sidecar=False, digest="0" * 64)
+        with pytest.raises(SystemExit, match="cache digest mismatch"):
+            pilot.load_cohort(manifest, tmp_path)

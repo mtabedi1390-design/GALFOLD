@@ -182,6 +182,7 @@ jobs:
                   problems.append(f"{sid}: voxel mass exceeds total mass")
               audited.append({
                   "subhalo_id": int(sid),
+                  "cache_path": path.name,
                   "split": meta["split"],
                   "cache_bytes": meta["cache"]["bytes"],
                   "cache_sha256": meta["cache"]["sha256"],
