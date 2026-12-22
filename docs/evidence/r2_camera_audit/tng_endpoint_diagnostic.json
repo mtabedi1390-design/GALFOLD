@@ -1,0 +1,29 @@
+{
+  "schema": "galfold.r2_tng_endpoint_diagnostic/v2",
+  "subhalo": 208816,
+  "concurrency": 1,
+  "header_label_used": "API_KEY_HEADER",
+  "credential_present": true,
+  "credential_length_class": "normal",
+  "product_metadata": {
+    "metadata_status": 403,
+    "metadata_bytes": 60,
+    "metadata_mentions_skirt": false,
+    "product_like_keys": []
+  },
+  "product_metadata_status": "not_listed_or_unparsed",
+  "single_attempt": {
+    "status_code": 403,
+    "duration_s": 0.52,
+    "bytes_read": 60,
+    "safe_headers": {
+      "date": "Tue, 22 Dec 2026 18:18:49 GMT",
+      "content-length": "60",
+      "content-type": "application/json"
+    },
+    "body_excerpt": "{\"detail\":\"No valid user found with the specified API_KEY_HEADER.\"}"
+  },
+  "category": "C_PRODUCT_UNAVAILABLE",
+  "category_reason": "403 and the subhalo metadata lists no skirt product",
+  "secret_absent_from_record": true
+}
