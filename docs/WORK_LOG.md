@@ -72,3 +72,28 @@ Append one compact record per execution cycle. Store full transient output under
 - **Experiment executed (CPU only, no GPU, no remote job):** 60 synthetic systems, D=16, seeds 0/1/2, one M1.6 initialiser (200 steps) plus two refiners (200 steps each, shared weights). Test-split TV 0.4528 ± 0.0268 (baseline) → 0.3842 (−15.1 %, 1 iteration) → 0.3464 (−23.5 %, 2 iterations), better in every seed; validation split −18.3 % / −29.7 %; enclosed-mass L1 halved. Records in `runs/r1_compare_seed*.json` and `runs/r1_aggregate_*.json`.
 - **Data and scope:** no TNG data downloaded, no SKIRT/JWST intensity model, no radiative-transfer quantity, no dataset publication, no GPU allocation, no push.
 - **Final state:** R1 implemented and locally verified; the reported improvement is a small-sample synthetic CPU result, not a population-level or real-data claim.
+
+## 2026-12-21 — acquisition workflow, torch CI job, and the secret that is not there
+
+- Added `.github/workflows/tng-acquire.yml`: `workflow_dispatch` + `workflow_call`,
+  one subhalo per run, `timeout-minutes` from an explicit input, no GPU, no
+  `kaggle kernels push`, secret gate first, `::add-mask::` before any use,
+  artifact upload, optional private-dataset publish.
+- Discovery: `gh workflow run tng-acquire.yml` → **HTTP 404**. GitHub only
+  registers `workflow_dispatch` workflows that exist on the default branch, and
+  this branch may not write there. Worked around inside policy: `ci.yml` (id
+  451117725, already registered) gained dispatch inputs and a gated `acquire` job
+  that calls the acquisition workflow as a local reusable workflow with
+  `secrets: inherit`. Pushes and PRs can never reach it (`if:` requires
+  `workflow_dispatch` with a non-empty subhalo).
+- Added `scripts/data/acquire_pair.py`: env-only key, API probe (`subhalos/<id>/`),
+  DR2 atlas + PartType4 cutout via `cohort.download`, tar/FITS-member and
+  HDF5/PartType4 checks (non-zero particle count, positive mass sum, coordinate
+  bounds), units recorded explicitly (masses 1e10 Msun/h, coords ckpc/h, SKIRT
+  images MJy/sr and *not* mass), redacted manifest.
+- Added `scripts/ci/check_gcbpu_run.py` and a dedicated torch CI job, because the
+  existing matrix skips the whole GCBP-U module via `importorskip`.
+- Local: refusal path exit 2 with no network; fake key → probe fails with exit 3
+  and the value stays unprinted; full suite 479 passed / 3 skipped.
+- Remote: torch job success; acquisition gate step failure + acquire step skipped
+  (see `docs/PROJECT_STATE.md`). Next action is a human one — add the secret.

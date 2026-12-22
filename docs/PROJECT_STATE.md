@@ -150,3 +150,42 @@ See `docs/BRANCH_INTEGRATION_AUDIT.md` for the full audit.
 - **Still not done:** real-data evaluation, radiative-transfer intensity
   inputs, calibration experiments, population-level claims, 64³-scale
   GPU training, and any Lightning adoption (explicitly unneeded).
+
+## 2026-12-21 — secure TNG acquisition path: gates 1–2 resolved, 3–6 blocked
+
+Branch `arena/25e818cd-galfold` at `3f45d7d`. No training was started.
+
+**Gate 1 — PyTorch CI job: PASS (evidence, not claim).** `.github/workflows/ci.yml`
+gained a `torch` job (Python 3.11, installs `.[test,tng,model-mesh,torch]`) that
+runs `pytest tests/test_gcbpu.py --junitxml` and then `scripts/ci/check_gcbpu_run.py`,
+which fails the build if fewer than 50 tests executed, if any were skipped, or if
+any failed. The 3.10/3.11/3.12 matrix is unchanged. Run 51046833746:
+`Python 3.11 — PyTorch GCBP-U tests (torch extra)` → **success**, alongside all
+three matrix jobs. The checker was also exercised locally: 52 tests → exit 0;
+a synthetic all-skipped report → exit 1.
+
+**Gate 2 — credential gate: implemented, and it fails closed.** `TNG_API_KEY` is
+read from the environment only (`src/galfold/cohort.py` contract, official
+`api-key` header). `scripts/data/acquire_pair.py` refuses with exit 2 *before any
+network call* when it is absent, and never prints, stores, or URL-encodes the
+value (only a presence line). The workflow masks it with `::add-mask::` on entry.
+
+**Blocking finding.** Dispatching the manual acquisition on this branch,
+step 5 *Verify TNG_API_KEY presence without revealing it* → **failure**, and
+step 6 *Acquire …* → **skipped** (job 157608790545, run 51046833746). That is the
+gate working: **the GitHub Actions secret `TNG_API_KEY` does not exist on this
+repository**, so nothing was downloaded and no request was sent. Per the standing
+instruction there is no fallback to a repository variable, so acquisition stops
+here and the requirement is reported instead. `gh secret list` is 403 from this
+sandbox, which is why the gate itself had to produce this evidence.
+
+**Gate 4 — dataset mounting: PASS (mechanism).** `scripts/kaggle/build_payload.py`
+needed no new code: it already accepts repeatable `--extra-dataset-source`, which
+`kaggle-runner.yml` uses for the checkpoint dataset. A real local payload build
+with `--extra-dataset-source tahaabedi/galfold-tng-pair-503987` emits
+`dataset_sources: ['tahaabedi/galfold-tng-pair-503987']`, `is_private: true`, and
+contains no `TNG_API_KEY` reference anywhere.
+
+**Not done, and why.** No file was downloaded, no private dataset was created, and
+no Kaggle mount/audit ran: all of them require the acquisition that gate 2 blocks.
+Nothing here should be read as evidence about TNG data quality — none was seen.

@@ -147,3 +147,17 @@ New decisions are appended with a unique ID. Do not edit or remove historical en
 - **Rationale:** An approximate backprojection called an adjoint silently changes the optimisation problem, and a replicate-padded blur is not symmetric, so reusing it as its own adjoint is wrong precisely at the boundary where an extended galaxy's residual is largest. Expressing the update as a bounded logit step (`γ tanh`) with a zero-initialised output layer makes R1 start as the baseline, so any measured gain or loss is attributable to what the refiner learned. Holding mass fixed keeps R1 a spatial operation; conflating it with mass correction would make the reported improvement uninterpretable.
 - **Evidence:** `tests/test_refine_operator.py` (adjoint dot-product identity ≤2.2e-15 at float64, operator-vs-generator agreement ≤1e-9, joint multi-view null-space pair with projections agreeing to 1e-17), `tests/test_iprr.py` (non-negativity, mass preservation, weight sharing, bounded updates, zero first update, finite gradients), `tests/test_r1_experiment.py`, `docs/ARCHITECTURE_R1_IPRR.md`.
 - **Affected tasks:** R1 (this build); any future observation model must supply its own operator and adjoint rather than reusing this one.
+
+## D-019 — acquisition is gated on the secret alone, and the gate is the evidence
+
+The TNG credential is a single secret, `TNG_API_KEY`, consumed only on a GitHub
+runner and only as the official `api-key` header. There is no repository-variable
+fallback, no local `.env` path, and no path that carries it into a Kaggle kernel.
+Because `gh secret list` is unreadable from the agent sandbox, secret presence is
+proven by running the gate and recording its exit: a failing presence step with a
+skipped download step is the positive evidence that the gate is wired correctly
+and that the secret is missing. Since GitHub registers `workflow_dispatch`
+workflows only from the default branch — which this branch may not write — the
+manual entry point is a dispatch-gated job in the already-registered `ci.yml`
+that calls the acquisition workflow as a local reusable workflow. This adds no
+GPU path and does not modify the control plane.
