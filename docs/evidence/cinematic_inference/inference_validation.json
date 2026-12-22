@@ -1,0 +1,341 @@
+{
+  "schema": "galfold.cinematic_inference/v1",
+  "git_commit": "3fec90fa871bfd04676148e2c63244f89c7c7f78",
+  "run_id": "51096384857",
+  "checkpoint": {
+    "strict": true,
+    "sha256": "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
+    "expected_sha256": "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
+    "sha256_matches": true,
+    "n_tensors": 48,
+    "config": {
+      "out_vox": 32,
+      "image_size": 32,
+      "image_channels": 12,
+      "width": 24,
+      "fusion_channels": 32,
+      "decoder_blocks": 2,
+      "radial_bins": 8,
+      "uncertainty": true,
+      "lambda_mass": 1.0,
+      "lambda_proj": 0.5
+    }
+  },
+  "cohort": {
+    "manifest_path": "cohort/cohort_manifest.json",
+    "manifest_sha256": "61e53ad32eb74af7c2466ca0d15893ba9cd223149c595a0f728aecb2fc01a7d4",
+    "n_galaxies_in_cache": 24,
+    "test_ids": [
+      "208816",
+      "375075",
+      "563471",
+      "633614"
+    ],
+    "train_ids": [
+      "184933",
+      "208818",
+      "396629",
+      "413374",
+      "418335",
+      "467415",
+      "477328",
+      "504560",
+      "544697",
+      "550149",
+      "568923",
+      "582137",
+      "592662",
+      "601997",
+      "610988",
+      "63871"
+    ],
+    "bands": [
+      "SDSS_u",
+      "SDSS_g",
+      "SDSS_r",
+      "SDSS_i",
+      "SDSS_z",
+      "WISE_W1"
+    ],
+    "views": [
+      "FO",
+      "EO"
+    ],
+    "selection": "held-out test split recorded in the checkpoint; no retraining, no re-selection"
+  },
+  "hardware": {
+    "device": "cpu",
+    "gpu_name": null,
+    "torch": "2.1.2+cu121",
+    "python": "3.11.18",
+    "precision": "fp32"
+  },
+  "inference": {
+    "duration_seconds": 0.967,
+    "render_duration_seconds": 273.444,
+    "mode": "eval, no_grad, checkpoint loaded from artifact",
+    "strict_state_dict_load": true
+  },
+  "per_galaxy": [
+    {
+      "subhalo_id": 208816,
+      "predicted_mass_code": 0.9030789136886597,
+      "reference_mass_code": 0.6367180442248355,
+      "signed_log10_mass_error": 0.1517785442042323,
+      "abs_log10_mass_error": 0.1517785442042323,
+      "predicted_total_mass_error_fraction": 0.41833409918216147,
+      "mass_conservation": 0.9999974966049194,
+      "volume_shape": [
+        32,
+        32,
+        32
+      ],
+      "volume_finite": true,
+      "volume_non_negative": true,
+      "volume_min": 2.532024439005909e-07,
+      "volume_max": 0.04760384187102318,
+      "volume_sum": 0.9030766487121582,
+      "mass_in_box_fraction_reference": 0.9953473909932485,
+      "projection_agreement": [
+        {
+          "view": 0,
+          "pearson_r": 0.881957908472233,
+          "normalized_tv": 0.2802446913858517
+        },
+        {
+          "view": 1,
+          "pearson_r": 0.8915238523624038,
+          "normalized_tv": 0.2773675973286593
+        }
+      ],
+      "log_sigma_total_mass": -1.6189477443695068,
+      "normalized_3d_tv": 0.37973906752330644,
+      "normalized_3d_cosine": 0.8469473052934181,
+      "centroid_offset_voxels": 0.3688977640311843,
+      "training_evaluator_cross_check": {
+        "abs_log10_mass_error_training_evaluator": 0.1517785442042323,
+        "agrees_with_direct_inference": true,
+        "shape_tv": 0.37973880767822266,
+        "projection_correlation": 0.886740880417318,
+        "sigma_log10_mass_dex": 0.19810704870329846,
+        "within_1sigma": true
+      },
+      "shuffled_control": {
+        "abs_log10_mass_error": 0.07721282233260554,
+        "signed_log10_mass_error": 0.07721282233260554,
+        "shape_tv": 0.3598674237728119,
+        "projection_correlation": 0.9504979284452764
+      }
+    },
+    {
+      "subhalo_id": 375075,
+      "predicted_mass_code": 0.8166881799697876,
+      "reference_mass_code": 0.8834277243495308,
+      "signed_log10_mass_error": -0.03411475443518773,
+      "abs_log10_mass_error": 0.03411475443518773,
+      "predicted_total_mass_error_fraction": -0.0755461284949865,
+      "mass_conservation": 0.9999857544898987,
+      "volume_shape": [
+        32,
+        32,
+        32
+      ],
+      "volume_finite": true,
+      "volume_non_negative": true,
+      "volume_min": 8.003156892755214e-08,
+      "volume_max": 0.06409870088100433,
+      "volume_sum": 0.8166765570640564,
+      "mass_in_box_fraction_reference": 0.9968812774409573,
+      "projection_agreement": [
+        {
+          "view": 0,
+          "pearson_r": 0.9670425554999202,
+          "normalized_tv": 0.2583578029924951
+        },
+        {
+          "view": 1,
+          "pearson_r": 0.9732758235942279,
+          "normalized_tv": 0.19613025385186267
+        }
+      ],
+      "log_sigma_total_mass": -1.5546369552612305,
+      "normalized_3d_tv": 0.377585874496126,
+      "normalized_3d_cosine": 0.8418072885741603,
+      "centroid_offset_voxels": 0.18426641544177988,
+      "training_evaluator_cross_check": {
+        "abs_log10_mass_error_training_evaluator": 0.03411475443518773,
+        "agrees_with_direct_inference": true,
+        "shape_tv": 0.37758299708366394,
+        "projection_correlation": 0.970159189547074,
+        "sigma_log10_mass_dex": 0.21126606775444418,
+        "within_1sigma": true
+      },
+      "shuffled_control": {
+        "abs_log10_mass_error": 0.2574849373740192,
+        "signed_log10_mass_error": 0.2574849373740192,
+        "shape_tv": 0.38081610202789307,
+        "projection_correlation": 0.9512068093661155
+      }
+    },
+    {
+      "subhalo_id": 563471,
+      "predicted_mass_code": 1.658071756362915,
+      "reference_mass_code": 1.1187956912430366,
+      "signed_log10_mass_error": 0.17085253645302653,
+      "abs_log10_mass_error": 0.17085253645302653,
+      "predicted_total_mass_error_fraction": 0.48201478548841786,
+      "mass_conservation": 0.999998152256012,
+      "volume_shape": [
+        32,
+        32,
+        32
+      ],
+      "volume_finite": true,
+      "volume_non_negative": true,
+      "volume_min": 4.222324321290216e-07,
+      "volume_max": 0.1274610459804535,
+      "volume_sum": 1.6580686569213867,
+      "mass_in_box_fraction_reference": 0.9893683061163153,
+      "projection_agreement": [
+        {
+          "view": 0,
+          "pearson_r": 0.6586112584573081,
+          "normalized_tv": 0.3876117498248647
+        },
+        {
+          "view": 1,
+          "pearson_r": 0.585935288068612,
+          "normalized_tv": 0.4735458203471574
+        }
+      ],
+      "log_sigma_total_mass": -1.799723744392395,
+      "normalized_3d_tv": 0.6331290813732173,
+      "normalized_3d_cosine": 0.3035902130500509,
+      "centroid_offset_voxels": 0.8101556170801332,
+      "training_evaluator_cross_check": {
+        "abs_log10_mass_error_training_evaluator": 0.17085253645302653,
+        "agrees_with_direct_inference": true,
+        "shape_tv": 0.6331284642219543,
+        "projection_correlation": 0.6222732732629594,
+        "sigma_log10_mass_dex": 0.1653445592745404,
+        "within_1sigma": false
+      },
+      "shuffled_control": {
+        "abs_log10_mass_error": 0.24091331037775648,
+        "signed_log10_mass_error": 0.24091331037775648,
+        "shape_tv": 0.5610334873199463,
+        "projection_correlation": 0.7014250634063384
+      }
+    },
+    {
+      "subhalo_id": 633614,
+      "predicted_mass_code": 1.8687396049499512,
+      "reference_mass_code": 0.6946985792753253,
+      "signed_log10_mass_error": 0.4297523791672051,
+      "abs_log10_mass_error": 0.4297523791672051,
+      "predicted_total_mass_error_fraction": 1.6900006142222523,
+      "mass_conservation": 0.9999997615814209,
+      "volume_shape": [
+        32,
+        32,
+        32
+      ],
+      "volume_finite": true,
+      "volume_non_negative": true,
+      "volume_min": 8.462383789265004e-07,
+      "volume_max": 0.07872281223535538,
+      "volume_sum": 1.868739128112793,
+      "mass_in_box_fraction_reference": 0.9984328642223185,
+      "projection_agreement": [
+        {
+          "view": 0,
+          "pearson_r": 0.9216542752077449,
+          "normalized_tv": 0.27148684730939265
+        },
+        {
+          "view": 1,
+          "pearson_r": 0.9048758611931897,
+          "normalized_tv": 0.317676194303786
+        }
+      ],
+      "log_sigma_total_mass": -1.8412965536117554,
+      "normalized_3d_tv": 0.4527917157672245,
+      "normalized_3d_cosine": 0.7745327976716271,
+      "centroid_offset_voxels": 0.29010781177439965,
+      "training_evaluator_cross_check": {
+        "abs_log10_mass_error_training_evaluator": 0.4297523791672051,
+        "agrees_with_direct_inference": true,
+        "shape_tv": 0.45279163122177124,
+        "projection_correlation": 0.913265068200467,
+        "sigma_log10_mass_dex": 0.1586116442319362,
+        "within_1sigma": false
+      },
+      "shuffled_control": {
+        "abs_log10_mass_error": 0.1593782576594231,
+        "signed_log10_mass_error": 0.1593782576594231,
+        "shape_tv": 0.43435055017471313,
+        "projection_correlation": 0.8573190149531968
+      }
+    }
+  ],
+  "aggregate": {
+    "n_galaxies": 4,
+    "median_abs_log10_mass_error": 0.16131554032862944,
+    "max_abs_log10_mass_error": 0.4297523791672051,
+    "mean_normalized_3d_tv": 0.46081143478996855,
+    "mean_normalized_3d_cosine": 0.6917194011473141,
+    "mean_centroid_offset_voxels": 0.41335690208187426,
+    "mean_projection_pearson_r": 0.848109602856955,
+    "mass_conservation_max_abs_deviation": 1.424551010131836e-05,
+    "all_volumes_finite": true,
+    "all_volumes_non_negative": true,
+    "shuffled_control_median_abs_log10_mass_error": 0.2001457840185898
+  },
+  "training_record_comparison": {
+    "path": "docs/evidence/gcbpu_training_record_51088633768.json",
+    "run_id": "51088633768",
+    "checkpoint_sha256": "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
+    "test_median_abs_log10_mass_error": 0.16131549605240864,
+    "test_mean_projection_correlation": 0.8481095441772981,
+    "test_shuffled_median_abs_log10_mass_error": 0.20014575820254102,
+    "reproduced_median_abs_log10_mass_error": 0.16131554032862944,
+    "reproduced_match": true,
+    "checkpoint_sha_matches_record": true
+  },
+  "render": {
+    "source": "predicted stellar-mass volume (prob x predicted mass)",
+    "render_galaxy": "208816",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "render_grid": [
+      960,
+      540
+    ],
+    "fps": 24,
+    "frames": 168,
+    "ray_steps": 48,
+    "interpolation": "trilinear on display rays; scientific grid stays 32^3 and all metrics use raw voxels",
+    "video_path": "docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4",
+    "video_written": true,
+    "note": null,
+    "colour_map": "indigo \u2192 magenta \u2192 gold (false colour, not photometric)"
+  },
+  "limitations": [
+    "Four held-out galaxies from a 24-galaxy development cohort; no population claim.",
+    "3D reconstruction is not unique: many volumes project to the same images.",
+    "Inputs are synthetic SKIRT renders (log-scaled, self-normalised), not observations.",
+    "Mass conservation is an internal property of the decoder output, not evidence that the true mass is correct.",
+    "Rendered imagery uses display interpolation and a false-colour transfer function; it is not quantitative."
+  ],
+  "validation_checks": {
+    "checkpoint_hash_verified": true,
+    "strict_state_dict_load": true,
+    "galaxy_ids_match_checkpoint_test_split": true,
+    "outputs_finite": true,
+    "outputs_non_negative": true,
+    "mass_conservation_within_1e-3": true,
+    "reproduces_training_record": true
+  }
+}
