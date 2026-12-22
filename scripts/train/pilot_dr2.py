@@ -96,6 +96,20 @@ def load_cohort(manifest_path: Path, cache_dir: Path, verify_digest: bool = True
     return galaxies
 
 
+def resolve_channel_metadata(manifest_doc: Dict, galaxies: Dict[str, Dict]):
+    """Band and view lists, whether recorded per galaxy or once at the top level.
+
+    Acquisition shards record ``bands``/``views`` inside each galaxy entry; the
+    merge audit records them once for the cohort. Both are legitimate shapes.
+    """
+    first = next(iter(galaxies.values()))["meta"]
+    bands = manifest_doc.get("bands") or first.get("bands")
+    views = manifest_doc.get("views") or first.get("views") or ["FO", "EO"]
+    if not bands:
+        raise SystemExit("cohort manifest records no band list; refusing to guess channel order")
+    return list(bands), list(views)
+
+
 def to_tensors(example: Dict, config: GCBPUConfig) -> Dict[str, object]:
     """Assemble one system: fixed band channels + mask plane, cameras, targets."""
     images = example["images"]                      # (V, C, S, S)
@@ -281,6 +295,8 @@ def train(args) -> int:
         print("no training galaxies", file=sys.stderr)
         return 3
 
+    manifest_doc = json.loads(Path(args.cohort_manifest).read_text())
+    channel_metadata = resolve_channel_metadata(manifest_doc, galaxies)
     n_bands = galaxies[next(iter(galaxies))]["images"].shape[1]
     config = GCBPUConfig(
         out_vox=args.vox,
@@ -444,8 +460,8 @@ def train(args) -> int:
             "galaxy_ids": sorted(galaxies),
             "splits": splits,
             "manifest_sha256": manifest_hash,
-            "bands": galaxies[next(iter(galaxies))]["meta"]["bands"],
-            "views": galaxies[next(iter(galaxies))]["meta"]["views"],
+            "bands": channel_metadata[0],
+            "views": channel_metadata[1],
             "label": os.environ.get("COHORT_LABEL", f"n{len(galaxies)}"),
         },
         "training": {

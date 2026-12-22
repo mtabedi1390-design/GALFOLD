@@ -137,3 +137,21 @@ class TestCohortLoading:
         manifest = self._write(tmp_path, sidecar=False, digest="0" * 64)
         with pytest.raises(SystemExit, match="cache digest mismatch"):
             pilot.load_cohort(manifest, tmp_path)
+
+
+class TestChannelMetadata:
+    """Bands may be recorded per galaxy or once for the cohort."""
+
+    def test_top_level_bands_are_used_when_entries_lack_them(self):
+        galaxies = {"1": {"meta": {"views": ["FO", "EO"]}}}
+        bands, views = pilot.resolve_channel_metadata({"bands": ["SDSS_u", "SDSS_g"]}, galaxies)
+        assert bands == ["SDSS_u", "SDSS_g"] and views == ["FO", "EO"]
+
+    def test_per_galaxy_bands_still_work(self):
+        galaxies = {"1": {"meta": {"bands": ["W1"], "views": ["FO"]}}}
+        bands, views = pilot.resolve_channel_metadata({}, galaxies)
+        assert bands == ["W1"] and views == ["FO"]
+
+    def test_missing_band_list_is_refused_rather_than_guessed(self):
+        with pytest.raises(SystemExit, match="band list"):
+            pilot.resolve_channel_metadata({}, {"1": {"meta": {}}})
