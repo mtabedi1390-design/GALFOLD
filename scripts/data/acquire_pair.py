@@ -94,19 +94,63 @@ def probe_api(subhalo: int, key: str) -> Dict[str, Any]:
 
 
 def verify_atlas(path: Path) -> Dict[str, Any]:
-    """Structural check of the DR2 SKIRT Atlas archive (tar.gz of FITS)."""
+    """Structural check of the DR2 SKIRT Atlas archive (tar.gz of FITS).
+
+    Beyond listing members this opens the first FITS image and records its
+    header, because the whole point of the first pair is to establish what the
+    DR2 products actually are: broadband SKIRT intensity in MJy/sr, not mass.
+    """
     if not tarfile.is_tarfile(path):
         raise SystemExit(f"VERIFY FAILED: {path.name} is not a readable tar archive")
     fits_members: List[str] = []
+    dirs: List[str] = []
     with tarfile.open(path, "r:gz") as tar:
+        first_image = None
         for member in tar:
-            if member.isfile() and member.name.lower().endswith((".fits", ".fit", ".fits.gz")):
+            if member.isdir():
+                dirs.append(member.name)
+                continue
+            if not member.isfile():
+                continue
+            low = member.name.lower()
+            if low.endswith((".fits", ".fit")):
                 fits_members.append(member.name)
-    if not fits_members:
-        raise SystemExit(f"VERIFY FAILED: no FITS members inside {path.name}")
+                if first_image is None:
+                    first_image = member
+        if not fits_members:
+            raise SystemExit(f"VERIFY FAILED: no FITS members inside {path.name}")
+
+        header_info: Dict[str, Any] = {}
+        try:
+            from astropy.io import fits
+
+            handle = tar.extractfile(first_image)
+            with fits.open(handle, memmap=False) as hdul:
+                primary = dict(hdul[0].header)
+                header_info = {
+                    "member": first_image.name,
+                    "NAXIS": primary.get("NAXIS"),
+                    "NAXIS1": primary.get("NAXIS1"),
+                    "NAXIS2": primary.get("NAXIS2"),
+                    "BUNIT": primary.get("BUNIT"),
+                    "TELESCOP": primary.get("TELESCOP"),
+                    "OBJECT": primary.get("OBJECT"),
+                    "HDUCOUNT": len(hdul),
+                }
+        except Exception as exc:  # noqa: BLE001 - recorded, then fails below
+            header_info = {"error": f"{type(exc).__name__}: {exc}"}
+
+    if header_info.get("error"):
+        raise SystemExit(f"VERIFY FAILED: cannot read the FITS header: {header_info['error']}")
+    bunit = str(header_info.get("BUNIT") or "").lower()
+    if "mjy" not in bunit and "sr" not in bunit:
+        raise SystemExit(f"VERIFY FAILED: unexpected FITS BUNIT {bunit!r}; expected an MJy/sr intensity map")
     return {
         "tar_members_fits": len(fits_members),
         "fits_names_sorted": sorted(fits_members)[:20],
+        "directories": sorted(dirs)[:10],
+        "first_image_header": header_info,
+        "product_kind": "skirt_broadband_intensity (MJy/sr) - not a mass density",
     }
 
 
@@ -171,6 +215,20 @@ def main(argv: List[str] | None = None) -> int:
 
     atlas_check = verify_atlas(paths["atlas"])
     cutout_check = verify_cutout(paths["cutout"])
+
+    # Mass accounting: the API's mass_stars is in 1e10 Msun/h, the same code
+    # unit as PartType4/Masses, so the cutout must reproduce it.
+    api_mass = probe["fields"].get("mass_stars")
+    if api_mass:
+        ratio = float(cutout_check["mass_sum_code"]) / float(api_mass)
+        cutout_check["api_mass_stars_code"] = float(api_mass)
+        cutout_check["mass_ratio_cutout_over_api"] = ratio
+        if not 0.5 <= ratio <= 2.0:
+            raise SystemExit(
+                f"VERIFY FAILED: cutout stellar mass {cutout_check['mass_sum_code']:.4g} is "
+                f"{ratio:.3f}x the API mass_stars {float(api_mass):.4g}; wrong subhalo or fields"
+            )
+        print(f"mass accounting: cutout/API = {ratio:.6f}")
     print(f"atlas: {atlas_check['tar_members_fits']} FITS members")
     print(f"cutout: {cutout_check['n_particles']} PartType4 particles")
 
@@ -181,6 +239,11 @@ def main(argv: List[str] | None = None) -> int:
         "snapshot": SNAPSHOT,
         "subhalo_id": args.subhalo,
         "credential": {"name": "TNG_API_KEY", "present": True, "value_recorded": False},
+        "subhalo_identity": {
+            "requested": args.subhalo,
+            "api_id": probe["fields"].get("id") if isinstance(probe.get("fields"), dict) else None,
+            "matched": (probe["fields"].get("id") == args.subhalo),
+        },
         "api_probe": probe,
         "products": records,
         "verification": {"atlas": atlas_check, "cutout": cutout_check},

@@ -65,7 +65,10 @@ jobs:
       - name: Install acquisition dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[tng]"
+          # experiment extra provides astropy for FITS header verification;
+          # kaggle is required by the publish step below.
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install kaggle six
 
       - name: Verify TNG_API_KEY presence without revealing it
         env:
