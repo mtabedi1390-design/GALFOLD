@@ -62,3 +62,13 @@ Append one compact record per execution cycle. Store full transient output under
 - **Final state:** P1-001 VERIFIED. No commit or push.
 
 - **Evidence:** Timestamped copies of five existing user/project config files were SHA-256 verified under `C:\Users\F_M\.codex\backups\GALFOLD-infrastructure-20261209T183826Z`.
+
+## Cycle GALFOLD-R1-20261221-01
+
+- **Task ID:** R1 (Build R1 — Iterative Projection-Residual Refiner).
+- **Start commit:** `4d04dba3d9603c103840db657101fc12fbc5bb80` (working tree content == `origin/arena/25e818cd-galfold`; the local branch pointer was behind at `62d3a29` and was left untouched — verified 142/142 file contents identical, nothing discarded).
+- **Changes made:** Added the R1 observation operator and its exact adjoint (`src/galfold/refine.py`), the shared-weight refiner and model (`src/galfold/models/iprr.py`), the refiner training loop (`src/galfold/r1_training.py`), per-iteration evaluation (`src/galfold/r1_evaluation.py`), the controlled comparison and aggregation scripts (`scripts/experiments/`), three test modules, and `docs/ARCHITECTURE_R1_IPRR.md`; appended decision D-018. No existing module was modified.
+- **Tests executed:** `tests/test_refine_operator.py` 35 passed, `tests/test_iprr.py` 34 passed, `tests/test_r1_experiment.py` 9 passed. Adjoint identity ≤2.2e-15 (float64); operator reproduces the synthetic generator to 1e-9; joint multi-view null-space pair has projections agreeing to 1e-17 with equal total mass and both members strictly positive.
+- **Experiment executed (CPU only, no GPU, no remote job):** 60 synthetic systems, D=16, seeds 0/1/2, one M1.6 initialiser (200 steps) plus two refiners (200 steps each, shared weights). Test-split TV 0.4528 ± 0.0268 (baseline) → 0.3842 (−15.1 %, 1 iteration) → 0.3464 (−23.5 %, 2 iterations), better in every seed; validation split −18.3 % / −29.7 %; enclosed-mass L1 halved. Records in `runs/r1_compare_seed*.json` and `runs/r1_aggregate_*.json`.
+- **Data and scope:** no TNG data downloaded, no SKIRT/JWST intensity model, no radiative-transfer quantity, no dataset publication, no GPU allocation, no push.
+- **Final state:** R1 implemented and locally verified; the reported improvement is a small-sample synthetic CPU result, not a population-level or real-data claim.
