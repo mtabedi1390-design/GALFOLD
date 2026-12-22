@@ -132,6 +132,10 @@ jobs:
     # pull requests never reach this job and never touch the network.
     name: Bounded TNG acquisition (manual dispatch only, no GPU)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.acquire_subhalo != '' }}
+    # A called workflow may keep or reduce the caller's token permissions but
+    # never raise them, so this job must grant the write it needs itself.
+    permissions:
+      contents: write
     uses: ./.github/workflows/tng-acquire.yml
     with:
       subhalo: ${{ inputs.acquire_subhalo }}
@@ -143,6 +147,8 @@ jobs:
     # Manual dispatch only, independent of the single-pair job.
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' }}
+    permissions:
+      contents: write
     uses: ./.github/workflows/tng-cohort.yml
     with:
       count: ${{ inputs.cohort_count }}
