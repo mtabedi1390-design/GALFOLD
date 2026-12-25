@@ -43,7 +43,8 @@ def classify(name: str) -> dict:
     nodust = "nodust" in stem.lower().replace("_", "")
     return {"member": name, "views": views, "bands": bands,
             "dust_variant": "nodust" if nodust else "dust_attenuated",
-            "is_fits": stem.lower().endswith((".fits", ".fit", ".fits.gz"))}
+            # NB: Path.stem strips the extension, so test the full member name.
+            "is_fits": name.lower().endswith((".fits", ".fit", ".fits.gz"))}
 
 
 def validate(path: Path) -> dict:
@@ -103,7 +104,8 @@ def main() -> int:
     manifest["classification"] = {
         "fits_members": [c["member"] for c in classified if c["is_fits"]],
         "by_view": {v: [c["member"] for c in classified if v in c["views"]] for v in VIEWS},
-        "sdss_members": [c["member"] for c in classified if c["is_fits"] and c["bands"]],
+        "sdss_members": [c["member"] for c in classified if c["is_fits"] and c["bands"]
+                         and re.search(r"SDSS", c["member"], re.I)],
         "dust_members": [c["member"] for c in classified if c["is_fits"] and c["bands"] and c["dust_variant"] == "dust_attenuated"],
         "nodust_members": [c["member"] for c in classified if c["is_fits"] and c["bands"] and c["dust_variant"] == "nodust"],
         "unclassified_fits": [c["member"] for c in classified if c["is_fits"] and not c["views"]],
