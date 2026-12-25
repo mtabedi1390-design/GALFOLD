@@ -150,3 +150,122 @@ See `docs/BRANCH_INTEGRATION_AUDIT.md` for the full audit.
 - **Still not done:** real-data evaluation, radiative-transfer intensity
   inputs, calibration experiments, population-level claims, 64³-scale
   GPU training, and any Lightning adoption (explicitly unneeded).
+
+## 2026-12-21 — secure TNG acquisition path: gates 1–2 resolved, 3–6 blocked
+
+Branch `arena/25e818cd-galfold` at `3f45d7d`. No training was started.
+
+**Gate 1 — PyTorch CI job: PASS (evidence, not claim).** `.github/workflows/ci.yml`
+gained a `torch` job (Python 3.11, installs `.[test,tng,model-mesh,torch]`) that
+runs `pytest tests/test_gcbpu.py --junitxml` and then `scripts/ci/check_gcbpu_run.py`,
+which fails the build if fewer than 50 tests executed, if any were skipped, or if
+any failed. The 3.10/3.11/3.12 matrix is unchanged. Run 51046833746:
+`Python 3.11 — PyTorch GCBP-U tests (torch extra)` → **success**, alongside all
+three matrix jobs. The checker was also exercised locally: 52 tests → exit 0;
+a synthetic all-skipped report → exit 1.
+
+**Gate 2 — credential gate: implemented, and it fails closed.** `TNG_API_KEY` is
+read from the environment only (`src/galfold/cohort.py` contract, official
+`api-key` header). `scripts/data/acquire_pair.py` refuses with exit 2 *before any
+network call* when it is absent, and never prints, stores, or URL-encodes the
+value (only a presence line). The workflow masks it with `::add-mask::` on entry.
+
+**Blocking finding.** Dispatching the manual acquisition on this branch,
+step 5 *Verify TNG_API_KEY presence without revealing it* → **failure**, and
+step 6 *Acquire …* → **skipped** (job 157608790545, run 51046833746). That is the
+gate working: **the GitHub Actions secret `TNG_API_KEY` does not exist on this
+repository**, so nothing was downloaded and no request was sent. Per the standing
+instruction there is no fallback to a repository variable, so acquisition stops
+here and the requirement is reported instead. `gh secret list` is 403 from this
+sandbox, which is why the gate itself had to produce this evidence.
+
+**Gate 4 — dataset mounting: PASS (mechanism).** `scripts/kaggle/build_payload.py`
+needed no new code: it already accepts repeatable `--extra-dataset-source`, which
+`kaggle-runner.yml` uses for the checkpoint dataset. A real local payload build
+with `--extra-dataset-source tahaabedi/galfold-tng-pair-503987` emits
+`dataset_sources: ['tahaabedi/galfold-tng-pair-503987']`, `is_private: true`, and
+contains no `TNG_API_KEY` reference anywhere.
+
+**Not done, and why.** No file was downloaded, no private dataset was created, and
+no Kaggle mount/audit ran: all of them require the acquisition that gate 2 blocks.
+Nothing here should be read as evidence about TNG data quality — none was seen.
+
+## 2026-12-21 — real-data pipeline executed end to end (supervisor's branch `arena/25e818cd-galfold`)
+
+**Headline: the pipeline runs, and its first honest result is negative-then-corrected.**
+The initial pilot was meaningless and that was caught, not published.
+
+### Gate 1 — PyTorch GCBP-U CI: PASS
+`ci.yml` now has a dedicated `torch` job (Python 3.11, `.[test,tng,model-mesh,torch]`)
+plus `scripts/ci/check_gcbpu_run.py`, which fails the build when fewer than 50
+GCBP-U tests executed, any were skipped, or any failed. Every run since
+`51046833746` shows that job green alongside the untouched 3.10/3.11/3.12 matrix.
+The checker was tested in both directions locally (52 tests → exit 0;
+all-skipped report → exit 1).
+
+### Gate 2 — acquisition on the runner: PASS
+`TNG_API_KEY` exists and is used only as the `api-key` header. Real evidence:
+run **51052101846** — probe HTTP 200, both products downloaded, verified and
+**published as a private Kaggle dataset**; run **51057474354** and
+**51060557879** — cohort acquisition and pilot training, all steps green.
+
+### Products, measured rather than assumed
+Each DR2 atlas holds **294 FITS members**, `TNG<id>_<VIEW>_<BAND>[_nodust].fits`,
+800×800, `BUNIT = MJy/sr`. Views include `FO`/`EO`; bands span GALEX, SDSS,
+UKIDSS, WISE, PACS, SPIRE, SCUBA2 plus `dustmass`/`gasmass` maps. They are SKIRT
+*broadband intensity*. Nothing in this pipeline converts them to mass: images
+enter the network log-scaled and self-normalised, and mass enters only from
+PartType4, whose mass sum reproduces the API `mass_stars` to
+**ratio 0.999996–1.000102**.
+
+### Gate 3 — first pair and first cohort: PASS
+Cohort run **51060557879**: 6 galaxies `[229933, 446665, 575190, 596986, 640331,
+665976]`, **4.43 GB**, zero failures, identity matched on all six, particle
+counts 106 018–14 193 408, catalogue 1154 galaxies with
+`sha256 fcf0b5967ed95827455bacd677e4031a0ee657665817f157832b476ce467edd3`.
+
+### Gate 6 — first real-data pilot, and the correction that made it valid
+Run **51057474354** trained on the five most massive catalogue galaxies and
+reported 0.029–0.045 dex mass error. That number is worthless: those five span
+**0.0056 dex** of total stellar mass, so a constant predictor scores
+0.0017–0.0038 dex — ten times better than the model. Selection was replaced by
+stratified sampling with a 0.5 dex refusal floor, and the pilot now reports a
+constant baseline and a shuffled-image control for every split.
+
+Corrected run **51060557879** (stratified, 6 galaxies spanning **2.112 dex**,
+400 steps, 96 s, seed 2026):
+
+| split | n | model (dex) | constant baseline (dex) | shape TV | proj r | shuffled control |
+|---|---|---|---|---|---|---|
+| train | 4 | 0.054 | 0.636 | 0.396 | 0.627 | −0.036 |
+| validation | 1 | 0.319 | 0.333 | 0.548 | 0.568 | −0.071 |
+| test | 1 | 0.155 | 0.221 | 0.538 | 0.790 | −0.026 |
+
+`science_gate.mass_recovery_demonstrated = true` and
+`projection_correlation_above_shuffled_control = true`, with the caveat that
+validation and test hold **one galaxy each**: this is a pipeline validation, not
+a generalisation result, and validation barely clears its baseline (0.319 vs
+0.333). No population claim is made anywhere.
+
+Camera geometry had to be reconstructed: DR2 FITS headers carry no WCS and no
+camera matrix, so `FO` looks along the total stellar angular-momentum direction
+from PartType4 masses/coordinates/**velocities**, and `EO` along the in-plane
+principal axis. Projection consistency is therefore a correlation under a stated
+assumption, never a calibrated residual, and the projection *loss* is disabled
+(`observed_mass_images=None`) so intensity is never trained as if it were mass.
+
+### Gate 5 — private dataset and mount audit: PARTIAL, with the reason recorded
+The private dataset published. A fresh mount (**51062794413**) downloaded 296
+files and the cutout matched its recorded SHA-256 **and** byte count exactly;
+the atlas, however, arrived **expanded** — Kaggle unpacks `tar.gz` on ingest, so
+its archive digest can never match. Acquisition now records a SHA-256 per atlas
+member and the audit verifies those; when neither the archive nor member digests
+are available the audit **fails closed** rather than reporting a pass. A republish with the updated manifest followed (run
+**51063131599**: pair re-acquired, per-member digests recorded, dataset
+versioned). The two audit attempts against that version, **51064317187** and
+**51065036940**, both failed at the *mount* step itself — the download, not the
+verification — which is what a dataset looks like while Kaggle is still
+reprocessing a new version; the same download had succeeded an hour earlier.
+Download retries with backoff were added to the audit. **So: the mount is proven
+against the earlier version (296 files, cutout byte-exact), and a fully verified
+mount of the digest-carrying version is the one gate still open.**

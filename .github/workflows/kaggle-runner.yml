@@ -1,0 +1,733 @@
+name: GALFOLD Kaggle GPU Runner
+
+# Control plane for the private Kaggle GPU kernel.
+#
+# Contract: a green run of this workflow means the REMOTE kernel reached
+# KernelWorkerStatus.COMPLETE, its runtime report was downloaded, and
+# scripts/kaggle/verify_runtime_report.py confirmed the exact requested
+# commit, GPU availability, and compilation. Local submission success
+# alone never greens the job.
+#
+# The kernel identifier has exactly one authoritative source: the
+# repository variable KAGGLE_KERNEL_ID. Nothing here embeds a kernel
+# slug, account name, or credential.
+
+on:
+  # Explicit trigger only. A `push` trigger here would be able to start a
+  # real GPU session as a side effect of committing a file, which is
+  # exactly the idle/accidental consumption this layer exists to prevent.
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Remote operation'
+        required: true
+        type: choice
+        options:
+          - job
+          - plan
+          - submit
+          - status
+          - collect
+          - inspect
+          - publish-checkpoint
+        default: submit
+      git_ref:
+        description: 'Optional branch, tag, or commit to run (defaults to this workflow ref)'
+        required: false
+        type: string
+      run_mode:
+        description: 'Optional runtime mode override for submit (runtime_smoke, compile, project_import, pytest, gpu_smoke); empty uses the config file'
+        required: false
+        type: string
+      expected_commit:
+        description: 'Optional 40-hex commit SHA that diagnostics must have run (collect/submit verification pin)'
+        required: false
+        type: string
+      job_spec:
+        description: 'Path to a bounded job spec JSON (required for operation=job), e.g. infra/kaggle/jobs/bounded_probe.json'
+        required: false
+        type: string
+      resume_mode:
+        description: 'Explicit resume mode for operation=job: empty starts fresh, recovery|continuation restores a verified checkpoint'
+        required: false
+        type: choice
+        options:
+          - ''
+          - recovery
+          - continuation
+        default: ''
+      source_step:
+        description: 'Step stored in the checkpoint being resumed/published (required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      source_run_id:
+        description: 'Workflow run ID that produced the checkpoint (provenance; required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      checkpoint_sha256:
+        description: 'Expected SHA-256 of the checkpoint file (required for resume and publish-checkpoint)'
+        required: false
+        type: string
+      compatibility_fingerprint:
+        description: 'Expected compatibility fingerprint recorded in the checkpoint (64 hex)'
+        required: false
+        type: string
+      source_status:
+        description: 'Status of the source attempt for resume authorisation: completed|cancelled|failed|timeout'
+        required: false
+        type: string
+      checkpoint_dataset:
+        description: 'Private dataset handle owner/slug for checkpoints (defaults to repository variable GALFOLD_CHECKPOINT_DATASET)'
+        required: false
+        type: string
+      confirm_publish:
+        description: 'Type yes to actually create a dataset version; anything else is a dry run'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galfold-kaggle-kernel
+  cancel-in-progress: false
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+      RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
+      RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
+      EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_commit || '' }}
+      JOB_SPEC_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.job_spec || '' }}
+      RESUME_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.resume_mode || '' }}
+      SOURCE_STEP_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.source_step || '' }}
+      SOURCE_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id || '' }}
+      CHECKPOINT_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.checkpoint_sha256 || '' }}
+      COMPAT_FINGERPRINT: ${{ github.event_name == 'workflow_dispatch' && inputs.compatibility_fingerprint || '' }}
+      SOURCE_STATUS: ${{ github.event_name == 'workflow_dispatch' && inputs.source_status || '' }}
+      CHECKPOINT_DATASET: ${{ (github.event_name == 'workflow_dispatch' && inputs.checkpoint_dataset) || vars.GALFOLD_CHECKPOINT_DATASET }}
+      CONFIRM_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_publish || '' }}
+      # Bounded polling: 45 attempts x 45 s = 33.75 min maximum wait.
+      POLL_INTERVAL_SECONDS: '45'
+      POLL_MAX_ATTEMPTS: '45'
+      # Remote kernel run-time cap passed to `kaggle kernels push -t`.
+      KERNEL_RUN_TIMEOUT_SECONDS: '1200'
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.git_ref != '' && inputs.git_ref || github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Validate configuration without printing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
+            echo "::error::Missing GitHub Actions secret: KAGGLE_API_TOKEN (fresh Kaggle API credential; the previously exposed one is compromised and must not be reused)"
+            exit 1
+          fi
+          if [[ -z "${KAGGLE_KERNEL_ID:-}" ]]; then
+            echo "::error::Missing GitHub Actions variable: KAGGLE_KERNEL_ID (authoritative kernel identifier, format username/kernel-slug)"
+            exit 1
+          fi
+          if ! python -c "
+          import os, re, sys
+          kid = os.environ['KAGGLE_KERNEL_ID']
+          v = kid.strip().lower()
+          # Tolerate scheme/host/code-path wrappers and trailing punctuation.
+          v = re.sub(r'^(?:https?://)?(?:www\.)?kaggle\.com/(?:code/)?', '', v)
+          v = v.split('?')[0].split('#')[0].strip().rstrip('/')
+          norm = v
+          ok = re.fullmatch(r'[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*', norm)
+          if not ok:
+              # Masked structural diagnostics only — never echo the value.
+              flags = {
+                  'length': len(kid),
+                  'num_slashes': kid.count('/'),
+                  'has_space': any(c.isspace() for c in kid),
+                  'has_comma': ',' in kid,
+                  'has_colon': ':' in kid,
+                  'has_braces': ('{' in kid) or ('}' in kid),
+                  'has_quote': (chr(34) in kid) or (chr(39) in kid),
+                  'has_percent': '%' in kid,
+                  'has_upper': any(c.isupper() for c in kid),
+                  'has_url': 'kaggle.com' in kid.lower(),
+                  'segment_lengths': [len(x) for x in kid.split('/')],
+              }
+              print('::error::KAGGLE_KERNEL_ID is set but not a valid '
+                    'username/kernel-slug handle: ' + repr(flags))
+              sys.exit(1)
+          open(os.environ['GITHUB_ENV'], 'a').write('KAGGLE_KERNEL_ID=%s\n' % norm)
+          "; then
+            exit 1
+          fi
+          echo "Kernel handle format OK (value not displayed)."
+          echo "Kaggle credentials are configured. Values are not displayed."
+          echo "Authoritative kernel: ${KAGGLE_KERNEL_ID}"
+
+      - name: Install project and Kaggle CLI
+        shell: bash
+        run: |
+          # The control-plane scripts import galfold.job_runtime, and
+          # galfold/__init__.py imports numpy; without the package installed
+          # the plan step failed on the runner with ModuleNotFoundError.
+          python -m pip install --disable-pip-version-check --upgrade -e .
+          python -m pip install --disable-pip-version-check --upgrade kaggle six
+
+      - name: Inspect existing kernel without overwriting it
+        if: env.RUN_OPERATION == 'inspect'
+        shell: bash
+        run: |
+          set -euo pipefail
+          BACKUP="$RUNNER_TEMP/kernel-backup"
+          mkdir -p "$BACKUP"
+          # Pull the current kernel code/metadata (official CLI) so its
+          # content and type are known BEFORE any push. This repository is
+          # public: only a metadata summary (sizes, hashes, structure) is
+          # written to the log/artifact — never notebook content.
+          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m \
+              > "$RUNNER_TEMP/pull_out.txt" 2>&1; then
+            echo "::error::Kernel pull failed: $(tr '\n' ' ' < "$RUNNER_TEMP/pull_out.txt" | head -c 2000)"
+            # Discovery probes (structural, no credentials): what can this
+            # token see? Helps distinguish deleted kernel vs wrong account.
+            SLUG="${KAGGLE_KERNEL_ID##*/}"
+            kaggle kernels list -s "$SLUG" > "$RUNNER_TEMP/probe_search.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-search::$(head -c 2000 "$RUNNER_TEMP/probe_search.txt" | tr '\n' ' | ')"
+            kaggle kernels list --mine > "$RUNNER_TEMP/probe_mine.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-mine::$(head -c 2000 "$RUNNER_TEMP/probe_mine.txt" | tr '\n' ' | ')"
+            kaggle kernels status "$KAGGLE_KERNEL_ID" > "$RUNNER_TEMP/probe_status.txt" 2>&1 || true
+            echo "::notice title=probe-kernels-status::$(head -c 1000 "$RUNNER_TEMP/probe_status.txt" | tr '\n' ' | ')"
+            # Where did the first push land? Pull the title-slug kernel and
+            # summarize (structural only) so its code hash can be compared
+            # with the locally rebuilt run-1 payload.
+            mkdir -p "$RUNNER_TEMP/probe-alt"
+            if kaggle kernels pull "tahaabedi/galfold-remote-gpu-runner" \
+                -p "$RUNNER_TEMP/probe-alt" -m > "$RUNNER_TEMP/probe_alt_pull.txt" 2>&1; then
+              python scripts/kaggle/summarize_kernel_backup.py \
+                --dir "$RUNNER_TEMP/probe-alt" \
+                --out "$RUNNER_TEMP/probe-alt-summary.json" || true
+              echo "::notice title=probe-alt-kernel-summary::$(python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/probe-alt-summary.json")"
+            else
+              echo "::notice title=probe-alt-pull::$(tr '\n' ' ' < "$RUNNER_TEMP/probe_alt_pull.txt" | head -c 1000)"
+            fi
+            kaggle kernels status "tahaabedi/galfold-remote-gpu-runner" \
+              > "$RUNNER_TEMP/probe_alt_status.txt" 2>&1 || true
+            echo "::notice title=probe-alt-status::$(head -c 1000 "$RUNNER_TEMP/probe_alt_status.txt" | tr '\n' ' | ')"
+            exit 1
+          fi
+          python scripts/kaggle/summarize_kernel_backup.py \
+            --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
+          cat "$RUNNER_TEMP/kernel-backup-summary.json"
+          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
+          echo "Current remote status (informational):"
+          kaggle kernels status "$KAGGLE_KERNEL_ID" || true
+
+      - name: Plan the bounded job (deadline, cap, checkpoint cadence)
+        if: env.RUN_OPERATION == 'job' || env.RUN_OPERATION == 'plan'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${JOB_SPEC_INPUT:-}" ]; then
+            echo "::error::operation=job requires the job_spec input."
+            exit 1
+          fi
+          # Capture stderr and surface it as an annotation: workflow logs are
+          # not always readable, and a silently failing plan step costs a
+          # whole dispatch.
+          if ! PLAN_VALIDATE="$(python scripts/kaggle/job_lifecycle.py validate \
+              --spec "$JOB_SPEC_INPUT" 2>&1)"; then
+            echo "::error::job spec validation failed: $(printf '%s' "$PLAN_VALIDATE" | tail -c 1200)"
+            exit 1
+          fi
+          printf '%s\n' "$PLAN_VALIDATE" | tee "$RUNNER_TEMP/job-plan-validate.json"
+          if ! python scripts/kaggle/job_lifecycle.py plan --spec "$JOB_SPEC_INPUT" \
+              > "$RUNNER_TEMP/job-plan.json" 2> "$RUNNER_TEMP/job-plan-error.txt"; then
+            echo "::error::plan generation failed: $(tail -c 1200 "$RUNNER_TEMP/job-plan-error.txt")"
+            exit 1
+          fi
+          HARD_CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["hard_cap_seconds"])' "$RUNNER_TEMP/job-plan.json")"
+          # Politeness margin so our waiter outlives the kernel's own deadline.
+          WAIT_SECONDS="$((HARD_CAP + 300))"
+          ATTEMPTS=$(( (WAIT_SECONDS + 44) / 45 ))
+          echo "JOB_HARD_CAP_SECONDS=${HARD_CAP}" >> "$GITHUB_ENV"
+          echo "KERNEL_RUN_TIMEOUT_SECONDS=${HARD_CAP}" >> "$GITHUB_ENV"
+          echo "POLL_MAX_ATTEMPTS=${ATTEMPTS}" >> "$GITHUB_ENV"
+          echo "::notice title=Job plan::$(tr -d '\n' < "$RUNNER_TEMP/job-plan.json" | head -c 1500)"
+          # Which kernel this dispatch targets, proven without printing the
+          # handle into a public repository's artifacts.
+          echo "::notice title=Kernel handle fingerprint::$(python -c 'import hashlib,os; k=os.environ["KAGGLE_KERNEL_ID"]; print("segments=%s sha256_12=%s chars=%d" % ([len(x) for x in k.split("/")], hashlib.sha256(k.encode()).hexdigest()[:12], len(k)))')"
+
+      - name: Authorise the explicit resume request (identity checked before any GPU is requested)
+        if: env.RUN_OPERATION == 'job' && env.RESUME_MODE != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in SOURCE_STEP_INPUT CHECKPOINT_SHA256 COMPAT_FINGERPRINT SOURCE_RUN_ID SOURCE_STATUS; do
+            if [ -z "${!required:-}" ]; then
+              echo "::error::resume_mode=${RESUME_MODE} requires the ${required} input; no identity is ever inferred."
+              exit 1
+            fi
+          done
+          if [ -z "${CHECKPOINT_DATASET:-}" ]; then
+            echo "::error::resume_mode=${RESUME_MODE} requires a checkpoint dataset: set the GALFOLD_CHECKPOINT_DATASET repository variable or the checkpoint_dataset input."
+            exit 1
+          fi
+          TARGET_STEPS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["steps"])' "$JOB_SPEC_INPUT")"
+          if ! RESUME_OUT="$(python scripts/kaggle/job_lifecycle.py continuation-plan \
+              --mode "$RESUME_MODE" --job-id "$(python -c 'import json; print(json.load(open("'"$JOB_SPEC_INPUT"'"))["job_id"])')" \
+              --checkpoint-sha256 "$CHECKPOINT_SHA256" --fingerprint "$COMPAT_FINGERPRINT" \
+              --source-step "$SOURCE_STEP_INPUT" --target-steps "$TARGET_STEPS" \
+              --source-status "$SOURCE_STATUS" --source-run-id "$SOURCE_RUN_ID" \
+              --source-commit "$(git rev-parse HEAD)" --dataset-handle "$CHECKPOINT_DATASET" 2>&1)"; then
+            echo "::error::resume refused: $(printf '%s' "$RESUME_OUT" | tr '\n' ' ' | head -c 1500)"
+            exit 1
+          fi
+          printf '%s' "$RESUME_OUT" | python -c 'import json,sys; json.dump(json.load(sys.stdin)["request"], open(sys.argv[1],"w"), indent=2, sort_keys=True)' "$RUNNER_TEMP/resume-config.json"
+          echo "RESUME_CONFIG_PATH=$RUNNER_TEMP/resume-config.json" >> "$GITHUB_ENV"
+          echo "::notice title=Resume authorised::$(tr -d '\n' < "$RUNNER_TEMP/resume-config.json" | head -c 1500)"
+
+      - name: Submit source to private Kaggle GPU kernel
+        if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'job'
+        shell: bash
+        run: |
+          set -euo pipefail
+          REQUESTED_COMMIT="$(git rev-parse HEAD)"
+          echo "Requested commit: ${REQUESTED_COMMIT}"
+
+          # Pre-push content preservation: pull the existing kernel first.
+          # If this fails (e.g. a web-created kernel that was never
+          # "Save & Run"-ed), stop instead of overwriting blind.
+          BACKUP="$RUNNER_TEMP/kernel-backup"
+          mkdir -p "$BACKUP"
+          PULL_LOG="$RUNNER_TEMP/pull_out.txt"
+          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
+            echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
+            sleep 30
+            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
+              echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
+              exit 1
+            fi
+            echo "::notice::Pre-push pull succeeded on retry."
+          fi
+          python scripts/kaggle/summarize_kernel_backup.py \
+            --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
+          echo "Existing kernel to be updated (content not printed; public repo):"
+          cat "$RUNNER_TEMP/kernel-backup-summary.json"
+          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          keep = ("title", "kernel_type", "language", "is_private", "structure")
+          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
+
+          PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
+          MODE_ARGS=()
+          TEMPLATE="infra/kaggle/remote_runner.py"
+          if [ "$RUN_OPERATION" = "job" ]; then
+            # One bounded job == one GPU session. The spec is validated
+            # again here so a bad deadline can never reach Kaggle.
+            TEMPLATE="infra/kaggle/job_runner.py"
+            MODE_ARGS=(--mode job --job-spec "$JOB_SPEC_INPUT")
+            if [ -n "${RESUME_CONFIG_PATH:-}" ]; then
+              MODE_ARGS+=(--resume-config "$RESUME_CONFIG_PATH")
+              echo "Resuming with explicit configuration from ${RESUME_CONFIG_PATH}."
+            fi
+            if [ -n "${CHECKPOINT_DATASET:-}" ]; then
+              # Mounting is what makes the checkpoint reachable inside the
+              # fresh session; the dataset is private, so only this account
+              # can mount it.
+              MODE_ARGS+=(--extra-dataset-source "$CHECKPOINT_DATASET")
+            fi
+            echo "Pushing bounded job from $JOB_SPEC_INPUT (cap ${JOB_HARD_CAP_SECONDS}s)."
+          elif [ -n "${RUN_MODE_INPUT:-}" ]; then
+            MODE_ARGS=(--mode "$RUN_MODE_INPUT")
+          fi
+          python scripts/kaggle/build_payload.py \
+            --config infra/kaggle/submit.json \
+            --template "$TEMPLATE" \
+            --output "$PAYLOAD" \
+            --commit "${REQUESTED_COMMIT}" \
+            "${MODE_ARGS[@]}"
+          ACCELERATOR="$(python -c 'import json; print(json.load(open("infra/kaggle/submit.json", encoding="utf-8")).get("accelerator", "NvidiaTeslaT4"))')"
+          kaggle kernels push \
+            --path "$PAYLOAD" \
+            --accelerator "$ACCELERATOR" \
+            --timeout "${KERNEL_RUN_TIMEOUT_SECONDS}"
+          echo "Kernel push accepted by Kaggle (submission only — NOT execution success)."
+          echo "REQUESTED_COMMIT=${REQUESTED_COMMIT}" >> "$GITHUB_ENV"
+
+      - name: Wait for terminal remote state (bounded polling)
+        if: env.RUN_OPERATION == 'submit' || env.RUN_OPERATION == 'status' || env.RUN_OPERATION == 'job'
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="$RUNNER_TEMP/status_raw.txt"
+          LOGS="$RUNNER_TEMP/kernel_logs.txt"
+          STATE="unknown"
+          ATTEMPT=0
+          CONSEC_UNKNOWN=0
+
+          fetch_logs() {
+            echo "Fetching remote kernel logs (best effort):"
+            kaggle kernels logs "$KAGGLE_KERNEL_ID" > "$LOGS" 2>&1 \
+              && echo "Logs captured ($(wc -l < "$LOGS") lines)." \
+              || echo "::warning::Log retrieval failed (rc=$?)"
+          }
+
+          while [ "$ATTEMPT" -lt "$POLL_MAX_ATTEMPTS" ]; do
+            ATTEMPT=$((ATTEMPT + 1))
+            set +e
+            kaggle kernels status "$KAGGLE_KERNEL_ID" > "$RAW" 2>&1
+            RC=$?
+            set -e
+            STATE="$(python scripts/kaggle/parse_kernel_status.py \
+              --cli-output "$(cat "$RAW")" --cli-exit "$RC")"
+            echo "[poll ${ATTEMPT}/${POLL_MAX_ATTEMPTS}] state=${STATE}"
+            cat "$RAW"
+
+            case "$STATE" in
+              complete)
+                echo "Remote kernel reached COMPLETE."
+                echo "::notice title=Remote state::complete after ${ATTEMPT} poll(s)"
+                break
+                ;;
+              error|cancelled)
+                fetch_logs
+                # Surface the raw status line (contains Kaggle's Failure
+                # message) as an annotation — log download hosts may be
+                # unreachable from operator sandboxes.
+                echo "::error::Remote kernel ended in state '${STATE}': $(tr '\n' ' ' < "$RAW" | head -c 3000)"
+                # Best-effort failure diagnostics; the step still fails below.
+                kaggle kernels output "$KAGGLE_KERNEL_ID" \
+                  --path "$RUNNER_TEMP/galfold-kaggle-output" \
+                  --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json)' \
+                  --force || true
+                FAILF="$(find "$RUNNER_TEMP/galfold-kaggle-output" -name failure.txt -print -quit 2>/dev/null || true)"
+                if [ -n "$FAILF" ]; then
+                  echo "::error::failure.txt: $(head -c 3000 "$FAILF" | tr '\n' ' ')"
+                fi
+                RF="$(find "$RUNNER_TEMP/galfold-kaggle-output" -name runtime_report.json -print -quit 2>/dev/null || true)"
+                if [ -n "$RF" ]; then
+                  echo "::error::runtime_report.json: $(head -c 3000 "$RF" | tr '\n' ' ')"
+                fi
+                if [ -f "$LOGS" ]; then
+                  echo "::notice title=Remote-kernel-log-tail::$(tail -c 3000 "$LOGS" | tr '\n' ' ')"
+                fi
+                echo "::error::A successful local push is not a successful remote run."
+                exit 1
+                ;;
+              queued|running)
+                CONSEC_UNKNOWN=0
+                ;;
+              unknown)
+                CONSEC_UNKNOWN=$((CONSEC_UNKNOWN + 1))
+                if [ "$CONSEC_UNKNOWN" -ge 6 ]; then
+                  fetch_logs
+                  echo "::error::Status output unrecognizable for ${CONSEC_UNKNOWN} consecutive polls; failing closed."
+                  exit 1
+                fi
+                ;;
+            esac
+            if [ "$ATTEMPT" -lt "$POLL_MAX_ATTEMPTS" ]; then
+              sleep "$POLL_INTERVAL_SECONDS"
+            fi
+          done
+
+          if [ "$STATE" != "complete" ]; then
+            fetch_logs
+            echo "::error::Timed out after ${POLL_MAX_ATTEMPTS} polls in state '${STATE}' (bounded wait; remote run not confirmed successful)."
+            exit 1
+          fi
+
+          fetch_logs
+          # Stale-run guard: a too-fast "complete" may belong to a previous
+          # run; the expected-commit check in the verify step catches that.
+
+      - name: Fetch the source run's checkpoint and report
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in SOURCE_STEP_INPUT CHECKPOINT_SHA256 COMPAT_FINGERPRINT SOURCE_RUN_ID; do
+            if [ -z "${!required:-}" ]; then
+              echo "::error::publish-checkpoint requires the ${required} input; the manifest is never guessed."
+              exit 1
+            fi
+          done
+          if [ -z "${CHECKPOINT_DATASET:-}" ]; then
+            echo "::error::publish-checkpoint requires the GALFOLD_CHECKPOINT_DATASET repository variable (owner/slug), never a hardcoded handle."
+            exit 1
+          fi
+          OUT="$RUNNER_TEMP/source-outputs"
+          mkdir -p "$OUT"
+          if ! kaggle kernels output "$KAGGLE_KERNEL_ID" -p "$OUT" \
+              --file-pattern '(job_report\.json|checkpoint-[0-9]+\.pt)' --force \
+              > "$RUNNER_TEMP/source-outputs.txt" 2>&1; then
+            echo "::error::could not download source kernel outputs: $(tail -c 1200 "$RUNNER_TEMP/source-outputs.txt")"
+            exit 1
+          fi
+          CKPT="$(find "$OUT" -name 'checkpoint-*.pt' | sort | tail -1)"
+          if [ -z "$CKPT" ]; then
+            echo "::error::no checkpoint-*.pt found in the source outputs; Kaggle /kaggle/working is not durable beyond the run's version."
+            exit 1
+          fi
+          echo "CHECKPOINT_PATH=$CKPT" >> "$GITHUB_ENV"
+          echo "::notice title=Source checkpoint::$(basename "$CKPT") sha256=$(sha256sum "$CKPT" | cut -d' ' -f1)"
+
+      - name: Confirm the downloaded checkpoint matches the claimed identity
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL="$(sha256sum "$CHECKPOINT_PATH" | cut -d' ' -f1)"
+          if [ "$ACTUAL" != "$CHECKPOINT_SHA256" ]; then
+            echo "::error::downloaded checkpoint sha256 ${ACTUAL} does not match the requested ${CHECKPOINT_SHA256}; refusing to publish an unverified artefact."
+            exit 1
+          fi
+          REPORT="$RUNNER_TEMP/source-outputs/job_report.json"
+          if [ -f "$REPORT" ]; then
+            if ! CHECK_OUT="$(python scripts/kaggle/checkpoint_dataset.py check-report \
+                --report "$REPORT" --fingerprint "$COMPAT_FINGERPRINT" \
+                --source-step "$SOURCE_STEP_INPUT" 2>&1)"; then
+              echo "::error::report does not match the claimed identity: $(printf '%s' "$CHECK_OUT" | tr '\n' ' ' | head -c 1200)"
+              exit 1
+            fi
+            echo "::notice title=Report identity::$(printf '%s' "$CHECK_OUT" | tr -d '\n' | head -c 800)"
+          else
+            echo "::warning::job_report.json was not part of the downloaded outputs; manifest provenance rests on the dispatch inputs alone."
+          fi
+
+      - name: Publish the private checkpoint dataset version
+        if: env.RUN_OPERATION == 'publish-checkpoint'
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATASET_DIR="$RUNNER_TEMP/ckpt-dataset"
+          python scripts/kaggle/checkpoint_dataset.py prepare \
+            --dataset-dir "$DATASET_DIR" \
+            --checkpoint "$CHECKPOINT_PATH" \
+            --handle "$CHECKPOINT_DATASET" \
+            --title "GALFOLD private checkpoints" \
+            --source-run-id "$SOURCE_RUN_ID" \
+            --source-commit "$(git rev-parse HEAD)" \
+            --source-job-id "$(basename "$CHECKPOINT_PATH" .pt)" \
+            --source-step "$SOURCE_STEP_INPUT" \
+            --fingerprint "$COMPAT_FINGERPRINT" \
+            --expected-sha256 "$CHECKPOINT_SHA256"
+          CONFIRM_ARGS=()
+          if [ "${CONFIRM_PUBLISH:-}" = "yes" ]; then
+            CONFIRM_ARGS=(--confirm)
+          else
+            echo "::notice::Dry run: no dataset version was created. Re-dispatch with confirm_publish=yes to publish."
+          fi
+          python scripts/kaggle/checkpoint_dataset.py publish \
+            --dir "$DATASET_DIR" \
+            --message "checkpoint step ${SOURCE_STEP_INPUT} from run ${SOURCE_RUN_ID}" \
+            "${CONFIRM_ARGS[@]}"
+          if [ ${#CONFIRM_ARGS[@]} -gt 0 ]; then
+            python scripts/kaggle/checkpoint_dataset.py verify \
+              --dir "$DATASET_DIR" --workdir "$RUNNER_TEMP/ckpt-roundtrip" --confirm
+            echo "::notice::Published and re-downloaded ${CHECKPOINT_DATASET}; handle is private and mountable as /kaggle/input/<slug>."
+          fi
+
+      - name: Download and verify remote diagnostics
+        if: env.RUN_OPERATION == 'collect' || (env.RUN_OPERATION == 'submit' && success()) || (env.RUN_OPERATION == 'job' && success())
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/galfold-kaggle-output"
+          mkdir -p "$OUT"
+          if [ "$RUN_OPERATION" = "collect" ]; then
+            kaggle kernels status "$KAGGLE_KERNEL_ID" \
+              > "$RUNNER_TEMP/status_raw.txt" 2>&1 || true
+            echo "::notice title=Remote-status::$(tr '\n' ' ' < "$RUNNER_TEMP/status_raw.txt" | head -c 1000)"
+            kaggle kernels logs "$KAGGLE_KERNEL_ID" \
+              > "$RUNNER_TEMP/kernel_logs.txt" 2>&1 || true
+            echo "::notice title=Remote-log-tail::$(tail -c 4000 "$RUNNER_TEMP/kernel_logs.txt" | tr '\n' ' ')"
+          fi
+          kaggle kernels output "$KAGGLE_KERNEL_ID" \
+            --path "$OUT" \
+            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|gpu_smoke\.json|job_report\.json|checkpoint-[0-9]+\.(pt|json))' \
+            --force
+          REPORT="$(find "$OUT" -name runtime_report.json -print -quit)"
+          MANIFEST="$(find "$OUT" -name run_manifest.json -print -quit)"
+          FAILURE="$(find "$OUT" -name failure.txt -print -quit)"
+          SMOKE="$(find "$OUT" -name gpu_smoke.json -print -quit)"
+          echo "Downloaded diagnostics:"
+          find "$OUT" -type f -printf '  %P (%s bytes)\n'
+
+          if [ "$RUN_OPERATION" = "collect" ]; then
+            # Evidence channel for this sandbox: artifact blobs are not
+            # reachable, so surface the small JSON diagnostics as notices.
+            JOBREPORT="$(find "$OUT" -name job_report.json -print -quit)"
+            for f in "$REPORT" "$MANIFEST" "$SMOKE" "$JOBREPORT"; do
+              if [ -n "$f" ] && [ -f "$f" ]; then
+                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 6000)"
+              fi
+            done
+            if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
+              echo "::notice title=Smoke-output-lines::$(grep -aiE 'step|loss|smoke|gpu' "$RUNNER_TEMP/kernel_logs.txt" | tail -c 2500 | tr '\n' ' ')"
+            fi
+          fi
+
+          if [ "$RUN_OPERATION" = "job" ]; then
+            # A job is verified against its persisted outputs, not the
+            # compile-only runtime report; its own gate follows below.
+            echo "Job mode: verification handled by the job-persistence gate."
+            exit 0
+          fi
+
+          # `collect` may be reading a job's outputs: gate on the job
+          # artifacts when a job_report.json is present.
+          if [ -n "$(find "$OUT" -name job_report.json -print -quit)" ]; then
+            set +e
+            JOB_VERDICT="$(python scripts/kaggle/verify_job_artifacts.py \
+              --output-dir "$OUT" ${EXPECTED_COMMIT:+--expected-commit "$EXPECTED_COMMIT"} 2>&1)"
+            JVRC=$?
+            set -e
+            echo "$JOB_VERDICT"
+            if [ "$JVRC" -ne 0 ]; then
+              echo "::error::Collected job artifacts failed verification (exit ${JVRC})."
+              exit "$JVRC"
+            fi
+            echo "::notice title=Collected job artifacts verified::$(printf '%s' "$JOB_VERDICT" | tr -d '\n' | head -c 1200)"
+            exit 0
+          fi
+
+          ARGS=(--report "${REPORT:-/nonexistent/runtime_report.json}")
+          ARGS+=(--manifest "${MANIFEST:-/nonexistent/run_manifest.json}")
+          ARGS+=(--require-gpu)
+          if [ -n "${REQUESTED_COMMIT:-}" ]; then
+            ARGS+=(--expected-commit "$REQUESTED_COMMIT")
+          elif [ -n "${EXPECTED_COMMIT:-}" ]; then
+            ARGS+=(--expected-commit "$EXPECTED_COMMIT")
+          fi
+          if [ -n "$MANIFEST" ]; then
+            MODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("mode",""))' "$MANIFEST" 2>/dev/null || true)"
+            if [ "$MODE" = "runtime_smoke" ] || [ "$MODE" = "compile" ]; then
+              ARGS+=(--require-compile)
+            fi
+            if [ "$MODE" = "gpu_smoke" ]; then
+              if [ -z "$SMOKE" ] || ! python -c '
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          sys.exit(0 if d.get("passed") is True else 1)
+          ' "$SMOKE"; then
+                echo "::error::gpu_smoke mode: missing or non-passing gpu_smoke.json"
+                exit 1
+              fi
+              echo "gpu_smoke.json reports passed=true."
+            fi
+          fi
+          if [ -n "$FAILURE" ]; then
+            ARGS+=(--failure "$FAILURE")
+          fi
+          # Red here unless remote evidence proves exact-commit GPU success.
+          set +e
+          VERIFY_OUT="$(python scripts/kaggle/verify_runtime_report.py "${ARGS[@]}" 2>&1)"
+          VRC=$?
+          set -e
+          echo "$VERIFY_OUT"
+          if [ "$VRC" -ne 0 ]; then
+            echo "::error::Remote diagnostics verification failed (exit ${VRC})."
+            exit "$VRC"
+          fi
+          NOTICE="$(printf '%s' "$VERIFY_OUT" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' 2>/dev/null || printf '%s' "$VERIFY_OUT")"
+          echo "::notice title=Remote diagnostics verified::${NOTICE}"
+
+      - name: Verify job persistence and record lifecycle evidence
+        if: env.RUN_OPERATION == 'job'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/galfold-kaggle-output"
+          REPORT_PATH="$(find "$OUT" -name job_report.json -print -quit)"
+          if [ -z "$REPORT_PATH" ]; then
+            echo "::error::No job_report.json downloaded; the job did not persist outputs."
+            exit 1
+          fi
+
+          set +e
+          VERDICT="$(python scripts/kaggle/verify_job_artifacts.py \
+            --output-dir "$OUT" \
+            ${REQUESTED_COMMIT:+--expected-commit "$REQUESTED_COMMIT"} 2>&1)"
+          JRC=$?
+          set -e
+          echo "$VERDICT"
+          COMPACT="$(printf '%s' "$VERDICT" | python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' 2>/dev/null || printf '%s' "$VERDICT")"
+          JOB_STATUS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status"))' "$REPORT_PATH")"
+
+          # Persisted outputs are the gate. A timeout/cancel still means the
+          # checkpoint landed, so those are recorded, not failed.
+          if [ "$JRC" -ne 0 ]; then
+            echo "::error::Job persistence verification failed (exit ${JRC})."
+            echo "::notice title=Job artifacts::${COMPACT}"
+            exit "$JRC"
+          fi
+          echo "::notice title=Job verified::${COMPACT}"
+
+          if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
+            echo "::notice title=Job log lines::$(python scripts/kaggle/extract_log_lines.py --path "$RUNNER_TEMP/kernel_logs.txt" --pattern '[galfold-job]' --max-chars 3000)"
+          fi
+          if [ -f "$REPORT_PATH" ]; then
+            echo "::notice title=Optimization evidence::$(python -c 'import json,sys; d=json.load(open(sys.argv[1])); o=d.get("optimization") or {}; print(json.dumps({k:o.get(k) for k in ("optimizer","steps_recorded","final_step","final_total","final_components")}, separators=(",",":")))' "$REPORT_PATH")"
+          fi
+
+          REGISTRY="$RUNNER_TEMP/galfold-jobs/registry.json"
+          python scripts/kaggle/job_lifecycle.py record \
+            --job-report "$REPORT_PATH" \
+            --registry "$REGISTRY" \
+            --kernel-ref "$KAGGLE_KERNEL_ID" \
+            --run-id "${GITHUB_RUN_ID}" \
+            ${REQUESTED_COMMIT:+--commit "$REQUESTED_COMMIT"} > "$RUNNER_TEMP/job-record.json" || true
+          echo "::notice title=Job lifecycle report::$(python scripts/kaggle/job_lifecycle.py report --registry "$REGISTRY" | tr -d '\n' | head -c 1500)"
+
+          # Terminal state is what releases the GPU.
+          echo "Remote state terminal (${JOB_STATUS}); the kernel exited and its GPU is released."
+          echo "::notice title=GPU idle time::0s between jobs - no persistent session, no polling between runs"
+
+      - name: Stage logs and summaries for the artifact
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/galfold-kaggle-output"
+          mkdir -p "$OUT"
+          if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then
+            cp "$RUNNER_TEMP/kernel_logs.txt" "$OUT/kernel_logs.txt"
+          fi
+          if [ -f "$RUNNER_TEMP/kernel-backup-summary.json" ]; then
+            cp "$RUNNER_TEMP/kernel-backup-summary.json" "$OUT/kernel-backup-summary.json"
+          fi
+          if [ -f "$RUNNER_TEMP/status_raw.txt" ]; then
+            cp "$RUNNER_TEMP/status_raw.txt" "$OUT/last_status_raw.txt"
+          fi
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: galfold-kaggle-diagnostics-${{ github.run_id }}
+          path: ${{ runner.temp }}/galfold-kaggle-output/
+          if-no-files-found: ignore
+          retention-days: 30

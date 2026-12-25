@@ -1,0 +1,271 @@
+name: GCBP-U cohort cache (sharded, manual)
+
+# Manual only, CPU only, no GPU, no Kaggle kernel push.
+#
+# One galaxy costs ~1.3 GB raw but only a few MB once ingested, so this workflow
+# fans acquisition out across shards: each shard downloads, verifies and ingests
+# its share, deletes the raw bytes immediately, and uploads only the compact
+# cache. The merge job then audits every cached galaxy against its recorded
+# digests and publishes the cohort as a small private dataset.
+
+on:
+  workflow_call:
+    inputs:
+      count:
+        description: "Galaxies in the cohort"
+        required: true
+        type: string
+      shard_ids:
+        description: "JSON array of shard indices, e.g. [0,1,2,3,4,5,6,7]"
+        required: false
+        default: "[0,1,2,3,4,5,6,7]"
+        type: string
+      publish:
+        description: "Publish the compact cohort to the private Kaggle dataset?"
+        required: false
+        default: "no"
+        type: string
+      dataset_slug:
+        description: "Private dataset slug without the owner prefix"
+        required: false
+        default: "galfold-gcbpu-cohort"
+        type: string
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Galaxies in the cohort"
+        required: true
+        default: "24"
+      shard_ids:
+        description: "JSON array of shard indices, e.g. [0,1,2,3,4,5,6,7]"
+        required: true
+        default: "[0,1,2,3,4,5,6,7]"
+      publish:
+        description: "Publish the compact cohort to the private Kaggle dataset?"
+        required: true
+        default: "yes"
+      dataset_slug:
+        description: "Private dataset slug without the owner prefix"
+        required: true
+        default: "galfold-gcbpu-cohort"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-cohort-cache
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Shard ${{ matrix.shard }} — acquire, ingest, drop raw
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shard_ids) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Report disk before acquisition
+        run: df -h / | tail -1
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "torch==2.1.2" --index-url https://pypi.org/simple
+      - name: Verify TNG_API_KEY presence without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then
+            echo "::error::Missing GitHub Actions secret TNG_API_KEY."
+            exit 2
+          fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present and masked.\n'
+      - name: Derive the shard count
+        env:
+          SHARD_IDS: ${{ inputs.shard_ids }}
+        run: |
+          echo "N_SHARDS=$(python -c "import json,os;print(len(json.loads(os.environ['SHARD_IDS'])))")" >> "$GITHUB_ENV"
+      - name: Acquire and ingest this shard
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          python scripts/data/build_cohort_cache.py \
+            --count "${{ inputs.count }}" \
+            --shard "${{ matrix.shard }}" \
+            --shards "${N_SHARDS}" \
+            --workers 1 \
+            --out cache
+          df -h / | tail -1
+      - name: Upload the compact cache for this shard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cache-shard-${{ matrix.shard }}
+          path: |
+            cache/*.npz
+            cache/shard_*.json
+            cache/catalogue.txt
+          retention-days: 14
+          if-no-files-found: warn
+
+  merge:
+    name: Audit the merged cache and publish the cohort
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 40
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "torch==2.1.2" --index-url https://pypi.org/simple
+          python -m pip install kaggle six
+      - name: Download every shard cache
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cache-shard-*
+          path: shards
+          merge-multiple: true
+      - name: Audit the merged cohort
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys
+          import numpy as np
+
+          shards = sorted(pathlib.Path("shards").glob("shard_*.json"))
+          if not shards:
+              sys.exit("no shard manifests downloaded")
+          galaxies, failures, selections = {}, [], []
+          for shard_path in shards:
+              manifest = json.loads(shard_path.read_text())
+              selections.append(manifest["selection"])
+              failures.extend(manifest.get("failures", []))
+              for meta in manifest["galaxies"]:
+                  galaxies[str(meta["subhalo_id"])] = meta
+
+          # Every cached galaxy must load, carry the fixed band order, and match
+          # the digest recorded when it was written.
+          problems, audited = [], []
+          for sid, meta in sorted(galaxies.items(), key=lambda kv: int(kv[0])):
+              path = pathlib.Path("shards") / meta["cache"]["path"]
+              if not path.exists():
+                  problems.append(f"{sid}: missing cache file")
+                  continue
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != meta["cache"]["sha256"]:
+                  problems.append(f"{sid}: cache digest mismatch")
+              with np.load(path) as data:
+                  images, mask, volume = data["images"], data["band_mask"], data["volume"]
+                  proj, rot, total = data["mass_proj"], data["rotation"], float(data["total_mass"])
+              if not np.isfinite(images).all() or not np.isfinite(volume).all():
+                  problems.append(f"{sid}: non-finite tensors")
+              if volume.sum() > total * 1.0001:
+                  problems.append(f"{sid}: voxel mass exceeds total mass")
+              audited.append({
+                  "subhalo_id": int(sid),
+                  "cache_path": path.name,
+                  "split": meta["split"],
+                  "cache_bytes": meta["cache"]["bytes"],
+                  "cache_sha256": meta["cache"]["sha256"],
+                  "images_shape": list(images.shape),
+                  "band_mask_fraction": float(mask.mean()),
+                  "mass_in_box_fraction": meta["mass_in_box_fraction"],
+                  "total_mass_code": total,
+                  "mass_proj_sum_ratio": float(proj.sum() / max(volume.sum(), 1e-30)),
+                  "rotation_det": [float(np.linalg.det(r)) for r in rot],
+                  "n_particles": meta["n_particles"],
+                  "product_sha256": {k: v["sha256"] for k, v in meta["products"].items()},
+              })
+
+          splits = {}
+          for entry in audited:
+              splits.setdefault(entry["split"] or "unassigned", []).append(entry["subhalo_id"])
+          ids = [e["subhalo_id"] for e in audited]
+          report = {
+              "schema": "galfold.gcbpu_cohort_cache/v1",
+              "n_galaxies": len(audited),
+              "n_shards": len(shards),
+              "galaxy_ids": sorted(ids),
+              "splits": {k: sorted(v) for k, v in splits.items()},
+              "duplicate_ids": len(ids) - len(set(ids)),
+              "problems": problems,
+              "failures": failures,
+              "selection": selections[0] if selections else {},
+              "bands": json.loads(shards[0].read_text())["bands"],
+              "total_cache_bytes": sum(e["cache_bytes"] for e in audited),
+              "galaxies": audited,
+              "audit_passed": not problems and len(ids) == len(set(ids)),
+          }
+          pathlib.Path("cohort_manifest.json").write_text(json.dumps(report, indent=2, sort_keys=True))
+          print(f"audited {len(audited)} galaxies across {len(shards)} shards, "
+                f"cache {report['total_cache_bytes'] / 1e6:.1f} MB, problems={len(problems)}")
+          print("splits:", {k: len(v) for k, v in report["splits"].items()})
+          if problems:
+              for problem in problems[:10]:
+                  print("PROBLEM:", problem)
+              sys.exit("cohort audit failed")
+          PY
+      - name: Publish the compact cohort to the private Kaggle dataset
+        if: ${{ inputs.publish == 'yes' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+          SLUG: ${{ inputs.dataset_slug }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN."
+            exit 2
+          fi
+          echo "::add-mask::${KAGGLE_API_TOKEN}"
+          mkdir -p publish_cache
+          cp shards/*.npz publish_cache/ 2>/dev/null || true
+          cp cohort_manifest.json publish_cache/
+          python - <<'PY'
+          import json, os
+          meta = {
+              "title": f"GALFOLD GCBP-U cohort cache ({os.environ['SLUG']})",
+              "id": f"{os.environ['KAGGLE_USERNAME']}/{os.environ['SLUG']}",
+              "licenses": [{"name": "other"}],
+              "isPrivate": True,
+          }
+          json.dump(meta, open("publish_cache/dataset-metadata.json", "w"), indent=2)
+          print("publishing", meta["id"], "isPrivate", meta["isPrivate"])
+          PY
+          kaggle datasets create -p publish_cache --dir-mode zip \
+            || kaggle datasets version -p publish_cache --dir-mode zip -m "cohort $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          kaggle datasets files "${KAGGLE_USERNAME}/${SLUG}" || true
+      - name: Record the cohort audit as evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py cohort_manifest.json "docs/evidence/gcbpu_cohort_cache.json" || true
+      - name: Upload the merged cohort manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cohort-manifest
+          path: cohort_manifest.json
+          retention-days: 30
+          if-no-files-found: warn

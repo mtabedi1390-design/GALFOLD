@@ -1,0 +1,26 @@
+{
+  "job_id": "runtime-train",
+  "mode": "train",
+  "max_wall_seconds": 600,
+  "checkpoint_every_seconds": 120,
+  "seed": 0,
+  "steps": null,
+  "accelerator": "NvidiaTeslaT4",
+  "resume": true,
+  "finalize_reserve_seconds": 120,
+  "config": {
+    "lr": 0.001,
+    "model": {
+      "out_vox": 16,
+      "decoder_coarse": 4,
+      "latent": 8,
+      "feat_dim": 16,
+      "encoder_channels": [8, 16],
+      "decoder_base": 4,
+      "head_hidden": 32,
+      "summary_n": 2,
+      "seed": 0
+    },
+    "dataset": {"n_systems": 6, "D": 16, "seed": 0, "noise_frac": 0.05}
+  }
+}

@@ -1,0 +1,170 @@
+name: TNG real-data pilot (bounded, manual)
+
+# Manual only, CPU only, no GPU request and no Kaggle kernel push. One runner
+# acquires a verified cohort and then trains the bounded GCBP-U pilot on it, so
+# the training data never has to be re-downloaded inside a separate job.
+
+on:
+  workflow_call:
+    inputs:
+      count:
+        description: "Galaxies to acquire and train on"
+        required: true
+        type: string
+      steps:
+        description: "Optimiser steps for the pilot"
+        required: false
+        default: "400"
+        type: string
+      max_gb:
+        description: "Storage cap for acquisition"
+        required: false
+        default: "10"
+        type: string
+      workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "2"
+        type: string
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: false
+        default: "55"
+        type: string
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Galaxies to acquire and train on"
+        required: true
+        default: "5"
+      steps:
+        description: "Optimiser steps for the pilot"
+        required: true
+        default: "400"
+      max_gb:
+        description: "Storage cap for acquisition"
+        required: true
+        default: "10"
+      workers:
+        description: "Parallel galaxy downloads"
+        required: true
+        default: "2"
+      max_minutes:
+        description: "Hard wall-clock cap"
+        required: true
+        default: "55"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    name: Acquire a cohort, then train the bounded GCBP-U pilot
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install acquisition and CPU torch dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          # torch 2.1.2 + numpy<2 + astropy 6 is the combination verified to work
+          # together; newer astropy forces numpy 2 and this torch build breaks.
+          python -m pip install "numpy<2" "astropy==6.0.1"
+          python -m pip install "torch==2.1.2" --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch, numpy, astropy; print('torch', torch.__version__, 'numpy', numpy.__version__, 'astropy', astropy.__version__)"
+
+      - name: Verify TNG_API_KEY presence without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then
+            echo "::error::Missing GitHub Actions secret TNG_API_KEY. No download was attempted."
+            exit 2
+          fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present and masked; the value is never printed.\n'
+
+      - name: Acquire and verify the cohort
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          python scripts/data/acquire_cohort.py \
+            --count "${{ inputs.count }}" \
+            --max-gb "${{ inputs.max_gb }}" \
+            --workers "${{ inputs.workers }}" \
+            --out cohort
+
+      - name: Train the bounded GCBP-U pilot on the acquired cohort
+        run: |
+          python scripts/train/pilot_dr2.py \
+            --cohort cohort \
+            --steps "${{ inputs.steps }}" \
+            --out results
+
+      - name: Record cohort and pilot evidence in the repository
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py \
+            "cohort/cohort_manifest.json" "docs/evidence/tng_pilot_cohort_${{ inputs.count }}.json" || true
+          python scripts/ci/record_evidence.py \
+            "results/pilot_results.json" "docs/evidence/tng_pilot_results_${{ inputs.count }}.json" || true
+
+      - name: Upload manifests, results and checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tng-pilot-${{ inputs.count }}
+          path: |
+            cohort/cohort_manifest.json
+            cohort/splits.json
+            results/pilot_results.json
+            results/gcbpu_pilot.pt
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Summarise the pilot
+        if: always()
+        run: |
+          df -h / | tail -1 || true
+          python - <<'PY'
+          import json, pathlib
+          for name in ("cohort/cohort_manifest.json", "results/pilot_results.json"):
+              path = pathlib.Path(name)
+              print("=" * 30, name)
+              if not path.exists():
+                  print("missing")
+                  continue
+              m = json.loads(path.read_text())
+              if name.startswith("cohort"):
+                  print("status   :", m.get("status", "ok"))
+                  print("galaxies :", m.get("acquired", {}).get("n_galaxies"), m.get("acquired", {}).get("subhalo_ids"))
+                  print("storage  :", m.get("acquired", {}).get("storage_gb"))
+                  print("splits   :", {k: len(v) for k, v in (m.get("splits") or {}).items()})
+                  print("failures :", m.get("failures"))
+              else:
+                  for split, m2 in m["evaluation"].items():
+                      if m2.get("n_systems"):
+                          print(split, "n=", m2["n_systems"],
+                                "median_mass_err=", round(m2["median_abs_log10_mass_error"], 3),
+                                "shape_tv=", round(m2["mean_shape_tv"], 4),
+                                "proj_r=", m2["mean_projection_correlation"])
+                  print("steps    :", m["training"]["steps"], "seconds:", m["training"]["seconds"])
+          PY

@@ -1,0 +1,243 @@
+{
+  "schema": "galfold.r2_camera_contract/v1",
+  "verdict": "PARTIAL",
+  "geometry_verified": false,
+  "sources": {
+    "observer_angles": "Baes et al. 2024, A&A (TSA DR1) Table 1; arXiv:2401.04224",
+    "scale_and_dr2_settings": "TSA DR2, arXiv:2608.01908: same five fixed orientations, 80x80 kpc, 100 pc pixels",
+    "repo_contract": "docs/CAMERA_FRAME_CONTRACT.md"
+  },
+  "frame": {
+    "coordinates": "TNG50 simulation coordinates",
+    "theta": "polar angle from +z, degrees",
+    "phi": "azimuth from +x toward +y, degrees",
+    "los_convention": "geometric LOS points from observer toward the galaxy; stored-image sign UNRESOLVED",
+    "common_frame_for_all_galaxies": true
+  },
+  "imaging": {
+    "fov_full_kpc": 80.0,
+    "fov_half_kpc": 40.0,
+    "fov_semantics": "full extent in the documentation; the R2 renderer/lifting treats fov as a HALF-extent",
+    "pixel_scale_pc": 100.0,
+    "n_pixels_dr2": 800,
+    "bunit": "MJy/sr"
+  },
+  "views": {
+    "O1": {
+      "theta_deg": 60.279459,
+      "phi_deg": 99.800435,
+      "observer_unit_vector_sim_frame": [
+        -0.1478255891529526,
+        0.8557801439004153,
+        0.49577004800347396
+      ],
+      "geometric_los_unit_vector_sim_frame": [
+        0.1478255891529526,
+        -0.8557801439004153,
+        -0.49577004800347396
+      ],
+      "camera_basis_columns_right_up_los": [
+        [
+          0.9854066061935524,
+          0.08438848062198767,
+          0.1478255891529526
+        ],
+        [
+          0.17021698055747883,
+          -0.4885350804555178,
+          -0.8557801439004153
+        ],
+        [
+          0.0,
+          0.8684538326834842,
+          -0.49577004800347396
+        ]
+      ],
+      "camera_basis_det": 1.0,
+      "roll_deg_applied": 0.0,
+      "parity_applied": 1,
+      "roll_parity_status": "assumed neutral, NOT resolved by any source"
+    },
+    "O2": {
+      "theta_deg": 98.997076,
+      "phi_deg": -19.706009,
+      "observer_unit_vector_sim_frame": [
+        0.9298520714175442,
+        -0.33304526891615727,
+        -0.15638405971539016
+      ],
+      "geometric_los_unit_vector_sim_frame": [
+        -0.9298520714175442,
+        0.33304526891615727,
+        0.15638405971539016
+      ],
+      "camera_basis_columns_right_up_los": [
+        [
+          -0.3371939950197728,
+          0.1472254563691607,
+          -0.9298520714175442
+        ],
+        [
+          -0.9414351861507012,
+          -0.05273176585284312,
+          0.33304526891615727
+        ],
+        [
+          0.0,
+          0.9876963226958645,
+          0.15638405971539016
+        ]
+      ],
+      "camera_basis_det": 0.9999999999999999,
+      "roll_deg_applied": 0.0,
+      "parity_applied": 1,
+      "roll_parity_status": "assumed neutral, NOT resolved by any source"
+    },
+    "O3": {
+      "theta_deg": 109.83947,
+      "phi_deg": -146.239796,
+      "observer_unit_vector_sim_frame": [
+        -0.7820264756891094,
+        -0.5227348636060043,
+        -0.33938599513250844
+      ],
+      "geometric_los_unit_vector_sim_frame": [
+        0.7820264756891094,
+        0.5227348636060043,
+        0.33938599513250844
+      ],
+      "camera_basis_columns_right_up_los": [
+        [
+          -0.5557183034558891,
+          -0.2821555573179079,
+          0.7820264756891094
+        ],
+        [
+          0.8313706557271,
+          -0.18860300943172623,
+          0.5227348636060043
+        ],
+        [
+          0.0,
+          0.9406471954499822,
+          0.33938599513250844
+        ]
+      ],
+      "camera_basis_det": 1.0000000000000002,
+      "roll_deg_applied": 0.0,
+      "parity_applied": 1,
+      "roll_parity_status": "assumed neutral, NOT resolved by any source"
+    },
+    "O4": {
+      "theta_deg": 30.457794,
+      "phi_deg": -94.086488,
+      "observer_unit_vector_sim_frame": [
+        -0.03612306865725346,
+        -0.5056147770515697,
+        0.8620027964791499
+      ],
+      "geometric_los_unit_vector_sim_frame": [
+        0.03612306865725346,
+        0.5056147770515697,
+        -0.8620027964791499
+      ],
+      "camera_basis_columns_right_up_los": [
+        [
+          -0.9974576163571509,
+          0.061428230333407,
+          0.03612306865725346
+        ],
+        [
+          0.0712622169954791,
+          0.8598112546692912,
+          0.5056147770515697
+        ],
+        [
+          0.0,
+          0.5069035202700068,
+          -0.8620027964791499
+        ]
+      ],
+      "camera_basis_det": 1.0,
+      "roll_deg_applied": 0.0,
+      "parity_applied": 1,
+      "roll_parity_status": "assumed neutral, NOT resolved by any source"
+    }
+  },
+  "control_view": {
+    "name": "O5",
+    "relation": "antipodal to O4",
+    "antipodal_deviation_deg": 8.537736462515939e-07
+  },
+  "properties": {
+    "observer_directions": {
+      "status": "documented",
+      "source": "Baes et al. 2024, A&A (TSA DR1) Table 1; arXiv:2401.04224",
+      "detail": "theta from +z, phi from +x toward +y, fixed in simulation coordinates for all galaxies"
+    },
+    "o5_antipodal_to_o4": {
+      "status": "derived",
+      "source": "Baes et al. 2024, A&A (TSA DR1) Table 1; arXiv:2401.04224; checked arithmetically in camera_contract.antipodal_deviation_deg",
+      "detail": "O5 = (180-theta_O4, phi_O4+180) exactly, within 1e-6 deg"
+    },
+    "field_of_view": {
+      "status": "documented",
+      "source": "TSA DR2, arXiv:2608.01908 (FOV reduced from 160 kpc in DR1 to 80 kpc; pixel scale 100 pc)",
+      "detail": "80.0 kpc full extent (half-extent 40.0 kpc); renderer fov is a HALF-extent"
+    },
+    "pixel_scale": {
+      "status": "documented",
+      "source": "TSA DR2, arXiv:2608.01908 (FOV reduced from 160 kpc in DR1 to 80 kpc; pixel scale 100 pc)",
+      "detail": "100.0 pc per pixel; 800 pixels across in DR2"
+    },
+    "image_axis_order": {
+      "status": "unresolved",
+      "source": "not stated by the documentation; requires FITS header + geometric audit",
+      "detail": "which simulation axis maps to image columns vs rows is not published"
+    },
+    "roll": {
+      "status": "unresolved",
+      "source": "docs/CAMERA_FRAME_CONTRACT.md section 3: headers do not establish roll",
+      "detail": "the in-plane rotation of the delivered image is unknown; must be measured, not guessed"
+    },
+    "parity_handedness": {
+      "status": "unresolved",
+      "source": "docs/CAMERA_FRAME_CONTRACT.md sections 2 and 3",
+      "detail": "a reflected image and a rotated image are not distinguishable without an asymmetry test"
+    },
+    "line_of_sight_sign": {
+      "status": "unresolved",
+      "source": "docs/CAMERA_FRAME_CONTRACT.md section 2 (depth_sign is a gauge choice)",
+      "detail": "whether the stored plane is seen from the observer toward the galaxy or the reverse"
+    },
+    "galaxy_centering": {
+      "status": "unresolved",
+      "source": "not stated for DR2 beyond the shared 80 kpc frame; requires FITS audit",
+      "detail": "image centre versus particle mass centroid offset is unmeasured"
+    }
+  },
+  "required_before_geometry_losses": [
+    "image_axis_order",
+    "roll",
+    "parity_handedness",
+    "line_of_sight_sign",
+    "galaxy_centering"
+  ],
+  "unresolved": [
+    "image_axis_order",
+    "roll",
+    "parity_handedness",
+    "line_of_sight_sign",
+    "galaxy_centering"
+  ],
+  "blocked_operations": [
+    "projection loss against PartType4 mass projections",
+    "any claim that a predicted volume is oriented correctly in simulation coordinates",
+    "any inference on real observations using this camera"
+  ],
+  "notes": [
+    "Observer directions follow the published table; they are fixed per volume, never fitted per galaxy.",
+    "No camera parameter was fitted to any galaxy, so no calibration/validation leakage exists yet.",
+    "Optical intensity is MJy/sr and is never a mass target."
+  ]
+}
