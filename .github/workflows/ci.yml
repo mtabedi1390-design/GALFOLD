@@ -74,6 +74,10 @@ on:
         description: "Publish the compact cohort privately (yes/no)"
         required: false
         default: "no"
+      r2_stage2:
+        description: "Set to any value to run the paced ten-galaxy acquisition (Stage 2)"
+        required: false
+        default: ""
       r2_stage1:
         description: "Set to any value to run the single-galaxy archive probe (Stage 1)"
         required: false
@@ -507,3 +511,48 @@ jobs:
           python scripts/ci/record_evidence.py \
             docs/evidence/r2_camera_audit/single_galaxy_probe.json \
             "docs/evidence/r2_camera_audit/single_galaxy_probe.json"
+
+  r2_stage2:
+    # Ten galaxies, one at a time. WCS units are verified before any scale claim.
+    name: R2 Stage 2 - paced ten-galaxy acquisition and WCS verification
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage2 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Unit tests for WCS unit handling
+        run: python -m pytest tests/test_audit_wcs_units.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+          df -h /tmp | tail -1
+      - name: Acquire and validate the ten galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage2_acquisition.py
+      - name: Record Stage 2 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          test -f docs/evidence/r2_camera_audit/stage2_manifest.json || {
+            echo "::error::Stage 2 produced no manifest"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/stage2_manifest.json \
+            "docs/evidence/r2_camera_audit/stage2_manifest.json"
