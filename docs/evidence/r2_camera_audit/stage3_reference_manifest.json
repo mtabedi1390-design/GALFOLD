@@ -1,1536 +1,3277 @@
 {
-  "schema": "galfold.r2_stage3_reference/v1",
+  "schema": "galfold.r2_stage3_reference/v2",
   "stage": 3,
-  "ground_truth": "TNG cutout API PartType4 Coordinates+Masses",
+  "ground_truth": "TNG cutout API: cutouts.subhalo + stars=Coordinates,Masses",
   "grid": {
     "n_pix": 800,
     "pixel_kpc": 0.1,
     "fov_kpc": 80.0
   },
-  "origin_convention": "SubhaloPos from the catalogue (no recentring)",
-  "roll_deg": [
-    0.0
-  ],
-  "calibration": [
-    208816,
-    601997,
-    544697,
-    208818,
-    582137,
-    184935
-  ],
-  "validation": [
-    63891,
-    63871,
-    418335,
-    610988
-  ],
+  "units": "coords ckpc/h comoving -> kpc via a/h; masses 1e10 Msun/h -> 1/h",
+  "origin_convention": "SubhaloPos (pos_x,pos_y,pos_z), periodic wrap",
+  "plan": {
+    "first": 208816,
+    "rest": [
+      601997,
+      544697,
+      208818,
+      582137,
+      184935,
+      63891,
+      63871,
+      418335,
+      610988
+    ]
+  },
   "galaxies": [
     {
       "subhalo": 208816,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          3508.8,
-          18844.6,
-          13320.5
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 0.636718,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/208816/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 4653056,
+        "sha256": "f1476afb8252c2a9a861e4c06b9dad101dd71f6866a8e4e79de21c6908835d2a",
+        "duration_s": 2.8,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 164577,
+        "coordinates_shape": [
+          164577,
+          3
+        ],
+        "masses_shape": [
+          164577
+        ],
+        "total_mass_msun": 9399439684.452843,
+        "catalogue_mass_stars_msun": 6367180000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          5179.805137289636,
+          27819.01387658694,
+          19664.157071154412
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 2.56,
+        "90": 11.94,
+        "99": 30.54
+      },
+      "views": {
+        "O1": {
+          "n_inside": 164570,
+          "mass_inside_msun": 9399015862.110296,
+          "mass_fraction_inside": 0.999955,
+          "mass_outside_msun": 423822.342546,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "c020db659f5e74dba303dd511b07c135b820af26c4fb1d0c15c36a413897fd80",
+          "map_peak": 3230734733.365282,
+          "map_mean": 1468596.2284547335
+        },
+        "O2": {
+          "n_inside": 164532,
+          "mass_inside_msun": 9396862967.70592,
+          "mass_fraction_inside": 0.999726,
+          "mass_outside_msun": 2576716.746923,
+          "conservation_error": 4.05954335902835e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "9ceed12c36635cf724776e6faf78311a44c240cd83219def5602669afd4b0e61",
+          "map_peak": 2362699003.860474,
+          "map_mean": 1468259.8387040491
+        },
+        "O3": {
+          "n_inside": 164518,
+          "mass_inside_msun": 9396046411.346169,
+          "mass_fraction_inside": 0.999639,
+          "mass_outside_msun": 3393273.106674,
+          "conservation_error": 4.059896150596461e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "f2d566f24476f028710bfc43a894c32e393a906ec9276bf579e45d9ce40d92a7",
+          "map_peak": 4032247712.5765314,
+          "map_mean": 1468132.251772838
+        },
+        "O4": {
+          "n_inside": 164505,
+          "mass_inside_msun": 9395260399.900755,
+          "mass_fraction_inside": 0.999555,
+          "mass_outside_msun": 4179284.552088,
+          "conservation_error": 4.0602358032197766e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "405e9dd79f6b90bc4f6b92b4e9b45622710ef61b6b1aa14291cf435ad37392da",
+          "map_peak": 5887994005.985017,
+          "map_mean": 1468009.437484492
+        },
+        "O5": {
+          "n_inside": 164505,
+          "mass_inside_msun": 9395260399.900755,
+          "mass_fraction_inside": 0.999555,
+          "mass_outside_msun": 4179284.552088,
+          "conservation_error": 6.090353704829665e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "9c5b8987d0980d2af661dbdf07fc558d090250dbe4506605cdf99740d18ad3b7",
+          "map_peak": 5887994005.985017,
+          "map_mean": 1468009.4374844916
+        }
+      }
     },
     {
       "subhalo": 601997,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          17278.0,
-          16420.1,
-          1508.26
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 0.997984,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/601997/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 7143424,
+        "sha256": "c1f1bda04ad5a82f6dd7f15490c2a38d98a0ac5726237317aa83dbcbd10f47c7",
+        "duration_s": 3.4,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 254143,
+        "coordinates_shape": [
+          254143,
+          3
+        ],
+        "masses_shape": [
+          254143
+        ],
+        "total_mass_msun": 14732572021.23387,
+        "catalogue_mass_stars_msun": 9979840000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          25506.34780041334,
+          24239.88780631827,
+          2226.542663123708
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 7.24,
+        "90": 18.69,
+        "99": 37.54
+      },
+      "views": {
+        "O1": {
+          "n_inside": 253313,
+          "mass_inside_msun": 14685341575.948254,
+          "mass_fraction_inside": 0.996794,
+          "mass_outside_msun": 47230445.285616,
+          "conservation_error": 1.2988112145354302e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "76a247f02669d60207ebb4303b19e615a89d497db98468a4f83f2a66c3798468",
+          "map_peak": 4035609729.9274006,
+          "map_mean": 2294584.621241914
+        },
+        "O2": {
+          "n_inside": 253289,
+          "mass_inside_msun": 14683423256.642742,
+          "mass_fraction_inside": 0.996664,
+          "mass_outside_msun": 49148764.591127,
+          "conservation_error": 1.2989808980338564e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "52f7841bf86a40834115711388ab480b4bd54da627f2495a333e3010f8a261d9",
+          "map_peak": 3351936146.0282702,
+          "map_mean": 2294284.8838504283
+        },
+        "O3": {
+          "n_inside": 253299,
+          "mass_inside_msun": 14684214391.190649,
+          "mass_fraction_inside": 0.996718,
+          "mass_outside_msun": 48357630.043221,
+          "conservation_error": 5.195643653791261e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "bf06ce6306b88dc6051f074876b2cdacefeaee540866b46dfdfd2b8939f81863",
+          "map_peak": 4828327628.357813,
+          "map_mean": 2294408.4986235397
+        },
+        "O4": {
+          "n_inside": 253141,
+          "mass_inside_msun": 14674821798.704525,
+          "mass_fraction_inside": 0.99608,
+          "mass_outside_msun": 57750222.529345,
+          "conservation_error": 2.5994845579397474e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "56df3935c7ab08d266d678a0e1ef0ee63d81b306f843edebc57acccb6c4757e2",
+          "map_peak": 3456023860.948925,
+          "map_mean": 2292940.906047582
+        },
+        "O5": {
+          "n_inside": 253141,
+          "mass_inside_msun": 14674821798.704525,
+          "mass_fraction_inside": 0.99608,
+          "mass_outside_msun": 57750222.529345,
+          "conservation_error": 2.5994845579397474e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "cf1b06fd324a726509a7e474785493ac213ce7e1596eb11671512d5f60b94a85",
+          "map_peak": 3456023860.948925,
+          "map_mean": 2292940.906047581
+        }
+      }
     },
     {
       "subhalo": 544697,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          30740.3,
-          33234.7,
-          8346.05
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 2.48987,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/544697/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 17170432,
+        "sha256": "7316376079cefc7f013e6ee9f8f906844d0aa41a41513a05bd3e89fd3d2a3ecd",
+        "duration_s": 3.8,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 611742,
+        "coordinates_shape": [
+          611742,
+          3
+        ],
+        "masses_shape": [
+          611742
+        ],
+        "total_mass_msun": 36756311284.4358,
+        "catalogue_mass_stars_msun": 24898699999.999996,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          45379.83466194271,
+          49062.1493947446,
+          12320.71154413935
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 6.09,
+        "90": 28.11,
+        "99": 62.37
+      },
+      "views": {
+        "O1": {
+          "n_inside": 604955,
+          "mass_inside_msun": 36354870635.52504,
+          "mass_fraction_inside": 0.989078,
+          "mass_outside_msun": 401440648.910759,
+          "conservation_error": 2.0985893768508567e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "8aa0aa223daa0704000e7f91ee20c187d786407a0638dbf73c18adb37690ed09",
+          "map_peak": 15517000236.754864,
+          "map_mean": 5680448.536800785
+        },
+        "O2": {
+          "n_inside": 599823,
+          "mass_inside_msun": 36035693505.60988,
+          "mass_fraction_inside": 0.980395,
+          "mass_outside_msun": 720617778.82592,
+          "conservation_error": 4.2343542133092507e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "d7d87af3169eb0ad6ad405928f2ac1509f92db200a1b92bf18cebfcd1d054978",
+          "map_peak": 8344398499.201043,
+          "map_mean": 5630577.110251539
+        },
+        "O3": {
+          "n_inside": 598458,
+          "mass_inside_msun": 35960466798.845726,
+          "mass_fraction_inside": 0.978348,
+          "mass_outside_msun": 795844485.590073,
+          "conservation_error": 2.1216060886881734e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "8a0c8f219f48e45b8b04441cdd7d473ff11903a4e7600cf8cb2d405263c130f9",
+          "map_peak": 7680458115.711707,
+          "map_mean": 5618822.937319643
+        },
+        "O4": {
+          "n_inside": 601922,
+          "mass_inside_msun": 36166091087.411285,
+          "mass_fraction_inside": 0.983942,
+          "mass_outside_msun": 590220197.024513,
+          "conservation_error": 2.1095435812541113e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "ac22b7dfba48266200ec30e1f40648862dbd86bb59424a14b7c599b787ba5167",
+          "map_peak": 7915051743.652241,
+          "map_mean": 5650951.732408011
+        },
+        "O5": {
+          "n_inside": 601922,
+          "mass_inside_msun": 36166091087.411285,
+          "mass_fraction_inside": 0.983942,
+          "mass_outside_msun": 590220197.024513,
+          "conservation_error": 2.1095435812541113e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "b13f982727a3588b5c70660aeb773cdbbea6cdd4b8caf482f564b24d812048eb",
+          "map_peak": 7915051743.652241,
+          "map_mean": 5650951.73240801
+        }
+      }
     },
     {
       "subhalo": 208818,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          3996.95,
-          18719.1,
-          13366.8
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 0.567507,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/208818/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 4063232,
+        "sha256": "4c3cc8fbf57f41aee4f8f244457fb887226554f3d8f1bd9bee38cac1d25dc1e1",
+        "duration_s": 2.1,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 144296,
+        "coordinates_shape": [
+          144296,
+          3
+        ],
+        "masses_shape": [
+          144296
+        ],
+        "total_mass_msun": 8377726984.886834,
+        "catalogue_mass_stars_msun": 5675070000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          5900.4281074697365,
+          27633.74667847652,
+          19732.506643046938
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 4.34,
+        "90": 12.5,
+        "99": 25.84
+      },
+      "views": {
+        "O1": {
+          "n_inside": 144174,
+          "mass_inside_msun": 8370499418.966295,
+          "mass_fraction_inside": 0.999137,
+          "mass_outside_msun": 7227565.920539,
+          "conservation_error": 2.278655713768684e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "f364f1a230ed4684a45680bdd5953c562b0622555da0123eb169881fd0d7f9f8",
+          "map_peak": 2668141021.769758,
+          "map_mean": 1307890.534213483
+        },
+        "O2": {
+          "n_inside": 144219,
+          "mass_inside_msun": 8373353526.396262,
+          "mass_fraction_inside": 0.999478,
+          "mass_outside_msun": 4373458.490572,
+          "conservation_error": 3.4168185305918664e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "b099b34f7e603f1e6eb48c7ac4a211dcc46945e154c0ce37c86580768e7d313f",
+          "map_peak": 3469715526.3037915,
+          "map_mean": 1308336.4884994163
+        },
+        "O3": {
+          "n_inside": 144224,
+          "mass_inside_msun": 8373461770.004191,
+          "mass_fraction_inside": 0.999491,
+          "mass_outside_msun": 4265214.882643,
+          "conservation_error": 4.555699148576981e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e7c4ab8f2b0f3bffcdcbc0e33c269634656fd4c39ab19a06f6de4e484051af28",
+          "map_peak": 2905092729.209101,
+          "map_mean": 1308353.401563154
+        },
+        "O4": {
+          "n_inside": 144156,
+          "mass_inside_msun": 8369471512.313831,
+          "mass_fraction_inside": 0.999015,
+          "mass_outside_msun": 8255472.573003,
+          "conservation_error": 2.278935569595114e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "3628dd0d8fc8b0ca10a2d0166e94b0e7663b5c6fa6d0990b58ec256e28d6d5ff",
+          "map_peak": 2409509558.285377,
+          "map_mean": 1307729.9237990363
+        },
+        "O5": {
+          "n_inside": 144156,
+          "mass_inside_msun": 8369471512.313831,
+          "mass_fraction_inside": 0.999015,
+          "mass_outside_msun": 8255472.573003,
+          "conservation_error": 2.278935569595114e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "dc31e4652239c138ec3bbca0ed8a62f424f005867a76461c3e117a42a2005c85",
+          "map_peak": 2409509558.285377,
+          "map_mean": 1307729.9237990363
+        }
+      }
     },
     {
       "subhalo": 582137,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          16087.2,
-          32366.6,
-          16969.3
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 1.39686,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/582137/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 9764864,
+        "sha256": "d51a0baef22d383db796d042f434f1c15c6a5915e82969f2929c316c7c3ffc90",
+        "duration_s": 3.5,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 346773,
+        "coordinates_shape": [
+          346773,
+          3
+        ],
+        "masses_shape": [
+          346773
+        ],
+        "total_mass_msun": 20625407294.884167,
+        "catalogue_mass_stars_msun": 13968600000.0,
+        "mass_ratio_to_catalogue": 1.4766
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          23748.44995571302,
+          47780.63182757601,
+          25050.634780041328
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 3.28,
+        "90": 9.84,
+        "99": 41.19
+      },
+      "views": {
+        "O1": {
+          "n_inside": 344489,
+          "mass_inside_msun": 20493803116.942036,
+          "mass_fraction_inside": 0.993619,
+          "mass_outside_msun": 131604177.942131,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "82860463e1c2e377d3a4737875cbfb3641e2fbe4a89cc9f12aea4de1ac0f7263",
+          "map_peak": 5943476924.019901,
+          "map_mean": 3202156.737022192
+        },
+        "O2": {
+          "n_inside": 345045,
+          "mass_inside_msun": 20525805138.422264,
+          "mass_fraction_inside": 0.995171,
+          "mass_outside_msun": 99602156.461903,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "1158e585d5287e6ca1661ac815a1234cf6c5050bba7dc22e6e9fd30dde163cd8",
+          "map_peak": 4808507485.712287,
+          "map_mean": 3207157.052878478
+        },
+        "O3": {
+          "n_inside": 344138,
+          "mass_inside_msun": 20473389368.059704,
+          "mass_fraction_inside": 0.99263,
+          "mass_outside_msun": 152017926.824463,
+          "conservation_error": 1.8632465768351305e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e136ed1442f44385d7cfad1da7fb613486f021e979b90f3a88593356df29a601",
+          "map_peak": 3806023242.730962,
+          "map_mean": 3198967.0887593287
+        },
+        "O4": {
+          "n_inside": 344987,
+          "mass_inside_msun": 20522487500.79279,
+          "mass_fraction_inside": 0.99501,
+          "mass_outside_msun": 102919794.091377,
+          "conservation_error": 1.858788933591816e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "36ff70fea5394c68a33eeddcb467ab9db5673b35c28af6605f206fabc061fd2a",
+          "map_peak": 5185964893.343084,
+          "map_mean": 3206638.6719988734
+        },
+        "O5": {
+          "n_inside": 344987,
+          "mass_inside_msun": 20522487500.79279,
+          "mass_fraction_inside": 0.99501,
+          "mass_outside_msun": 102919794.091377,
+          "conservation_error": 3.717577867183632e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "c8ca2c6fa9974990678f1524c4de3d2e1d07d3c90a9a6299e54b318891fc368d",
+          "map_peak": 5185964893.343084,
+          "map_mean": 3206638.671998874
+        }
+      }
     },
     {
       "subhalo": 184935,
       "role": "calibration",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          23953.1,
-          4823.43,
-          5728.99
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 5.56862,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/184935/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 39714816,
+        "sha256": "2173d57c7c308dde1c9a08f334103998fc556439a38d3dc6cd147799f08f78d1",
+        "duration_s": 5.7,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 1416133,
+        "coordinates_shape": [
+          1416133,
+          3
+        ],
+        "masses_shape": [
+          1416133
+        ],
+        "total_mass_msun": 82205824493.70035,
+        "catalogue_mass_stars_msun": 55686200000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          35360.348390906394,
+          7120.504871567758,
+          8457.32211396516
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 1.91,
+        "90": 13.56,
+        "99": 20.09
+      },
+      "views": {
+        "O1": {
+          "n_inside": 1416133,
+          "mass_inside_msun": 82205824493.70035,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 3.712337697840211e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "38af7af444c7c2c798ea16a581b685e7369c52a1c9655ec16a38a40e12e60008",
+          "map_peak": 42126927083.5519,
+          "map_mean": 12844660.077140681
+        },
+        "O2": {
+          "n_inside": 1416133,
+          "mass_inside_msun": 82205824493.70035,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.8561688489201055e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "92a0c39f88cac25b9c44eb389c41a1cf8ac5f6a6c0420efaa52043efc86dc065",
+          "map_peak": 23585879907.86965,
+          "map_mean": 12844660.077140678
+        },
+        "O3": {
+          "n_inside": 1416133,
+          "mass_inside_msun": 82205824493.70035,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.8561688489201055e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "0b52129ad522eb7e333e097a1a74561beff89531671dc7fb005403da69f280fd",
+          "map_peak": 20382026377.10304,
+          "map_mean": 12844660.077140678
+        },
+        "O4": {
+          "n_inside": 1416133,
+          "mass_inside_msun": 82205824493.70035,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.8561688489201055e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "13e69ea64afa313809e741c65c39da6736015f5aa8dc6be75362204f9156e0c8",
+          "map_peak": 24684994560.5328,
+          "map_mean": 12844660.07714068
+        },
+        "O5": {
+          "n_inside": 1416133,
+          "mass_inside_msun": 82205824493.70035,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.8561688489201055e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "9f23381ce59853e6650e22f3167ef53cf2ea7563fef6b4409fdc41be9cc7a344",
+          "map_peak": 24684994560.5328,
+          "map_mean": 12844660.07714068
+        }
+      }
     },
     {
       "subhalo": 63891,
       "role": "validation",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          23574.6,
-          15107.2,
-          3115.41
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 0.784585,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/63891/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 5832704,
+        "sha256": "5d4fb614da904a8740138edce6d13675ea730f4d2cfaf4e27efedd516815471d",
+        "duration_s": 3.1,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 207068,
+        "coordinates_shape": [
+          207068,
+          3
+        ],
+        "masses_shape": [
+          207068
+        ],
+        "total_mass_msun": 11582297800.350595,
+        "catalogue_mass_stars_msun": 7845850000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          34801.5943312666,
+          22301.74195453203,
+          4599.069973427811
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 2.24,
+        "90": 7.27,
+        "99": 12.78
+      },
+      "views": {
+        "O1": {
+          "n_inside": 207068,
+          "mass_inside_msun": 11582297800.350595,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.646779132854592e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "a2b4d64f7c4f4839e07071d61320d84a50180c99c2d865619cb14771efe85a29",
+          "map_peak": 3628845523.408842,
+          "map_mean": 1809734.0313047806
+        },
+        "O2": {
+          "n_inside": 207068,
+          "mass_inside_msun": 11582297800.350595,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.646779132854592e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "359a975c314717ec8a11004989e9b25d6e2572ce9d929d4b0a50f752af27fdad",
+          "map_peak": 4362175920.803591,
+          "map_mean": 1809734.0313047806
+        },
+        "O3": {
+          "n_inside": 207068,
+          "mass_inside_msun": 11582297800.350595,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "d288aedfbb0767deb79188ddb17fae4f245f8555958f4fc6221ac64cec863220",
+          "map_peak": 4323782244.582503,
+          "map_mean": 1809734.0313047802
+        },
+        "O4": {
+          "n_inside": 207068,
+          "mass_inside_msun": 11582297800.350595,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "f2f12752853b5a02078523603bf80d4dca876f983af292625b1ff3944ae4d369",
+          "map_peak": 8388915520.190067,
+          "map_mean": 1809734.0313047802
+        },
+        "O5": {
+          "n_inside": 207068,
+          "mass_inside_msun": 11582297800.350595,
+          "mass_fraction_inside": 1.0,
+          "mass_outside_msun": 0.0,
+          "conservation_error": 1.646779132854592e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "272cb4b2b6709edda73b3b24c0d7b7f387ced2c611dd6c8cb9b6d6ba5beb0c18",
+          "map_peak": 8388915520.190067,
+          "map_mean": 1809734.0313047806
+        }
+      }
     },
     {
       "subhalo": 63871,
       "role": "validation",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          23753.8,
-          14797.7,
-          3711.8
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 1.83866,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/63871/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 13434880,
+        "sha256": "482b8c4dc431b7039103939b531a0d5f890abf69f243dbe7885b5ea36407a40f",
+        "duration_s": 3.9,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 477760,
+        "coordinates_shape": [
+          477760,
+          3
+        ],
+        "masses_shape": [
+          477760
+        ],
+        "total_mass_msun": 27142922540.10563,
+        "catalogue_mass_stars_msun": 18386600000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          35066.13522291112,
+          21844.847948036608,
+          5479.480366105698
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 3.89,
+        "90": 26.46,
+        "99": 43.74
+      },
+      "views": {
+        "O1": {
+          "n_inside": 476413,
+          "mass_inside_msun": 27063520727.752415,
+          "mass_fraction_inside": 0.997075,
+          "mass_outside_msun": 79401812.353214,
+          "conservation_error": 8.457208440836452e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "f21eb8c03f205d35bc8fd3cc91110a4430329c0b8936010814db8b496553478f",
+          "map_peak": 19573367388.66305,
+          "map_mean": 4228675.113711311
+        },
+        "O2": {
+          "n_inside": 474735,
+          "mass_inside_msun": 26964686527.44683,
+          "mass_fraction_inside": 0.993433,
+          "mass_outside_msun": 178236012.658798,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e1db82dbaca0af75865ddcb01c933746385e1b05cc04d6ac395e58cf69f36664",
+          "map_peak": 9343679968.80796,
+          "map_mean": 4213232.269913566
+        },
+        "O3": {
+          "n_inside": 474842,
+          "mass_inside_msun": 26971831258.393417,
+          "mass_fraction_inside": 0.993697,
+          "mass_outside_msun": 171091281.712212,
+          "conservation_error": 1.4143263870664685e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "fa5dab56ee3675865db9eeb6a42711acf1323048edb99d3c388b8d92e26af25c",
+          "map_peak": 12833702106.320425,
+          "map_mean": 4214348.63412397
+        },
+        "O4": {
+          "n_inside": 474873,
+          "mass_inside_msun": 26973331548.288166,
+          "mass_fraction_inside": 0.993752,
+          "mass_outside_msun": 169590991.817463,
+          "conservation_error": 2.828495440984631e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "f4f18b22fbdbc21e196a5086bfaee92df31c43b2922d170195e3b256262fd90a",
+          "map_peak": 10223434190.30854,
+          "map_mean": 4214583.054420024
+        },
+        "O5": {
+          "n_inside": 474873,
+          "mass_inside_msun": 26973331548.288166,
+          "mass_fraction_inside": 0.993752,
+          "mass_outside_msun": 169590991.817463,
+          "conservation_error": 0.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "34d414c45a9147ca56c979dcdaca71f8aa346cf67f01917ad2e59d270ab692af",
+          "map_peak": 10223434190.30854,
+          "map_mean": 4214583.054420025
+        }
+      }
     },
     {
       "subhalo": 418335,
       "role": "validation",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          8061.6,
-          4525.52,
-          32923.9
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 12.5148,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/418335/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 89653248,
+        "sha256": "d0ae71329ab9cf80fe23397fbe10d6353e36a42b32672fc40477b3c52ddd2df5",
+        "duration_s": 5.4,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 3200877,
+        "coordinates_shape": [
+          3200877,
+          3
+        ],
+        "masses_shape": [
+          3200877
+        ],
+        "total_mass_msun": 184753909802.0485,
+        "catalogue_mass_stars_msun": 125148000000.0,
+        "mass_ratio_to_catalogue": 1.4763
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          11900.797165633303,
+          6680.720401535281,
+          48603.336285798636
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 8.78,
+        "90": 53.46,
+        "99": 225.07
+      },
+      "views": {
+        "O1": {
+          "n_inside": 2923181,
+          "mass_inside_msun": 168546459651.87347,
+          "mass_fraction_inside": 0.912275,
+          "mass_outside_msun": 16207450150.175018,
+          "conservation_error": 1.0863797977613864e-15,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e6c5ca221d4fc4836656cf56daf4d1d900b55b5e8b28747f40b3b6f6aa3bb659",
+          "map_peak": 25376680723.441433,
+          "map_mean": 26335384.320605256
+        },
+        "O2": {
+          "n_inside": 2912492,
+          "mass_inside_msun": 167912522929.27374,
+          "mass_fraction_inside": 0.908844,
+          "mass_outside_msun": 16841386872.77475,
+          "conservation_error": 7.269875430995526e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "a80f73d76b3d598713e43e071313f01693ffe9cd3afd9985da21c3e873bfeea1",
+          "map_peak": 28225836032.79755,
+          "map_mean": 26236331.707699034
+        },
+        "O3": {
+          "n_inside": 2925136,
+          "mass_inside_msun": 168650695348.78027,
+          "mass_fraction_inside": 0.91284,
+          "mass_outside_msun": 16103214453.268219,
+          "conservation_error": 1.2666597456548524e-15,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "2c8e86fdd3fdabc0abf7760bdee8ca463501d315d8593479cf3b62a549cc3b34",
+          "map_peak": 31024586276.76667,
+          "map_mean": 26351671.148246948
+        },
+        "O4": {
+          "n_inside": 2881508,
+          "mass_inside_msun": 166113707755.85168,
+          "mass_fraction_inside": 0.899108,
+          "mass_outside_msun": 18640202046.196808,
+          "conservation_error": 3.6742997958788214e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "3582a41b2371365efe4bf7b774033a7128db8eea3b8f5ccb9fb0bb5f0ecc473c",
+          "map_peak": 17933905066.604576,
+          "map_mean": 25955266.83685183
+        },
+        "O5": {
+          "n_inside": 2881508,
+          "mass_inside_msun": 166113707755.85168,
+          "mass_fraction_inside": 0.899108,
+          "mass_outside_msun": 18640202046.196808,
+          "conservation_error": 3.6742997958788214e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e0a6ad4e87f01f31d155772caeb8c653bd20e22c067744acf53d5b7a3166c565",
+          "map_peak": 17933905066.604576,
+          "map_mean": 25955266.836851828
+        }
+      }
     },
     {
       "subhalo": 610988,
       "role": "validation",
       "catalogue_status": 200,
-      "catalogue_keys": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars"
-      ],
-      "catalogue_keys_full": [
-        "bhmdot",
-        "cm_x",
-        "cm_y",
-        "cm_z",
-        "cutouts",
-        "desc_sfid",
-        "desc_snap",
-        "gasmetallicity",
-        "gasmetallicityhalfrad",
-        "gasmetallicitymaxrad",
-        "gasmetallicitysfr",
-        "gasmetallicitysfrweighted",
-        "grnr",
-        "halfmassrad",
-        "halfmassrad_bhs",
-        "halfmassrad_dm",
-        "halfmassrad_gas",
-        "halfmassrad_stars",
-        "id",
-        "len",
-        "len_bhs",
-        "len_dm",
-        "len_gas",
-        "len_stars",
-        "mass",
-        "mass_bhs",
-        "mass_dm",
-        "mass_gas",
-        "mass_log_msun",
-        "mass_stars",
-        "massinhalfrad",
-        "massinhalfrad_bhs",
-        "massinhalfrad_dm",
-        "massinhalfrad_gas",
-        "massinhalfrad_stars",
-        "massinmaxrad",
-        "massinmaxrad_bhs",
-        "massinmaxrad_dm",
-        "massinmaxrad_gas",
-        "massinmaxrad_stars",
-        "massinrad",
-        "massinrad_bhs",
-        "massinrad_dm",
-        "massinrad_gas",
-        "massinrad_stars",
-        "meta",
-        "parent",
-        "pos_x",
-        "pos_y",
-        "pos_z",
-        "primary_flag",
-        "prog_sfid",
-        "prog_snap",
-        "related",
-        "sfr",
-        "sfrinhalfrad",
-        "sfrinmaxrad",
-        "sfrinrad",
-        "snap",
-        "spin_x",
-        "spin_y",
-        "spin_z",
-        "starmetallicity",
-        "starmetallicityhalfrad",
-        "starmetallicitymaxrad",
-        "stellarphotometrics_b",
-        "stellarphotometrics_g",
-        "stellarphotometrics_i",
-        "stellarphotometrics_k",
-        "stellarphotometrics_r",
-        "stellarphotometrics_u",
-        "stellarphotometrics_v",
-        "stellarphotometrics_z",
-        "stellarphotometricsmassinrad",
-        "stellarphotometricsrad",
-        "subhaloflag",
-        "supplementary_data",
-        "trees",
-        "vel_x",
-        "vel_y",
-        "vel_z",
-        "veldisp",
-        "vis",
-        "vmax",
-        "vmaxrad",
-        "windmass"
-      ],
-      "origin_kind": "SubhaloPos (potential minimum)",
-      "centring_status": "subhalo_position",
-      "catalogue": {
-        "pos_ckpch": [
-          8030.49,
-          21766.9,
-          4666.9
-        ],
-        "origin_kind": "pos_xyz",
-        "mass_stars": 0.879993,
-        "mass_type": null,
-        "npart": null,
-        "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"
+      "cutout_source": "catalogue.cutouts.subhalo",
+      "cutout_url": "http://www.tng-project.org/api/TNG50-1/snapshots/99/subhalos/610988/cutout.hdf5",
+      "cutout": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 6094848,
+        "sha256": "e666a50119e1d27c4ee95fd36d28a06f378c871216cacbd17ac0396d90dac47e",
+        "duration_s": 2.5,
+        "request": "stars=Coordinates,Masses",
+        "url_query": "stars=Coordinates,Masses"
       },
-      "error": "cutout failed: AcquisitionError: HTTP 400"
+      "hdf5_keys": [
+        "Coordinates",
+        "Masses"
+      ],
+      "particles": {
+        "n": 215702,
+        "coordinates_shape": [
+          215702,
+          3
+        ],
+        "masses_shape": [
+          215702
+        ],
+        "total_mass_msun": 12990742473.808308,
+        "catalogue_mass_stars_msun": 8799930000.0,
+        "mass_ratio_to_catalogue": 1.4762
+      },
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "mass_unit_msun": 10000000000.0,
+        "box_kpc": 51668.14289932092,
+        "periodic_wrap_applied": 0,
+        "attrib_keys": [
+          "BoxSize",
+          "CutoutID",
+          "HubbleParam",
+          "MassTable",
+          "NumFilesPerSnapshot",
+          "NumPart_ThisFile",
+          "Omega0",
+          "OmegaBaryon",
+          "OmegaLambda",
+          "Redshift",
+          "SnapshotNumber",
+          "Time",
+          "UnitLength_in_cm",
+          "UnitMass_in_g",
+          "UnitVelocity_in_cm_per_s"
+        ]
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "kpc": [
+          11854.871567759077,
+          32133.00856214939,
+          6889.4301741954505
+        ]
+      },
+      "checks": {
+        "status_200": true,
+        "coordinates_n_by_3": true,
+        "masses_1d": true,
+        "counts_agree": true,
+        "finite": true,
+        "mass_positive": true,
+        "mass_consistent_with_catalogue": true
+      },
+      "gate_passed": true,
+      "radial_kpc": {
+        "50": 6.2,
+        "90": 16.63,
+        "99": 28.75
+      },
+      "views": {
+        "O1": {
+          "n_inside": 215341,
+          "mass_inside_msun": 12970119917.217405,
+          "mass_fraction_inside": 0.998413,
+          "mass_outside_msun": 20622556.590902,
+          "conservation_error": 5.882285267942844e-16,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "image_basis_u": [
+            0.985412,
+            0.170185,
+            -0.0
+          ],
+          "image_basis_v": [
+            0.084375,
+            -0.488554,
+            0.868445
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "e9c7840b143e1616847fd89f40580fd255475fb7e51f1171ed7b0ccc186c3535",
+          "map_peak": 2997444415.091751,
+          "map_mean": 2026581.2370652203
+        },
+        "O2": {
+          "n_inside": 215325,
+          "mass_inside_msun": 12968904805.592688,
+          "mass_fraction_inside": 0.998319,
+          "mass_outside_msun": 21837668.21562,
+          "conservation_error": 7.35354550520711e-16,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "image_basis_u": [
+            -0.337138,
+            -0.941455,
+            0.0
+          ],
+          "image_basis_v": [
+            0.147239,
+            -0.052727,
+            0.987695
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "58e8b9a8f0779619551c45663fc7d54f9d21078da5020b97ffdef59ed872cd96",
+          "map_peak": 3055880484.677306,
+          "map_mean": 2026391.3758738586
+        },
+        "O3": {
+          "n_inside": 215183,
+          "mass_inside_msun": 12960979938.863394,
+          "mass_fraction_inside": 0.997709,
+          "mass_outside_msun": 29762534.944914,
+          "conservation_error": 1.4716083519991651e-16,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "image_basis_u": [
+            -0.555706,
+            0.831379,
+            0.0
+          ],
+          "image_basis_v": [
+            -0.28218,
+            -0.188613,
+            0.940638
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "2aef902c286b4179c2446d940adca1d85380bb44e6867afb90afe9b33ff915bd",
+          "map_peak": 2528406467.0850997,
+          "map_mean": 2025153.1154474053
+        },
+        "O4": {
+          "n_inside": 215358,
+          "mass_inside_msun": 12970991741.330685,
+          "mass_fraction_inside": 0.99848,
+          "mass_outside_msun": 19750732.477623,
+          "conservation_error": 2.940944949852888e-16,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "image_basis_u": [
+            -0.997461,
+            0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "65895167c97e73d9840614d7e97f75a3a32141dbf69e2de5e426946fbfe61e21",
+          "map_peak": 3220774632.1977444,
+          "map_mean": 2026717.4595829186
+        },
+        "O5": {
+          "n_inside": 215358,
+          "mass_inside_msun": 12970991741.330685,
+          "mass_fraction_inside": 0.99848,
+          "mass_outside_msun": 19750732.477623,
+          "conservation_error": 1.470472474926444e-16,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "image_basis_u": [
+            0.997461,
+            -0.071219,
+            0.0
+          ],
+          "image_basis_v": [
+            0.061391,
+            0.85982,
+            0.506893
+          ],
+          "surface_density_units": "Msun/kpc^2",
+          "downsampled_shape": [
+            80,
+            80
+          ],
+          "npz_sha256": "89d20521a7fe794e7c1df28c6c59ddc05cb86dac319b8f8a1ecb2588e126ddf5",
+          "map_peak": 3220774632.1977444,
+          "map_mean": 2026717.4595829193
+        }
+      }
     }
   ],
+  "single_galaxy_gate": {
+    "subhalo": 208816,
+    "passed": true,
+    "checks": {
+      "status_200": true,
+      "coordinates_n_by_3": true,
+      "masses_1d": true,
+      "counts_agree": true,
+      "finite": true,
+      "mass_positive": true,
+      "mass_consistent_with_catalogue": true
+    },
+    "error": null,
+    "cutout": {
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "bytes": 4653056,
+      "sha256": "f1476afb8252c2a9a861e4c06b9dad101dd71f6866a8e4e79de21c6908835d2a",
+      "duration_s": 2.8,
+      "request": "stars=Coordinates,Masses",
+      "url_query": "stars=Coordinates,Masses"
+    }
+  },
   "status": {
-    "galaxies_ok": 0,
+    "galaxies_ok": 10,
     "galaxies_total": 10,
-    "all_conserved": null,
-    "o4_o5_antipodal_det": null
+    "all_gates_passed": true,
+    "max_conservation_error": 1.2666597456548524e-15
   }
 }
