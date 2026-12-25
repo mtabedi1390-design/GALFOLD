@@ -82,14 +82,6 @@ on:
         description: "Set to any value to run the paced ten-galaxy acquisition (Stage 2)"
         required: false
         default: ""
-      r2_stage1:
-        description: "Set to any value to run the single-galaxy archive probe (Stage 1)"
-        required: false
-        default: ""
-      r2_diag:
-        description: "Set to any value to run the single-galaxy TNG endpoint diagnostic"
-        required: false
-        default: ""
       r2_audit:
         description: "Set to any value to run the bounded O1-O5 camera audit (10 galaxies)"
         required: false
