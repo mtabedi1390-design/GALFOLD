@@ -81,8 +81,12 @@ def probe(sid: int, role: str, work: Path) -> dict:
     rec["catalogue_status"] = status
     if not meta:
         rec["error"] = f"catalogue HTTP {status}"; return rec
-    origin_sim = np.array(meta["pos"], dtype=float)
-    rec["catalogue"] = {"pos_ckpch": meta.get("pos"), "mass_stars": meta.get("mass_stars"),
+    rec["catalogue_keys"] = sorted(meta)[:40]
+    pos_key = next((k for k in ("pos", "position", "SubhaloPos") if k in meta), None)
+    if pos_key is None:
+        rec["error"] = f"no position field in catalogue; keys={sorted(meta)[:20]}"; return rec
+    origin_sim = np.array(meta[pos_key], dtype=float)
+    rec["catalogue"] = {"pos_ckpch": meta.get(pos_key), "mass_stars": meta.get("mass_stars"),
                         "mass_type": meta.get("mass_type"), "npart": meta.get("num_particles"),
                         "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"}
     cutout = work / f"cutout_{sid}.hdf5"
@@ -172,10 +176,18 @@ def main() -> int:
                       "roll_deg": list(ROLL_DEG), "calibration": CALIBRATION,
                       "validation": VALIDATION, "galaxies": []}
     work = Path("/tmp/r2s3"); work.mkdir(parents=True, exist_ok=True)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(manifest, indent=2) + "\n")
     for sid in CALIBRATION + VALIDATION:
         role = "calibration" if sid in CALIBRATION else "validation"
         print(f"[{role}] {sid}: cutout", flush=True)
-        rec = probe(sid, role, work)
+        try:
+            rec = probe(sid, role, work)
+        except Exception as exc:  # noqa: BLE001 - one galaxy must not kill the run
+            import traceback
+            rec = {"subhalo": sid, "role": role,
+                   "error": f"{type(exc).__name__}: {exc}",
+                   "traceback": traceback.format_exc()[-1500:]}
         manifest["galaxies"].append(rec)
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(manifest, indent=2) + "\n")
