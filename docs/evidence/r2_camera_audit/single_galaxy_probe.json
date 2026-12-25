@@ -1,0 +1,1578 @@
+{
+  "schema": "galfold.r2_single_galaxy_probe/v1",
+  "stage": 1,
+  "subhalo": 208816,
+  "concurrency": 1,
+  "views_expected": [
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5",
+    "FO",
+    "EO"
+  ],
+  "bands_expected": [
+    "u",
+    "g",
+    "r",
+    "i",
+    "z"
+  ],
+  "archive": {
+    "status": "downloaded",
+    "bytes": 459329086,
+    "sha256": "87725c628ba6c9ba6987ac98a078474dcfa13d8a47772a48076ca5d01380b0dc",
+    "download_s": 47.7,
+    "size_mib": 438.1,
+    "members_total": 294,
+    "member_listing": [
+      {
+        "name": "TNG208816_EO_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarmetallicity.fits",
+        "bytes": 2563200
+      }
+    ]
+  },
+  "classification": {
+    "fits_members": [],
+    "by_view": {
+      "O1": [
+        "TNG208816_O1_GALEX_FUV.fits",
+        "TNG208816_O1_GALEX_FUV_nodust.fits",
+        "TNG208816_O1_GALEX_NUV.fits",
+        "TNG208816_O1_GALEX_NUV_nodust.fits",
+        "TNG208816_O1_PACS_100.fits",
+        "TNG208816_O1_PACS_160.fits",
+        "TNG208816_O1_PACS_70.fits",
+        "TNG208816_O1_SCUBA2_850.fits",
+        "TNG208816_O1_SDSS_g.fits",
+        "TNG208816_O1_SDSS_g_nodust.fits",
+        "TNG208816_O1_SDSS_i.fits",
+        "TNG208816_O1_SDSS_i_nodust.fits",
+        "TNG208816_O1_SDSS_r.fits",
+        "TNG208816_O1_SDSS_r_nodust.fits",
+        "TNG208816_O1_SDSS_u.fits",
+        "TNG208816_O1_SDSS_u_nodust.fits",
+        "TNG208816_O1_SDSS_z.fits",
+        "TNG208816_O1_SDSS_z_nodust.fits",
+        "TNG208816_O1_SPIRE_250.fits",
+        "TNG208816_O1_SPIRE_350.fits",
+        "TNG208816_O1_SPIRE_500.fits",
+        "TNG208816_O1_UKIDSS_H.fits",
+        "TNG208816_O1_UKIDSS_H_nodust.fits",
+        "TNG208816_O1_UKIDSS_J.fits",
+        "TNG208816_O1_UKIDSS_J_nodust.fits",
+        "TNG208816_O1_UKIDSS_K.fits",
+        "TNG208816_O1_UKIDSS_K_nodust.fits",
+        "TNG208816_O1_UKIDSS_Y.fits",
+        "TNG208816_O1_UKIDSS_Y_nodust.fits",
+        "TNG208816_O1_WISE_W1.fits",
+        "TNG208816_O1_WISE_W1_nodust.fits",
+        "TNG208816_O1_WISE_W2.fits",
+        "TNG208816_O1_WISE_W2_nodust.fits",
+        "TNG208816_O1_WISE_W3.fits",
+        "TNG208816_O1_WISE_W4.fits",
+        "TNG208816_O1_dustmass.fits",
+        "TNG208816_O1_gasmass.fits",
+        "TNG208816_O1_gasmetallicity.fits",
+        "TNG208816_O1_sfr.fits",
+        "TNG208816_O1_stellarage.fits",
+        "TNG208816_O1_stellarmass.fits",
+        "TNG208816_O1_stellarmetallicity.fits"
+      ],
+      "O2": [
+        "TNG208816_O2_GALEX_FUV.fits",
+        "TNG208816_O2_GALEX_FUV_nodust.fits",
+        "TNG208816_O2_GALEX_NUV.fits",
+        "TNG208816_O2_GALEX_NUV_nodust.fits",
+        "TNG208816_O2_PACS_100.fits",
+        "TNG208816_O2_PACS_160.fits",
+        "TNG208816_O2_PACS_70.fits",
+        "TNG208816_O2_SCUBA2_850.fits",
+        "TNG208816_O2_SDSS_g.fits",
+        "TNG208816_O2_SDSS_g_nodust.fits",
+        "TNG208816_O2_SDSS_i.fits",
+        "TNG208816_O2_SDSS_i_nodust.fits",
+        "TNG208816_O2_SDSS_r.fits",
+        "TNG208816_O2_SDSS_r_nodust.fits",
+        "TNG208816_O2_SDSS_u.fits",
+        "TNG208816_O2_SDSS_u_nodust.fits",
+        "TNG208816_O2_SDSS_z.fits",
+        "TNG208816_O2_SDSS_z_nodust.fits",
+        "TNG208816_O2_SPIRE_250.fits",
+        "TNG208816_O2_SPIRE_350.fits",
+        "TNG208816_O2_SPIRE_500.fits",
+        "TNG208816_O2_UKIDSS_H.fits",
+        "TNG208816_O2_UKIDSS_H_nodust.fits",
+        "TNG208816_O2_UKIDSS_J.fits",
+        "TNG208816_O2_UKIDSS_J_nodust.fits",
+        "TNG208816_O2_UKIDSS_K.fits",
+        "TNG208816_O2_UKIDSS_K_nodust.fits",
+        "TNG208816_O2_UKIDSS_Y.fits",
+        "TNG208816_O2_UKIDSS_Y_nodust.fits",
+        "TNG208816_O2_WISE_W1.fits",
+        "TNG208816_O2_WISE_W1_nodust.fits",
+        "TNG208816_O2_WISE_W2.fits",
+        "TNG208816_O2_WISE_W2_nodust.fits",
+        "TNG208816_O2_WISE_W3.fits",
+        "TNG208816_O2_WISE_W4.fits",
+        "TNG208816_O2_dustmass.fits",
+        "TNG208816_O2_gasmass.fits",
+        "TNG208816_O2_gasmetallicity.fits",
+        "TNG208816_O2_sfr.fits",
+        "TNG208816_O2_stellarage.fits",
+        "TNG208816_O2_stellarmass.fits",
+        "TNG208816_O2_stellarmetallicity.fits"
+      ],
+      "O3": [
+        "TNG208816_O3_GALEX_FUV.fits",
+        "TNG208816_O3_GALEX_FUV_nodust.fits",
+        "TNG208816_O3_GALEX_NUV.fits",
+        "TNG208816_O3_GALEX_NUV_nodust.fits",
+        "TNG208816_O3_PACS_100.fits",
+        "TNG208816_O3_PACS_160.fits",
+        "TNG208816_O3_PACS_70.fits",
+        "TNG208816_O3_SCUBA2_850.fits",
+        "TNG208816_O3_SDSS_g.fits",
+        "TNG208816_O3_SDSS_g_nodust.fits",
+        "TNG208816_O3_SDSS_i.fits",
+        "TNG208816_O3_SDSS_i_nodust.fits",
+        "TNG208816_O3_SDSS_r.fits",
+        "TNG208816_O3_SDSS_r_nodust.fits",
+        "TNG208816_O3_SDSS_u.fits",
+        "TNG208816_O3_SDSS_u_nodust.fits",
+        "TNG208816_O3_SDSS_z.fits",
+        "TNG208816_O3_SDSS_z_nodust.fits",
+        "TNG208816_O3_SPIRE_250.fits",
+        "TNG208816_O3_SPIRE_350.fits",
+        "TNG208816_O3_SPIRE_500.fits",
+        "TNG208816_O3_UKIDSS_H.fits",
+        "TNG208816_O3_UKIDSS_H_nodust.fits",
+        "TNG208816_O3_UKIDSS_J.fits",
+        "TNG208816_O3_UKIDSS_J_nodust.fits",
+        "TNG208816_O3_UKIDSS_K.fits",
+        "TNG208816_O3_UKIDSS_K_nodust.fits",
+        "TNG208816_O3_UKIDSS_Y.fits",
+        "TNG208816_O3_UKIDSS_Y_nodust.fits",
+        "TNG208816_O3_WISE_W1.fits",
+        "TNG208816_O3_WISE_W1_nodust.fits",
+        "TNG208816_O3_WISE_W2.fits",
+        "TNG208816_O3_WISE_W2_nodust.fits",
+        "TNG208816_O3_WISE_W3.fits",
+        "TNG208816_O3_WISE_W4.fits",
+        "TNG208816_O3_dustmass.fits",
+        "TNG208816_O3_gasmass.fits",
+        "TNG208816_O3_gasmetallicity.fits",
+        "TNG208816_O3_sfr.fits",
+        "TNG208816_O3_stellarage.fits",
+        "TNG208816_O3_stellarmass.fits",
+        "TNG208816_O3_stellarmetallicity.fits"
+      ],
+      "O4": [
+        "TNG208816_O4_GALEX_FUV.fits",
+        "TNG208816_O4_GALEX_FUV_nodust.fits",
+        "TNG208816_O4_GALEX_NUV.fits",
+        "TNG208816_O4_GALEX_NUV_nodust.fits",
+        "TNG208816_O4_PACS_100.fits",
+        "TNG208816_O4_PACS_160.fits",
+        "TNG208816_O4_PACS_70.fits",
+        "TNG208816_O4_SCUBA2_850.fits",
+        "TNG208816_O4_SDSS_g.fits",
+        "TNG208816_O4_SDSS_g_nodust.fits",
+        "TNG208816_O4_SDSS_i.fits",
+        "TNG208816_O4_SDSS_i_nodust.fits",
+        "TNG208816_O4_SDSS_r.fits",
+        "TNG208816_O4_SDSS_r_nodust.fits",
+        "TNG208816_O4_SDSS_u.fits",
+        "TNG208816_O4_SDSS_u_nodust.fits",
+        "TNG208816_O4_SDSS_z.fits",
+        "TNG208816_O4_SDSS_z_nodust.fits",
+        "TNG208816_O4_SPIRE_250.fits",
+        "TNG208816_O4_SPIRE_350.fits",
+        "TNG208816_O4_SPIRE_500.fits",
+        "TNG208816_O4_UKIDSS_H.fits",
+        "TNG208816_O4_UKIDSS_H_nodust.fits",
+        "TNG208816_O4_UKIDSS_J.fits",
+        "TNG208816_O4_UKIDSS_J_nodust.fits",
+        "TNG208816_O4_UKIDSS_K.fits",
+        "TNG208816_O4_UKIDSS_K_nodust.fits",
+        "TNG208816_O4_UKIDSS_Y.fits",
+        "TNG208816_O4_UKIDSS_Y_nodust.fits",
+        "TNG208816_O4_WISE_W1.fits",
+        "TNG208816_O4_WISE_W1_nodust.fits",
+        "TNG208816_O4_WISE_W2.fits",
+        "TNG208816_O4_WISE_W2_nodust.fits",
+        "TNG208816_O4_WISE_W3.fits",
+        "TNG208816_O4_WISE_W4.fits",
+        "TNG208816_O4_dustmass.fits",
+        "TNG208816_O4_gasmass.fits",
+        "TNG208816_O4_gasmetallicity.fits",
+        "TNG208816_O4_sfr.fits",
+        "TNG208816_O4_stellarage.fits",
+        "TNG208816_O4_stellarmass.fits",
+        "TNG208816_O4_stellarmetallicity.fits"
+      ],
+      "O5": [
+        "TNG208816_O5_GALEX_FUV.fits",
+        "TNG208816_O5_GALEX_FUV_nodust.fits",
+        "TNG208816_O5_GALEX_NUV.fits",
+        "TNG208816_O5_GALEX_NUV_nodust.fits",
+        "TNG208816_O5_PACS_100.fits",
+        "TNG208816_O5_PACS_160.fits",
+        "TNG208816_O5_PACS_70.fits",
+        "TNG208816_O5_SCUBA2_850.fits",
+        "TNG208816_O5_SDSS_g.fits",
+        "TNG208816_O5_SDSS_g_nodust.fits",
+        "TNG208816_O5_SDSS_i.fits",
+        "TNG208816_O5_SDSS_i_nodust.fits",
+        "TNG208816_O5_SDSS_r.fits",
+        "TNG208816_O5_SDSS_r_nodust.fits",
+        "TNG208816_O5_SDSS_u.fits",
+        "TNG208816_O5_SDSS_u_nodust.fits",
+        "TNG208816_O5_SDSS_z.fits",
+        "TNG208816_O5_SDSS_z_nodust.fits",
+        "TNG208816_O5_SPIRE_250.fits",
+        "TNG208816_O5_SPIRE_350.fits",
+        "TNG208816_O5_SPIRE_500.fits",
+        "TNG208816_O5_UKIDSS_H.fits",
+        "TNG208816_O5_UKIDSS_H_nodust.fits",
+        "TNG208816_O5_UKIDSS_J.fits",
+        "TNG208816_O5_UKIDSS_J_nodust.fits",
+        "TNG208816_O5_UKIDSS_K.fits",
+        "TNG208816_O5_UKIDSS_K_nodust.fits",
+        "TNG208816_O5_UKIDSS_Y.fits",
+        "TNG208816_O5_UKIDSS_Y_nodust.fits",
+        "TNG208816_O5_WISE_W1.fits",
+        "TNG208816_O5_WISE_W1_nodust.fits",
+        "TNG208816_O5_WISE_W2.fits",
+        "TNG208816_O5_WISE_W2_nodust.fits",
+        "TNG208816_O5_WISE_W3.fits",
+        "TNG208816_O5_WISE_W4.fits",
+        "TNG208816_O5_dustmass.fits",
+        "TNG208816_O5_gasmass.fits",
+        "TNG208816_O5_gasmetallicity.fits",
+        "TNG208816_O5_sfr.fits",
+        "TNG208816_O5_stellarage.fits",
+        "TNG208816_O5_stellarmass.fits",
+        "TNG208816_O5_stellarmetallicity.fits"
+      ],
+      "FO": [
+        "TNG208816_FO_GALEX_FUV.fits",
+        "TNG208816_FO_GALEX_FUV_nodust.fits",
+        "TNG208816_FO_GALEX_NUV.fits",
+        "TNG208816_FO_GALEX_NUV_nodust.fits",
+        "TNG208816_FO_PACS_100.fits",
+        "TNG208816_FO_PACS_160.fits",
+        "TNG208816_FO_PACS_70.fits",
+        "TNG208816_FO_SCUBA2_850.fits",
+        "TNG208816_FO_SDSS_g.fits",
+        "TNG208816_FO_SDSS_g_nodust.fits",
+        "TNG208816_FO_SDSS_i.fits",
+        "TNG208816_FO_SDSS_i_nodust.fits",
+        "TNG208816_FO_SDSS_r.fits",
+        "TNG208816_FO_SDSS_r_nodust.fits",
+        "TNG208816_FO_SDSS_u.fits",
+        "TNG208816_FO_SDSS_u_nodust.fits",
+        "TNG208816_FO_SDSS_z.fits",
+        "TNG208816_FO_SDSS_z_nodust.fits",
+        "TNG208816_FO_SPIRE_250.fits",
+        "TNG208816_FO_SPIRE_350.fits",
+        "TNG208816_FO_SPIRE_500.fits",
+        "TNG208816_FO_UKIDSS_H.fits",
+        "TNG208816_FO_UKIDSS_H_nodust.fits",
+        "TNG208816_FO_UKIDSS_J.fits",
+        "TNG208816_FO_UKIDSS_J_nodust.fits",
+        "TNG208816_FO_UKIDSS_K.fits",
+        "TNG208816_FO_UKIDSS_K_nodust.fits",
+        "TNG208816_FO_UKIDSS_Y.fits",
+        "TNG208816_FO_UKIDSS_Y_nodust.fits",
+        "TNG208816_FO_WISE_W1.fits",
+        "TNG208816_FO_WISE_W1_nodust.fits",
+        "TNG208816_FO_WISE_W2.fits",
+        "TNG208816_FO_WISE_W2_nodust.fits",
+        "TNG208816_FO_WISE_W3.fits",
+        "TNG208816_FO_WISE_W4.fits",
+        "TNG208816_FO_dustmass.fits",
+        "TNG208816_FO_gasmass.fits",
+        "TNG208816_FO_gasmetallicity.fits",
+        "TNG208816_FO_sfr.fits",
+        "TNG208816_FO_stellarage.fits",
+        "TNG208816_FO_stellarmass.fits",
+        "TNG208816_FO_stellarmetallicity.fits"
+      ],
+      "EO": [
+        "TNG208816_EO_GALEX_FUV.fits",
+        "TNG208816_EO_GALEX_FUV_nodust.fits",
+        "TNG208816_EO_GALEX_NUV.fits",
+        "TNG208816_EO_GALEX_NUV_nodust.fits",
+        "TNG208816_EO_PACS_100.fits",
+        "TNG208816_EO_PACS_160.fits",
+        "TNG208816_EO_PACS_70.fits",
+        "TNG208816_EO_SCUBA2_850.fits",
+        "TNG208816_EO_SDSS_g.fits",
+        "TNG208816_EO_SDSS_g_nodust.fits",
+        "TNG208816_EO_SDSS_i.fits",
+        "TNG208816_EO_SDSS_i_nodust.fits",
+        "TNG208816_EO_SDSS_r.fits",
+        "TNG208816_EO_SDSS_r_nodust.fits",
+        "TNG208816_EO_SDSS_u.fits",
+        "TNG208816_EO_SDSS_u_nodust.fits",
+        "TNG208816_EO_SDSS_z.fits",
+        "TNG208816_EO_SDSS_z_nodust.fits",
+        "TNG208816_EO_SPIRE_250.fits",
+        "TNG208816_EO_SPIRE_350.fits",
+        "TNG208816_EO_SPIRE_500.fits",
+        "TNG208816_EO_UKIDSS_H.fits",
+        "TNG208816_EO_UKIDSS_H_nodust.fits",
+        "TNG208816_EO_UKIDSS_J.fits",
+        "TNG208816_EO_UKIDSS_J_nodust.fits",
+        "TNG208816_EO_UKIDSS_K.fits",
+        "TNG208816_EO_UKIDSS_K_nodust.fits",
+        "TNG208816_EO_UKIDSS_Y.fits",
+        "TNG208816_EO_UKIDSS_Y_nodust.fits",
+        "TNG208816_EO_WISE_W1.fits",
+        "TNG208816_EO_WISE_W1_nodust.fits",
+        "TNG208816_EO_WISE_W2.fits",
+        "TNG208816_EO_WISE_W2_nodust.fits",
+        "TNG208816_EO_WISE_W3.fits",
+        "TNG208816_EO_WISE_W4.fits",
+        "TNG208816_EO_dustmass.fits",
+        "TNG208816_EO_gasmass.fits",
+        "TNG208816_EO_gasmetallicity.fits",
+        "TNG208816_EO_sfr.fits",
+        "TNG208816_EO_stellarage.fits",
+        "TNG208816_EO_stellarmass.fits",
+        "TNG208816_EO_stellarmetallicity.fits"
+      ]
+    },
+    "sdss_members": [],
+    "dust_members": [],
+    "nodust_members": [],
+    "unclassified_fits": []
+  },
+  "coverage": {
+    "O1": {
+      "present": true,
+      "count": 42
+    },
+    "O2": {
+      "present": true,
+      "count": 42
+    },
+    "O3": {
+      "present": true,
+      "count": 42
+    },
+    "O4": {
+      "present": true,
+      "count": 42
+    },
+    "O5": {
+      "present": true,
+      "count": 42
+    },
+    "FO": {
+      "present": true,
+      "count": 42
+    },
+    "EO": {
+      "present": true,
+      "count": 42
+    }
+  },
+  "extracted": [],
+  "extraction": {
+    "requested": 0,
+    "extracted": 0,
+    "storage_mib": 0.0
+  },
+  "validation": [],
+  "dust_pairs": [],
+  "timing_s": 53.9,
+  "gate": {
+    "o1_o5_present": true,
+    "fo_eo_controls_present": true,
+    "sdss_bands_present": {
+      "u": false,
+      "g": false,
+      "r": false,
+      "i": false,
+      "z": false
+    },
+    "dust_and_nodust_present": false,
+    "fits_all_readable": false,
+    "pairs_comparable": 0
+  }
+}
