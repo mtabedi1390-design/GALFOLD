@@ -82,11 +82,23 @@ def probe(sid: int, role: str, work: Path) -> dict:
     if not meta:
         rec["error"] = f"catalogue HTTP {status}"; return rec
     rec["catalogue_keys"] = sorted(meta)[:40]
-    pos_key = next((k for k in ("pos", "position", "SubhaloPos") if k in meta), None)
-    if pos_key is None:
-        rec["error"] = f"no position field in catalogue; keys={sorted(meta)[:20]}"; return rec
-    origin_sim = np.array(meta[pos_key], dtype=float)
-    rec["catalogue"] = {"pos_ckpch": meta.get(pos_key), "mass_stars": meta.get("mass_stars"),
+    rec["catalogue_keys_full"] = sorted(meta)
+    if all(k in meta for k in ("pos_x", "pos_y", "pos_z")):
+        pos_key, origin_kind = "pos_xyz", "SubhaloPos (potential minimum)"
+        origin_sim = np.array([meta["pos_x"], meta["pos_y"], meta["pos_z"]], dtype=float)
+    elif "pos" in meta:
+        pos_key, origin_kind = "pos", "SubhaloPos (potential minimum)"
+        origin_sim = np.array(meta["pos"], dtype=float)
+    elif all(k in meta for k in ("cm_x", "cm_y", "cm_z")):
+        pos_key, origin_kind = "cm_xyz", "stellar centre of mass"
+        origin_sim = np.array([meta["cm_x"], meta["cm_y"], meta["cm_z"]], dtype=float)
+    else:
+        rec["error"] = f"no usable position field; keys={sorted(meta)}"; return rec
+    rec["origin_kind"] = origin_kind
+    rec["centring_status"] = ("subhalo_position" if origin_kind.startswith("SubhaloPos")
+                              else "unresolved: only centre-of-mass available, which is not the "
+                                   "authoritative DR2 image centre")
+    rec["catalogue"] = {"pos_ckpch": origin_sim.tolist(), "origin_kind": pos_key, "mass_stars": meta.get("mass_stars"),
                         "mass_type": meta.get("mass_type"), "npart": meta.get("num_particles"),
                         "units": "SubhaloPos in ckpc/h comoving; Masses in 1e10 Msun/h"}
     cutout = work / f"cutout_{sid}.hdf5"
