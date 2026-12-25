@@ -594,20 +594,3 @@ jobs:
           python scripts/ci/record_evidence.py \
             docs/evidence/r2_camera_audit/stage3_reference_manifest.json \
             "docs/evidence/r2_camera_audit/stage3_reference_manifest.json"
-      - name: Commit the stage-3 log tail
-        if: always()
-        permissions:
-          contents: write
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          EVIDENCE_BRANCH: ${{ github.ref_name }}
-          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
-        run: |
-          python - <<'LOG' > /tmp/tail.json
-          import json, subprocess
-          log = subprocess.run(["bash","-lc","true"], capture_output=True)
-          print(json.dumps({"schema":"galfold.log_tail/v1","step":"stage3"}))
-          LOG
-          echo "stage-3 log tail is not retrievable from this job; see the manifest traceback fields" > /tmp/tail.txt
-          python scripts/ci/record_evidence.py /tmp/tail.json \
-            "docs/evidence/r2_camera_audit/stage3_tail.json" || true
