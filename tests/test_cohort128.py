@@ -1,0 +1,189 @@
+"""Tests for Cohort-128 selection, member classification and DR2 inventory."""
+import hashlib
+import io
+import json
+import sys
+import tarfile
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "scripts" / "audit"))
+sys.path.insert(0, str(REPO / "scripts" / "data"))
+
+import cohort128 as C
+
+fits = pytest.importorskip("astropy.io.fits")
+
+
+def make_catalogue(n=400, reserved=(208816, 601997, 544697, 208818, 582137, 184935,
+                                    63891, 63871, 418335, 610988)):
+    rows = []
+    for i in range(n):
+        sid = reserved[i] if i < len(reserved) else 1000 + i
+        rows.append({"subhalo_id": sid, "stellar_mass": 1e9 * (1 + i), "gas_mass": 0.1,
+                     "dm_mass": 1.0, "sfr": 0.01})
+    return rows
+
+
+# ------------------------------------------------------------- selection policy
+def test_selection_is_deterministic():
+    cat = make_catalogue()
+    a = C.select_cohort(cat, 128)
+    b = C.select_cohort(cat, 128)
+    assert [r["subhalo_id"] for r in a] == [r["subhalo_id"] for r in b]
+
+
+def test_reserved_camera_audit_galaxies_are_never_selected():
+    cat = make_catalogue()
+    chosen = {r["subhalo_id"] for r in C.select_cohort(cat, 128)}
+    assert not (chosen & set(C.RESERVED)), "a reserved camera-audit galaxy leaked into the cohort"
+
+
+def test_selection_respects_count_and_uniqueness():
+    cat = make_catalogue()
+    sel = C.select_cohort(cat, 128)
+    assert len(sel) == 128
+    ids = [r["subhalo_id"] for r in sel]
+    assert len(ids) == len(set(ids))
+
+
+def test_selection_spans_all_three_mass_terciles():
+    cat = make_catalogue()
+    sel = C.select_cohort(cat, 120)
+    terciles = [r["mass_tercile"] for r in sel if r["mass_tercile"]]
+    assert set(terciles) == {1, 2, 3}
+    counts = {t: terciles.count(t) for t in (1, 2, 3)}
+    assert max(counts.values()) - min(counts.values()) <= 1
+
+
+def test_selection_excludes_nonpositive_mass():
+    cat = make_catalogue(n=50)
+    cat.append({"subhalo_id": 999999, "stellar_mass": 0.0})
+    chosen = {r["subhalo_id"] for r in C.select_cohort(cat, 10)}
+    assert 999999 not in chosen
+
+
+def test_every_selected_row_carries_a_rationale():
+    for row in C.select_cohort(make_catalogue(), 128):
+        assert row["selection_rationale"]
+        assert row["reserved_camera_audit"] is False
+
+
+def test_selection_record_pins_seed_and_reserved_set():
+    rec = C.selection_record(128, C.RESERVED)
+    assert rec["seed"] == C.SELECTION_SEED
+    assert rec["reserved_count"] == 10
+    assert len(rec["reserved_sha256"]) == 64
+
+
+# --------------------------------------------------------- member classification
+@pytest.mark.parametrize("name,expect", [
+    ("skirt_atlas2_63891/TNG63891_O1_SDSS_i.fits", ("broadband_intensity", "O1", "i", False)),
+    ("skirt_atlas2_63891/TNG63891_O1_SDSS_i_nodust.fits", ("broadband_intensity", "O1", "i", True)),
+    ("skirt_atlas2_63891/TNG063891_O5_SDSS_u.fits", ("broadband_intensity", "O5", "u", False)),
+    ("skirt_atlas2_63891/TNG63891_O3_SDSS_z_nodust.fits", ("broadband_intensity", "O3", "z", True)),
+    ("skirt_atlas2_63891/TNG63891_O2_stellarmass.fits", ("stellar_mass_map", "O2", None, False)),
+])
+def test_classify_member(name, expect):
+    got = C.classify_member(name)
+    assert (got["product"], got["view"], got["band"], got["nodust"]) == expect
+
+
+def test_classify_member_ignores_non_fits():
+    assert C.classify_member("readme.txt") is None
+
+
+# ------------------------------------------------------------------- inventory
+def _fits_bytes(shape=(64, 64), value=1.0, bunit="MJy/sr", ctype=False):
+    data = np.full(shape, value, dtype=np.float32)
+    hdu = fits.PrimaryHDU(data)
+    hdu.header["BUNIT"] = bunit
+    if ctype:
+        hdu.header["CTYPE1"] = "RA---TAN"
+    buf = io.BytesIO()
+    hdu.writeto(buf)
+    return buf.getvalue()
+
+
+def build_archive(path: Path, malformed=True, duplicate=True):
+    sid = 63891
+    members = {
+        f"skirt_atlas2_{sid}/TNG{sid}_O1_SDSS_i.fits": _fits_bytes(value=2.0),
+        f"skirt_atlas2_{sid}/TNG{sid}_O1_SDSS_i_nodust.fits": _fits_bytes(value=1.5),
+        f"skirt_atlas2_{sid}/TNG{sid}_O2_SDSS_u.fits": _fits_bytes(value=0.5),
+        f"skirt_atlas2_{sid}/TNG{sid}_O2_stellarmass.fits": _fits_bytes(value=3.0, bunit="Msun/kpc^2"),
+        f"skirt_atlas2_{sid}/README.txt": b"not a fits file",
+    }
+    if duplicate:
+        members[f"skirt_atlas2_{sid}/TNG0{sid}_O1_SDSS_i.fits"] = _fits_bytes(value=2.0)
+    with tarfile.open(path, "w:gz") as tar:
+        for name, blob in members.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(blob)
+            tar.addfile(info, io.BytesIO(blob))
+        if malformed:
+            bad = b"not really a fits"
+            info = tarfile.TarInfo(f"skirt_atlas2_{sid}/TNG{sid}_O4_SDSS_g.fits")
+            info.size = len(bad)
+            tar.addfile(info, io.BytesIO(bad))
+    return path
+
+
+def test_inventory_records_every_member_with_checksum(tmp_path):
+    arc = build_archive(tmp_path / "a.tar.gz")
+    inv = C.dr2_inventory(arc)
+    assert inv["n_members"] == 7
+    assert all(len(m["sha256"]) == 64 for m in inv["members"])
+    assert inv["archive_sha256"] == C._sha256(arc)
+
+
+def test_inventory_reports_units_and_absence_honestly(tmp_path):
+    inv = C.dr2_inventory(build_archive(tmp_path / "a.tar.gz"))
+    assert "MJy/sr" in inv["units_present"]
+    comp = inv["band_view_completeness"]
+    assert comp["O1"]["i"]["nodust"] is True
+    assert comp["O1"]["i"]["attenuated"] is True
+    assert comp["O5"]["z"]["attenuated"] is False, "absent products must read as absent, not zero"
+    assert comp["O2"]["u"]["attenuated"] is True
+
+
+def test_inventory_flags_malformed_members(tmp_path):
+    inv = C.dr2_inventory(build_archive(tmp_path / "a.tar.gz"))
+    assert inv["malformed"], "a truncated FITS must be reported, not skipped silently"
+    assert any("O4" in m["member"] for m in inv["malformed"])
+
+
+def test_inventory_detects_duplicate_products(tmp_path):
+    inv = C.dr2_inventory(build_archive(tmp_path / "a.tar.gz"))
+    dupes = [d for d in inv["duplicate_products"] if d["product"] == "broadband_intensity"
+             and d["view"] == "O1" and d["band"] == "i"]
+    assert dupes and dupes[0]["count"] == 2
+
+
+def test_inventory_records_stellar_mass_maps_separately(tmp_path):
+    inv = C.dr2_inventory(build_archive(tmp_path / "a.tar.gz"))
+    assert inv["n_stellar_mass_maps"] == 1
+    sm = inv["stellar_mass_maps"][0]
+    assert sm["bunit"] == "Msun/kpc^2"
+    assert sm["shape"] == [64, 64]
+
+
+def test_inventory_finite_fraction_and_dimensions(tmp_path):
+    inv = C.dr2_inventory(build_archive(tmp_path / "a.tar.gz"))
+    img = next(m for m in inv["members"] if m.get("view") == "O1" and m.get("band") == "i")
+    assert img["shape"] == [64, 64]
+    assert img["finite_fraction"] == 1.0
+    assert img["bunit"] == "MJy/sr"
+    assert img["has_ctype"] is False, "DR2 carries no CTYPE; that must be recorded, not invented"
+
+
+def test_corr_and_downsmaple_helpers():
+    a = np.arange(100, dtype=float).reshape(10, 10)
+    assert C._corr(a, a) == pytest.approx(1.0, abs=1e-9)
+    assert C._corr(a, a[:, ::-1]) is None or abs(C._corr(a, a[:, ::-1])) <= 1.0
+    big = np.ones((80, 80))
+    assert C._downsample_mean(big, 10).shape == (8, 8)

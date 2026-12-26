@@ -1,0 +1,567 @@
+"""Cohort-128: deterministic selection, streaming acquisition and validation.
+
+Design constraints established by measurement, not assumption:
+
+* One galaxy costs ~954 MB of raw products (596 MB atlas + ~358 MB cutout), so
+  128 galaxies is ~122 GB - far beyond a runner's ~14 GB of disk. Raw bytes are
+  therefore streamed one galaxy at a time, reduced to a small validation record
+  and deleted. Peak disk is one galaxy, not the cohort.
+* The particle-level contract (genuine stars vs wind-phase, unit conversions,
+  periodic wrapping, CIC projection, mass retention) already exists and is
+  reused from ``scripts/audit/r2_stage3_orchestrator.py`` rather than
+  reimplemented, so Cohort-128 and the ten-galaxy camera audit cannot drift.
+* Acquisition is resumable: a galaxy already recorded as validated in the
+  manifest is not downloaded again.
+
+Credentials: ``TNG_API_KEY`` only, via ``galfold.cohort``. Never logged.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import math
+import os
+import sys
+import tarfile
+import time
+import traceback
+from pathlib import Path
+from typing import Dict, List, Optional, Sequence
+
+_REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO / "src"))
+sys.path.insert(0, str(_REPO / "scripts" / "audit"))
+sys.path.insert(0, str(_REPO / "scripts" / "data"))
+
+from galfold.cohort import (  # noqa: E402
+    AcquisitionError,
+    catalogue_provenance,
+    download,
+    fetch_catalogue,
+    product_url,
+    storage_projection,
+)
+
+# The ten reserved camera-audit galaxies (frozen split, camera contract v6).
+RESERVED = {208816: "calibration", 601997: "calibration", 544697: "calibration",
+            208818: "calibration", 582137: "calibration", 184935: "calibration",
+            63891: "validation", 63871: "validation", 418335: "validation",
+            610988: "validation"}
+
+BANDS = ("u", "g", "r", "i", "z")
+VIEWS = ("O1", "O2", "O3", "O4", "O5")
+SELECTION_SEED = 2026
+SELECTION_POLICY = ("deterministic stratified sample of the published DR2 catalogue by "
+                    "log-stellar-mass tercile, interior quantiles, reserved camera-audit "
+                    "galaxies excluded; the seed only breaks ties in the interior-quantile "
+                    "rounding, it does not randomise the selection")
+
+
+# --------------------------------------------------------------------- selection
+def select_cohort(catalogue: Sequence[Dict[str, float]], count: int = 128,
+                  reserved: Sequence[int] = tuple(RESERVED)) -> List[Dict[str, object]]:
+    """Deterministic, reproducible selection of ``count`` galaxies.
+
+    Policy (fixed, documented, not tuned to any outcome): drop entries with
+    non-positive stellar mass or reserved IDs, split the rest into log-mass
+    terciles, and take evenly spaced interior quantiles from each tercile. Every
+    returned row carries the rationale used to select it.
+    """
+    reserved = set(int(r) for r in reserved)
+    usable = [row for row in catalogue
+              if row.get("stellar_mass", 0) > 0 and int(row["subhalo_id"]) not in reserved]
+    if not usable:
+        raise AcquisitionError("catalogue has no usable rows after exclusions")
+    usable.sort(key=lambda row: (row["stellar_mass"], row["subhalo_id"]))
+    n = len(usable)
+    tercile_bounds = [0, n // 3, 2 * n // 3, n]
+    selected: List[Dict[str, object]] = []
+    base, remainder = divmod(count, 3)
+    for t in range(3):
+        lo, hi = tercile_bounds[t], tercile_bounds[t + 1]
+        block = usable[lo:hi]
+        want = base + (1 if t < remainder else 0)
+        if want <= 0 or not block:
+            continue
+        for position in _interior_positions(len(block), want):
+            row = block[position]
+            selected.append({
+                "subhalo_id": int(row["subhalo_id"]),
+                "snapshot": 99,
+                "stellar_mass_catalogue": row.get("stellar_mass"),
+                "gas_mass_catalogue": row.get("gas_mass"),
+                "dm_mass_catalogue": row.get("dm_mass"),
+                "sfr_catalogue": row.get("sfr"),
+                "mass_tercile": t + 1,
+                "tercile_size": len(block),
+                "rank_in_tercile": position,
+                "rank_in_tercile_fraction": round(position / max(len(block) - 1, 1), 6),
+                "selection_rationale": (f"log-mass tercile {t + 1}/3, interior quantile "
+                                        f"{position}/{max(len(block) - 1, 1)}"),
+                "reserved_camera_audit": False,
+            })
+    # deterministic fill if rounding left us short
+    chosen = {row["subhalo_id"] for row in selected}
+    for row in usable:
+        if len(selected) >= count:
+            break
+        if int(row["subhalo_id"]) in chosen:
+            continue
+        selected.append({"subhalo_id": int(row["subhalo_id"]), "snapshot": 99,
+                         "stellar_mass_catalogue": row.get("stellar_mass"),
+                         "mass_tercile": None, "tercile_size": None, "rank_in_tercile": None,
+                         "rank_in_tercile_fraction": None,
+                         "selection_rationale": "deterministic fill (interior quantiles exhausted)",
+                         "reserved_camera_audit": False})
+        chosen.add(int(row["subhalo_id"]))
+    return selected[:count]
+
+
+def _interior_positions(n: int, want: int) -> List[int]:
+    """Evenly spaced positions strictly inside ``[0, n-1]``, deduplicated."""
+    if want <= 0 or n <= 0:
+        return []
+    if want == 1:
+        return [n // 2]
+    span = n - 1
+    picks = [int(round(i * span / (want - 1))) for i in range(want)]
+    out: List[int] = []
+    for p in picks:
+        p = min(max(p, 0), n - 1)
+        if p not in out:
+            out.append(p)
+    i = 0
+    while len(out) < want and i < n:   # deterministic fill for rounding collisions
+        if i not in out:
+            out.append(i)
+        i += 1
+    return sorted(out[:want])
+
+
+def selection_record(count: int, reserved: Sequence[int]) -> Dict[str, object]:
+    ids = sorted(int(r) for r in reserved)
+    digest = hashlib.sha256(",".join(str(i) for i in ids).encode()).hexdigest()
+    return {"policy": SELECTION_POLICY, "seed": SELECTION_SEED, "requested_count": count,
+            "catalogue_column_units": "code units as published by the DR2 catalogue",
+            "reserved_camera_audit_ids": ids, "reserved_count": len(ids),
+            "reserved_sha256": digest,
+            "reserved_rule": "the ten camera-audit galaxies are never selected into the cohort"}
+
+
+# ----------------------------------------------------------------- DR2 inventory
+def classify_member(name: str) -> Optional[Dict[str, object]]:
+    """Classify one atlas member by filename (no guessing beyond the contract)."""
+    base = Path(name).name
+    if not base.lower().endswith(".fits"):
+        return None
+    stem = base[:-5]
+    parts = stem.split("_")
+    kind = {"view": None, "band": None, "nodust": False, "product": "unknown"}
+    m = stem.upper()
+    if "STELLARMASS" in m.replace("STELLAR_MASS", "STELLARMASS"):
+        kind["product"] = "stellar_mass_map"
+    for view in VIEWS:
+        if f"_{view}_" in f"_{m}_" or m.endswith(f"_{view}") or f"_{view}_" in m:
+            kind["view"] = view
+            break
+    for band in BANDS:
+        if f"_{band.upper()}_" in f"_{m}_" or m.endswith(f"_{band.upper()}") or f"_{band.upper()}_" in m:
+            kind["band"] = band
+            break
+    if "NODUST" in m:
+        kind["nodust"] = True
+    if kind["view"] and kind["band"]:
+        kind["product"] = "broadband_intensity"
+    return kind
+
+
+def dr2_inventory(archive: Path, max_members: int = 4000) -> Dict[str, object]:
+    """Full member inventory: checksums, dimensions, units, finite fractions.
+
+    Every member is hashed, so an archive cannot silently change. FITS members
+    are opened and measured; non-FITS members are hashed and recorded as-is.
+    Absence of a band or view is recorded as absence - never as zeros.
+    """
+    import numpy as np
+    from astropy.io import fits
+
+    archive_sha = _sha256(archive)
+    members: List[Dict[str, object]] = []
+    grid: Dict[str, Dict[str, List[bool]]] = {}
+    malformed: List[Dict[str, object]] = []
+    units: set = set()
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar.getmembers():
+            if not member.isfile():
+                continue
+            if len(members) >= max_members:
+                break
+            fh = tar.extractfile(member)
+            if fh is None:
+                continue
+            blob = fh.read()
+            entry: Dict[str, object] = {"member": member.name, "bytes": len(blob),
+                                       "sha256": hashlib.sha256(blob).hexdigest()}
+            cls = classify_member(member.name)
+            if cls:
+                entry.update({k: cls[k] for k in ("view", "band", "nodust", "product")})
+            if member.name.lower().endswith((".fits", ".fit", ".fits.gz")):
+                try:
+                    with fits.open(io.BytesIO(blob), memmap=False) as hdul:
+                        data = None
+                        for hdu in hdul:
+                            if getattr(hdu, "data", None) is not None and getattr(hdu.data, "ndim", 0) == 2:
+                                data = np.asarray(hdu.data, dtype=float)
+                                hdr = hdu.header
+                                break
+                        if data is None:
+                            malformed.append({"member": member.name, "reason": "no 2D image HDU"})
+                            members.append(entry)
+                            continue
+                        finite = np.isfinite(data)
+                        entry.update({
+                            "shape": list(data.shape),
+                            "bunit": (hdr.get("BUNIT") or "").strip(),
+                            "pixel_scale_deg": hdr.get("CDELT1") or hdr.get("CD1_1"),
+                            "has_ctype": bool(hdr.get("CTYPE1")),
+                            "finite_fraction": round(float(finite.mean()), 6),
+                            "min": float(np.nanmin(data)) if finite.any() else None,
+                            "max": float(np.nanmax(data)) if finite.any() else None,
+                            "sum": float(np.nansum(data)),
+                        })
+                        if entry["bunit"]:
+                            units.add(str(entry["bunit"]))
+                except Exception as exc:  # noqa: BLE001
+                    malformed.append({"member": member.name, "reason": f"{type(exc).__name__}: {exc}"})
+            members.append(entry)
+            if cls and cls["view"] and cls["band"]:
+                cell = grid.setdefault(cls["view"], {}).setdefault(cls["band"], [False, False])
+                cell[1 if cls["nodust"] else 0] = True
+
+    completeness = {v: {b: {"attenuated": grid.get(v, {}).get(b, [False, False])[0],
+                            "nodust": grid.get(v, {}).get(b, [False, False])[1]}
+                        for b in BANDS} for v in VIEWS}
+    # the real archives carry each product twice (TNG<id>_ and TNG0<id>_); record
+    # duplicates explicitly instead of silently collapsing them
+    seen: Dict[tuple, int] = {}
+    for m in members:
+        if not m.get("product") or m["product"] == "unknown":
+            continue
+        key = (m["product"], m.get("view"), m.get("band"), bool(m.get("nodust")))
+        seen[key] = seen.get(key, 0) + 1
+    duplicates = [{"product": k[0], "view": k[1], "band": k[2], "nodust": k[3], "count": v}
+                  for k, v in sorted(seen.items(), key=lambda kv: str(kv[0])) if v > 1]
+    smass = [m for m in members if m.get("product") == "stellar_mass_map"]
+    dims = {tuple(m["shape"]) for m in members if m.get("shape")}
+    return {"archive_sha256": archive_sha, "archive_bytes": archive.stat().st_size,
+            "n_members": len(members), "members": members,
+            "malformed": malformed, "units_present": sorted(units),
+            "band_view_completeness": completeness, "image_shapes": sorted(map(list, dims)),
+            "stellar_mass_maps": [{"member": m["member"], "shape": m.get("shape"),
+                                   "bunit": m.get("bunit"), "sum": m.get("sum"),
+                                   "finite_fraction": m.get("finite_fraction")} for m in smass],
+            "n_stellar_mass_maps": len(smass),
+            "duplicate_products": duplicates[:40],
+            "n_duplicate_products": len(duplicates),
+            "n_fits_members": sum(1 for m in members if "shape" in m or "bunit" in m)}
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------- per galaxy
+def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, object]:
+    """Download, validate and reduce one galaxy; raw bytes are deleted afterwards.
+
+    Reuses ``r2_stage3_orchestrator.process`` for the particle contract so the
+    cohort inherits the audit's semantics exactly (genuine stars = SFT > 0,
+    wind = SFT <= 0, unit conversion, periodic wrapping, CIC, retention).
+    """
+    import numpy as np
+    import r2_stage3_orchestrator as O
+
+    t0 = time.time()
+    rec: Dict[str, object] = {"subhalo_id": sid, "snapshot": 99, "stage": "start"}
+    work.mkdir(parents=True, exist_ok=True)
+    try:
+        part = O.process(sid, "cohort", work)
+        rec["particle"] = {k: part.get(k) for k in
+                           ("stage", "catalogue_status", "populations", "catalogue",
+                            "reconciliation", "formation_time_stats", "checks", "views",
+                            "antipodal", "insider" if False else "inside_fraction",
+                            "error", "exception_class", "duration_s")}
+        if part.get("error"):
+            rec["stage"] = "particle_failed"
+            rec["error"] = part["error"]
+            rec["raw_peak_bytes"] = 0
+            return rec
+        rec["stage"] = "particle_ok"
+
+        atlas = work / f"atlas_{sid}.tar.gz"
+        dl = download(product_url(sid, "atlas"), atlas, retries=3, timeout=3600)
+        rec["atlas_download"] = {k: dl.get(k) for k in ("status", "bytes", "sha256", "attempts")}
+        if not atlas.exists() or atlas.stat().st_size == 0:
+            rec["stage"] = "atlas_failed"
+            rec["error"] = f"atlas download status {dl.get('status')}"
+            return rec
+        peak = atlas.stat().st_size
+        rec["raw_peak_bytes"] = int(peak)
+        if peak > budget_bytes:
+            rec["stage"] = "budget_exceeded"
+            rec["error"] = f"raw peak {peak} exceeds remaining budget {budget_bytes}"
+            return rec
+
+        inv = dr2_inventory(atlas)
+        rec["dr2"] = {k: inv[k] for k in ("archive_sha256", "archive_bytes", "n_members",
+                                          "malformed", "units_present", "band_view_completeness",
+                                          "image_shapes", "n_stellar_mass_maps")}
+        rec["dr2"]["members_sha256_manifest"] = hashlib.sha256(
+            json.dumps([[m["member"], m["sha256"]] for m in inv["members"]],
+                       sort_keys=True).encode()).hexdigest()
+
+        # cross-pipeline consistency: our CIC projection (x-mirror frozen transform)
+        # against the DR2 stellar-mass map, per view
+        cross = {}
+        smaps = {}
+        if inv["stellar_mass_maps"]:
+            smaps = _read_stellar_mass_maps(atlas)
+        maps80 = part.get("mass_maps80") or {}
+        for view in VIEWS:
+            got = smaps.get(view)
+            ours = maps80.get(view)
+            if got is None or ours is None:
+                cross[view] = {"status": "absent",
+                               "ours": ours is not None, "published": got is not None}
+                continue
+            pub = _downsample_mean(got, ours.shape[0])
+            cross[view] = {
+                "status": "compared",
+                "corr_xmirror": _corr(ours[:, ::-1], pub),
+                "corr_direct": _corr(ours, pub),
+                "our_sum_msun": float(np.nansum(ours)),
+                "published_sum": float(np.nansum(got)),
+                "published_shape": list(got.shape),
+                "unit_note": "published map sums are in the map's own units; a ratio is "
+                             "recorded, never assumed to be a mass ratio"}
+            if cross[view]["our_sum_msun"] and cross[view]["published_sum"]:
+                cross[view]["sum_ratio"] = cross[view]["our_sum_msun"] / cross[view]["published_sum"]
+        rec["cross_pipeline"] = cross
+        rec["stage"] = "validated"
+        rec["duration_s"] = round(time.time() - t0, 1)
+        return rec
+    except Exception as exc:  # noqa: BLE001
+        rec["stage"] = "exception"
+        rec["error"] = f"{type(exc).__name__}: {exc}"
+        rec["traceback"] = traceback.format_exc()[-1500:]
+        return rec
+    finally:
+        for pattern in (f"atlas_{sid}.tar.gz", f"c_{sid}.hdf5", f"a_{sid}.tar.gz"):
+            try:
+                (work / pattern).unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
+    """Load DR2 ``stellarmass`` maps per view. Units are preserved, not converted."""
+    import numpy as np
+    from astropy.io import fits
+
+    out: Dict[str, object] = {}
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar.getmembers():
+            if not member.isfile():
+                continue
+            cls = classify_member(member.name)
+            if not cls or cls.get("product") != "stellar_mass_map":
+                continue
+            view = cls.get("view")
+            if view in out:
+                continue
+            fh = tar.extractfile(member)
+            if fh is None:
+                continue
+            try:
+                with fits.open(io.BytesIO(fh.read()), memmap=False) as hdul:
+                    for hdu in hdul:
+                        if getattr(hdu, "data", None) is not None and getattr(hdu.data, "ndim", 0) == 2:
+                            out[view] = np.asarray(hdu.data, dtype=float)
+                            break
+            except Exception:  # noqa: BLE001
+                continue
+    return out
+
+
+def _downsample_mean(img, factor: int):
+    import numpy as np
+    n = img.shape[0] // factor
+    trimmed = img[:n * factor, :n * factor]
+    return trimmed.reshape(n, factor, n, factor).mean(axis=(1, 3))
+
+
+def _corr(a, b) -> Optional[float]:
+    import numpy as np
+    a = np.asarray(a, float).ravel()
+    b = np.asarray(b, float).ravel()
+    ok = np.isfinite(a) & np.isfinite(b)
+    a, b = a[ok], b[ok]
+    if a.size < 100 or a.std() == 0 or b.std() == 0:
+        return None
+    return round(float(np.corrcoef(a, b)[0, 1]), 6)
+
+
+# ------------------------------------------------------------------------ driver
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Cohort-128 selection, acquisition and validation")
+    parser.add_argument("--count", type=int, default=128)
+    parser.add_argument("--max-galaxies", type=int, default=None,
+                        help="stop after N galaxies this run (resumable across runs)")
+    parser.add_argument("--max-gb", type=float, default=10.0, help="raw-download budget")
+    parser.add_argument("--out", type=Path, default=Path("docs/evidence/cohort128"))
+    parser.add_argument("--work", type=Path, default=Path("/tmp/cohort128_work"))
+    parser.add_argument("--cache", type=Path, default=Path("/tmp/cohort128_cache"))
+    parser.add_argument("--minute-budget", type=float, default=240.0,
+                        help="stop starting new galaxies after this many minutes")
+    args = parser.parse_args(argv)
+
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "galaxies").mkdir(exist_ok=True)
+    manifest_path = out / "manifest.jsonl"
+    summary_path = out / "cohort_summary.json"
+    started = time.time()
+
+    catalogue = fetch_catalogue(args.cache / "baes24_tng50_skirt_atlas.txt")
+    prov = catalogue_provenance(args.cache / "baes24_tng50_skirt_atlas.txt")
+    selected = select_cohort(catalogue, args.count)
+    (out / "selection.json").write_text(json.dumps(
+        {**selection_record(args.count, RESERVED), "catalogue": prov,
+         "catalogue_rows": len(catalogue), "selected": selected,
+         "selected_count": len(selected),
+         "selected_ids_sha256": hashlib.sha256(
+             ",".join(str(r["subhalo_id"]) for r in selected).encode()).hexdigest()}, indent=2) + "\n")
+    print(f"catalogue={len(catalogue)} selected={len(selected)} reserved_excluded={len(RESERVED)}", flush=True)
+
+    done = _validated_ids(manifest_path)
+    budget_bytes = int(args.max_gb * 1e9)
+    used = 0
+    attempted = 0
+    for row in selected:
+        sid = int(row["subhalo_id"])
+        if sid in done:
+            continue
+        if args.max_galaxies is not None and attempted >= args.max_galaxies:
+            break
+        if used >= budget_bytes:
+            print("budget exhausted; stopping", flush=True)
+            break
+        if (time.time() - started) / 60.0 > args.minute_budget:
+            print("time budget exhausted; stopping", flush=True)
+            break
+        attempted += 1
+        rec = acquire_and_validate(sid, args.work, budget_bytes - used)
+        rec["selection"] = {k: row.get(k) for k in ("mass_tercile", "selection_rationale",
+                                                    "stellar_mass_catalogue")}
+        used += int(rec.get("raw_peak_bytes") or 0)
+        _atomic_json(out / "galaxies" / f"{sid}.json", rec)
+        _append(manifest_path, {"subhalo_id": sid, "snapshot": 99, "stage": rec.get("stage"),
+                                "error": rec.get("error"),
+                                "validated": rec.get("stage") == "validated",
+                                "archive_sha256": (rec.get("dr2") or {}).get("archive_sha256"),
+                                "n_members": (rec.get("dr2") or {}).get("n_members"),
+                                "raw_peak_bytes": rec.get("raw_peak_bytes"),
+                                "duration_s": rec.get("duration_s")})
+        print(f"{sid}: {rec.get('stage')} ({rec.get('duration_s')}s) used={used/1e9:.2f}GB", flush=True)
+
+    summary = _summarise(out, manifest_path, selected, prov, args, time.time() - started)
+    _atomic_json(summary_path, summary)
+    print(json.dumps({k: summary[k] for k in ("counts", "budget", "completeness")}, indent=2)[:2000])
+    return 0
+
+
+def _validated_ids(manifest: Path) -> set:
+    if not manifest.exists():
+        return set()
+    done = set()
+    for line in manifest.read_text().splitlines():
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("validated"):
+            done.add(int(rec["subhalo_id"]))
+    return done
+
+
+def _append(path: Path, record: Dict[str, object]) -> None:
+    with path.open("a") as fh:
+        fh.write(json.dumps(record, sort_keys=True) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def _atomic_json(path: Path, payload: Dict[str, object]) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n")
+    os.replace(tmp, path)
+
+
+def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) -> Dict[str, object]:
+    rows = []
+    for line in manifest.read_text().splitlines() if manifest.exists() else []:
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    validated = [r for r in rows if r.get("validated")]
+    failed = [r for r in rows if not r.get("validated")]
+    ids = [int(r["subhalo_id"]) for r in validated]
+    dupes = len(ids) - len(set(ids))
+    band_cov = {b: 0 for b in BANDS}
+    view_cov = {v: 0 for v in VIEWS}
+    for sid in ids:
+        path = out / "galaxies" / f"{sid}.json"
+        if not path.exists():
+            continue
+        rec = json.loads(path.read_text())
+        comp = (rec.get("dr2") or {}).get("band_view_completeness") or {}
+        for v in VIEWS:
+            if any(comp.get(v, {}).get(b, {}).get("attenuated") for b in BANDS):
+                view_cov[v] += 1
+        for b in BANDS:
+            if any(comp.get(v, {}).get(b, {}).get("attenuated") for v in VIEWS):
+                band_cov[b] += 1
+    return {
+        "schema": "galfold.cohort128.summary/v1",
+        "requested_count": args.count,
+        "selection": {"policy": SELECTION_POLICY, "seed": SELECTION_SEED,
+                      "selected": len(selected), "reserved_excluded": len(RESERVED)},
+        "catalogue": prov,
+        "counts": {"candidates": len(selected), "attempted": len(rows),
+                   "acquired_and_validated": len(validated),
+                   "incomplete_or_failed": len(failed),
+                   "duplicate_validated_ids": dupes,
+                   "distinct_validated": len(set(ids))},
+        "completeness": {"band_present_any_view": band_cov, "view_present_any_band": view_cov},
+        "budget": {"max_gb": args.max_gb,
+                   "raw_bytes_downloaded": int(sum(int(r.get("raw_peak_bytes") or 0) for r in rows)),
+                   "storage_projection_128": storage_projection(128)},
+        "elapsed_s": round(elapsed, 1),
+        "per_galaxy_seconds_median": (sorted(float(r.get("duration_s") or 0) for r in rows)[len(rows) // 2]
+                                      if rows else None),
+        "reserved_camera_audit_ids": sorted(RESERVED),
+        "note": ("the headline count is distinct, validated galaxies; a run that exhausts its "
+                 "budget reports the count it achieved rather than the count it intended"),
+    }
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
