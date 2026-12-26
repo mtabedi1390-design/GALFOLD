@@ -39,25 +39,9 @@ on:
         required: false
         default: "12"
       cohort128:
-        description: "Run the Cohort-128 selection/acquisition/validation job (go)"
+        description: "Cohort-128 job. Batch spec 'max_galaxies:max_gb:minutes' (e.g. 4:8:40), or 'go' for defaults"
         required: false
         default: ""
-      cohort128_max_galaxies:
-        description: "Stop after this many galaxies in this run (resumable)"
-        required: false
-        default: "4"
-      cohort128_max_gb:
-        description: "Raw download budget in GB for this run"
-        required: false
-        default: "8"
-      cohort128_minutes:
-        description: "Wall-clock budget in minutes for new galaxies"
-        required: false
-        default: "200"
-      cohort128_count:
-        description: "Cohort size to select from the catalogue"
-        required: false
-        default: "128"
       cohort_publish_dataset:
         description: "Publish the cohort to a private Kaggle dataset (yes/no)"
         required: false
@@ -659,12 +643,21 @@ jobs:
       - name: Acquire and validate the cohort
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort128 }}
         run: |
+          set -euo pipefail
+          MAXG=4; GB=8; MIN=200
+          if printf '%s' "$SPEC" | grep -q ':'; then
+            MAXG="$(printf '%s' "$SPEC" | cut -d: -f1)"
+            GB="$(printf '%s'   "$SPEC" | cut -d: -f2)"
+            MIN="$(printf '%s'  "$SPEC" | cut -d: -f3)"
+          fi
+          for v in "$MAXG" "$GB" "$MIN"; do
+            case "$v" in ''|*[!0-9.]*) echo "::error::bad batch spec '$SPEC'"; exit 5;; esac
+          done
+          echo "batch: max_galaxies=$MAXG max_gb=$GB minutes=$MIN"
           python scripts/data/cohort128.py \
-            --count "${{ inputs.cohort128_count }}" \
-            --max-galaxies "${{ inputs.cohort128_max_galaxies }}" \
-            --max-gb "${{ inputs.cohort128_max_gb }}" \
-            --minute-budget "${{ inputs.cohort128_minutes }}" \
+            --count 128 --max-galaxies "$MAXG" --max-gb "$GB" --minute-budget "$MIN" \
             --out docs/evidence/cohort128 2>&1 | tee /tmp/cohort128_run.log
       - name: Summarise and report disk
         if: always()
