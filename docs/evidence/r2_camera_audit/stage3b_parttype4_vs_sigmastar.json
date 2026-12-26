@@ -3,16 +3,16 @@
   "reference": "DR2 stellarmass.fits (physical map, not optical intensity)",
   "hypotheses_evaluated": 288,
   "best": {
-    "axis": 0,
-    "parity": -1,
-    "roll_deg": 0,
+    "axis": 1,
+    "parity": 1,
+    "roll_deg": 90,
     "score": 0.999982
   },
   "best_distinct_transform": {
     "params": [
-      0,
-      -1,
-      0
+      1,
+      1,
+      90
     ],
     "score": 0.999982,
     "margin_to_next_distinct": 0.000965
@@ -2036,6 +2036,1104 @@
     "i_attenuated": {
       "calibration": 0.950894,
       "validation": 0.967567
+    }
+  },
+  "gradient_agreement": {
+    "calibration": {
+      "per_galaxy": {
+        "208816": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999992,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 3994,
+            "n_pixels_orientation": 37,
+            "orientation_pixel_fraction": 0.005781,
+            "median_gradient_mass": 6.177558e-06,
+            "median_gradient_ref": 1.604295e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "3e04e988f4669455",
+              "sigma_map": "1733a81c8a1a4339"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.99999,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4571,
+            "n_pixels_orientation": 41,
+            "orientation_pixel_fraction": 0.006406,
+            "median_gradient_mass": 5.791999e-06,
+            "median_gradient_ref": 1.251196e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "a0c34164ca239c00",
+              "sigma_map": "f35e026f15e5f6f1"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999992,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4551,
+            "n_pixels_orientation": 29,
+            "orientation_pixel_fraction": 0.004531,
+            "median_gradient_mass": 6.384642e-06,
+            "median_gradient_ref": 1.450328e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "08467f46446cbf21",
+              "sigma_map": "4d992ce95208fa09"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999988,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4372,
+            "n_pixels_orientation": 26,
+            "orientation_pixel_fraction": 0.004063,
+            "median_gradient_mass": 6.184145e-06,
+            "median_gradient_ref": 1.366087e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "bfeba099bdc1983e",
+              "sigma_map": "a280c20b99e36af2"
+            }
+          }
+        },
+        "601997": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999954,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5495,
+            "n_pixels_orientation": 49,
+            "orientation_pixel_fraction": 0.007656,
+            "median_gradient_mass": 4.101951e-06,
+            "median_gradient_ref": 8.29063e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "29a3acea15cb5f37",
+              "sigma_map": "355e99f35620334d"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999935,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5715,
+            "n_pixels_orientation": 55,
+            "orientation_pixel_fraction": 0.008594,
+            "median_gradient_mass": 4.876651e-06,
+            "median_gradient_ref": 1.106857e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "9d4cce8416b7dbbf",
+              "sigma_map": "e10e1ebc49798fff"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999961,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4926,
+            "n_pixels_orientation": 58,
+            "orientation_pixel_fraction": 0.009062,
+            "median_gradient_mass": 3.672088e-06,
+            "median_gradient_ref": 1.03239e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "080ffc9d050289ed",
+              "sigma_map": "70fb75e5a51c20f1"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999938,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5740,
+            "n_pixels_orientation": 53,
+            "orientation_pixel_fraction": 0.008281,
+            "median_gradient_mass": 4.630851e-06,
+            "median_gradient_ref": 1.140788e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "526afd0050defefa",
+              "sigma_map": "143efb2390515ed1"
+            }
+          }
+        },
+        "544697": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999992,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6222,
+            "n_pixels_orientation": 30,
+            "orientation_pixel_fraction": 0.004687,
+            "median_gradient_mass": 3.346098e-06,
+            "median_gradient_ref": 1.162715e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "f185b46b48545914",
+              "sigma_map": "0eaa697ca0eb4bbf"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999993,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6365,
+            "n_pixels_orientation": 36,
+            "orientation_pixel_fraction": 0.005625,
+            "median_gradient_mass": 5.654494e-06,
+            "median_gradient_ref": 3.297732e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "b5acb59f0fe699bd",
+              "sigma_map": "00b6122839496a8d"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999994,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6394,
+            "n_pixels_orientation": 32,
+            "orientation_pixel_fraction": 0.005,
+            "median_gradient_mass": 6.401932e-06,
+            "median_gradient_ref": 4.163692e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "88d445d56ce844fb",
+              "sigma_map": "0c81c2ec5152e39b"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999993,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6327,
+            "n_pixels_orientation": 36,
+            "orientation_pixel_fraction": 0.005625,
+            "median_gradient_mass": 5.022194e-06,
+            "median_gradient_ref": 2.803507e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "758ad0153dc4245f",
+              "sigma_map": "0c674b9c8896d74a"
+            }
+          }
+        },
+        "208818": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999976,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 3925,
+            "n_pixels_orientation": 75,
+            "orientation_pixel_fraction": 0.011719,
+            "median_gradient_mass": 5.688477e-06,
+            "median_gradient_ref": 1.289447e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "b575406f4d681eae",
+              "sigma_map": "e3571cd4a59c9f64"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999985,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 3968,
+            "n_pixels_orientation": 65,
+            "orientation_pixel_fraction": 0.010156,
+            "median_gradient_mass": 5.500922e-06,
+            "median_gradient_ref": 1.089609e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "fb96952f00fc4a8d",
+              "sigma_map": "b488e98d2c237856"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999978,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 3697,
+            "n_pixels_orientation": 78,
+            "orientation_pixel_fraction": 0.012188,
+            "median_gradient_mass": 5.494979e-06,
+            "median_gradient_ref": 1.272961e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "5045180132d2f74f",
+              "sigma_map": "4d770691b5bb0172"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999963,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4097,
+            "n_pixels_orientation": 48,
+            "orientation_pixel_fraction": 0.0075,
+            "median_gradient_mass": 5.952515e-06,
+            "median_gradient_ref": 1.393859e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "87ce6397be4f81f9",
+              "sigma_map": "d4905500ffab10be"
+            }
+          }
+        },
+        "582137": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999996,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5862,
+            "n_pixels_orientation": 61,
+            "orientation_pixel_fraction": 0.009531,
+            "median_gradient_mass": 2.624314e-06,
+            "median_gradient_ref": 4.47152e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "4b9de8da1cade269",
+              "sigma_map": "35de218f29c64309"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999995,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5587,
+            "n_pixels_orientation": 71,
+            "orientation_pixel_fraction": 0.011094,
+            "median_gradient_mass": 2.631936e-06,
+            "median_gradient_ref": 4.49619e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "ca314b2882c769f8",
+              "sigma_map": "d497faf6754e0775"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999993,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6083,
+            "n_pixels_orientation": 85,
+            "orientation_pixel_fraction": 0.013281,
+            "median_gradient_mass": 2.777791e-06,
+            "median_gradient_ref": 4.31786e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "49d5330e66da55d2",
+              "sigma_map": "fa9e7cc3d4129f5b"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999996,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5525,
+            "n_pixels_orientation": 64,
+            "orientation_pixel_fraction": 0.01,
+            "median_gradient_mass": 2.780911e-06,
+            "median_gradient_ref": 5.16984e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "dfb1a01b56fd9b13",
+              "sigma_map": "64b94bd6b1555170"
+            }
+          }
+        },
+        "184935": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999999,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 1896,
+            "n_pixels_orientation": 18,
+            "orientation_pixel_fraction": 0.002812,
+            "median_gradient_mass": 8.184412e-06,
+            "median_gradient_ref": 7.595507e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "11638f3b3da753eb",
+              "sigma_map": "8972e2321df010ee"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 1.0,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 1675,
+            "n_pixels_orientation": 22,
+            "orientation_pixel_fraction": 0.003438,
+            "median_gradient_mass": 2.9009806e-05,
+            "median_gradient_ref": 2.8851102e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "184de3fcb531c5cc",
+              "sigma_map": "467e606623f5a535"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 1.0,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 2006,
+            "n_pixels_orientation": 24,
+            "orientation_pixel_fraction": 0.00375,
+            "median_gradient_mass": 2.4662813e-05,
+            "median_gradient_ref": 2.4093301e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "1d50c01b28cddb73",
+              "sigma_map": "0f49ab582cdb08c0"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999998,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 2041,
+            "n_pixels_orientation": 21,
+            "orientation_pixel_fraction": 0.003281,
+            "median_gradient_mass": 8.434453e-06,
+            "median_gradient_ref": 7.969784e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "8ca663bdc9058eb3",
+              "sigma_map": "7f45b1356fe438f8"
+            }
+          }
+        }
+      },
+      "mean_corr_magnitude": 0.999983,
+      "mean_cosine": null,
+      "sd_corr_magnitude": 1.9e-05,
+      "n_views_scored_corr": 24,
+      "n_views_scored_cosine": 0,
+      "n_galaxies_scored": 6,
+      "failures": [],
+      "n_failures": 0
+    },
+    "validation": {
+      "per_galaxy": {
+        "63891": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999994,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 904,
+            "n_pixels_orientation": 35,
+            "orientation_pixel_fraction": 0.005469,
+            "median_gradient_mass": 3.8239462e-05,
+            "median_gradient_ref": 3.6880561e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "62794b3fc71ccc4d",
+              "sigma_map": "b792f5e1315fb38c"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999996,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 817,
+            "n_pixels_orientation": 36,
+            "orientation_pixel_fraction": 0.005625,
+            "median_gradient_mass": 4.6977106e-05,
+            "median_gradient_ref": 4.4257446e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "4a1ce6ae2605e752",
+              "sigma_map": "bd8cdd6ff400f8fa"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999997,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 640,
+            "n_pixels_orientation": 41,
+            "orientation_pixel_fraction": 0.006406,
+            "median_gradient_mass": 5.799421e-05,
+            "median_gradient_ref": 5.5687069e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "433529c18dde6cad",
+              "sigma_map": "f38bbc95ad8822b4"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999998,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 847,
+            "n_pixels_orientation": 40,
+            "orientation_pixel_fraction": 0.00625,
+            "median_gradient_mass": 3.0667886e-05,
+            "median_gradient_ref": 2.7999783e-05,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "5fe3143c9a8e9d1d",
+              "sigma_map": "97062f131007fc0a"
+            }
+          }
+        },
+        "63871": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999997,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5194,
+            "n_pixels_orientation": 17,
+            "orientation_pixel_fraction": 0.002656,
+            "median_gradient_mass": 3.118526e-06,
+            "median_gradient_ref": 1.277576e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "ef629190b2d5330b",
+              "sigma_map": "a0c51d6ddfc43776"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999996,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6286,
+            "n_pixels_orientation": 20,
+            "orientation_pixel_fraction": 0.003125,
+            "median_gradient_mass": 7.190083e-06,
+            "median_gradient_ref": 4.73162e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "7789e6508696132d",
+              "sigma_map": "0ea616be33e45a05"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999996,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6059,
+            "n_pixels_orientation": 17,
+            "orientation_pixel_fraction": 0.002656,
+            "median_gradient_mass": 5.16493e-06,
+            "median_gradient_ref": 3.082928e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "981b8b3ec24a95d3",
+              "sigma_map": "281e6f1be133ef51"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999995,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5921,
+            "n_pixels_orientation": 20,
+            "orientation_pixel_fraction": 0.003125,
+            "median_gradient_mass": 4.947301e-06,
+            "median_gradient_ref": 3.082743e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "5b2520508534ae08",
+              "sigma_map": "67122c297d05a0cf"
+            }
+          }
+        },
+        "418335": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999998,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6400,
+            "n_pixels_orientation": 38,
+            "orientation_pixel_fraction": 0.005938,
+            "median_gradient_mass": 3.43883e-06,
+            "median_gradient_ref": 2.239237e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "4849eda4e699c92d",
+              "sigma_map": "bf78b0f0e1834a56"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999997,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6400,
+            "n_pixels_orientation": 30,
+            "orientation_pixel_fraction": 0.004687,
+            "median_gradient_mass": 3.591455e-06,
+            "median_gradient_ref": 2.45481e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "d9de7a87212795e4",
+              "sigma_map": "b3f8cdbe1e61e158"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999999,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6400,
+            "n_pixels_orientation": 33,
+            "orientation_pixel_fraction": 0.005156,
+            "median_gradient_mass": 3.61363e-06,
+            "median_gradient_ref": 2.571913e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "6e750ab51ee6b699",
+              "sigma_map": "ec2ba0c4abaf0466"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999998,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 6400,
+            "n_pixels_orientation": 46,
+            "orientation_pixel_fraction": 0.007188,
+            "median_gradient_mass": 3.858531e-06,
+            "median_gradient_ref": 2.890298e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "cc0484fae530cd64",
+              "sigma_map": "82ba0a93988a5194"
+            }
+          }
+        },
+        "610988": {
+          "O1": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.99998,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4333,
+            "n_pixels_orientation": 30,
+            "orientation_pixel_fraction": 0.004687,
+            "median_gradient_mass": 4.111482e-06,
+            "median_gradient_ref": 1.070499e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "4351a0e60209a3a9",
+              "sigma_map": "3562acec60598020"
+            }
+          },
+          "O2": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999983,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4290,
+            "n_pixels_orientation": 32,
+            "orientation_pixel_fraction": 0.005,
+            "median_gradient_mass": 3.895486e-06,
+            "median_gradient_ref": 8.46306e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "3b649f6928d62fce",
+              "sigma_map": "4f409ea28a7f1f7e"
+            }
+          },
+          "O3": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999979,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 5082,
+            "n_pixels_orientation": 36,
+            "orientation_pixel_fraction": 0.005625,
+            "median_gradient_mass": 4.572936e-06,
+            "median_gradient_ref": 1.252042e-06,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "adb9352db4ee87af",
+              "sigma_map": "17fc4cd0f2b27974"
+            }
+          },
+          "O4": {
+            "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
+            "normalisation": "sum",
+            "orient_gate": 0.05,
+            "min_pixels": 100,
+            "min_fraction": 0.05,
+            "n_pixels_total": 6400,
+            "n_pixels_valid": 6400,
+            "valid_pixel_fraction": 1.0,
+            "corr_magnitude": 0.999986,
+            "cosine_similarity": null,
+            "n_pixels_gradient": 4101,
+            "n_pixels_orientation": 32,
+            "orientation_pixel_fraction": 0.005,
+            "median_gradient_mass": 3.508303e-06,
+            "median_gradient_ref": 8.04128e-07,
+            "required_pixels": 320,
+            "input_sha256": {
+              "mass_map": "3090eeb89f4844d4",
+              "sigma_map": "395ba3879df84494"
+            }
+          }
+        }
+      },
+      "mean_corr_magnitude": 0.999993,
+      "mean_cosine": null,
+      "sd_corr_magnitude": 7e-06,
+      "n_views_scored_corr": 16,
+      "n_views_scored_cosine": 0,
+      "n_galaxies_scored": 4,
+      "failures": [],
+      "n_failures": 0
+    },
+    "operator_sensitivity_calibration": {
+      "central_sum": 0.999983,
+      "sobel3x3_sum": 0.999994,
+      "central_peak_normalised": 0.999983
+    },
+    "note": "gradient structure of the PartType4 mass map vs the published Sigma_star map under the frozen transform; unmeasurable comparisons are reported as errors, never as zero"
+  },
+  "bootstrap": {
+    "n_galaxies": 6,
+    "n_draws": 1000,
+    "resampling_unit": "galaxy",
+    "calibration_mean": 0.999982,
+    "per_galaxy_mean": {
+      "184935": 0.999999,
+      "208816": 0.999986,
+      "208818": 0.999971,
+      "544697": 0.99999,
+      "582137": 0.999994,
+      "601997": 0.999952
+    },
+    "bootstrap_sd": 7e-06,
+    "percentiles_5_50_95": [
+      0.999971,
+      0.999983,
+      0.999992
+    ],
+    "margin_percentiles_5_50_95": [
+      0.000855,
+      0.000961,
+      0.001089
+    ],
+    "frozen_class_win_rate": 1.0,
+    "class_win_distribution": [
+      {
+        "effective_matrix_abs": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        "win_share": 1.0
+      }
+    ],
+    "note": "resampling unit is the galaxy; spatially correlated pixels are never treated as independent observations"
+  },
+  "robustness": {
+    "leave_one_out": {
+      "per_held_out": {
+        "184935": {
+          "selected_params": [
+            1,
+            1,
+            90
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.999979,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        },
+        "208816": {
+          "selected_params": [
+            0,
+            -1,
+            0
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.999981,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        },
+        "208818": {
+          "selected_params": [
+            0,
+            -1,
+            0
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.999984,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        },
+        "544697": {
+          "selected_params": [
+            0,
+            -1,
+            0
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.99998,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        },
+        "582137": {
+          "selected_params": [
+            0,
+            -1,
+            0
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.99998,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        },
+        "601997": {
+          "selected_params": [
+            0,
+            -1,
+            0
+          ],
+          "selected_class": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "selected_score": 0.999988,
+          "matches_frozen_class": true,
+          "margin_to_next_params": 0.0
+        }
+      },
+      "n_folds": 6,
+      "frozen_class_retained": 6,
+      "varying_params_across_folds": 2
+    },
+    "sensitivity": {
+      "variants": {
+        "full|central|sum": 0.999982,
+        "full|sobel|sum": 0.999982,
+        "full|central|peak": 0.999982,
+        "inner_half|central|sum": 0.999982,
+        "inner_half|sobel|sum": 0.999982,
+        "inner_half|central|peak": 0.999982,
+        "inner_40pct|central|sum": 0.999986,
+        "inner_40pct|sobel|sum": 0.999986,
+        "inner_40pct|central|peak": 0.999986,
+        "outer_annulus|central|sum": 0.484548,
+        "outer_annulus|sobel|sum": 0.484548,
+        "outer_annulus|central|peak": 0.484548
+      },
+      "reference": 0.999982,
+      "spread": 0.515438,
+      "note": "mask variants are applied to the frozen transform; the transform itself is never re-selected on validation galaxies"
     }
   },
   "mismatched_galaxy_control": {
