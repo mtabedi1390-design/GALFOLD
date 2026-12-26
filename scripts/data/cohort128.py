@@ -54,6 +54,13 @@ RESERVED = {208816: "calibration", 601997: "calibration", 544697: "calibration",
 BANDS = ("u", "g", "r", "i", "z")
 VIEWS = ("O1", "O2", "O3", "O4", "O5")
 SELECTION_SEED = 2026
+
+# Mirrors of the frozen projection contract in scripts/audit/r2_stage3_orchestrator.py.
+# They are duplicated only so the pixel area applied to published surface densities
+# is explicit here; test_cohort128.py pins them to the orchestrator's values so they
+# cannot drift.
+N_PIX = 800
+PIXEL_KPC = 0.1
 SELECTION_POLICY = ("deterministic stratified sample of the published DR2 catalogue by "
                     "log-stellar-mass tercile, interior quantiles, reserved camera-audit "
                     "galaxies excluded; the seed only breaks ties in the interior-quantile "
@@ -301,14 +308,15 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
     import r2_stage3_orchestrator as O
 
     t0 = time.time()
-    rec: Dict[str, object] = {"subhalo_id": sid, "snapshot": 99, "stage": "start"}
+    rec: Dict[str, object] = {"subhalo_id": sid, "snapshot": 99, "stage": "start",
+                              "validated": False}
     work.mkdir(parents=True, exist_ok=True)
     try:
         part = O.process(sid, "cohort", work)
         rec["particle"] = {k: part.get(k) for k in
                            ("stage", "catalogue_status", "populations", "catalogue",
                             "reconciliation", "formation_time_stats", "checks", "views",
-                            "antipodal", "insider" if False else "inside_fraction",
+                            "antipodal", "inside_fraction", "units",
                             "error", "exception_class", "duration_s")}
         if part.get("error"):
             rec["stage"] = "particle_failed"
@@ -350,6 +358,9 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
             smaps = {}
             rec["cross_pipeline_error"] = f"stellar-mass maps unreadable: {type(exc).__name__}: {exc}"
         rec["dr2"]["stellar_mass_views"] = sorted(k for k in smaps if k)
+        rec["dr2"]["stellar_mass_members_outside_frozen_views"] = [
+            m["member"] for m in inv["stellar_mass_maps"]
+            if (classify_member(m["member"]) or {}).get("view") not in VIEWS]
         maps80 = part.get("mass_maps80") or {}
         for view in VIEWS:
           try:
@@ -359,23 +370,37 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
                 cross[view] = {"status": "absent",
                                "ours": ours is not None, "published": got is not None}
                 continue
-            pub = _downsample_to(got, ours.shape[0])
-            cross[view] = {
+            pub = _downsample_to(got["data"], ours.shape[0])
+            entry = {
                 "status": "compared",
                 "corr_xmirror": _corr(ours[:, ::-1], pub),
                 "corr_direct": _corr(ours, pub),
                 "our_sum_msun": float(np.nansum(ours)),
-                "published_sum": float(np.nansum(got)),
-                "published_shape": list(got.shape),
-                "unit_note": "published map sums are in the map's own units; a ratio is "
-                             "recorded, never assumed to be a mass ratio"}
-            if cross[view]["our_sum_msun"] and cross[view]["published_sum"]:
-                cross[view]["sum_ratio"] = cross[view]["our_sum_msun"] / cross[view]["published_sum"]
+                "published_sum": float(np.nansum(got["data"])),
+                "published_bunit": got["bunit"],
+                "published_shape": list(got["data"].shape),
+                "unit_note": "published surface densities are converted to a mass with the "
+                             "declared pixel area before any ratio is taken"}
+            area = _pixel_area_for(got["bunit"], PIXEL_KPC)
+            if area is None:
+                entry["mass_comparison"] = "unhandled published unit"
+            else:
+                entry["pixel_area_applied"] = area
+                published_mass = entry["published_sum"] * area["value"]
+                entry["published_mass_msun"] = published_mass
+                if entry["our_sum_msun"] and published_mass:
+                    entry["mass_ratio"] = entry["our_sum_msun"] / published_mass
+                    entry["pixel_area_assumption"] = (
+                        "DR2 carries no usable WCS, so the frozen contract's %.1f kpc/pixel "
+                        "over the %.0f kpc field is assumed for the published map too"
+                        % (PIXEL_KPC, 800 * PIXEL_KPC))
+            cross[view] = entry
           except Exception as exc:  # noqa: BLE001
             cross[view] = {"status": "comparison_failed",
                            "error": f"{type(exc).__name__}: {exc}"}
         rec["cross_pipeline"] = cross
         rec["stage"] = "validated"
+        rec["validated"] = True
         rec["duration_s"] = round(time.time() - t0, 1)
         return rec
     except Exception as exc:  # noqa: BLE001
@@ -423,14 +448,32 @@ def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
                 with fits.open(io.BytesIO(fh.read()), memmap=False) as hdul:
                     for hdu in hdul:
                         if getattr(hdu, "data", None) is not None and getattr(hdu.data, "ndim", 0) == 2:
-                            cand.setdefault(view, {})[cls.get("band")] = np.asarray(hdu.data, dtype=float)
+                            cand.setdefault(view, {})[cls.get("band")] = {
+                                "data": np.asarray(hdu.data, dtype=float),
+                                "bunit": (hdu.header.get("BUNIT") or "").strip()}
                             break
             except Exception:  # noqa: BLE001
                 continue
     out: Dict[str, object] = {}
     for view, by_band in cand.items():
-        out[view] = by_band.get(None) if None in by_band else by_band[sorted(by_band)[0]]
+        picked = by_band.get(None) if None in by_band else by_band[sorted(by_band)[0]]
+        out[view] = {"data": picked["data"], "bunit": picked["bunit"],
+                     "sum": float(np.nansum(picked["data"]))}
     return out
+
+
+def _pixel_area_for(bunit: str, pixel_kpc: float) -> Optional[Dict[str, object]]:
+    """Pixel area expressed in the length family of a surface-density unit.
+
+    Returns None for units this cohort does not convert, rather than guessing.
+    """
+    u = (bunit or "").lower().replace("**", "").replace("^", "").replace(" ", "")
+    area_pc2 = (pixel_kpc * 1000.0) ** 2
+    if u.endswith("/pc2") or u.endswith("pc-2"):
+        return {"value": area_pc2, "unit": "pc^2", "source": f"{pixel_kpc} kpc/pixel"}
+    if u.endswith("/kpc2") or u.endswith("kpc-2"):
+        return {"value": pixel_kpc ** 2, "unit": "kpc^2", "source": f"{pixel_kpc} kpc/pixel"}
+    return None
 
 
 def _downsample_to(img, size: int):
@@ -564,6 +607,102 @@ def _atomic_json(path: Path, payload: Dict[str, object]) -> None:
     os.replace(tmp, path)
 
 
+def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
+    """Cohort-level distributions behind the headline count.
+
+    Every number is a median or an extremum over galaxies that were actually
+    validated; nothing is synthesised for the ones that failed, and the failure
+    taxonomy is reported alongside.
+    """
+    import statistics as st
+
+    def med(xs):
+        xs = [float(x) for x in xs if x is not None]
+        return round(st.median(xs), 6) if xs else None
+
+    def mx(xs):
+        xs = [abs(float(x)) for x in xs if x is not None]
+        return round(max(xs), 6) if xs else None
+
+    ok = [r for r in records if r.get("validated")]
+    stages: Dict[str, int] = {}
+    for r in records:
+        key = str(r.get("stage"))
+        stages[key] = stages.get(key, 0) + 1
+
+    retention, residual = {}, {}
+    for view in VIEWS:
+        retention[view] = {"median": med([((r.get("particle") or {}).get("views") or {})
+                                          .get(view, {}).get("mass_fraction_inside") for r in ok])}
+        residual[view] = {"max_abs": mx([((r.get("particle") or {}).get("views") or {})
+                                         .get(view, {}).get("conservation_residual") for r in ok])}
+
+    cross = {}
+    for view in VIEWS:
+        entries = [(r.get("cross_pipeline") or {}).get(view) or {} for r in ok]
+        compared = [e for e in entries if e.get("status") == "compared"]
+        cross[view] = {
+            "n_compared": len(compared),
+            "median_corr_xmirror": med([e.get("corr_xmirror") for e in compared]),
+            "median_corr_direct": med([e.get("corr_direct") for e in compared]),
+            "median_mass_ratio": med([e.get("mass_ratio") for e in compared]),
+            "n_wins_xmirror": sum(1 for e in compared
+                                  if (e.get("corr_xmirror") or 0) > (e.get("corr_direct") or 0)),
+            "n_unhandled_unit": sum(1 for e in entries
+                                    if e.get("mass_comparison") == "unhandled published unit"),
+        }
+
+    pops = [(r.get("particle") or {}).get("populations") or {} for r in ok]
+    recon = [(r.get("particle") or {}).get("reconciliation") or {} for r in ok]
+    dr2 = [r.get("dr2") or {} for r in ok]
+    return {
+        "schema": "galfold.cohort128.qa/v1",
+        "stage_taxonomy": stages,
+        "retention_mass_fraction_inside": retention,
+        "conservation_residual_abs_max": residual,
+        "cross_pipeline_vs_published_stellarmass": cross,
+        "populations": {
+            "genuine_stars_total": int(sum(int((x.get("B_stars") or {}).get("n") or 0) for x in pops)),
+            "genuine_stars_mass_msun_median": med([(x.get("B_stars") or {}).get("mass_msun") for x in pops]),
+            "wind_total": int(sum(int((x.get("C_wind") or {}).get("n") or 0) for x in pops)),
+            "wind_mass_msun_median": med([(x.get("C_wind") or {}).get("mass_msun") for x in pops]),
+            "n_galaxies_with_wind_particles": sum(1 for x in pops
+                                                  if int((x.get("C_wind") or {}).get("n") or 0) > 0),
+            "wind_mass_fraction_median": med([x.get("wind_mass_fraction") for x in pops]),
+            "decomposition_residual_max_msun": mx([x.get("decomposition_residual_msun") for x in pops]),
+        },
+        "catalogue_reconciliation": {
+            "median_abs_stellar_relative_residual": med(
+                [x.get("stellar_relative_residual") for x in recon]),
+            "max_abs_stellar_relative_residual": mx([x.get("stellar_relative_residual")
+                                                    for x in recon]),
+            "n_wind_explains_discrepancy": sum(1 for x in recon
+                                               if x.get("wind_explains_discrepancy")),
+        },
+        "dr2": {
+            "median_archive_bytes": med([x.get("archive_bytes") for x in dr2]),
+            "n_members_values": sorted({int(x.get("n_members") or 0) for x in dr2}),
+            "galaxies_with_malformed_members": sum(1 for x in dr2 if x.get("malformed")),
+            "galaxies_without_stellar_mass_maps": sum(1 for x in dr2
+                                                      if not x.get("n_stellar_mass_maps")),
+            "units_present_union": sorted({u for x in dr2 for u in (x.get("units_present") or [])}),
+            "image_shapes_union": sorted({tuple(s) for x in dr2
+                                          for s in (x.get("image_shapes") or [])}),
+        },
+        "selection_of_validated": {
+            "tercile_counts": _tercile_counts(ok),
+        },
+    }
+
+
+def _tercile_counts(records: List[Dict[str, object]]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for r in records:
+        t = str(((r.get("selection") or {}).get("mass_tercile")))
+        out[t] = out.get(t, 0) + 1
+    return out
+
+
 def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) -> Dict[str, object]:
     rows = []
     for line in manifest.read_text().splitlines() if manifest.exists() else []:
@@ -571,17 +710,28 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
             rows.append(json.loads(line))
         except json.JSONDecodeError:
             continue
-    validated = [r for r in rows if r.get("validated")]
-    failed = [r for r in rows if not r.get("validated")]
+    # a galaxy retried after an earlier failure appears twice in the append-only
+    # manifest; the last line is its current state
+    latest: Dict[int, Dict[str, object]] = {}
+    for r in rows:
+        try:
+            latest[int(r["subhalo_id"])] = r
+        except (KeyError, TypeError, ValueError):
+            continue
+    current = list(latest.values())
+    validated = [r for r in current if r.get("validated")]
+    failed = [r for r in current if not r.get("validated")]
     ids = [int(r["subhalo_id"]) for r in validated]
     dupes = len(ids) - len(set(ids))
     band_cov = {b: 0 for b in BANDS}
     view_cov = {v: 0 for v in VIEWS}
+    full_records: List[Dict[str, object]] = []
     for sid in ids:
         path = out / "galaxies" / f"{sid}.json"
         if not path.exists():
             continue
         rec = json.loads(path.read_text())
+        full_records.append(rec)
         comp = (rec.get("dr2") or {}).get("band_view_completeness") or {}
         for v in VIEWS:
             if any(comp.get(v, {}).get(b, {}).get("attenuated") for b in BANDS):
@@ -595,7 +745,8 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
         "selection": {"policy": SELECTION_POLICY, "seed": SELECTION_SEED,
                       "selected": len(selected), "reserved_excluded": len(RESERVED)},
         "catalogue": prov,
-        "counts": {"candidates": len(selected), "attempted": len(rows),
+        "counts": {"candidates": len(selected), "attempted": len(current),
+                   "attempts_total": len(rows),
                    "acquired_and_validated": len(validated),
                    "incomplete_or_failed": len(failed),
                    "duplicate_validated_ids": dupes,
@@ -607,6 +758,7 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
         "elapsed_s": round(elapsed, 1),
         "per_galaxy_seconds_median": (sorted(float(r.get("duration_s") or 0) for r in rows)[len(rows) // 2]
                                       if rows else None),
+        "qa": _qa_aggregates(full_records),
         "reserved_camera_audit_ids": sorted(RESERVED),
         "note": ("the headline count is distinct, validated galaxies; a run that exhausts its "
                  "budget reports the count it achieved rather than the count it intended"),

@@ -261,3 +261,81 @@ def test_stellar_mass_map_wins_over_a_band_token():
     assert cls["view"] == "O1"
     assert C.classify_member("TNG7_O1_SDSS_r.fits")["product"] == "broadband_intensity"
     assert C.classify_member("TNG7_O1_SDSS_r_nodust.fits")["product"] == "broadband_intensity"
+
+
+def test_pixel_area_conversion_matches_units():
+    """Published surface densities are converted with a declared pixel area."""
+    area = C._pixel_area_for("Msun/pc2", 0.1)
+    assert area["unit"] == "pc^2" and area["value"] == pytest.approx(1e4)
+    assert C._pixel_area_for("Msun/pc**2", 0.1)["value"] == pytest.approx(1e4)
+    assert C._pixel_area_for("Msun/kpc^2", 0.1)["unit"] == "kpc^2"
+    assert C._pixel_area_for("Msun/kpc^2", 0.1)["value"] == pytest.approx(0.01)
+    # an unknown unit is refused, never guessed
+    assert C._pixel_area_for("MJy/sr", 0.1) is None
+    assert C._pixel_area_for("", 0.1) is None
+
+
+def test_projection_constants_do_not_drift_from_the_frozen_orchestrator():
+    import sys
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "scripts" / "audit"))
+    import r2_stage3_orchestrator as O
+    assert C.PIXEL_KPC == O.PIXEL_KPC
+    assert C.N_PIX == O.N_PIX
+
+
+def test_qa_aggregates_summarise_validated_records_only():
+    def rec(sid, valid, corr_x, corr_d, ratio, wind_n=0, retention=0.99, resid=1e-6):
+        return {
+            "subhalo_id": sid, "validated": valid, "stage": "validated" if valid else "exception",
+            "selection": {"mass_tercile": 1},
+            "particle": {"views": {v: {"mass_fraction_inside": retention,
+                                       "conservation_residual": resid} for v in C.VIEWS},
+                         "populations": {"B_stars": {"n": 100, "mass_msun": 1e9},
+                                         "C_wind": {"n": wind_n, "mass_msun": float(wind_n)},
+                                         "wind_mass_fraction": wind_n / 1e3,
+                                         "decomposition_residual_msun": 0.0},
+                         "reconciliation": {"stellar_relative_residual": 1e-9,
+                                            "wind_explains_discrepancy": True}},
+            "cross_pipeline": {v: {"status": "compared", "corr_xmirror": corr_x,
+                                   "corr_direct": corr_d, "mass_ratio": ratio} for v in C.VIEWS},
+            "dr2": {"archive_bytes": 1e8, "n_members": 294, "malformed": [], "n_stellar_mass_maps": 7,
+                    "units_present": ["MJy/sr", "Msun/pc2"], "image_shapes": [[800, 800]]},
+        }
+
+    qa = C._qa_aggregates([rec(1, True, 0.9999, 0.99, 1.0002, wind_n=2),
+                           rec(2, True, 0.9998, 0.98, 0.9998, wind_n=0),
+                           rec(3, False, None, None, None)])
+    assert qa["stage_taxonomy"] == {"validated": 2, "exception": 1}
+    assert qa["cross_pipeline_vs_published_stellarmass"]["O1"]["n_compared"] == 2
+    assert qa["cross_pipeline_vs_published_stellarmass"]["O1"]["n_wins_xmirror"] == 2
+    assert qa["cross_pipeline_vs_published_stellarmass"]["O1"]["median_corr_xmirror"] == pytest.approx(0.99985)
+    assert qa["populations"]["genuine_stars_total"] == 200
+    assert qa["populations"]["n_galaxies_with_wind_particles"] == 1
+    assert qa["retention_mass_fraction_inside"]["O3"]["median"] == pytest.approx(0.99)
+    assert qa["dr2"]["galaxies_without_stellar_mass_maps"] == 0
+    assert qa["selection_of_validated"]["tercile_counts"] == {"1": 2}
+
+
+def test_manifest_retry_counts_once(tmp_path):
+    """A galaxy that failed then succeeded must not be counted as a failure."""
+    out = tmp_path
+    (out / "galaxies").mkdir()
+    manifest = out / "manifest.jsonl"
+    rows = [
+        {"subhalo_id": 5, "stage": "exception", "validated": False},
+        {"subhalo_id": 5, "stage": "validated", "validated": True, "duration_s": 20.0},
+        {"subhalo_id": 6, "stage": "exception", "validated": False, "duration_s": 9.0},
+    ]
+    manifest.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    for sid in (5, 6):
+        (out / "galaxies" / f"{sid}.json").write_text(json.dumps(
+            {"subhalo_id": sid, "validated": sid == 5, "stage": "validated" if sid == 5 else "exception",
+             "dr2": {"band_view_completeness": {v: {b: {"attenuated": True, "nodust": True}
+                                                   for b in C.BANDS} for v in C.VIEWS}}}))
+    summary = C._summarise(out, manifest, [{"subhalo_id": 5}, {"subhalo_id": 6}],
+                           {"source": "test"}, type("A", (), {"count": 128, "max_gb": 10})(), 1.0)
+    assert summary["counts"]["attempted"] == 2
+    assert summary["counts"]["attempts_total"] == 3
+    assert summary["counts"]["distinct_validated"] == 1
+    assert summary["counts"]["incomplete_or_failed"] == 1
+    assert summary["completeness"]["band_present_any_view"]["r"] == 1
