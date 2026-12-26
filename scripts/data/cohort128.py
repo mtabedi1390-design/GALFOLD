@@ -354,7 +354,8 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
         inv = dr2_inventory(atlas)
         rec["dr2"] = {k: inv[k] for k in ("archive_sha256", "archive_bytes", "n_members",
                                           "malformed", "units_present", "band_view_completeness",
-                                          "image_shapes", "n_stellar_mass_maps")}
+                                          "image_shapes", "n_stellar_mass_maps",
+                                          "n_duplicate_products")}
         rec["dr2"]["member_classes"] = inv.get("member_classes")
         rec["dr2"]["sample_member_names"] = inv.get("sample_member_names")
         rec["dr2"]["members_sha256_manifest"] = hashlib.sha256(
@@ -867,6 +868,10 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
     dupes = len(ids) - len(set(ids))
     band_cov = {b: 0 for b in BANDS}
     view_cov = {v: 0 for v in VIEWS}
+    cells = {v: {b: {"attenuated": 0, "nodust": 0} for b in BANDS} for v in VIEWS}
+    archives: List[str] = []
+    n_dup_products: List[int] = []
+    malformed_total = 0
     full_records: List[Dict[str, object]] = []
     for sid in [int(k) for k in latest]:
         path = out / "galaxies" / f"{sid}.json"
@@ -881,6 +886,22 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
             continue
         rec = json.loads(path.read_text())
         comp = (rec.get("dr2") or {}).get("band_view_completeness") or {}
+        dr2 = rec.get("dr2") or {}
+        if dr2.get("archive_sha256"):
+            archives.append(str(dr2["archive_sha256"]))
+        classes = dr2.get("member_classes") or {}
+        if classes:
+            # the archives carry each product twice (TNG<id>_ and TNG0<id>_); the
+            # member classes are already in every record, so the duplication is
+            # measured from evidence rather than re-read from the archives
+            n_dup_products.append(sum(1 for c in classes.values() if c > 1))
+        malformed_total += len(dr2.get("malformed") or [])
+        for v in VIEWS:
+            for b in BANDS:
+                cell = comp.get(v, {}).get(b, {}) or {}
+                for variant in ("attenuated", "nodust"):
+                    if cell.get(variant):
+                        cells[v][b][variant] += 1
         for v in VIEWS:
             if any(comp.get(v, {}).get(b, {}).get("attenuated") for b in BANDS):
                 view_cov[v] += 1
@@ -899,7 +920,17 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
                    "incomplete_or_failed": len(failed),
                    "duplicate_validated_ids": dupes,
                    "distinct_validated": len(set(ids))},
-        "completeness": {"band_present_any_view": band_cov, "view_present_any_band": view_cov},
+        "completeness": {"band_present_any_view": band_cov, "view_present_any_band": view_cov,
+                         "band_by_view": cells,
+                         "definition": ("counts of validated galaxies whose archive carries the "
+                                        "product; attenuated and dust-free are counted separately, "
+                                        "and an absent product is 0 here, never a zero-filled image")},
+        "identity": {"distinct_archive_sha256": len(set(archives)),
+                     "n_archives_hashed": len(archives),
+                     "member_classes_duplicated_median":
+                         (sorted(n_dup_products)[len(n_dup_products) // 2] if n_dup_products else None),
+                     "malformed_members_total": malformed_total,
+                     "snapshots": sorted({int(r.get("snapshot") or 0) for r in current})},
         "budget": {"max_gb": args.max_gb,
                    "raw_bytes_downloaded": int(sum(int(r.get("raw_peak_bytes") or 0) for r in rows)),
                    "storage_projection_128": storage_projection(128)},

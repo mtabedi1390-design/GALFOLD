@@ -436,3 +436,25 @@ def test_stellar_residual_uses_exact_masses_not_the_rounded_field():
 def test_stellar_residual_is_none_when_the_catalogue_mass_is_missing():
     rec = {"particle": {"populations": {"B_stars": {"mass_msun": 1e9}}, "catalogue": {}}}
     assert C._stellar_residual_ppm([rec]) == [None]
+
+
+def test_completeness_counts_bands_and_views_separately(tmp_path):
+    out = tmp_path
+    (out / "galaxies").mkdir()
+    manifest = out / "manifest.jsonl"
+    manifest.write_text(json.dumps({"subhalo_id": 1, "stage": "validated",
+                                    "validated": True, "snapshot": 99}) + "\n")
+    comp = {v: {b: {"attenuated": b in ("r", "i"), "nodust": b == "r"} for b in C.BANDS}
+            for v in C.VIEWS}
+    (out / "galaxies" / "1.json").write_text(json.dumps(
+        {"subhalo_id": 1, "validated": True, "stage": "validated", "snapshot": 99,
+         "dr2": {"band_view_completeness": comp, "archive_sha256": "ab" * 32,
+                 "n_duplicate_products": 288, "malformed": []}}))
+    summary = C._summarise(out, manifest, [{"subhalo_id": 1}], {"source": "test"},
+                           type("A", (), {"count": 128, "max_gb": 10})(), 1.0)
+    assert summary["completeness"]["band_by_view"]["O1"]["r"] == {"attenuated": 1, "nodust": 1}
+    assert summary["completeness"]["band_by_view"]["O1"]["u"] == {"attenuated": 0, "nodust": 0}
+    assert summary["completeness"]["band_present_any_view"]["r"] == 1
+    assert summary["completeness"]["band_present_any_view"]["u"] == 0
+    assert summary["identity"]["distinct_archive_sha256"] == 1
+    assert summary["identity"]["snapshots"] == [99]
