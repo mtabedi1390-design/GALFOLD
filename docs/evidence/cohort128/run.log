@@ -1,20 +1,20 @@
 catalogue=1154 selected=128 reserved_excluded=10
-665976: exception (Nones) used=0.54GB
-670683: exception (Nones) used=0.93GB
-482891: exception (Nones) used=0.99GB
-74: exception (Nones) used=1.27GB
+665976: exception (29.0s) used=0.54GB
+670683: exception (23.0s) used=0.93GB
+482891: exception (16.2s) used=0.99GB
+74: exception (26.0s) used=1.27GB
 {
   "counts": {
     "candidates": 128,
-    "attempted": 4,
+    "attempted": 8,
     "acquired_and_validated": 0,
-    "incomplete_or_failed": 4,
+    "incomplete_or_failed": 8,
     "duplicate_validated_ids": 0,
     "distinct_validated": 0
   },
   "budget": {
     "max_gb": 8.0,
-    "raw_bytes_downloaded": 1267636032,
+    "raw_bytes_downloaded": 2535272064,
     "storage_projection_128": {
       "galaxies": 128,
       "bytes_per_galaxy": 954177974,

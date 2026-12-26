@@ -1,7 +1,7 @@
 {
   "budget": {
     "max_gb": 8.0,
-    "raw_bytes_downloaded": 1267636032,
+    "raw_bytes_downloaded": 2535272064,
     "storage_projection_128": {
       "bytes_per_galaxy": 954177974,
       "galaxies": 128,
@@ -32,15 +32,15 @@
   },
   "counts": {
     "acquired_and_validated": 0,
-    "attempted": 4,
+    "attempted": 8,
     "candidates": 128,
     "distinct_validated": 0,
     "duplicate_validated_ids": 0,
-    "incomplete_or_failed": 4
+    "incomplete_or_failed": 8
   },
-  "elapsed_s": 106.5,
+  "elapsed_s": 94.9,
   "note": "the headline count is distinct, validated galaxies; a run that exhausts its budget reports the count it achieved rather than the count it intended",
-  "per_galaxy_seconds_median": 0.0,
+  "per_galaxy_seconds_median": 16.2,
   "requested_count": 128,
   "reserved_camera_audit_ids": [
     63871,
