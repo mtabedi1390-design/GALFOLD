@@ -1,0 +1,189 @@
+name: TNG cohort acquisition (bounded, manual)
+
+# Manual only. Builds the real multi-galaxy cohort on top of the verified pair
+# path: fetch the authoritative DR2 catalogue, rank by stellar mass, check the
+# storage projection, acquire and verify each pair, and assign galaxy-level
+# splits. No GPU, no model training, no Kaggle kernel push.
+
+on:
+  workflow_call:
+    inputs:
+      count:
+        description: "Galaxies to acquire (top-N by catalogue stellar mass)"
+        required: true
+        type: string
+      max_gb:
+        description: "Refuse to start above this projected storage"
+        required: false
+        default: "12"
+        type: string
+      max_minutes:
+        description: "Hard wall-clock cap for this job, in minutes"
+        required: false
+        default: "55"
+        type: string
+      publish_dataset:
+        description: "Publish to the private Kaggle dataset? (yes/no)"
+        required: false
+        default: "no"
+        type: string
+      dataset_slug:
+        description: "Private Kaggle dataset slug (without the owner prefix)"
+        required: false
+        default: "galfold-tng-cohort"
+        type: string
+      workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "3"
+        type: string
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Galaxies to acquire (top-N by catalogue stellar mass)"
+        required: true
+        default: "6"
+      max_gb:
+        description: "Refuse to start above this projected storage"
+        required: true
+        default: "12"
+      max_minutes:
+        description: "Hard wall-clock cap for this job, in minutes"
+        required: true
+        default: "55"
+      publish_dataset:
+        description: "Publish to the private Kaggle dataset? (yes/no)"
+        required: true
+        default: "no"
+      dataset_slug:
+        description: "Private Kaggle dataset slug (without the owner prefix)"
+        required: true
+        default: "galfold-tng-cohort"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tng-cohort
+  cancel-in-progress: false
+
+jobs:
+  cohort:
+    name: Acquire and verify a DR2 + PartType4 cohort
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to record the redacted manifest as evidence
+    timeout-minutes: ${{ fromJSON(inputs.max_minutes) }}
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+
+      - name: Report runner disk before acquiring
+        run: df -h / /home/runner 2>/dev/null || df -h /
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install acquisition dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install kaggle six
+
+      - name: Verify TNG_API_KEY presence without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then
+            echo "::error::Missing GitHub Actions secret TNG_API_KEY. No download was attempted."
+            exit 2
+          fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present and masked; the value is never printed.\n'
+
+      - name: Acquire and verify the cohort
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          python scripts/data/acquire_cohort.py \
+            --count "${{ inputs.count }}" \
+            --max-gb "${{ inputs.max_gb }}" \
+            --workers "${{ inputs.workers || '3' }}" \
+            --out cohort
+
+      - name: Summarise the cohort and report disk used
+        if: always()
+        run: |
+          df -h / | tail -1 || true
+          python - <<'PY'
+          import json, pathlib
+          path = pathlib.Path("cohort/cohort_manifest.json")
+          if not path.exists():
+              print("no cohort manifest: acquisition did not complete")
+              raise SystemExit(0)
+          m = json.loads(path.read_text())
+          print("galaxies :", m["acquired"]["n_galaxies"], m["acquired"]["subhalo_ids"])
+          print("storage  :", f"{m['acquired']['storage_gb']:.2f} GB")
+          print("splits   :", {k: len(v) for k, v in m["splits"].items()})
+          print("failures :", len(m["failures"]))
+          for sid, g in sorted(m["galaxies"].items()):
+              print(f"  {sid}: particles={g['verification']['cutout']['n_particles']} "
+                    f"mass_ratio={g['verification']['mass_ratio_cutout_over_api']:.6f} "
+                    f"identity={g['identity_matched']} "
+                    f"bunit={g['verification']['atlas']['first_image_header'].get('BUNIT')}")
+          PY
+
+      - name: Upload manifests only as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tng-cohort-manifests-${{ inputs.count }}
+          path: |
+            cohort/cohort_manifest.json
+            cohort/splits.json
+            cohort/catalogue.txt
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publish to the private Kaggle dataset
+        if: ${{ inputs.publish_dataset == 'yes' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+          SLUG_INPUT: ${{ inputs.dataset_slug }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN; the private dataset cannot be published."
+            exit 2
+          fi
+          python - <<'PY'
+          import json, os
+          slug = os.environ["SLUG_INPUT"]
+          owner = os.environ["KAGGLE_USERNAME"]
+          meta = {
+              "title": f"GALFOLD TNG50 DR2 + PartType4 cohort ({slug})",
+              "id": f"{owner}/{slug}",
+              "licenses": [{"name": "other"}],
+              "isPrivate": True,
+          }
+          with open("cohort/dataset-metadata.json", "w") as handle:
+              json.dump(meta, handle, indent=2)
+          print("dataset metadata written for", meta["id"], "isPrivate", meta["isPrivate"])
+          PY
+          kaggle datasets create -p cohort --dir-mode zip \
+            || kaggle datasets version -p cohort --dir-mode zip \
+                 -m "cohort $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          kaggle datasets files "${KAGGLE_USERNAME}/${SLUG_INPUT}"
+
+      - name: Record the redacted manifest as repository evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          python scripts/ci/record_evidence.py \
+            "cohort/cohort_manifest.json" "docs/evidence/tng_cohort_${{ inputs.count }}.json"

@@ -64,12 +64,50 @@ def parse_catalogue(text: str) -> List[Dict[str, float]]:
     return rows
 
 
-def fetch_catalogue(cache: Path) -> List[Dict[str, float]]:
+def fetch_catalogue(cache: Path, retries: int = 3, timeout: int = 120) -> List[Dict[str, float]]:
+    """Fetch and cache the authoritative DR2 catalogue.
+
+    Raises ``AcquisitionError`` with the HTTP status rather than letting a
+    URLError escape: a failed catalogue fetch is a reportable acquisition
+    failure, not a traceback.
+    """
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(CATALOGUE_URL, timeout=120) as response:
-            cache.write_bytes(response.read())
+        data: Optional[bytes] = None
+        for attempt in range(retries):
+            try:
+                request = urllib.request.Request(
+                    CATALOGUE_URL, headers={"User-Agent": "galfold-cohort/1.0"}
+                )
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    data = response.read()
+                if not data:
+                    raise AcquisitionError("catalogue download was empty")
+                break
+            except urllib.error.HTTPError as exc:
+                if attempt == retries - 1:
+                    raise AcquisitionError(f"catalogue HTTP {exc.code} from {CATALOGUE_URL}") from None
+                time.sleep(2 ** attempt)
+            except (urllib.error.URLError, OSError, AcquisitionError) as exc:
+                if attempt == retries - 1:
+                    raise AcquisitionError(f"catalogue fetch failed: {exc}") from None
+                time.sleep(2 ** attempt)
+        if data is None:
+            raise AcquisitionError("catalogue fetch produced no bytes")
+        cache.write_bytes(data)
     return parse_catalogue(cache.read_text())
+
+
+def catalogue_provenance(cache: Path) -> Dict[str, object]:
+    """Catalogue identity, so a cohort can always be traced to its source file."""
+    if not cache.exists():
+        return {}
+    data = cache.read_bytes()
+    return {
+        "url": CATALOGUE_URL,
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
 
 
 def _key() -> str:
@@ -138,8 +176,20 @@ def download(url: str, destination: Path, retries: int = 4, timeout: int = 900) 
                 "status": "downloaded",
             }
         except urllib.error.HTTPError as exc:
-            if exc.code in (401, 403):
+            # 401 is a genuine credential problem and must not be retried.
+            # 403 is ambiguous: the TNG API returns it both for a product that
+            # does not exist and when too many concurrent streams are open, so
+            # back off and retry before declaring the galaxy unavailable.
+            if exc.code == 401:
                 raise AcquisitionError(f"authentication failed ({exc.code})") from None
+            if exc.code == 403:
+                if attempt == retries - 1:
+                    raise AcquisitionError(
+                        "HTTP 403 from the product endpoint: either the product is not "
+                        "published for this subhalo or the request was throttled"
+                    ) from None
+                time.sleep(5 * 2 ** attempt)
+                continue
             if exc.code == 429:
                 time.sleep(int(exc.headers.get("Retry-After", 30)))
                 continue

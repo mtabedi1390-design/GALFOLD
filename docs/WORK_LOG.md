@@ -62,3 +62,70 @@ Append one compact record per execution cycle. Store full transient output under
 - **Final state:** P1-001 VERIFIED. No commit or push.
 
 - **Evidence:** Timestamped copies of five existing user/project config files were SHA-256 verified under `C:\Users\F_M\.codex\backups\GALFOLD-infrastructure-20261209T183826Z`.
+
+## Cycle GALFOLD-R1-20261221-01
+
+- **Task ID:** R1 (Build R1 — Iterative Projection-Residual Refiner).
+- **Start commit:** `4d04dba3d9603c103840db657101fc12fbc5bb80` (working tree content == `origin/arena/25e818cd-galfold`; the local branch pointer was behind at `62d3a29` and was left untouched — verified 142/142 file contents identical, nothing discarded).
+- **Changes made:** Added the R1 observation operator and its exact adjoint (`src/galfold/refine.py`), the shared-weight refiner and model (`src/galfold/models/iprr.py`), the refiner training loop (`src/galfold/r1_training.py`), per-iteration evaluation (`src/galfold/r1_evaluation.py`), the controlled comparison and aggregation scripts (`scripts/experiments/`), three test modules, and `docs/ARCHITECTURE_R1_IPRR.md`; appended decision D-018. No existing module was modified.
+- **Tests executed:** `tests/test_refine_operator.py` 35 passed, `tests/test_iprr.py` 34 passed, `tests/test_r1_experiment.py` 9 passed. Adjoint identity ≤2.2e-15 (float64); operator reproduces the synthetic generator to 1e-9; joint multi-view null-space pair has projections agreeing to 1e-17 with equal total mass and both members strictly positive.
+- **Experiment executed (CPU only, no GPU, no remote job):** 60 synthetic systems, D=16, seeds 0/1/2, one M1.6 initialiser (200 steps) plus two refiners (200 steps each, shared weights). Test-split TV 0.4528 ± 0.0268 (baseline) → 0.3842 (−15.1 %, 1 iteration) → 0.3464 (−23.5 %, 2 iterations), better in every seed; validation split −18.3 % / −29.7 %; enclosed-mass L1 halved. Records in `runs/r1_compare_seed*.json` and `runs/r1_aggregate_*.json`.
+- **Data and scope:** no TNG data downloaded, no SKIRT/JWST intensity model, no radiative-transfer quantity, no dataset publication, no GPU allocation, no push.
+- **Final state:** R1 implemented and locally verified; the reported improvement is a small-sample synthetic CPU result, not a population-level or real-data claim.
+
+## 2026-12-21 — acquisition workflow, torch CI job, and the secret that is not there
+
+- Added `.github/workflows/tng-acquire.yml`: `workflow_dispatch` + `workflow_call`,
+  one subhalo per run, `timeout-minutes` from an explicit input, no GPU, no
+  `kaggle kernels push`, secret gate first, `::add-mask::` before any use,
+  artifact upload, optional private-dataset publish.
+- Discovery: `gh workflow run tng-acquire.yml` → **HTTP 404**. GitHub only
+  registers `workflow_dispatch` workflows that exist on the default branch, and
+  this branch may not write there. Worked around inside policy: `ci.yml` (id
+  451117725, already registered) gained dispatch inputs and a gated `acquire` job
+  that calls the acquisition workflow as a local reusable workflow with
+  `secrets: inherit`. Pushes and PRs can never reach it (`if:` requires
+  `workflow_dispatch` with a non-empty subhalo).
+- Added `scripts/data/acquire_pair.py`: env-only key, API probe (`subhalos/<id>/`),
+  DR2 atlas + PartType4 cutout via `cohort.download`, tar/FITS-member and
+  HDF5/PartType4 checks (non-zero particle count, positive mass sum, coordinate
+  bounds), units recorded explicitly (masses 1e10 Msun/h, coords ckpc/h, SKIRT
+  images MJy/sr and *not* mass), redacted manifest.
+- Added `scripts/ci/check_gcbpu_run.py` and a dedicated torch CI job, because the
+  existing matrix skips the whole GCBP-U module via `importorskip`.
+- Local: refusal path exit 2 with no network; fake key → probe fails with exit 3
+  and the value stays unprinted; full suite 479 passed / 3 skipped.
+- Remote: torch job success; acquisition gate step failure + acquire step skipped
+  (see `docs/PROJECT_STATE.md`). Next action is a human one — add the secret.
+
+## 2026-12-21 — executing the real-data pipeline (run IDs and what they proved)
+
+- **51046833746** — torch CI job green with JUnit execution proof.
+- **51052101846** — first real pair (503987): probe 200, atlas 657 MB, cutout
+  712 MB, both verified, private dataset published. Steps 6–9 all success.
+- **51054277323** — `startup_failure`: a reusable workflow may only keep or
+  reduce the caller's token permissions, and `contents: write` in the callee
+  invalidated the whole workflow. Moved to the calling jobs.
+- **51054507302** — first cohort attempt: 3 of 5 galaxies, two HTTP 403s.
+- **51056211601** — count=2 diagnostic failed before any download: the catalogue
+  fetch raised an uncaught `URLError`. `fetch_catalogue` now retries and raises
+  `AcquisitionError` with the HTTP status, and a failed run always writes a
+  manifest explaining itself.
+- **51057474354** — 5 galaxies, 6.90 GB, pilot trained (400 steps, 106 s). Then
+  the mass-range check: 0.0056 dex spread, constant baseline 0.0017–0.0038 dex.
+  The reported 0.03–0.045 dex was worse than doing nothing. Selection rewritten.
+- **51060557879** — stratified: 6 galaxies, **2.112 dex**, 4.43 GB, pilot
+  400 steps / 96 s; model 0.054 / 0.319 / 0.155 dex on train/val/test versus
+  constant baselines 0.636 / 0.333 / 0.221; projection r 0.57–0.79 versus a
+  shuffled control of ≈0.
+- **51062794413** — Kaggle mount audit: mount succeeded (296 files), cutout
+  SHA-256 and size matched exactly, atlas arrived expanded by Kaggle so its
+  archive digest cannot match. Per-member digests added to acquisition; the
+  audit now fails closed when the atlas cannot be verified.
+
+Defects found by measurement rather than inspection, each with a test or a guard:
+`log1p` before normalisation broke scale invariance; SVD-based parity repair
+silently negated the optical axis; top-N selection destroyed the mass dynamic
+range; 4 parallel streams drew 403s; a push to the same ref cancelled a running
+dispatch; the publish step called an uninstalled `kaggle`; FITS BUNIT was never
+checked, so a mass-density product could have passed as intensity.

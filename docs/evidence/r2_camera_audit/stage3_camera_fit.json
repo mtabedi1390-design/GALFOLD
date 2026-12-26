@@ -1,0 +1,36 @@
+{
+  "schema": "galfold.r2_camera_fit/v1",
+  "stage": "3-fit",
+  "working_grid": {
+    "n_pix": 80,
+    "kpc_per_pix": 1.0
+  },
+  "hypothesis_space": {
+    "axes": [
+      0,
+      1
+    ],
+    "parities": [
+      1,
+      -1
+    ],
+    "roll_steps_deg": 5,
+    "n_hypotheses": 288
+  },
+  "note": "correlation is a structural diagnostic, not proof of registration; roll is a search resolution only",
+  "calibration": [
+    208816,
+    601997,
+    544697,
+    208818,
+    582137,
+    184935
+  ],
+  "validation": [
+    63891,
+    63871,
+    418335,
+    610988
+  ],
+  "galaxies": []
+}

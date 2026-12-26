@@ -1,0 +1,164 @@
+{
+  "schema": "galfold.r2_camera_contract/v3",
+  "updated": "stage3",
+  "summary": "PARTIAL: an independent published physical map reproduces the PartType4 projection to 1e-5 and fixes one effective image-plane transform; the transform transfers to the four validation galaxies, centring is sub-pixel, but the axis/parity/roll decomposition and the LOS sign remain non-identifiable.",
+  "geometry_verified": false,
+  "projection_losses": "disabled",
+  "properties": {
+    "observer_directions": {
+      "status": "documented",
+      "source": "Baes et al. (2024) Table 1 + DR2 paper",
+      "detail": "O1-O4 published; O5 derived as the antipode of O4 (<1e-6 deg)",
+      "evidence": [
+        "stage3_star_only_reference_manifest.json"
+      ]
+    },
+    "field_of_view": {
+      "status": "provisionally_supported",
+      "value_kpc": 80.0,
+      "basis": "CUNIT=pc, CDELT=100, 800 px",
+      "gap": "CTYPE1/2 absent, so an image plane is not declared"
+    },
+    "pixel_scale": {
+      "status": "provisionally_supported",
+      "value_kpc": 0.1,
+      "basis": "declared CUNIT/CDELT",
+      "gap": "same as field_of_view"
+    },
+    "galaxy_centering": {
+      "status": "empirically_verified",
+      "detail": "SubhaloPos vs published Sigma_star centroid over 50 maps: mean 0.069 px in y, 0.003 px in x (~0.07 kpc), max |offset| 0.649 px; no per-galaxy correction applied",
+      "evidence": [
+        "stage3b_parttype4_vs_sigmastar.json"
+      ]
+    },
+    "image_axis_order": {
+      "status": "unresolved",
+      "detail": "the top two hypotheses score identically (margin 0.0): (axis=0,parity=-1,roll=0) and (axis=1,parity=1,roll=90) are the same linear map, so axis order alone is not identifiable"
+    },
+    "roll": {
+      "status": "unresolved",
+      "detail": "5-degree grid is a search resolution, not a measurement; the best point sits inside a degenerate family rather than an isolated peak"
+    },
+    "parity_handedness": {
+      "status": "unresolved",
+      "detail": "entangled with axis order by the same symmetry"
+    },
+    "line_of_sight_sign": {
+      "status": "unresolved",
+      "detail": "the O4/O5 maps satisfy mirror-x correlation 1.0 exactly for all ten galaxies, which confirms the basis construction and also shows the mass projection is symmetric under LOS reversal; dust attenuation was not shown to break the symmetry"
+    },
+    "o4_o5_relationship": {
+      "status": "verified_geometric",
+      "detail": "x5 = -x4, y5 = y4 with a fixed reference axis; measured correlation 1.0 in 10/10 galaxies",
+      "evidence": [
+        "stage3_camera_fit_results.json"
+      ]
+    },
+    "particle_semantics": {
+      "status": "verified",
+      "detail": "genuine stars gated on GFM_StellarFormationTime > 0; wind-phase mass measured separately",
+      "evidence": [
+        "stage3_mass_reconciliation.json"
+      ]
+    },
+    "stellar_mass_scale": {
+      "status": "empirically_verified",
+      "detail": "sum(stellarmass.fits) x (100 pc)^2 equals the genuine-stellar PartType4 total to 0.99994",
+      "evidence": [
+        "stage3b_parttype4_vs_sigmastar.json"
+      ]
+    },
+    "effective_image_plane_transform": {
+      "status": "supported_with_margin",
+      "detail": "best distinct operation (axis 0, parity -1, roll 0) scores 0.999982 on calibration and 0.999991 on validation with no refit; margin to the next distinct operation 0.000965",
+      "evidence": [
+        "stage3b_parttype4_vs_sigmastar.json",
+        "stage3b_effective_transform_equivalence.json"
+      ]
+    },
+    "axis_parity_roll_decomposition": {
+      "status": "unresolved",
+      "detail": "288 parameter combinations -> 144 distinct operations (38 distinct |M|); the named parameters are a parameterisation of one transform, not three measurable quantities"
+    }
+  },
+  "evidence": {
+    "mass_reconciliation": {
+      "path": "docs/evidence/r2_camera_audit/stage3_mass_reconciliation.json",
+      "sha256": "b24230996bbf08bd2a82743af708a13a24692397ccfa5c4c8ab7b0eca67d36d2"
+    },
+    "star_only_reference": {
+      "path": "docs/evidence/r2_camera_audit/stage3_star_only_reference_manifest.json",
+      "sha256": "5c47e0ab41d8dc55cacbd60c424eeeef2b980e4d0e5fc3a61f007a2d5aef4754"
+    },
+    "camera_fit": {
+      "path": "docs/evidence/r2_camera_audit/stage3_camera_fit_results.json",
+      "sha256": "47ab5d07012b3c882938f855ebecb9ebdc9db1d2f4431911b12bd553c4e82b31"
+    }
+  },
+  "calibration": {
+    "galaxies": 6,
+    "hypotheses_evaluated": 288,
+    "best": {
+      "axis": 0,
+      "parity": -1,
+      "roll_deg": 0,
+      "score": 0.970887,
+      "fitted_on": "calibration O1-O4 only",
+      "frozen_before_validation": true
+    },
+    "margin_to_second": 0.0,
+    "aggregate_corr": 0.970887
+  },
+  "validation": {
+    "galaxies": 4,
+    "aggregate_corr": 0.980373,
+    "transfer_gap": -0.009486,
+    "refit": false
+  },
+  "stage3b": {
+    "published_map_cross_validation": {
+      "raw_calibration": 0.999982,
+      "raw_validation": 0.999991,
+      "radial_model_baseline_cal": 0.68762,
+      "radial_model_baseline_val": 0.640291,
+      "non_axisymmetric_residual_cal": 0.999958,
+      "non_axisymmetric_residual_val": 0.999984,
+      "mismatched_control_cal": 0.917331,
+      "conclusion": "agreement is carried by resolved non-axisymmetric structure, not by the radial profile"
+    },
+    "validation": {
+      "aggregate": 0.999991,
+      "transfer_gap": -9e-06,
+      "refit": false
+    },
+    "o4_o5_on_published_maps": {
+      "mean_mirror_x": 1.0,
+      "direct_range": [
+        0.834207,
+        0.993719
+      ],
+      "independent_of_our_projection": true,
+      "los_sign": "unresolved"
+    },
+    "known_gap": "band-by-band optical diagnostics were null: member lookup omitted the SDSS_ token, so TNG<sid>_<view>_SDSS_<band>_nodust.fits was never opened",
+    "evidence": {
+      "stage3b_physical_map_availability": {
+        "path": "docs/evidence/r2_camera_audit/stage3b_physical_map_availability.json",
+        "sha256": "d61b70211aa29e170b0c35a548fcc8ceee0a608b0d8902a8191efbd3c6af1f9f"
+      },
+      "stage3b_physical_map_validation": {
+        "path": "docs/evidence/r2_camera_audit/stage3b_physical_map_validation.json",
+        "sha256": "d1585e1a8ae9363ff497b3428d7a82de573254f65388b78e9c79c5e7962a79a7"
+      },
+      "stage3b_parttype4_vs_sigmastar": {
+        "path": "docs/evidence/r2_camera_audit/stage3b_parttype4_vs_sigmastar.json",
+        "sha256": "8c44b234040e08affdfef641d0630962f221bca20fc518acf4871847bcbc9def"
+      },
+      "stage3b_effective_transform_equivalence": {
+        "path": "docs/evidence/r2_camera_audit/stage3b_effective_transform_equivalence.json",
+        "sha256": "95b2b500c02f7e1ce9005c86738916fcdcb83bfdcb94e210beff745bc4be7122"
+      }
+    }
+  }
+}

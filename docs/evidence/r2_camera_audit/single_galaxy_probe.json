@@ -1,0 +1,4994 @@
+{
+  "schema": "galfold.r2_single_galaxy_probe/v1",
+  "stage": 1,
+  "subhalo": 208816,
+  "concurrency": 1,
+  "views_expected": [
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5",
+    "FO",
+    "EO"
+  ],
+  "bands_expected": [
+    "u",
+    "g",
+    "r",
+    "i",
+    "z"
+  ],
+  "archive": {
+    "status": "downloaded",
+    "bytes": 459329086,
+    "sha256": "87725c628ba6c9ba6987ac98a078474dcfa13d8a47772a48076ca5d01380b0dc",
+    "download_s": 53.6,
+    "size_mib": 438.1,
+    "members_total": 294,
+    "member_listing": [
+      {
+        "name": "TNG208816_EO_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_EO_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_FO_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O1_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O2_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O3_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O4_stellarmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_FUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_FUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_NUV.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_GALEX_NUV_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_100.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_160.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_PACS_70.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SCUBA2_850.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_g.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_g_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_i.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_i_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_r.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_r_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_u.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_u_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_z.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SDSS_z_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_250.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_350.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_SPIRE_500.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_H.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_H_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_J.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_J_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_K.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_K_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_Y.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_UKIDSS_Y_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W1.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W1_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W2.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W2_nodust.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W3.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_WISE_W4.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_dustmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_gasmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_gasmetallicity.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_sfr.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarage.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarmass.fits",
+        "bytes": 2563200
+      },
+      {
+        "name": "TNG208816_O5_stellarmetallicity.fits",
+        "bytes": 2563200
+      }
+    ]
+  },
+  "classification": {
+    "fits_members": [
+      "TNG208816_EO_GALEX_FUV.fits",
+      "TNG208816_EO_GALEX_FUV_nodust.fits",
+      "TNG208816_EO_GALEX_NUV.fits",
+      "TNG208816_EO_GALEX_NUV_nodust.fits",
+      "TNG208816_EO_PACS_100.fits",
+      "TNG208816_EO_PACS_160.fits",
+      "TNG208816_EO_PACS_70.fits",
+      "TNG208816_EO_SCUBA2_850.fits",
+      "TNG208816_EO_SDSS_g.fits",
+      "TNG208816_EO_SDSS_g_nodust.fits",
+      "TNG208816_EO_SDSS_i.fits",
+      "TNG208816_EO_SDSS_i_nodust.fits",
+      "TNG208816_EO_SDSS_r.fits",
+      "TNG208816_EO_SDSS_r_nodust.fits",
+      "TNG208816_EO_SDSS_u.fits",
+      "TNG208816_EO_SDSS_u_nodust.fits",
+      "TNG208816_EO_SDSS_z.fits",
+      "TNG208816_EO_SDSS_z_nodust.fits",
+      "TNG208816_EO_SPIRE_250.fits",
+      "TNG208816_EO_SPIRE_350.fits",
+      "TNG208816_EO_SPIRE_500.fits",
+      "TNG208816_EO_UKIDSS_H.fits",
+      "TNG208816_EO_UKIDSS_H_nodust.fits",
+      "TNG208816_EO_UKIDSS_J.fits",
+      "TNG208816_EO_UKIDSS_J_nodust.fits",
+      "TNG208816_EO_UKIDSS_K.fits",
+      "TNG208816_EO_UKIDSS_K_nodust.fits",
+      "TNG208816_EO_UKIDSS_Y.fits",
+      "TNG208816_EO_UKIDSS_Y_nodust.fits",
+      "TNG208816_EO_WISE_W1.fits",
+      "TNG208816_EO_WISE_W1_nodust.fits",
+      "TNG208816_EO_WISE_W2.fits",
+      "TNG208816_EO_WISE_W2_nodust.fits",
+      "TNG208816_EO_WISE_W3.fits",
+      "TNG208816_EO_WISE_W4.fits",
+      "TNG208816_EO_dustmass.fits",
+      "TNG208816_EO_gasmass.fits",
+      "TNG208816_EO_gasmetallicity.fits",
+      "TNG208816_EO_sfr.fits",
+      "TNG208816_EO_stellarage.fits",
+      "TNG208816_EO_stellarmass.fits",
+      "TNG208816_EO_stellarmetallicity.fits",
+      "TNG208816_FO_GALEX_FUV.fits",
+      "TNG208816_FO_GALEX_FUV_nodust.fits",
+      "TNG208816_FO_GALEX_NUV.fits",
+      "TNG208816_FO_GALEX_NUV_nodust.fits",
+      "TNG208816_FO_PACS_100.fits",
+      "TNG208816_FO_PACS_160.fits",
+      "TNG208816_FO_PACS_70.fits",
+      "TNG208816_FO_SCUBA2_850.fits",
+      "TNG208816_FO_SDSS_g.fits",
+      "TNG208816_FO_SDSS_g_nodust.fits",
+      "TNG208816_FO_SDSS_i.fits",
+      "TNG208816_FO_SDSS_i_nodust.fits",
+      "TNG208816_FO_SDSS_r.fits",
+      "TNG208816_FO_SDSS_r_nodust.fits",
+      "TNG208816_FO_SDSS_u.fits",
+      "TNG208816_FO_SDSS_u_nodust.fits",
+      "TNG208816_FO_SDSS_z.fits",
+      "TNG208816_FO_SDSS_z_nodust.fits",
+      "TNG208816_FO_SPIRE_250.fits",
+      "TNG208816_FO_SPIRE_350.fits",
+      "TNG208816_FO_SPIRE_500.fits",
+      "TNG208816_FO_UKIDSS_H.fits",
+      "TNG208816_FO_UKIDSS_H_nodust.fits",
+      "TNG208816_FO_UKIDSS_J.fits",
+      "TNG208816_FO_UKIDSS_J_nodust.fits",
+      "TNG208816_FO_UKIDSS_K.fits",
+      "TNG208816_FO_UKIDSS_K_nodust.fits",
+      "TNG208816_FO_UKIDSS_Y.fits",
+      "TNG208816_FO_UKIDSS_Y_nodust.fits",
+      "TNG208816_FO_WISE_W1.fits",
+      "TNG208816_FO_WISE_W1_nodust.fits",
+      "TNG208816_FO_WISE_W2.fits",
+      "TNG208816_FO_WISE_W2_nodust.fits",
+      "TNG208816_FO_WISE_W3.fits",
+      "TNG208816_FO_WISE_W4.fits",
+      "TNG208816_FO_dustmass.fits",
+      "TNG208816_FO_gasmass.fits",
+      "TNG208816_FO_gasmetallicity.fits",
+      "TNG208816_FO_sfr.fits",
+      "TNG208816_FO_stellarage.fits",
+      "TNG208816_FO_stellarmass.fits",
+      "TNG208816_FO_stellarmetallicity.fits",
+      "TNG208816_O1_GALEX_FUV.fits",
+      "TNG208816_O1_GALEX_FUV_nodust.fits",
+      "TNG208816_O1_GALEX_NUV.fits",
+      "TNG208816_O1_GALEX_NUV_nodust.fits",
+      "TNG208816_O1_PACS_100.fits",
+      "TNG208816_O1_PACS_160.fits",
+      "TNG208816_O1_PACS_70.fits",
+      "TNG208816_O1_SCUBA2_850.fits",
+      "TNG208816_O1_SDSS_g.fits",
+      "TNG208816_O1_SDSS_g_nodust.fits",
+      "TNG208816_O1_SDSS_i.fits",
+      "TNG208816_O1_SDSS_i_nodust.fits",
+      "TNG208816_O1_SDSS_r.fits",
+      "TNG208816_O1_SDSS_r_nodust.fits",
+      "TNG208816_O1_SDSS_u.fits",
+      "TNG208816_O1_SDSS_u_nodust.fits",
+      "TNG208816_O1_SDSS_z.fits",
+      "TNG208816_O1_SDSS_z_nodust.fits",
+      "TNG208816_O1_SPIRE_250.fits",
+      "TNG208816_O1_SPIRE_350.fits",
+      "TNG208816_O1_SPIRE_500.fits",
+      "TNG208816_O1_UKIDSS_H.fits",
+      "TNG208816_O1_UKIDSS_H_nodust.fits",
+      "TNG208816_O1_UKIDSS_J.fits",
+      "TNG208816_O1_UKIDSS_J_nodust.fits",
+      "TNG208816_O1_UKIDSS_K.fits",
+      "TNG208816_O1_UKIDSS_K_nodust.fits",
+      "TNG208816_O1_UKIDSS_Y.fits",
+      "TNG208816_O1_UKIDSS_Y_nodust.fits",
+      "TNG208816_O1_WISE_W1.fits",
+      "TNG208816_O1_WISE_W1_nodust.fits",
+      "TNG208816_O1_WISE_W2.fits",
+      "TNG208816_O1_WISE_W2_nodust.fits",
+      "TNG208816_O1_WISE_W3.fits",
+      "TNG208816_O1_WISE_W4.fits",
+      "TNG208816_O1_dustmass.fits",
+      "TNG208816_O1_gasmass.fits",
+      "TNG208816_O1_gasmetallicity.fits",
+      "TNG208816_O1_sfr.fits",
+      "TNG208816_O1_stellarage.fits",
+      "TNG208816_O1_stellarmass.fits",
+      "TNG208816_O1_stellarmetallicity.fits",
+      "TNG208816_O2_GALEX_FUV.fits",
+      "TNG208816_O2_GALEX_FUV_nodust.fits",
+      "TNG208816_O2_GALEX_NUV.fits",
+      "TNG208816_O2_GALEX_NUV_nodust.fits",
+      "TNG208816_O2_PACS_100.fits",
+      "TNG208816_O2_PACS_160.fits",
+      "TNG208816_O2_PACS_70.fits",
+      "TNG208816_O2_SCUBA2_850.fits",
+      "TNG208816_O2_SDSS_g.fits",
+      "TNG208816_O2_SDSS_g_nodust.fits",
+      "TNG208816_O2_SDSS_i.fits",
+      "TNG208816_O2_SDSS_i_nodust.fits",
+      "TNG208816_O2_SDSS_r.fits",
+      "TNG208816_O2_SDSS_r_nodust.fits",
+      "TNG208816_O2_SDSS_u.fits",
+      "TNG208816_O2_SDSS_u_nodust.fits",
+      "TNG208816_O2_SDSS_z.fits",
+      "TNG208816_O2_SDSS_z_nodust.fits",
+      "TNG208816_O2_SPIRE_250.fits",
+      "TNG208816_O2_SPIRE_350.fits",
+      "TNG208816_O2_SPIRE_500.fits",
+      "TNG208816_O2_UKIDSS_H.fits",
+      "TNG208816_O2_UKIDSS_H_nodust.fits",
+      "TNG208816_O2_UKIDSS_J.fits",
+      "TNG208816_O2_UKIDSS_J_nodust.fits",
+      "TNG208816_O2_UKIDSS_K.fits",
+      "TNG208816_O2_UKIDSS_K_nodust.fits",
+      "TNG208816_O2_UKIDSS_Y.fits",
+      "TNG208816_O2_UKIDSS_Y_nodust.fits",
+      "TNG208816_O2_WISE_W1.fits",
+      "TNG208816_O2_WISE_W1_nodust.fits",
+      "TNG208816_O2_WISE_W2.fits",
+      "TNG208816_O2_WISE_W2_nodust.fits",
+      "TNG208816_O2_WISE_W3.fits",
+      "TNG208816_O2_WISE_W4.fits",
+      "TNG208816_O2_dustmass.fits",
+      "TNG208816_O2_gasmass.fits",
+      "TNG208816_O2_gasmetallicity.fits",
+      "TNG208816_O2_sfr.fits",
+      "TNG208816_O2_stellarage.fits",
+      "TNG208816_O2_stellarmass.fits",
+      "TNG208816_O2_stellarmetallicity.fits",
+      "TNG208816_O3_GALEX_FUV.fits",
+      "TNG208816_O3_GALEX_FUV_nodust.fits",
+      "TNG208816_O3_GALEX_NUV.fits",
+      "TNG208816_O3_GALEX_NUV_nodust.fits",
+      "TNG208816_O3_PACS_100.fits",
+      "TNG208816_O3_PACS_160.fits",
+      "TNG208816_O3_PACS_70.fits",
+      "TNG208816_O3_SCUBA2_850.fits",
+      "TNG208816_O3_SDSS_g.fits",
+      "TNG208816_O3_SDSS_g_nodust.fits",
+      "TNG208816_O3_SDSS_i.fits",
+      "TNG208816_O3_SDSS_i_nodust.fits",
+      "TNG208816_O3_SDSS_r.fits",
+      "TNG208816_O3_SDSS_r_nodust.fits",
+      "TNG208816_O3_SDSS_u.fits",
+      "TNG208816_O3_SDSS_u_nodust.fits",
+      "TNG208816_O3_SDSS_z.fits",
+      "TNG208816_O3_SDSS_z_nodust.fits",
+      "TNG208816_O3_SPIRE_250.fits",
+      "TNG208816_O3_SPIRE_350.fits",
+      "TNG208816_O3_SPIRE_500.fits",
+      "TNG208816_O3_UKIDSS_H.fits",
+      "TNG208816_O3_UKIDSS_H_nodust.fits",
+      "TNG208816_O3_UKIDSS_J.fits",
+      "TNG208816_O3_UKIDSS_J_nodust.fits",
+      "TNG208816_O3_UKIDSS_K.fits",
+      "TNG208816_O3_UKIDSS_K_nodust.fits",
+      "TNG208816_O3_UKIDSS_Y.fits",
+      "TNG208816_O3_UKIDSS_Y_nodust.fits",
+      "TNG208816_O3_WISE_W1.fits",
+      "TNG208816_O3_WISE_W1_nodust.fits",
+      "TNG208816_O3_WISE_W2.fits",
+      "TNG208816_O3_WISE_W2_nodust.fits",
+      "TNG208816_O3_WISE_W3.fits",
+      "TNG208816_O3_WISE_W4.fits",
+      "TNG208816_O3_dustmass.fits",
+      "TNG208816_O3_gasmass.fits",
+      "TNG208816_O3_gasmetallicity.fits",
+      "TNG208816_O3_sfr.fits",
+      "TNG208816_O3_stellarage.fits",
+      "TNG208816_O3_stellarmass.fits",
+      "TNG208816_O3_stellarmetallicity.fits",
+      "TNG208816_O4_GALEX_FUV.fits",
+      "TNG208816_O4_GALEX_FUV_nodust.fits",
+      "TNG208816_O4_GALEX_NUV.fits",
+      "TNG208816_O4_GALEX_NUV_nodust.fits",
+      "TNG208816_O4_PACS_100.fits",
+      "TNG208816_O4_PACS_160.fits",
+      "TNG208816_O4_PACS_70.fits",
+      "TNG208816_O4_SCUBA2_850.fits",
+      "TNG208816_O4_SDSS_g.fits",
+      "TNG208816_O4_SDSS_g_nodust.fits",
+      "TNG208816_O4_SDSS_i.fits",
+      "TNG208816_O4_SDSS_i_nodust.fits",
+      "TNG208816_O4_SDSS_r.fits",
+      "TNG208816_O4_SDSS_r_nodust.fits",
+      "TNG208816_O4_SDSS_u.fits",
+      "TNG208816_O4_SDSS_u_nodust.fits",
+      "TNG208816_O4_SDSS_z.fits",
+      "TNG208816_O4_SDSS_z_nodust.fits",
+      "TNG208816_O4_SPIRE_250.fits",
+      "TNG208816_O4_SPIRE_350.fits",
+      "TNG208816_O4_SPIRE_500.fits",
+      "TNG208816_O4_UKIDSS_H.fits",
+      "TNG208816_O4_UKIDSS_H_nodust.fits",
+      "TNG208816_O4_UKIDSS_J.fits",
+      "TNG208816_O4_UKIDSS_J_nodust.fits",
+      "TNG208816_O4_UKIDSS_K.fits",
+      "TNG208816_O4_UKIDSS_K_nodust.fits",
+      "TNG208816_O4_UKIDSS_Y.fits",
+      "TNG208816_O4_UKIDSS_Y_nodust.fits",
+      "TNG208816_O4_WISE_W1.fits",
+      "TNG208816_O4_WISE_W1_nodust.fits",
+      "TNG208816_O4_WISE_W2.fits",
+      "TNG208816_O4_WISE_W2_nodust.fits",
+      "TNG208816_O4_WISE_W3.fits",
+      "TNG208816_O4_WISE_W4.fits",
+      "TNG208816_O4_dustmass.fits",
+      "TNG208816_O4_gasmass.fits",
+      "TNG208816_O4_gasmetallicity.fits",
+      "TNG208816_O4_sfr.fits",
+      "TNG208816_O4_stellarage.fits",
+      "TNG208816_O4_stellarmass.fits",
+      "TNG208816_O4_stellarmetallicity.fits",
+      "TNG208816_O5_GALEX_FUV.fits",
+      "TNG208816_O5_GALEX_FUV_nodust.fits",
+      "TNG208816_O5_GALEX_NUV.fits",
+      "TNG208816_O5_GALEX_NUV_nodust.fits",
+      "TNG208816_O5_PACS_100.fits",
+      "TNG208816_O5_PACS_160.fits",
+      "TNG208816_O5_PACS_70.fits",
+      "TNG208816_O5_SCUBA2_850.fits",
+      "TNG208816_O5_SDSS_g.fits",
+      "TNG208816_O5_SDSS_g_nodust.fits",
+      "TNG208816_O5_SDSS_i.fits",
+      "TNG208816_O5_SDSS_i_nodust.fits",
+      "TNG208816_O5_SDSS_r.fits",
+      "TNG208816_O5_SDSS_r_nodust.fits",
+      "TNG208816_O5_SDSS_u.fits",
+      "TNG208816_O5_SDSS_u_nodust.fits",
+      "TNG208816_O5_SDSS_z.fits",
+      "TNG208816_O5_SDSS_z_nodust.fits",
+      "TNG208816_O5_SPIRE_250.fits",
+      "TNG208816_O5_SPIRE_350.fits",
+      "TNG208816_O5_SPIRE_500.fits",
+      "TNG208816_O5_UKIDSS_H.fits",
+      "TNG208816_O5_UKIDSS_H_nodust.fits",
+      "TNG208816_O5_UKIDSS_J.fits",
+      "TNG208816_O5_UKIDSS_J_nodust.fits",
+      "TNG208816_O5_UKIDSS_K.fits",
+      "TNG208816_O5_UKIDSS_K_nodust.fits",
+      "TNG208816_O5_UKIDSS_Y.fits",
+      "TNG208816_O5_UKIDSS_Y_nodust.fits",
+      "TNG208816_O5_WISE_W1.fits",
+      "TNG208816_O5_WISE_W1_nodust.fits",
+      "TNG208816_O5_WISE_W2.fits",
+      "TNG208816_O5_WISE_W2_nodust.fits",
+      "TNG208816_O5_WISE_W3.fits",
+      "TNG208816_O5_WISE_W4.fits",
+      "TNG208816_O5_dustmass.fits",
+      "TNG208816_O5_gasmass.fits",
+      "TNG208816_O5_gasmetallicity.fits",
+      "TNG208816_O5_sfr.fits",
+      "TNG208816_O5_stellarage.fits",
+      "TNG208816_O5_stellarmass.fits",
+      "TNG208816_O5_stellarmetallicity.fits"
+    ],
+    "by_view": {
+      "O1": [
+        "TNG208816_O1_GALEX_FUV.fits",
+        "TNG208816_O1_GALEX_FUV_nodust.fits",
+        "TNG208816_O1_GALEX_NUV.fits",
+        "TNG208816_O1_GALEX_NUV_nodust.fits",
+        "TNG208816_O1_PACS_100.fits",
+        "TNG208816_O1_PACS_160.fits",
+        "TNG208816_O1_PACS_70.fits",
+        "TNG208816_O1_SCUBA2_850.fits",
+        "TNG208816_O1_SDSS_g.fits",
+        "TNG208816_O1_SDSS_g_nodust.fits",
+        "TNG208816_O1_SDSS_i.fits",
+        "TNG208816_O1_SDSS_i_nodust.fits",
+        "TNG208816_O1_SDSS_r.fits",
+        "TNG208816_O1_SDSS_r_nodust.fits",
+        "TNG208816_O1_SDSS_u.fits",
+        "TNG208816_O1_SDSS_u_nodust.fits",
+        "TNG208816_O1_SDSS_z.fits",
+        "TNG208816_O1_SDSS_z_nodust.fits",
+        "TNG208816_O1_SPIRE_250.fits",
+        "TNG208816_O1_SPIRE_350.fits",
+        "TNG208816_O1_SPIRE_500.fits",
+        "TNG208816_O1_UKIDSS_H.fits",
+        "TNG208816_O1_UKIDSS_H_nodust.fits",
+        "TNG208816_O1_UKIDSS_J.fits",
+        "TNG208816_O1_UKIDSS_J_nodust.fits",
+        "TNG208816_O1_UKIDSS_K.fits",
+        "TNG208816_O1_UKIDSS_K_nodust.fits",
+        "TNG208816_O1_UKIDSS_Y.fits",
+        "TNG208816_O1_UKIDSS_Y_nodust.fits",
+        "TNG208816_O1_WISE_W1.fits",
+        "TNG208816_O1_WISE_W1_nodust.fits",
+        "TNG208816_O1_WISE_W2.fits",
+        "TNG208816_O1_WISE_W2_nodust.fits",
+        "TNG208816_O1_WISE_W3.fits",
+        "TNG208816_O1_WISE_W4.fits",
+        "TNG208816_O1_dustmass.fits",
+        "TNG208816_O1_gasmass.fits",
+        "TNG208816_O1_gasmetallicity.fits",
+        "TNG208816_O1_sfr.fits",
+        "TNG208816_O1_stellarage.fits",
+        "TNG208816_O1_stellarmass.fits",
+        "TNG208816_O1_stellarmetallicity.fits"
+      ],
+      "O2": [
+        "TNG208816_O2_GALEX_FUV.fits",
+        "TNG208816_O2_GALEX_FUV_nodust.fits",
+        "TNG208816_O2_GALEX_NUV.fits",
+        "TNG208816_O2_GALEX_NUV_nodust.fits",
+        "TNG208816_O2_PACS_100.fits",
+        "TNG208816_O2_PACS_160.fits",
+        "TNG208816_O2_PACS_70.fits",
+        "TNG208816_O2_SCUBA2_850.fits",
+        "TNG208816_O2_SDSS_g.fits",
+        "TNG208816_O2_SDSS_g_nodust.fits",
+        "TNG208816_O2_SDSS_i.fits",
+        "TNG208816_O2_SDSS_i_nodust.fits",
+        "TNG208816_O2_SDSS_r.fits",
+        "TNG208816_O2_SDSS_r_nodust.fits",
+        "TNG208816_O2_SDSS_u.fits",
+        "TNG208816_O2_SDSS_u_nodust.fits",
+        "TNG208816_O2_SDSS_z.fits",
+        "TNG208816_O2_SDSS_z_nodust.fits",
+        "TNG208816_O2_SPIRE_250.fits",
+        "TNG208816_O2_SPIRE_350.fits",
+        "TNG208816_O2_SPIRE_500.fits",
+        "TNG208816_O2_UKIDSS_H.fits",
+        "TNG208816_O2_UKIDSS_H_nodust.fits",
+        "TNG208816_O2_UKIDSS_J.fits",
+        "TNG208816_O2_UKIDSS_J_nodust.fits",
+        "TNG208816_O2_UKIDSS_K.fits",
+        "TNG208816_O2_UKIDSS_K_nodust.fits",
+        "TNG208816_O2_UKIDSS_Y.fits",
+        "TNG208816_O2_UKIDSS_Y_nodust.fits",
+        "TNG208816_O2_WISE_W1.fits",
+        "TNG208816_O2_WISE_W1_nodust.fits",
+        "TNG208816_O2_WISE_W2.fits",
+        "TNG208816_O2_WISE_W2_nodust.fits",
+        "TNG208816_O2_WISE_W3.fits",
+        "TNG208816_O2_WISE_W4.fits",
+        "TNG208816_O2_dustmass.fits",
+        "TNG208816_O2_gasmass.fits",
+        "TNG208816_O2_gasmetallicity.fits",
+        "TNG208816_O2_sfr.fits",
+        "TNG208816_O2_stellarage.fits",
+        "TNG208816_O2_stellarmass.fits",
+        "TNG208816_O2_stellarmetallicity.fits"
+      ],
+      "O3": [
+        "TNG208816_O3_GALEX_FUV.fits",
+        "TNG208816_O3_GALEX_FUV_nodust.fits",
+        "TNG208816_O3_GALEX_NUV.fits",
+        "TNG208816_O3_GALEX_NUV_nodust.fits",
+        "TNG208816_O3_PACS_100.fits",
+        "TNG208816_O3_PACS_160.fits",
+        "TNG208816_O3_PACS_70.fits",
+        "TNG208816_O3_SCUBA2_850.fits",
+        "TNG208816_O3_SDSS_g.fits",
+        "TNG208816_O3_SDSS_g_nodust.fits",
+        "TNG208816_O3_SDSS_i.fits",
+        "TNG208816_O3_SDSS_i_nodust.fits",
+        "TNG208816_O3_SDSS_r.fits",
+        "TNG208816_O3_SDSS_r_nodust.fits",
+        "TNG208816_O3_SDSS_u.fits",
+        "TNG208816_O3_SDSS_u_nodust.fits",
+        "TNG208816_O3_SDSS_z.fits",
+        "TNG208816_O3_SDSS_z_nodust.fits",
+        "TNG208816_O3_SPIRE_250.fits",
+        "TNG208816_O3_SPIRE_350.fits",
+        "TNG208816_O3_SPIRE_500.fits",
+        "TNG208816_O3_UKIDSS_H.fits",
+        "TNG208816_O3_UKIDSS_H_nodust.fits",
+        "TNG208816_O3_UKIDSS_J.fits",
+        "TNG208816_O3_UKIDSS_J_nodust.fits",
+        "TNG208816_O3_UKIDSS_K.fits",
+        "TNG208816_O3_UKIDSS_K_nodust.fits",
+        "TNG208816_O3_UKIDSS_Y.fits",
+        "TNG208816_O3_UKIDSS_Y_nodust.fits",
+        "TNG208816_O3_WISE_W1.fits",
+        "TNG208816_O3_WISE_W1_nodust.fits",
+        "TNG208816_O3_WISE_W2.fits",
+        "TNG208816_O3_WISE_W2_nodust.fits",
+        "TNG208816_O3_WISE_W3.fits",
+        "TNG208816_O3_WISE_W4.fits",
+        "TNG208816_O3_dustmass.fits",
+        "TNG208816_O3_gasmass.fits",
+        "TNG208816_O3_gasmetallicity.fits",
+        "TNG208816_O3_sfr.fits",
+        "TNG208816_O3_stellarage.fits",
+        "TNG208816_O3_stellarmass.fits",
+        "TNG208816_O3_stellarmetallicity.fits"
+      ],
+      "O4": [
+        "TNG208816_O4_GALEX_FUV.fits",
+        "TNG208816_O4_GALEX_FUV_nodust.fits",
+        "TNG208816_O4_GALEX_NUV.fits",
+        "TNG208816_O4_GALEX_NUV_nodust.fits",
+        "TNG208816_O4_PACS_100.fits",
+        "TNG208816_O4_PACS_160.fits",
+        "TNG208816_O4_PACS_70.fits",
+        "TNG208816_O4_SCUBA2_850.fits",
+        "TNG208816_O4_SDSS_g.fits",
+        "TNG208816_O4_SDSS_g_nodust.fits",
+        "TNG208816_O4_SDSS_i.fits",
+        "TNG208816_O4_SDSS_i_nodust.fits",
+        "TNG208816_O4_SDSS_r.fits",
+        "TNG208816_O4_SDSS_r_nodust.fits",
+        "TNG208816_O4_SDSS_u.fits",
+        "TNG208816_O4_SDSS_u_nodust.fits",
+        "TNG208816_O4_SDSS_z.fits",
+        "TNG208816_O4_SDSS_z_nodust.fits",
+        "TNG208816_O4_SPIRE_250.fits",
+        "TNG208816_O4_SPIRE_350.fits",
+        "TNG208816_O4_SPIRE_500.fits",
+        "TNG208816_O4_UKIDSS_H.fits",
+        "TNG208816_O4_UKIDSS_H_nodust.fits",
+        "TNG208816_O4_UKIDSS_J.fits",
+        "TNG208816_O4_UKIDSS_J_nodust.fits",
+        "TNG208816_O4_UKIDSS_K.fits",
+        "TNG208816_O4_UKIDSS_K_nodust.fits",
+        "TNG208816_O4_UKIDSS_Y.fits",
+        "TNG208816_O4_UKIDSS_Y_nodust.fits",
+        "TNG208816_O4_WISE_W1.fits",
+        "TNG208816_O4_WISE_W1_nodust.fits",
+        "TNG208816_O4_WISE_W2.fits",
+        "TNG208816_O4_WISE_W2_nodust.fits",
+        "TNG208816_O4_WISE_W3.fits",
+        "TNG208816_O4_WISE_W4.fits",
+        "TNG208816_O4_dustmass.fits",
+        "TNG208816_O4_gasmass.fits",
+        "TNG208816_O4_gasmetallicity.fits",
+        "TNG208816_O4_sfr.fits",
+        "TNG208816_O4_stellarage.fits",
+        "TNG208816_O4_stellarmass.fits",
+        "TNG208816_O4_stellarmetallicity.fits"
+      ],
+      "O5": [
+        "TNG208816_O5_GALEX_FUV.fits",
+        "TNG208816_O5_GALEX_FUV_nodust.fits",
+        "TNG208816_O5_GALEX_NUV.fits",
+        "TNG208816_O5_GALEX_NUV_nodust.fits",
+        "TNG208816_O5_PACS_100.fits",
+        "TNG208816_O5_PACS_160.fits",
+        "TNG208816_O5_PACS_70.fits",
+        "TNG208816_O5_SCUBA2_850.fits",
+        "TNG208816_O5_SDSS_g.fits",
+        "TNG208816_O5_SDSS_g_nodust.fits",
+        "TNG208816_O5_SDSS_i.fits",
+        "TNG208816_O5_SDSS_i_nodust.fits",
+        "TNG208816_O5_SDSS_r.fits",
+        "TNG208816_O5_SDSS_r_nodust.fits",
+        "TNG208816_O5_SDSS_u.fits",
+        "TNG208816_O5_SDSS_u_nodust.fits",
+        "TNG208816_O5_SDSS_z.fits",
+        "TNG208816_O5_SDSS_z_nodust.fits",
+        "TNG208816_O5_SPIRE_250.fits",
+        "TNG208816_O5_SPIRE_350.fits",
+        "TNG208816_O5_SPIRE_500.fits",
+        "TNG208816_O5_UKIDSS_H.fits",
+        "TNG208816_O5_UKIDSS_H_nodust.fits",
+        "TNG208816_O5_UKIDSS_J.fits",
+        "TNG208816_O5_UKIDSS_J_nodust.fits",
+        "TNG208816_O5_UKIDSS_K.fits",
+        "TNG208816_O5_UKIDSS_K_nodust.fits",
+        "TNG208816_O5_UKIDSS_Y.fits",
+        "TNG208816_O5_UKIDSS_Y_nodust.fits",
+        "TNG208816_O5_WISE_W1.fits",
+        "TNG208816_O5_WISE_W1_nodust.fits",
+        "TNG208816_O5_WISE_W2.fits",
+        "TNG208816_O5_WISE_W2_nodust.fits",
+        "TNG208816_O5_WISE_W3.fits",
+        "TNG208816_O5_WISE_W4.fits",
+        "TNG208816_O5_dustmass.fits",
+        "TNG208816_O5_gasmass.fits",
+        "TNG208816_O5_gasmetallicity.fits",
+        "TNG208816_O5_sfr.fits",
+        "TNG208816_O5_stellarage.fits",
+        "TNG208816_O5_stellarmass.fits",
+        "TNG208816_O5_stellarmetallicity.fits"
+      ],
+      "FO": [
+        "TNG208816_FO_GALEX_FUV.fits",
+        "TNG208816_FO_GALEX_FUV_nodust.fits",
+        "TNG208816_FO_GALEX_NUV.fits",
+        "TNG208816_FO_GALEX_NUV_nodust.fits",
+        "TNG208816_FO_PACS_100.fits",
+        "TNG208816_FO_PACS_160.fits",
+        "TNG208816_FO_PACS_70.fits",
+        "TNG208816_FO_SCUBA2_850.fits",
+        "TNG208816_FO_SDSS_g.fits",
+        "TNG208816_FO_SDSS_g_nodust.fits",
+        "TNG208816_FO_SDSS_i.fits",
+        "TNG208816_FO_SDSS_i_nodust.fits",
+        "TNG208816_FO_SDSS_r.fits",
+        "TNG208816_FO_SDSS_r_nodust.fits",
+        "TNG208816_FO_SDSS_u.fits",
+        "TNG208816_FO_SDSS_u_nodust.fits",
+        "TNG208816_FO_SDSS_z.fits",
+        "TNG208816_FO_SDSS_z_nodust.fits",
+        "TNG208816_FO_SPIRE_250.fits",
+        "TNG208816_FO_SPIRE_350.fits",
+        "TNG208816_FO_SPIRE_500.fits",
+        "TNG208816_FO_UKIDSS_H.fits",
+        "TNG208816_FO_UKIDSS_H_nodust.fits",
+        "TNG208816_FO_UKIDSS_J.fits",
+        "TNG208816_FO_UKIDSS_J_nodust.fits",
+        "TNG208816_FO_UKIDSS_K.fits",
+        "TNG208816_FO_UKIDSS_K_nodust.fits",
+        "TNG208816_FO_UKIDSS_Y.fits",
+        "TNG208816_FO_UKIDSS_Y_nodust.fits",
+        "TNG208816_FO_WISE_W1.fits",
+        "TNG208816_FO_WISE_W1_nodust.fits",
+        "TNG208816_FO_WISE_W2.fits",
+        "TNG208816_FO_WISE_W2_nodust.fits",
+        "TNG208816_FO_WISE_W3.fits",
+        "TNG208816_FO_WISE_W4.fits",
+        "TNG208816_FO_dustmass.fits",
+        "TNG208816_FO_gasmass.fits",
+        "TNG208816_FO_gasmetallicity.fits",
+        "TNG208816_FO_sfr.fits",
+        "TNG208816_FO_stellarage.fits",
+        "TNG208816_FO_stellarmass.fits",
+        "TNG208816_FO_stellarmetallicity.fits"
+      ],
+      "EO": [
+        "TNG208816_EO_GALEX_FUV.fits",
+        "TNG208816_EO_GALEX_FUV_nodust.fits",
+        "TNG208816_EO_GALEX_NUV.fits",
+        "TNG208816_EO_GALEX_NUV_nodust.fits",
+        "TNG208816_EO_PACS_100.fits",
+        "TNG208816_EO_PACS_160.fits",
+        "TNG208816_EO_PACS_70.fits",
+        "TNG208816_EO_SCUBA2_850.fits",
+        "TNG208816_EO_SDSS_g.fits",
+        "TNG208816_EO_SDSS_g_nodust.fits",
+        "TNG208816_EO_SDSS_i.fits",
+        "TNG208816_EO_SDSS_i_nodust.fits",
+        "TNG208816_EO_SDSS_r.fits",
+        "TNG208816_EO_SDSS_r_nodust.fits",
+        "TNG208816_EO_SDSS_u.fits",
+        "TNG208816_EO_SDSS_u_nodust.fits",
+        "TNG208816_EO_SDSS_z.fits",
+        "TNG208816_EO_SDSS_z_nodust.fits",
+        "TNG208816_EO_SPIRE_250.fits",
+        "TNG208816_EO_SPIRE_350.fits",
+        "TNG208816_EO_SPIRE_500.fits",
+        "TNG208816_EO_UKIDSS_H.fits",
+        "TNG208816_EO_UKIDSS_H_nodust.fits",
+        "TNG208816_EO_UKIDSS_J.fits",
+        "TNG208816_EO_UKIDSS_J_nodust.fits",
+        "TNG208816_EO_UKIDSS_K.fits",
+        "TNG208816_EO_UKIDSS_K_nodust.fits",
+        "TNG208816_EO_UKIDSS_Y.fits",
+        "TNG208816_EO_UKIDSS_Y_nodust.fits",
+        "TNG208816_EO_WISE_W1.fits",
+        "TNG208816_EO_WISE_W1_nodust.fits",
+        "TNG208816_EO_WISE_W2.fits",
+        "TNG208816_EO_WISE_W2_nodust.fits",
+        "TNG208816_EO_WISE_W3.fits",
+        "TNG208816_EO_WISE_W4.fits",
+        "TNG208816_EO_dustmass.fits",
+        "TNG208816_EO_gasmass.fits",
+        "TNG208816_EO_gasmetallicity.fits",
+        "TNG208816_EO_sfr.fits",
+        "TNG208816_EO_stellarage.fits",
+        "TNG208816_EO_stellarmass.fits",
+        "TNG208816_EO_stellarmetallicity.fits"
+      ]
+    },
+    "sdss_members": [
+      "TNG208816_EO_SDSS_g.fits",
+      "TNG208816_EO_SDSS_g_nodust.fits",
+      "TNG208816_EO_SDSS_i.fits",
+      "TNG208816_EO_SDSS_i_nodust.fits",
+      "TNG208816_EO_SDSS_r.fits",
+      "TNG208816_EO_SDSS_r_nodust.fits",
+      "TNG208816_EO_SDSS_u.fits",
+      "TNG208816_EO_SDSS_u_nodust.fits",
+      "TNG208816_EO_SDSS_z.fits",
+      "TNG208816_EO_SDSS_z_nodust.fits",
+      "TNG208816_FO_SDSS_g.fits",
+      "TNG208816_FO_SDSS_g_nodust.fits",
+      "TNG208816_FO_SDSS_i.fits",
+      "TNG208816_FO_SDSS_i_nodust.fits",
+      "TNG208816_FO_SDSS_r.fits",
+      "TNG208816_FO_SDSS_r_nodust.fits",
+      "TNG208816_FO_SDSS_u.fits",
+      "TNG208816_FO_SDSS_u_nodust.fits",
+      "TNG208816_FO_SDSS_z.fits",
+      "TNG208816_FO_SDSS_z_nodust.fits",
+      "TNG208816_O1_SDSS_g.fits",
+      "TNG208816_O1_SDSS_g_nodust.fits",
+      "TNG208816_O1_SDSS_i.fits",
+      "TNG208816_O1_SDSS_i_nodust.fits",
+      "TNG208816_O1_SDSS_r.fits",
+      "TNG208816_O1_SDSS_r_nodust.fits",
+      "TNG208816_O1_SDSS_u.fits",
+      "TNG208816_O1_SDSS_u_nodust.fits",
+      "TNG208816_O1_SDSS_z.fits",
+      "TNG208816_O1_SDSS_z_nodust.fits",
+      "TNG208816_O2_SDSS_g.fits",
+      "TNG208816_O2_SDSS_g_nodust.fits",
+      "TNG208816_O2_SDSS_i.fits",
+      "TNG208816_O2_SDSS_i_nodust.fits",
+      "TNG208816_O2_SDSS_r.fits",
+      "TNG208816_O2_SDSS_r_nodust.fits",
+      "TNG208816_O2_SDSS_u.fits",
+      "TNG208816_O2_SDSS_u_nodust.fits",
+      "TNG208816_O2_SDSS_z.fits",
+      "TNG208816_O2_SDSS_z_nodust.fits",
+      "TNG208816_O3_SDSS_g.fits",
+      "TNG208816_O3_SDSS_g_nodust.fits",
+      "TNG208816_O3_SDSS_i.fits",
+      "TNG208816_O3_SDSS_i_nodust.fits",
+      "TNG208816_O3_SDSS_r.fits",
+      "TNG208816_O3_SDSS_r_nodust.fits",
+      "TNG208816_O3_SDSS_u.fits",
+      "TNG208816_O3_SDSS_u_nodust.fits",
+      "TNG208816_O3_SDSS_z.fits",
+      "TNG208816_O3_SDSS_z_nodust.fits",
+      "TNG208816_O4_SDSS_g.fits",
+      "TNG208816_O4_SDSS_g_nodust.fits",
+      "TNG208816_O4_SDSS_i.fits",
+      "TNG208816_O4_SDSS_i_nodust.fits",
+      "TNG208816_O4_SDSS_r.fits",
+      "TNG208816_O4_SDSS_r_nodust.fits",
+      "TNG208816_O4_SDSS_u.fits",
+      "TNG208816_O4_SDSS_u_nodust.fits",
+      "TNG208816_O4_SDSS_z.fits",
+      "TNG208816_O4_SDSS_z_nodust.fits",
+      "TNG208816_O5_SDSS_g.fits",
+      "TNG208816_O5_SDSS_g_nodust.fits",
+      "TNG208816_O5_SDSS_i.fits",
+      "TNG208816_O5_SDSS_i_nodust.fits",
+      "TNG208816_O5_SDSS_r.fits",
+      "TNG208816_O5_SDSS_r_nodust.fits",
+      "TNG208816_O5_SDSS_u.fits",
+      "TNG208816_O5_SDSS_u_nodust.fits",
+      "TNG208816_O5_SDSS_z.fits",
+      "TNG208816_O5_SDSS_z_nodust.fits"
+    ],
+    "dust_members": [
+      "TNG208816_EO_SDSS_g.fits",
+      "TNG208816_EO_SDSS_i.fits",
+      "TNG208816_EO_SDSS_r.fits",
+      "TNG208816_EO_SDSS_u.fits",
+      "TNG208816_EO_SDSS_z.fits",
+      "TNG208816_FO_SDSS_g.fits",
+      "TNG208816_FO_SDSS_i.fits",
+      "TNG208816_FO_SDSS_r.fits",
+      "TNG208816_FO_SDSS_u.fits",
+      "TNG208816_FO_SDSS_z.fits",
+      "TNG208816_O1_SDSS_g.fits",
+      "TNG208816_O1_SDSS_i.fits",
+      "TNG208816_O1_SDSS_r.fits",
+      "TNG208816_O1_SDSS_u.fits",
+      "TNG208816_O1_SDSS_z.fits",
+      "TNG208816_O2_SDSS_g.fits",
+      "TNG208816_O2_SDSS_i.fits",
+      "TNG208816_O2_SDSS_r.fits",
+      "TNG208816_O2_SDSS_u.fits",
+      "TNG208816_O2_SDSS_z.fits",
+      "TNG208816_O3_SDSS_g.fits",
+      "TNG208816_O3_SDSS_i.fits",
+      "TNG208816_O3_SDSS_r.fits",
+      "TNG208816_O3_SDSS_u.fits",
+      "TNG208816_O3_SDSS_z.fits",
+      "TNG208816_O4_SDSS_g.fits",
+      "TNG208816_O4_SDSS_i.fits",
+      "TNG208816_O4_SDSS_r.fits",
+      "TNG208816_O4_SDSS_u.fits",
+      "TNG208816_O4_SDSS_z.fits",
+      "TNG208816_O5_SDSS_g.fits",
+      "TNG208816_O5_SDSS_i.fits",
+      "TNG208816_O5_SDSS_r.fits",
+      "TNG208816_O5_SDSS_u.fits",
+      "TNG208816_O5_SDSS_z.fits"
+    ],
+    "nodust_members": [
+      "TNG208816_EO_SDSS_g_nodust.fits",
+      "TNG208816_EO_SDSS_i_nodust.fits",
+      "TNG208816_EO_SDSS_r_nodust.fits",
+      "TNG208816_EO_SDSS_u_nodust.fits",
+      "TNG208816_EO_SDSS_z_nodust.fits",
+      "TNG208816_FO_SDSS_g_nodust.fits",
+      "TNG208816_FO_SDSS_i_nodust.fits",
+      "TNG208816_FO_SDSS_r_nodust.fits",
+      "TNG208816_FO_SDSS_u_nodust.fits",
+      "TNG208816_FO_SDSS_z_nodust.fits",
+      "TNG208816_O1_SDSS_g_nodust.fits",
+      "TNG208816_O1_SDSS_i_nodust.fits",
+      "TNG208816_O1_SDSS_r_nodust.fits",
+      "TNG208816_O1_SDSS_u_nodust.fits",
+      "TNG208816_O1_SDSS_z_nodust.fits",
+      "TNG208816_O2_SDSS_g_nodust.fits",
+      "TNG208816_O2_SDSS_i_nodust.fits",
+      "TNG208816_O2_SDSS_r_nodust.fits",
+      "TNG208816_O2_SDSS_u_nodust.fits",
+      "TNG208816_O2_SDSS_z_nodust.fits",
+      "TNG208816_O3_SDSS_g_nodust.fits",
+      "TNG208816_O3_SDSS_i_nodust.fits",
+      "TNG208816_O3_SDSS_r_nodust.fits",
+      "TNG208816_O3_SDSS_u_nodust.fits",
+      "TNG208816_O3_SDSS_z_nodust.fits",
+      "TNG208816_O4_SDSS_g_nodust.fits",
+      "TNG208816_O4_SDSS_i_nodust.fits",
+      "TNG208816_O4_SDSS_r_nodust.fits",
+      "TNG208816_O4_SDSS_u_nodust.fits",
+      "TNG208816_O4_SDSS_z_nodust.fits",
+      "TNG208816_O5_SDSS_g_nodust.fits",
+      "TNG208816_O5_SDSS_i_nodust.fits",
+      "TNG208816_O5_SDSS_r_nodust.fits",
+      "TNG208816_O5_SDSS_u_nodust.fits",
+      "TNG208816_O5_SDSS_z_nodust.fits"
+    ],
+    "unclassified_fits": []
+  },
+  "coverage": {
+    "O1": {
+      "present": true,
+      "count": 42
+    },
+    "O2": {
+      "present": true,
+      "count": 42
+    },
+    "O3": {
+      "present": true,
+      "count": 42
+    },
+    "O4": {
+      "present": true,
+      "count": 42
+    },
+    "O5": {
+      "present": true,
+      "count": 42
+    },
+    "FO": {
+      "present": true,
+      "count": 42
+    },
+    "EO": {
+      "present": true,
+      "count": 42
+    }
+  },
+  "extracted": [
+    {
+      "member": "TNG208816_EO_SDSS_g.fits",
+      "path": "TNG208816_EO_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_g_nodust.fits",
+      "path": "TNG208816_EO_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_i.fits",
+      "path": "TNG208816_EO_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_i_nodust.fits",
+      "path": "TNG208816_EO_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_r.fits",
+      "path": "TNG208816_EO_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_r_nodust.fits",
+      "path": "TNG208816_EO_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_u.fits",
+      "path": "TNG208816_EO_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_u_nodust.fits",
+      "path": "TNG208816_EO_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_z.fits",
+      "path": "TNG208816_EO_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_EO_SDSS_z_nodust.fits",
+      "path": "TNG208816_EO_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_g.fits",
+      "path": "TNG208816_FO_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_g_nodust.fits",
+      "path": "TNG208816_FO_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_i.fits",
+      "path": "TNG208816_FO_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_i_nodust.fits",
+      "path": "TNG208816_FO_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_r.fits",
+      "path": "TNG208816_FO_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_r_nodust.fits",
+      "path": "TNG208816_FO_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_u.fits",
+      "path": "TNG208816_FO_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_u_nodust.fits",
+      "path": "TNG208816_FO_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_z.fits",
+      "path": "TNG208816_FO_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_FO_SDSS_z_nodust.fits",
+      "path": "TNG208816_FO_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_g.fits",
+      "path": "TNG208816_O1_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_g_nodust.fits",
+      "path": "TNG208816_O1_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_i.fits",
+      "path": "TNG208816_O1_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_i_nodust.fits",
+      "path": "TNG208816_O1_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_r.fits",
+      "path": "TNG208816_O1_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_r_nodust.fits",
+      "path": "TNG208816_O1_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_u.fits",
+      "path": "TNG208816_O1_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_u_nodust.fits",
+      "path": "TNG208816_O1_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_z.fits",
+      "path": "TNG208816_O1_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O1_SDSS_z_nodust.fits",
+      "path": "TNG208816_O1_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_g.fits",
+      "path": "TNG208816_O2_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_g_nodust.fits",
+      "path": "TNG208816_O2_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_i.fits",
+      "path": "TNG208816_O2_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_i_nodust.fits",
+      "path": "TNG208816_O2_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_r.fits",
+      "path": "TNG208816_O2_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_r_nodust.fits",
+      "path": "TNG208816_O2_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_u.fits",
+      "path": "TNG208816_O2_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_u_nodust.fits",
+      "path": "TNG208816_O2_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_z.fits",
+      "path": "TNG208816_O2_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O2_SDSS_z_nodust.fits",
+      "path": "TNG208816_O2_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_g.fits",
+      "path": "TNG208816_O3_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_g_nodust.fits",
+      "path": "TNG208816_O3_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_i.fits",
+      "path": "TNG208816_O3_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_i_nodust.fits",
+      "path": "TNG208816_O3_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_r.fits",
+      "path": "TNG208816_O3_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_r_nodust.fits",
+      "path": "TNG208816_O3_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_u.fits",
+      "path": "TNG208816_O3_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_u_nodust.fits",
+      "path": "TNG208816_O3_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_z.fits",
+      "path": "TNG208816_O3_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O3_SDSS_z_nodust.fits",
+      "path": "TNG208816_O3_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_g.fits",
+      "path": "TNG208816_O4_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_g_nodust.fits",
+      "path": "TNG208816_O4_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_i.fits",
+      "path": "TNG208816_O4_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_i_nodust.fits",
+      "path": "TNG208816_O4_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_r.fits",
+      "path": "TNG208816_O4_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_r_nodust.fits",
+      "path": "TNG208816_O4_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_u.fits",
+      "path": "TNG208816_O4_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_u_nodust.fits",
+      "path": "TNG208816_O4_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_z.fits",
+      "path": "TNG208816_O4_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O4_SDSS_z_nodust.fits",
+      "path": "TNG208816_O4_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_g.fits",
+      "path": "TNG208816_O5_SDSS_g.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_g_nodust.fits",
+      "path": "TNG208816_O5_SDSS_g_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_i.fits",
+      "path": "TNG208816_O5_SDSS_i.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_i_nodust.fits",
+      "path": "TNG208816_O5_SDSS_i_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_r.fits",
+      "path": "TNG208816_O5_SDSS_r.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_r_nodust.fits",
+      "path": "TNG208816_O5_SDSS_r_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_u.fits",
+      "path": "TNG208816_O5_SDSS_u.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_u_nodust.fits",
+      "path": "TNG208816_O5_SDSS_u_nodust.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_z.fits",
+      "path": "TNG208816_O5_SDSS_z.fits",
+      "bytes": 2563200
+    },
+    {
+      "member": "TNG208816_O5_SDSS_z_nodust.fits",
+      "path": "TNG208816_O5_SDSS_z_nodust.fits",
+      "bytes": 2563200
+    }
+  ],
+  "extraction": {
+    "requested": 70,
+    "extracted": 70,
+    "storage_mib": 171.1
+  },
+  "validation": [
+    {
+      "member": "TNG208816_EO_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "26b079e1a08857316b8b31357b4b235527a743a89bd0a4378b06d143207eaaf1",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.495142698287964,
+        "median": 5.501335635926807e-07,
+        "mean": 0.002339888596907258
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "5615f0302a23edc52c146bd126ebd73981eb334326b81be4b1f22cebdddd3cbc",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 9.560999870300293,
+        "median": 1.6547535778954625e-05,
+        "mean": 0.003469072747975588
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "f7bef9323221b746306fd02de900f025f02581baa593eb299c6b7093dce97bae",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 8.34915542602539,
+        "median": 3.3111444963651593e-07,
+        "mean": 0.005182364489883184
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "1109db7829b1ecac7068e3bf4f0af82716544c7589eb580a6d3c73bdbff977d3",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 18.5604305267334,
+        "median": 2.8200431188452058e-05,
+        "mean": 0.006579443346709013
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "236850ef18a4cdd1221cb37f92c7d0b4a1f52af85502ecda77a6711a8f6ade75",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.421081066131592,
+        "median": 2.177435760586377e-07,
+        "mean": 0.003961597103625536
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "f59e4e50075450b8e74b09a95da52f7d8c27333f8cf380361270beb374ae256d",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 14.669588088989258,
+        "median": 2.331701762159355e-05,
+        "mean": 0.0052723754197359085
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "03e04023176934ef37fc364b956407e3d1839ce4e42752387b37d5ecaaa3b19b",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.6220698356628418,
+        "median": 2.4772303319764433e-08,
+        "mean": 0.000786345568485558
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "d9c5dc56e2b4f740a9a5a8c922b4beb26a8bcfdf939091ca367ee6be74e93ecf",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.264301776885986,
+        "median": 2.5073354663618375e-06,
+        "mean": 0.0014767179964110255
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "9a39d4b0682ed2ffa6ef67cc2aef66d0721d7d072e90397d80d683016d14263d",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 11.936918258666992,
+        "median": 4.78846004625666e-07,
+        "mean": 0.006422573234885931
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_EO_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "57a640b7f799d50cd798032a412ec7b8cf07a90c19190bda4b831a0464b84e36",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 22.570772171020508,
+        "median": 4.0044946217676625e-05,
+        "mean": 0.0078028482384979725
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "26f5d06b383e7ef7855bc71412f99a34d2160573b1ef71b10b4857530b3457d4",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.0682549476623535,
+        "median": 1.119769194701803e-06,
+        "mean": 0.0027556242421269417
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "64a5908f611f6538c3782a65823a240f8e6c4054e6ddca930795d16870e0850a",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 3.777381181716919,
+        "median": 1.8372789782006294e-05,
+        "mean": 0.0034687400329858065
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "a1b0e9a42a7fb1772152749c052695e729954e02b93da6b58c6f5dfe6fd6a143",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.1553473472595215,
+        "median": 5.441239409265108e-06,
+        "mean": 0.005900584161281586
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "25e06de90e3682759567b200809b9f64c956177bd4a5219e317330d1c6920411",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 6.849073886871338,
+        "median": 3.29396098095458e-05,
+        "mean": 0.0065786452032625675
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "dac03d6e037d67a7ee0c86a8e14bba549a3f798dbd4aa3705d527385bb6d91e4",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 3.6151750087738037,
+        "median": 1.0517869668547064e-06,
+        "mean": 0.004579374101012945
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "8ef081d9aa7429e924050b80882d1583153e01bc0cac3a09232a86fd44525f04",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.305148601531982,
+        "median": 2.692582165764179e-05,
+        "mean": 0.005271736532449722
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "417bd2d56a87deca94c23b832c1723f00de16e121a91f03bdf4b18c93969e3d3",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.8322553634643555,
+        "median": 5.973954841920204e-08,
+        "mean": 0.0009521119063720107
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "ba9240d017ada57f2fa7c1c34d56dbb0987bcbae64a44b615f0b887638d0253e",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.7816977500915527,
+        "median": 2.7069031602877658e-06,
+        "mean": 0.001476568402722478
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "815c1d86662d6f25662205b770b041a6a9d9d8bfddb3069c03ab719d1bc951d3",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 6.655109882354736,
+        "median": 1.3054783494226285e-06,
+        "mean": 0.007212092634290457
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_FO_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "2fb259dd4fc7008865cc2186de7c4c4eca0bb742430ac631b131b4b921876204",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 8.435659408569336,
+        "median": 4.526309567154385e-05,
+        "mean": 0.007802082225680351
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "12627fa0be2f43c6aa55f084720b2ebcee26aa22262936397b059b9c5cd6624a",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.568774461746216,
+        "median": 1.784766645585023e-08,
+        "mean": 0.002502717077732086
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "54f263931f79d55c35b7ebfd6ae40c09b8d2e7f0061a4b34cda6e07cb1a8a334",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.13372278213501,
+        "median": 1.3060219316685107e-05,
+        "mean": 0.003470083698630333
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "98bf3a8a8a1ac1a6589b73c05f29061d87473543f83f42b96aae91d295d12e51",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.009984016418457,
+        "median": 8.555216979289071e-09,
+        "mean": 0.005444227252155542
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "1ffd5f1307a46552882953deb42e382f7b8be6199a8410b8a261e66870e375a7",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 9.427424430847168,
+        "median": 2.121373836416751e-05,
+        "mean": 0.006581838242709637
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "052c4f316010fed0298365522c49d96e85b374d4e43ef72130003e6ad1792093",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.930962562561035,
+        "median": 2.843364210747268e-09,
+        "mean": 0.004195161629468203
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "2ba4b8e80dafbd37afd27f515db4035e1c785418915050473ef07450d8f64b68",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.08339786529541,
+        "median": 1.7485133867012337e-05,
+        "mean": 0.0052742972038686275
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "c05296d7813aec9a2d032f984dda2a7c78b201b3589e5a651dc5901eeaa0388b",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.7611467242240906,
+        "median": 9.232863362740318e-10,
+        "mean": 0.0008499482064507902
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "7cd89121a67bb4d967c51f8ef71e5d879e7cdcd2ee1f25e998720ca7ef967486",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.062783241271973,
+        "median": 2.007108378165867e-06,
+        "mean": 0.0014771700371056795
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "08123ad2b4a75b1829b631f7222978a23bba6d0ef6e019d60245e4226b3617bb",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 9.069220542907715,
+        "median": 8.364612114064585e-09,
+        "mean": 0.006701383274048567
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O1_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "919be79abb69d6a4c934e6e55c2dc140fea7827d57dd2b52395769815e21fcd3",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 11.615455627441406,
+        "median": 3.0691884603584185e-05,
+        "mean": 0.007805374916642904
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "9744c5ce25627ed541be858af99524cc733c9a613f6432f0775f550ee01474be",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.013766288757324,
+        "median": 8.740835255593993e-06,
+        "mean": 0.0027456851676106453
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "16afe2ac769b12f0793fd593052c68755e3b2337ff0b35e9a8e40a07b915185e",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 3.94840669631958,
+        "median": 2.1475139874382876e-05,
+        "mean": 0.003467934438958764
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "2ba146e6bbc08666b8b08590433b29dc4257889cad60880ff44183d4634b31c1",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.324019908905029,
+        "median": 1.2727263310807757e-05,
+        "mean": 0.005873805843293667
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "06c4acf771c65861183049f5634f3d81c371a83f1d1e93eed041d925436be6b9",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.044697284698486,
+        "median": 3.950443715439178e-05,
+        "mean": 0.006576683837920427
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "5a9a231e1920c48a8d0a14ed846d36210be3ee764797040a29b16df359f0ce5f",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 3.711728572845459,
+        "median": 6.563452643604251e-06,
+        "mean": 0.0045586214400827885
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "9fd260e7c69ff0a4e6fca2bd70e5bd8c372701bb90fbb781f34fc6489a109dbf",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.359480381011963,
+        "median": 3.2506992283742875e-05,
+        "mean": 0.005270233377814293
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "e19ca6a6cb5ab20fcee86fbf5cd297252c3da46df897407002aa763a3aa56df2",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.6348928213119507,
+        "median": 1.929701340941392e-07,
+        "mean": 0.0009499501902610064
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "b5a716cbb1ef7dad3bda6c73ff56832a3c4b716fac24a02874be54827f44ffe3",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.8012783527374268,
+        "median": 3.148168616462499e-06,
+        "mean": 0.001476213918067515
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "5e2e638e7c3785db18ae0839598d5af1b384d1eb7ab02aa53949306be39ceb3c",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 6.987617492675781,
+        "median": 3.086927335971268e-06,
+        "mean": 0.00718185817822814
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O2_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "1be2a7d49b6b0ac6e12bdf974061da44d4de1f7879339ba06e493f8723da80fe",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 8.702108383178711,
+        "median": 5.3811774705536664e-05,
+        "mean": 0.007800050545483828
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "efedec5087164a4e130d81352aa273ae868b7097d5c043ecf0a553810dc92818",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 2.5016798973083496,
+        "median": 1.3650131222675554e-05,
+        "mean": 0.0022207696456462145
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "3ebca0bfc123976876030d5c72d2be6158f3c48a1c64fd89d65e4a159e19a8b7",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 6.968900203704834,
+        "median": 2.532182406866923e-05,
+        "mean": 0.0034678997471928596
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "85bd0c4f762114c0b7bfe67dd989fedd24d1e49070dd729dcb6063a3d2beccee",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.9499921798706055,
+        "median": 1.702711233519949e-05,
+        "mean": 0.0050793900154531
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "834f3700f3c7ccf8ede2e9ed68cf2746bf96e837c3c9adb128558f0bfe48d45d",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 13.27348804473877,
+        "median": 4.821668699150905e-05,
+        "mean": 0.006576619576662779
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "74045d69e09c98767ba88a96779ad863e65530c78ca9a75d4d591539b42c63e7",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 5.2688984870910645,
+        "median": 1.4844057659502141e-05,
+        "mean": 0.0038416581228375435
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "3bbfc54c1a87c873d579fd60d2a406e3240c8f1032c1bd32ca83956911ab34f6",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 10.123804092407227,
+        "median": 3.913822729373351e-05,
+        "mean": 0.005270183086395264
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "e38fbdd3453e4b6a8c2437b5b360922c1c902b8693031b448e9c63e8bd426114",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.7116674780845642,
+        "median": 5.350057108444162e-07,
+        "mean": 0.000719800591468811
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "3533a61f2ce82fefd62487748300f345e21d7b7adfd6d0eae718687ccf97cb7f",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.135610580444336,
+        "median": 3.733974153874442e-06,
+        "mean": 0.001476119738072157
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "b034bb45808a1f670def309ff137047710dbbabca1bc778b095e3cd4a9c1b819",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 10.922539710998535,
+        "median": 8.454338058072608e-06,
+        "mean": 0.0063462327234447
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O3_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "e26842e90dc6edf7cf46fddee7b7fd414867a5371789839b1173d3b597b8b542",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 16.36872673034668,
+        "median": 6.367157038766891e-05,
+        "mean": 0.007799883373081684
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "48e1d609e69ef0591a34338c8b12e9945082a8695dd32962f2a8744217cec09a",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.7281107902526855,
+        "median": 6.170917004055809e-06,
+        "mean": 0.0025277743116021156
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "a788776dcfde4f4e0f73b6ce4a002e270f400cf1e11e87a5d605faf5f4592d69",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 11.589164733886719,
+        "median": 2.1791474864585325e-05,
+        "mean": 0.0034680236130952835
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "4e47c28c94470415917089834bf337fd7cd172cc25b42ef008f0e0edabf31227",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 12.052459716796875,
+        "median": 9.411925930180587e-06,
+        "mean": 0.0054650697857141495
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "84209dd0ec16d91ddd277ccab850235e31d585807780f263641c73d8bdd2f84b",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 21.195411682128906,
+        "median": 4.0547973185312e-05,
+        "mean": 0.00657699117437005
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "9ad55d1f35b2f0e8a04fc348ffeffc8422c5be665ba7fa95b8ab55994b30678c",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 8.197245597839355,
+        "median": 5.393278115661815e-06,
+        "mean": 0.004218861926347017
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "cfda69499f15455e82dd459774cd0bd7ba7715cbae4c3756a13a91c320e74194",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 16.32969093322754,
+        "median": 3.314138302812353e-05,
+        "mean": 0.005270467139780521
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "5043ed61c67fddb62be968ef177d2758c956447840bd59abd023bc7ec0e38173",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 1.503284215927124,
+        "median": 1.0036501407739706e-07,
+        "mean": 0.0008620918961241841
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "9c19e50ccb45195ece382bd4a88f4ca0ec1f2f3c4f996aff45b0410ec1b8b393",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.392214775085449,
+        "median": 3.1600816328136716e-06,
+        "mean": 0.0014762147329747677
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "76ac610c9a476a2ce828a33bb0f26f98051741b60b96ee2245ec1b949e493fd1",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 16.152523040771484,
+        "median": 2.228707671747543e-06,
+        "mean": 0.00671340199187398
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O4_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "4cd36a10f363ec259e176452b115d3efe5db6cbf0f836d8f6b40f115bc70a60b",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 25.895418167114258,
+        "median": 5.4506697779288515e-05,
+        "mean": 0.007800224237143993
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_g.fits",
+      "bytes": 2563200,
+      "sha256": "7fd7663f15561c936b0c2f847dd9dd74e477ee4d6befe47d5e8764768559acd8",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 1.936318278312683,
+        "median": 5.928037808189401e-06,
+        "mean": 0.0023064035922288895
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_g_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "68329d9e96bac4d1ee4367347481bdb318b364d2766d88f3c91b030e64fe523a",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 11.589164733886719,
+        "median": 2.1791474864585325e-05,
+        "mean": 0.003468024078756571
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_i.fits",
+      "bytes": 2563200,
+      "sha256": "f495636a40932b4915b7c4660c0f510fca3dd7999673721a05b81dba1f571121",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 6.6263203620910645,
+        "median": 9.170953489956446e-06,
+        "mean": 0.004995767027139664
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_i_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "5c19dc385a4e224b36e8c0ac3756ef9f2cc7d20662e3af76087e3f3c0449fdbb",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 21.195411682128906,
+        "median": 4.0547973185312e-05,
+        "mean": 0.006576990708708763
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_r.fits",
+      "bytes": 2563200,
+      "sha256": "12f9c90e4719f162e487324dc49f2e2b8a3cf010339401a341916c34c21fd5b5",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 4.156464576721191,
+        "median": 5.327959115675185e-06,
+        "mean": 0.0038473571185022593
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_r_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "12ca6c5407e61167b7c513b5142caa18a81f76b90107eee9325df3a97aaf16fa",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 16.32969093322754,
+        "median": 3.314138302812353e-05,
+        "mean": 0.005270468536764383
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_u.fits",
+      "bytes": 2563200,
+      "sha256": "8939d7d3ee4bbd062424f4f1f07d194a7ac18345d2e7228993b0c433cd664a86",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 0.5343901515007019,
+        "median": 9.493143693362072e-08,
+        "mean": 0.0008061364060267806
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_u_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "13a731831841beca290bbef59a0b0874cd07f7fd630aae7a5e4f208f8bf07520",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 7.392214775085449,
+        "median": 3.1600816328136716e-06,
+        "mean": 0.0014762147329747677
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_z.fits",
+      "bytes": 2563200,
+      "sha256": "50f2dfff72ad3745733a1b8a55476f0c60e4300d78a81cb4d7bf33aa0c8649c6",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 9.84088134765625,
+        "median": 2.2085848740971414e-06,
+        "mean": 0.006163336802273989
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    },
+    {
+      "member": "TNG208816_O5_SDSS_z_nodust.fits",
+      "bytes": 2563200,
+      "sha256": "31dd02233a66b79a44a54b0e877b198c434b5c29e880f66ffc015cbae1fef05a",
+      "hdus": 1,
+      "readable": true,
+      "shape": [
+        800,
+        800
+      ],
+      "dtype": ">f4",
+      "bunit": "MJy/sr",
+      "n_axes": 2,
+      "finite_fraction": 1.0,
+      "stats": {
+        "min": 0.0,
+        "max": 25.895418167114258,
+        "median": 5.4506697779288515e-05,
+        "mean": 0.007800224237143993
+      },
+      "cdelt_deg": [
+        100.0,
+        100.0
+      ],
+      "fov_deg": [
+        80000.0,
+        80000.0
+      ],
+      "axis_guess": "y,x"
+    }
+  ],
+  "dust_pairs": [
+    {
+      "view": [
+        "EO"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_EO_SDSS_g.fits",
+      "nodust": "TNG208816_EO_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.873502,
+      "ratio_median": 0.6085,
+      "fraction_attenuated": 0.5534
+    },
+    {
+      "view": [
+        "EO"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_EO_SDSS_i.fits",
+      "nodust": "TNG208816_EO_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.951208,
+      "ratio_median": 0.4498,
+      "fraction_attenuated": 0.6012
+    },
+    {
+      "view": [
+        "EO"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_EO_SDSS_r.fits",
+      "nodust": "TNG208816_EO_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.926452,
+      "ratio_median": 0.4692,
+      "fraction_attenuated": 0.5983
+    },
+    {
+      "view": [
+        "EO"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_EO_SDSS_u.fits",
+      "nodust": "TNG208816_EO_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.753662,
+      "ratio_median": 0.4532,
+      "fraction_attenuated": 0.5342
+    },
+    {
+      "view": [
+        "EO"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_EO_SDSS_z.fits",
+      "nodust": "TNG208816_EO_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.967203,
+      "ratio_median": 0.5105,
+      "fraction_attenuated": 0.5607
+    },
+    {
+      "view": [
+        "FO"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_FO_SDSS_g.fits",
+      "nodust": "TNG208816_FO_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.913188,
+      "ratio_median": 0.5998,
+      "fraction_attenuated": 0.5628
+    },
+    {
+      "view": [
+        "FO"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_FO_SDSS_i.fits",
+      "nodust": "TNG208816_FO_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.974019,
+      "ratio_median": 0.4339,
+      "fraction_attenuated": 0.611
+    },
+    {
+      "view": [
+        "FO"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_FO_SDSS_r.fits",
+      "nodust": "TNG208816_FO_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.958995,
+      "ratio_median": 0.4563,
+      "fraction_attenuated": 0.6072
+    },
+    {
+      "view": [
+        "FO"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_FO_SDSS_u.fits",
+      "nodust": "TNG208816_FO_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.78102,
+      "ratio_median": 0.4462,
+      "fraction_attenuated": 0.5429
+    },
+    {
+      "view": [
+        "FO"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_FO_SDSS_z.fits",
+      "nodust": "TNG208816_FO_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.983226,
+      "ratio_median": 0.4997,
+      "fraction_attenuated": 0.567
+    },
+    {
+      "view": [
+        "O1"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_O1_SDSS_g.fits",
+      "nodust": "TNG208816_O1_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.844072,
+      "ratio_median": 0.6049,
+      "fraction_attenuated": 0.529
+    },
+    {
+      "view": [
+        "O1"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_O1_SDSS_i.fits",
+      "nodust": "TNG208816_O1_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.927224,
+      "ratio_median": 0.4397,
+      "fraction_attenuated": 0.5748
+    },
+    {
+      "view": [
+        "O1"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_O1_SDSS_r.fits",
+      "nodust": "TNG208816_O1_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.901061,
+      "ratio_median": 0.4596,
+      "fraction_attenuated": 0.5716
+    },
+    {
+      "view": [
+        "O1"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_O1_SDSS_u.fits",
+      "nodust": "TNG208816_O1_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.69963,
+      "ratio_median": 0.4544,
+      "fraction_attenuated": 0.5104
+    },
+    {
+      "view": [
+        "O1"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_O1_SDSS_z.fits",
+      "nodust": "TNG208816_O1_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.947448,
+      "ratio_median": 0.501,
+      "fraction_attenuated": 0.5345
+    },
+    {
+      "view": [
+        "O2"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_O2_SDSS_g.fits",
+      "nodust": "TNG208816_O2_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.912726,
+      "ratio_median": 0.5982,
+      "fraction_attenuated": 0.5796
+    },
+    {
+      "view": [
+        "O2"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_O2_SDSS_i.fits",
+      "nodust": "TNG208816_O2_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.971398,
+      "ratio_median": 0.4322,
+      "fraction_attenuated": 0.6297
+    },
+    {
+      "view": [
+        "O2"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_O2_SDSS_r.fits",
+      "nodust": "TNG208816_O2_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.956197,
+      "ratio_median": 0.4525,
+      "fraction_attenuated": 0.6272
+    },
+    {
+      "view": [
+        "O2"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_O2_SDSS_u.fits",
+      "nodust": "TNG208816_O2_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.78523,
+      "ratio_median": 0.4398,
+      "fraction_attenuated": 0.5602
+    },
+    {
+      "view": [
+        "O2"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_O2_SDSS_z.fits",
+      "nodust": "TNG208816_O2_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.981109,
+      "ratio_median": 0.4986,
+      "fraction_attenuated": 0.5861
+    },
+    {
+      "view": [
+        "O3"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_O3_SDSS_g.fits",
+      "nodust": "TNG208816_O3_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.918956,
+      "ratio_median": 0.6106,
+      "fraction_attenuated": 0.5846
+    },
+    {
+      "view": [
+        "O3"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_O3_SDSS_i.fits",
+      "nodust": "TNG208816_O3_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.973158,
+      "ratio_median": 0.4569,
+      "fraction_attenuated": 0.6372
+    },
+    {
+      "view": [
+        "O3"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_O3_SDSS_r.fits",
+      "nodust": "TNG208816_O3_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.958626,
+      "ratio_median": 0.4782,
+      "fraction_attenuated": 0.6336
+    },
+    {
+      "view": [
+        "O3"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_O3_SDSS_u.fits",
+      "nodust": "TNG208816_O3_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.806695,
+      "ratio_median": 0.447,
+      "fraction_attenuated": 0.5657
+    },
+    {
+      "view": [
+        "O3"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_O3_SDSS_z.fits",
+      "nodust": "TNG208816_O3_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.981577,
+      "ratio_median": 0.5256,
+      "fraction_attenuated": 0.5957
+    },
+    {
+      "view": [
+        "O4"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_O4_SDSS_g.fits",
+      "nodust": "TNG208816_O4_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.896192,
+      "ratio_median": 0.6249,
+      "fraction_attenuated": 0.556
+    },
+    {
+      "view": [
+        "O4"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_O4_SDSS_i.fits",
+      "nodust": "TNG208816_O4_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.952538,
+      "ratio_median": 0.4636,
+      "fraction_attenuated": 0.604
+    },
+    {
+      "view": [
+        "O4"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_O4_SDSS_r.fits",
+      "nodust": "TNG208816_O4_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.937332,
+      "ratio_median": 0.4877,
+      "fraction_attenuated": 0.6013
+    },
+    {
+      "view": [
+        "O4"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_O4_SDSS_u.fits",
+      "nodust": "TNG208816_O4_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.775554,
+      "ratio_median": 0.4694,
+      "fraction_attenuated": 0.539
+    },
+    {
+      "view": [
+        "O4"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_O4_SDSS_z.fits",
+      "nodust": "TNG208816_O4_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.962902,
+      "ratio_median": 0.5295,
+      "fraction_attenuated": 0.5624
+    },
+    {
+      "view": [
+        "O5"
+      ],
+      "band": [
+        "g"
+      ],
+      "dust": "TNG208816_O5_SDSS_g.fits",
+      "nodust": "TNG208816_O5_SDSS_g_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.724887,
+      "ratio_median": 0.6164,
+      "fraction_attenuated": 0.5609
+    },
+    {
+      "view": [
+        "O5"
+      ],
+      "band": [
+        "i"
+      ],
+      "dust": "TNG208816_O5_SDSS_i.fits",
+      "nodust": "TNG208816_O5_SDSS_i_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.840396,
+      "ratio_median": 0.4571,
+      "fraction_attenuated": 0.6085
+    },
+    {
+      "view": [
+        "O5"
+      ],
+      "band": [
+        "r"
+      ],
+      "dust": "TNG208816_O5_SDSS_r.fits",
+      "nodust": "TNG208816_O5_SDSS_r_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.798729,
+      "ratio_median": 0.4808,
+      "fraction_attenuated": 0.6061
+    },
+    {
+      "view": [
+        "O5"
+      ],
+      "band": [
+        "u"
+      ],
+      "dust": "TNG208816_O5_SDSS_u.fits",
+      "nodust": "TNG208816_O5_SDSS_u_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.579207,
+      "ratio_median": 0.46,
+      "fraction_attenuated": 0.5427
+    },
+    {
+      "view": [
+        "O5"
+      ],
+      "band": [
+        "z"
+      ],
+      "dust": "TNG208816_O5_SDSS_z.fits",
+      "nodust": "TNG208816_O5_SDSS_z_nodust.fits",
+      "comparable": true,
+      "same_shape": true,
+      "corr": 0.873071,
+      "ratio_median": 0.5233,
+      "fraction_attenuated": 0.5665
+    }
+  ],
+  "timing_s": 63.5,
+  "gate": {
+    "o1_o5_present": true,
+    "fo_eo_controls_present": true,
+    "sdss_bands_present": {
+      "u": true,
+      "g": true,
+      "r": true,
+      "i": true,
+      "z": true
+    },
+    "dust_and_nodust_present": true,
+    "fits_all_readable": true,
+    "pairs_comparable": 35
+  }
+}

@@ -17,13 +17,116 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      acquire_subhalo:
+        description: "TNG50 subhalo id; leave empty for normal CI (acquisition only)"
+        required: false
+        default: ""
+      acquire_max_minutes:
+        description: "Wall-clock cap for the acquisition job"
+        required: false
+        default: "45"
+      acquire_publish_dataset:
+        description: "Publish acquired data to the private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
+      cohort_count:
+        description: "Acquire a cohort of N galaxies; leave empty to skip"
+        required: false
+        default: ""
+      cohort_max_gb:
+        description: "Storage cap for the cohort acquisition"
+        required: false
+        default: "12"
+      cohort_publish_dataset:
+        description: "Publish the cohort to a private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
+      cohort_dataset_slug:
+        description: "Private dataset slug for the cohort"
+        required: false
+        default: "galfold-tng-cohort"
+      cohort_workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "3"
+      pilot_count:
+        description: "Acquire N galaxies and train the pilot; leave empty to skip"
+        required: false
+        default: ""
+      pilot_steps:
+        description: "Optimiser steps for the pilot"
+        required: false
+        default: "400"
+      pilot_workers:
+        description: "Parallel galaxy downloads for the pilot run"
+        required: false
+        default: "2"
+      cohort_cache_count:
+        description: "Build a sharded GCBP-U cohort cache of N galaxies; empty to skip"
+        required: false
+        default: ""
+      cohort_cache_shard_ids:
+        description: "JSON array of shard indices"
+        required: false
+        default: "[0,1,2,3,4,5,6,7]"
+      cohort_cache_publish:
+        description: "Publish the compact cohort privately (yes/no)"
+        required: false
+        default: "no"
+      r2_fit:
+        description: "Set to any value to run the camera calibration + validation fit"
+        required: false
+        default: ""
+      r2_stage3:
+        description: "Set to any value to run the PartType4 reference projections (Stage 3)"
+        required: false
+        default: ""
+      r2_stage2:
+        description: "Set to any value to run the paced ten-galaxy acquisition (Stage 2)"
+        required: false
+        default: ""
+      r2_audit:
+        description: "Set to any value to run the bounded O1-O5 camera audit (10 galaxies)"
+        required: false
+        default: ""
+      cinematic_checkpoint_run_id:
+        description: "Run that produced the checkpoint artifact (blank = skip)"
+        required: false
+        default: ""
+      cinematic_checkpoint_artifact:
+        description: "Artifact name holding the checkpoint"
+        required: false
+        default: "gcbpu-training-51088633768"
+      cinematic_checkpoint_sha256:
+        description: "Expected SHA-256 of results/gcbpu_checkpoint.pt"
+        required: false
+        default: "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062"
+      cinematic_frames:
+        description: "Frames to render"
+        required: false
+        default: "168"
+      train_dataset_slug:
+        description: "Private cohort-cache dataset to train on; empty to skip"
+        required: false
+        default: ""
+      train_epochs:
+        description: "Maximum training epochs"
+        required: false
+        default: "40"
+      audit_dataset:
+        description: "Private Kaggle dataset slug to mount and audit; empty to skip"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Manual dispatches run real acquisitions, so they must never be cancelled by
+  # a later push to the same ref; only redundant push/PR runs are superseded.
+  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -64,3 +167,477 @@ jobs:
 # or self-hosted TNG runner are exposed to this workflow. Production runs are
 # explicitly approved by the user in an authenticated TNG Lab session after
 # successful full CI validation of the exact main-branch commit.
+
+  torch:
+    # Dedicated PyTorch job: the 3.10-3.12 matrix deliberately installs
+    # .[test,tng,model-mesh] only, so every torch test there skips. This job
+    # installs the torch extra and then *asserts* that the GCBP-U tests ran
+    # rather than skipped, so a silently-skipped suite cannot pass as green.
+    name: Python 3.11 — PyTorch GCBP-U tests (torch extra)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install package with the torch extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,tng,model-mesh,torch]"
+      - name: Confirm torch is importable
+        run: python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Run GCBP-U tests and prove they executed
+        run: |
+          python -m pytest tests/test_gcbpu.py -q --junitxml=/tmp/gcbpu.xml
+          python scripts/ci/check_gcbpu_run.py /tmp/gcbpu.xml
+
+  acquire:
+    # Manual dispatch only. Empty acquire_subhalo means normal CI, so pushes and
+    # pull requests never reach this job and never touch the network.
+    name: Bounded TNG acquisition (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.acquire_subhalo != '' }}
+    # A called workflow may keep or reduce the caller's token permissions but
+    # never raise them, so this job must grant the write it needs itself.
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-acquire.yml
+    with:
+      subhalo: ${{ inputs.acquire_subhalo }}
+      max_minutes: ${{ inputs.acquire_max_minutes }}
+      publish_dataset: ${{ inputs.acquire_publish_dataset }}
+    secrets: inherit
+
+  cohort:
+    # Manual dispatch only, independent of the single-pair job.
+    name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-cohort.yml
+    with:
+      count: ${{ inputs.cohort_count }}
+      max_gb: ${{ inputs.cohort_max_gb }}
+      max_minutes: "55"
+      publish_dataset: ${{ inputs.cohort_publish_dataset }}
+      dataset_slug: ${{ inputs.cohort_dataset_slug }}
+      workers: ${{ inputs.cohort_workers }}
+    secrets: inherit
+
+  pilot:
+    # Manual dispatch only. Acquires a cohort and trains the bounded pilot on
+    # the same runner; never requests a GPU.
+    name: Bounded TNG real-data pilot (manual dispatch only, CPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-pilot.yml
+    with:
+      count: ${{ inputs.pilot_count }}
+      steps: ${{ inputs.pilot_steps }}
+      workers: ${{ inputs.pilot_workers }}
+    secrets: inherit
+
+  audit:
+    # Manual dispatch only: mount a published private dataset and re-verify it.
+    name: Kaggle private-dataset mount audit (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.audit_dataset != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-audit.yml
+    with:
+      dataset_slug: ${{ inputs.audit_dataset }}
+    secrets: inherit
+
+  cohort_cache:
+    # Manual dispatch only: sharded acquisition into a compact tensor cache.
+    name: GCBP-U cohort cache (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_cache_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-cohort-cache.yml
+    with:
+      count: ${{ inputs.cohort_cache_count }}
+      shard_ids: ${{ inputs.cohort_cache_shard_ids }}
+      publish: ${{ inputs.cohort_cache_publish }}
+    secrets: inherit
+
+  train:
+    # Manual dispatch only: train GCBP-U on the audited cohort cache.
+    name: GCBP-U real-data training (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.train_dataset_slug != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-train.yml
+    with:
+      dataset_slug: ${{ inputs.train_dataset_slug }}
+      epochs: ${{ inputs.train_epochs }}
+    secrets: inherit
+
+  cinematic:
+    # Manual dispatch only: load the trained checkpoint and render it. No training.
+    name: GCBP-U cinematic inference (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cinematic_checkpoint_run_id != '' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/galfold-cinematic.yml
+    with:
+      checkpoint_run_id: ${{ inputs.cinematic_checkpoint_run_id }}
+      checkpoint_artifact: ${{ inputs.cinematic_checkpoint_artifact }}
+      checkpoint_sha256: ${{ inputs.cinematic_checkpoint_sha256 }}
+      dataset_slug: galfold-gcbpu-cohort
+      training_record: docs/evidence/gcbpu_training_record_51088633768.json
+      frames: ${{ inputs.cinematic_frames }}
+    secrets: inherit
+
+  r2_audit:
+    # Bounded empirical camera audit: 10 galaxies from the frozen split only.
+    name: R2 camera audit shard ${{ matrix.shard }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_audit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" kaggle six
+      - name: Mount the PartType4 caches
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.kaggle"
+          printf '%s' "${KAGGLE_API_TOKEN}" > "$HOME/.kaggle/access_token"
+          chmod 600 "$HOME/.kaggle/access_token"
+          timeout 900 kaggle datasets download galfold-gcbpu-cohort --unzip -p cohort
+          echo "cached galaxies: $(ls cohort/*.npz | wc -l)"
+      - name: Run the audit shard
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set +e
+          python scripts/audit/r2_o1_o5_camera_audit.py --cache-dir cohort \
+            --shard ${{ matrix.shard }} --shards 5 > /tmp/audit_${{ matrix.shard }}.log 2>&1
+          rc=$?
+          echo "shard exit: ${rc}"
+          tail -n 30 /tmp/audit_${{ matrix.shard }}.log
+          python - <<'PY'
+          import json, pathlib, os
+          shard = os.environ.get("SHARD", "0")
+          log = pathlib.Path("/tmp") / f"audit_{shard}.log"
+          lines = log.read_text(errors="replace").splitlines()[-60:] if log.exists() else []
+          pathlib.Path("audit_tail.json").write_text(json.dumps({"shard": shard, "tail": lines}, indent=2))
+          PY
+          exit ${rc}
+      - name: Record the shard log so a failure explains itself
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -f audit_tail.json ]; then
+            python scripts/ci/record_evidence.py audit_tail.json \
+              "docs/evidence/r2_camera_audit/tail_shard_${{ matrix.shard }}.json" || true
+          fi
+      - name: Upload shard evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r2-audit-shard-${{ matrix.shard }}
+          path: |
+            docs/evidence/r2_camera_audit/parts/*.json
+            audit_tail.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  r2_audit_merge:
+    name: R2 camera audit merge and verdict
+    needs: r2_audit
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.r2_audit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Collect shard evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: r2-audit-shard-*
+          path: shard_evidence
+          merge-multiple: true
+      - name: Merge and choose the global convention
+        run: |
+          mkdir -p docs/evidence/r2_camera_audit/parts
+          cp -v shard_evidence/*.json docs/evidence/r2_camera_audit/parts/ 2>/dev/null || true
+          ls -l docs/evidence/r2_camera_audit/parts/ | head -20
+          python scripts/audit/r2_camera_audit_merge.py
+      - name: Record the audit results as evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for name in results.json summary.json; do
+            src="docs/evidence/r2_camera_audit/${name}"
+            [ -f "${src}" ] && python scripts/ci/record_evidence.py "${src}" "${src}" || echo "missing ${src}"
+            sleep 2
+          done
+      - name: Upload merged evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r2-camera-audit-results
+          path: docs/evidence/r2_camera_audit/
+          if-no-files-found: warn
+          retention-days: 30
+
+  r2_diag:
+    # Exactly one controlled request; no shards, no retries beyond the API's own.
+    name: R2 TNG endpoint diagnostic (subhalo 208816)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_diag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Confirm the credential is present without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then echo "::error::TNG_API_KEY missing"; exit 2; fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present, length class: %s\n' "$( [ ${#TNG_API_KEY} -lt 20 ] && echo short || echo normal )"
+      - name: Run the single controlled request
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set +e
+          python scripts/audit/tng_endpoint_diagnostic.py 2>&1 | tee /tmp/diag.log
+          rc=${PIPESTATUS[0]}
+          echo "diagnostic exit: ${rc}"
+          exit ${rc}
+      - name: Record the diagnostic evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          # No "|| true": if the scanner rejects the record, this step fails loudly.
+          test -f docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json || {
+            echo "::error::diagnostic produced no evidence file"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json \
+            "docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json"
+
+  r2_stage1:
+    # One galaxy, one archive, concurrency 1. Gate for the multi-galaxy audit.
+    name: R2 Stage 1 - single-galaxy archive probe (208816)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage1 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Check disk and mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+          df -h /tmp | tail -1
+      - name: Run the single-galaxy archive probe
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_single_galaxy_probe.py 208816
+      - name: Record Stage 1 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          test -f docs/evidence/r2_camera_audit/single_galaxy_probe.json || {
+            echo "::error::Stage 1 produced no evidence file"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/single_galaxy_probe.json \
+            "docs/evidence/r2_camera_audit/single_galaxy_probe.json"
+
+  r2_stage2:
+    # Ten galaxies, one at a time. WCS units are verified before any scale claim.
+    name: R2 Stage 2 - paced ten-galaxy acquisition and WCS verification
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage2 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Unit tests for WCS unit handling
+        run: python -m pytest tests/test_audit_wcs_units.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+          df -h /tmp | tail -1
+      - name: Acquire and validate the ten galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage2_acquisition.py
+      - name: Record Stage 2 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          test -f docs/evidence/r2_camera_audit/stage2_manifest.json || {
+            echo "::error::Stage 2 produced no manifest"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/stage2_manifest.json \
+            "docs/evidence/r2_camera_audit/stage2_manifest.json"
+
+  r2_stage3:
+    name: R2 Stage 3B - physical-map cross-validation and transform identifiability
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage3 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for transform identifiability and morphology
+        run: python -m pytest tests/test_stage3b_identifiability.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Cross-validate PartType4 against the published stellar-mass maps
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage3b_crossvalidation.py
+      - name: Record Stage 3B evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for f in stage3b_physical_map_availability.json stage3b_physical_map_validation.json \
+                   stage3b_parttype4_vs_sigmastar.json stage3b_effective_transform_equivalence.json; do
+            test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
+            python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
+          done
+
+  r2_fit:
+    name: R2 Stage 3 - stellar semantics, star-only maps, camera calibration
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_fit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for Stage 3 semantics and geometry
+        run: python -m pytest tests/test_stage3_semantics.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Reconcile masses, project stars, fit and validate the camera
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage3_orchestrator.py
+      - name: Record Stage 3 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for f in stage3_mass_reconciliation.json stage3_star_only_reference_manifest.json stage3_camera_fit_results.json; do
+            test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
+            python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
+          done
