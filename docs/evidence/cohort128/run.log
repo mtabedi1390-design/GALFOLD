@@ -1,16 +1,6 @@
 catalogue=1154 selected=128 reserved_excluded=10
-665976: validated (34.4s) used=0.54GB
-670683: validated (29.8s) used=0.93GB
-482891: validated (14.2s) used=0.99GB
-74: validated (24.3s) used=1.27GB
-596400: validated (45.0s) used=1.88GB
-641249: validated (29.8s) used=2.26GB
-656142: validated (31.7s) used=2.71GB
-649094: validated (35.5s) used=3.28GB
-96794: validated (28.5s) used=3.62GB
-666210: validated (37.0s) used=4.21GB
-307490: validated (24.5s) used=4.48GB
-648822: validated (35.2s) used=5.05GB
+{"train": 89, "val": 21, "test": 18}
+membership_sha256=cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe
 {
   "counts": {
     "candidates": 128,
@@ -22,7 +12,7 @@ catalogue=1154 selected=128 reserved_excluded=10
     "distinct_validated": 128
   },
   "budget": {
-    "max_gb": 12.0,
+    "max_gb": 1.0,
     "raw_bytes_downloaded": 73831311061,
     "storage_projection_128": {
       "galaxies": 128,
