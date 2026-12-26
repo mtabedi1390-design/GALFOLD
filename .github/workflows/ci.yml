@@ -558,7 +558,7 @@ jobs:
             "docs/evidence/r2_camera_audit/stage2_manifest.json"
 
   r2_stage3:
-    name: R2 Stage 3 - PartType4 reference projections
+    name: R2 Stage 3B - physical-map cross-validation and transform identifiability
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage3 != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
@@ -576,28 +576,29 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[tng,experiment,test]"
           python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for transform identifiability and morphology
+        run: python -m pytest tests/test_stage3b_identifiability.py -q
       - name: Mask the credential
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
         run: |
           test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
           echo "::add-mask::${TNG_API_KEY}"
-          df -h /tmp | tail -1
-      - name: Build reference projections
+      - name: Cross-validate PartType4 against the published stellar-mass maps
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
-        run: python scripts/audit/r2_parttype4_reference.py
-      - name: Record Stage 3 evidence
+        run: python scripts/audit/r2_stage3b_crossvalidation.py
+      - name: Record Stage 3B evidence
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
           EVIDENCE_BRANCH: ${{ github.ref_name }}
         run: |
-          test -f docs/evidence/r2_camera_audit/stage3_reference_manifest.json || {
-            echo "::error::Stage 3 produced no manifest"; exit 4; }
-          python scripts/ci/record_evidence.py \
-            docs/evidence/r2_camera_audit/stage3_reference_manifest.json \
-            "docs/evidence/r2_camera_audit/stage3_reference_manifest.json"
+          for f in stage3b_physical_map_availability.json stage3b_physical_map_validation.json \
+                   stage3b_parttype4_vs_sigmastar.json stage3b_effective_transform_equivalence.json; do
+            test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
+            python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
+          done
 
   r2_fit:
     name: R2 Stage 3 - stellar semantics, star-only maps, camera calibration
