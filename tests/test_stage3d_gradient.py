@@ -204,8 +204,10 @@ def test_percentile_gate_measures_orientation_on_a_peaked_profile():
     assert got["orientation_pixel_fraction"] > 0.1
     sharp = np.exp(-r2 / (2 * 0.7 ** 2)) + 1e-9     # only ~3% of cells carry gradient
     starved = score(sharp, sharp)
+    # magnitude agreement is still measurable over those cells, but the
+    # directional denominators underflow, so no orientation is reported
+    assert starved["corr_magnitude"] is not None
     assert starved["cosine_similarity"] is None
-    assert starved.get("error") in ("insufficient_valid_pixels", "no_measurable_common_gradient")
 
 
 def test_single_label_class_size_is_one():
