@@ -79,7 +79,8 @@ def effective_matrix(axis: int, parity: int, roll_deg: float) -> np.ndarray:
     R = np.array([[math.cos(theta), math.sin(theta)], [-math.sin(theta), math.cos(theta)]])
     F = np.array([[-1.0, 0.0], [0.0, 1.0]])
     P = np.array([[0.0, 1.0], [1.0, 0.0]])
-    return R.T @ (F if parity < 0 else np.eye(2)) @ (P if axis else np.eye(2))
+    m = R.T @ (F if parity < 0 else np.eye(2)) @ (P if axis else np.eye(2))
+    return m + 0.0  # normalise -0.0 so reported matrices are canonical
 
 
 def radial_profile(img: np.ndarray, nbins: int = 20, max_r: float | None = None) -> dict:
@@ -265,7 +266,14 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
         dot = gy_m[gate] * gy_s[gate] + gx_m[gate] * gx_s[gate]
         keep = denom > GRAD_EPS
         if int(keep.sum()) >= need:
-            rec["cosine_similarity"] = round(float(np.mean(dot[keep] / denom[keep])), 6)
+            cos_cells = dot[keep] / denom[keep]
+            rec["cosine_similarity"] = round(float(np.mean(cos_cells)), 6)
+            # the unweighted mean is dominated by weak cells, where the azimuthal
+            # direction is ill-conditioned; weighting by |g_m||g_s| reports the
+            # direction agreement carried by the structure that actually exists
+            w = denom[keep]
+            if float(w.sum()) > GRAD_EPS:
+                rec["cosine_magnitude_weighted"] = round(float(np.sum(cos_cells * w) / np.sum(w)), 6)
     if n_gate >= need:
         gm_x, gm_y, gs_x, gs_y = gx_m[gate], gy_m[gate], gx_s[gate], gy_s[gate]
         ok = np.isfinite(gm_x) & np.isfinite(gm_y) & np.isfinite(gs_x) & np.isfinite(gs_y)
@@ -290,6 +298,9 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
         keep_n = denom_n > GRAD_EPS
         if int(keep_n.sum()) >= need:
             rec["cosine_similarity_noise_gated"] = round(float(np.mean(dot_n[keep_n] / denom_n[keep_n])), 6)
+            sgx = np.sign(gx_m[noise_gate][keep_n]) == np.sign(gx_s[noise_gate][keep_n])
+            sgy = np.sign(gy_m[noise_gate][keep_n]) == np.sign(gy_s[noise_gate][keep_n])
+            rec["sign_agreement_noise_gated"] = round(float(np.mean(np.concatenate([sgx, sgy]))), 6)
     if rec["corr_magnitude"] is None and rec["cosine_similarity"] is None:
         rec["error"] = "no_measurable_common_gradient"
         rec["detail"] = {"pixels_with_two_gradients": n_both, "pixels_passing_gate": n_gate,

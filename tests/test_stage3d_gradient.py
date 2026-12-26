@@ -213,3 +213,20 @@ def test_percentile_gate_measures_orientation_on_a_peaked_profile():
 def test_single_label_class_size_is_one():
     """Distinct labels mapping to the same matrix share one class key."""
     assert B.canon_key((0, 1, 0)) == B.canon_key((0, 1, 0))
+
+
+def test_weighted_cosine_reports_structure_not_weak_cells():
+    """Adding noise rotates the direction of weak cells most; the magnitude-weighted
+    statistic must therefore be the more favourable of the two, and both stay in range."""
+    f = field()
+    noisy = f + 0.02 * np.random.default_rng(0).normal(size=f.shape)
+    got = score(f, noisy)
+    assert -1.0 <= got["cosine_similarity"] <= 1.0
+    assert -1.0 <= got["cosine_magnitude_weighted"] <= 1.0
+    assert got["cosine_magnitude_weighted"] >= got["cosine_similarity"] - 1e-9
+
+
+def test_noise_gated_sign_agreement_is_reported():
+    f = field()
+    got = score(f, f + 0.01)
+    assert 0.0 <= got["sign_agreement_noise_gated"] <= 1.0
