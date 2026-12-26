@@ -1,0 +1,14 @@
+...................................F........                             [100%]
+=================================== FAILURES ===================================
+_______________________ test_recovers_the_planted_mirror _______________________
+
+mirrored = {'schema': 'galfold.stage3b.parttype4_vs_sigmastar/v1', 'reference': 'DR2 stellarmass.fits (physical map, not optical intensity)', 'hypotheses_evaluated': 288, 'best': {'axis': 1, 'parity': 1, 'roll_deg': 90, 'score': 0.999886}, ...}
+
+    def test_recovers_the_planted_mirror(mirrored):
+>       assert mirrored["best"]["parity"] == -1
+E       assert 1 == -1
+
+tests/test_stage3d_integration.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stage3d_integration.py::test_recovers_the_planted_mirror - assert 1 == -1
+1 failed, 43 passed in 16.45s
