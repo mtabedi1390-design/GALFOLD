@@ -1,0 +1,29 @@
+{
+  "error": "cutout HTTP 504",
+  "particle": {
+    "antipodal": null,
+    "catalogue": null,
+    "catalogue_status": 200,
+    "checks": null,
+    "duration_s": null,
+    "error": "cutout HTTP 504",
+    "exception_class": null,
+    "formation_time_stats": null,
+    "inside_fraction": null,
+    "populations": null,
+    "reconciliation": null,
+    "stage": "catalogue_ok",
+    "units": null,
+    "views": null
+  },
+  "raw_peak_bytes": 0,
+  "selection": {
+    "mass_tercile": 3,
+    "selection_rationale": "log-mass tercile 3/3, interior quantile 381/381",
+    "stellar_mass_catalogue": 821056980000.0
+  },
+  "snapshot": 99,
+  "stage": "particle_failed",
+  "subhalo_id": 229933,
+  "validated": false
+}

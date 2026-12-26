@@ -1,7 +1,7 @@
 {
   "budget": {
-    "max_gb": 12.0,
-    "raw_bytes_downloaded": 7580458978,
+    "max_gb": 110.0,
+    "raw_bytes_downloaded": 59418147742,
     "storage_projection_128": {
       "bytes_per_galaxy": 954177974,
       "galaxies": 128,
@@ -16,31 +16,156 @@
   },
   "completeness": {
     "band_present_any_view": {
-      "g": 12,
-      "i": 12,
-      "r": 12,
-      "u": 12,
-      "z": 12
+      "g": 113,
+      "i": 113,
+      "r": 113,
+      "u": 113,
+      "z": 113
     },
     "view_present_any_band": {
-      "O1": 12,
-      "O2": 12,
-      "O3": 12,
-      "O4": 12,
-      "O5": 12
+      "O1": 113,
+      "O2": 113,
+      "O3": 113,
+      "O4": 113,
+      "O5": 113
     }
   },
   "counts": {
-    "acquired_and_validated": 12,
-    "attempted": 20,
+    "acquired_and_validated": 113,
+    "attempted": 128,
+    "attempts_total": 136,
     "candidates": 128,
-    "distinct_validated": 12,
+    "distinct_validated": 113,
     "duplicate_validated_ids": 0,
-    "incomplete_or_failed": 8
+    "incomplete_or_failed": 15
   },
-  "elapsed_s": 302.0,
+  "elapsed_s": 4345.2,
   "note": "the headline count is distinct, validated galaxies; a run that exhausts its budget reports the count it achieved rather than the count it intended",
-  "per_galaxy_seconds_median": 24.1,
+  "per_galaxy_seconds_median": 28.8,
+  "qa": {
+    "catalogue_reconciliation": {
+      "max_abs_stellar_relative_residual": 0.0,
+      "median_abs_stellar_relative_residual": -0.0,
+      "n_wind_explains_discrepancy": 25
+    },
+    "conservation_residual_abs_max": {
+      "O1": {
+        "max_abs": 5.1e-05
+      },
+      "O2": {
+        "max_abs": 6.2e-05
+      },
+      "O3": {
+        "max_abs": 5.2e-05
+      },
+      "O4": {
+        "max_abs": 5e-05
+      },
+      "O5": {
+        "max_abs": 5e-05
+      }
+    },
+    "cross_pipeline_vs_published_stellarmass": {
+      "O1": {
+        "median_corr_direct": 0.931619,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000014,
+        "n_compared": 101,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 101
+      },
+      "O2": {
+        "median_corr_direct": 0.934229,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000016,
+        "n_compared": 101,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 101
+      },
+      "O3": {
+        "median_corr_direct": 0.923003,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000018,
+        "n_compared": 101,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 101
+      },
+      "O4": {
+        "median_corr_direct": 0.923245,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.00002,
+        "n_compared": 101,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 101
+      },
+      "O5": {
+        "median_corr_direct": 0.923245,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.00002,
+        "n_compared": 101,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 101
+      }
+    },
+    "dr2": {
+      "galaxies_with_malformed_members": 0,
+      "galaxies_without_stellar_mass_maps": 0,
+      "image_shapes_union": [
+        [
+          800,
+          800
+        ]
+      ],
+      "median_archive_bytes": 571090090.0,
+      "n_members_values": [
+        294
+      ],
+      "units_present_union": [
+        "(dimensionless)",
+        "Gyr",
+        "MJy/sr",
+        "Msun/pc2",
+        "Msun/yr/pc2"
+      ]
+    },
+    "populations": {
+      "decomposition_residual_max_msun": 3.1e-05,
+      "genuine_stars_mass_msun_median": 18648317745.739372,
+      "genuine_stars_total": 51375914,
+      "n_galaxies_with_wind_particles": 28,
+      "wind_mass_fraction_median": 0.0,
+      "wind_mass_msun_median": 0.0,
+      "wind_total": 420
+    },
+    "retention_mass_fraction_inside": {
+      "O1": {
+        "median": 0.997749
+      },
+      "O2": {
+        "median": 0.997763
+      },
+      "O3": {
+        "median": 0.997619
+      },
+      "O4": {
+        "median": 0.998154
+      },
+      "O5": {
+        "median": 0.998154
+      }
+    },
+    "schema": "galfold.cohort128.qa/v1",
+    "selection_of_validated": {
+      "tercile_counts": {
+        "1": 31,
+        "2": 43,
+        "3": 27
+      }
+    },
+    "stage_taxonomy": {
+      "validated": 113
+    }
+  },
   "requested_count": 128,
   "reserved_camera_audit_ids": [
     63871,

@@ -1,0 +1,637 @@
+{
+  "atlas_download": {
+    "attempts": null,
+    "bytes": 573632598,
+    "sha256": "44f6bde72948a41b3c02e975b75c19d87539643cb4b6dc96f20a11357071e290",
+    "status": "downloaded"
+  },
+  "cross_pipeline": {
+    "O1": {
+      "corr_direct": 0.764211,
+      "corr_xmirror": 0.999956,
+      "mass_ratio": 0.9999694219543945,
+      "our_sum_msun": 8877863614.246267,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 8878135090.26595,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 887813.5090265949,
+      "status": "compared",
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
+    },
+    "O2": {
+      "corr_direct": 0.96098,
+      "corr_xmirror": 0.999905,
+      "mass_ratio": 0.9999728191225691,
+      "our_sum_msun": 8877818952.326756,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 8878060265.794664,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 887806.0265794665,
+      "status": "compared",
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
+    },
+    "O3": {
+      "corr_direct": 0.945124,
+      "corr_xmirror": 0.9999,
+      "mass_ratio": 0.9999594438659994,
+      "our_sum_msun": 8876399075.540665,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 8876759082.571508,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 887675.9082571509,
+      "status": "compared",
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
+    },
+    "O4": {
+      "corr_direct": 0.935098,
+      "corr_xmirror": 0.999921,
+      "mass_ratio": 1.0000056335167693,
+      "our_sum_msun": 8877570952.124718,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 8877520940.46163,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 887752.0940461629,
+      "status": "compared",
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
+    },
+    "O5": {
+      "corr_direct": 0.935098,
+      "corr_xmirror": 0.999921,
+      "mass_ratio": 1.0000056335952143,
+      "our_sum_msun": 8877570952.124718,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 8877520939.765236,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 887752.0939765236,
+      "status": "compared",
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
+    }
+  },
+  "dr2": {
+    "archive_bytes": 573632598,
+    "archive_sha256": "44f6bde72948a41b3c02e975b75c19d87539643cb4b6dc96f20a11357071e290",
+    "band_view_completeness": {
+      "O1": {
+        "g": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "i": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "r": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "u": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "z": {
+          "attenuated": true,
+          "nodust": true
+        }
+      },
+      "O2": {
+        "g": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "i": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "r": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "u": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "z": {
+          "attenuated": true,
+          "nodust": true
+        }
+      },
+      "O3": {
+        "g": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "i": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "r": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "u": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "z": {
+          "attenuated": true,
+          "nodust": true
+        }
+      },
+      "O4": {
+        "g": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "i": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "r": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "u": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "z": {
+          "attenuated": true,
+          "nodust": true
+        }
+      },
+      "O5": {
+        "g": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "i": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "r": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "u": {
+          "attenuated": true,
+          "nodust": true
+        },
+        "z": {
+          "attenuated": true,
+          "nodust": true
+        }
+      }
+    },
+    "image_shapes": [
+      [
+        800,
+        800
+      ]
+    ],
+    "malformed": [],
+    "member_classes": {
+      "broadband_intensity|O1|g|attenuated": 1,
+      "broadband_intensity|O1|g|nodust": 1,
+      "broadband_intensity|O1|i|attenuated": 1,
+      "broadband_intensity|O1|i|nodust": 1,
+      "broadband_intensity|O1|r|attenuated": 1,
+      "broadband_intensity|O1|r|nodust": 1,
+      "broadband_intensity|O1|u|attenuated": 1,
+      "broadband_intensity|O1|u|nodust": 1,
+      "broadband_intensity|O1|z|attenuated": 1,
+      "broadband_intensity|O1|z|nodust": 1,
+      "broadband_intensity|O2|g|attenuated": 1,
+      "broadband_intensity|O2|g|nodust": 1,
+      "broadband_intensity|O2|i|attenuated": 1,
+      "broadband_intensity|O2|i|nodust": 1,
+      "broadband_intensity|O2|r|attenuated": 1,
+      "broadband_intensity|O2|r|nodust": 1,
+      "broadband_intensity|O2|u|attenuated": 1,
+      "broadband_intensity|O2|u|nodust": 1,
+      "broadband_intensity|O2|z|attenuated": 1,
+      "broadband_intensity|O2|z|nodust": 1,
+      "broadband_intensity|O3|g|attenuated": 1,
+      "broadband_intensity|O3|g|nodust": 1,
+      "broadband_intensity|O3|i|attenuated": 1,
+      "broadband_intensity|O3|i|nodust": 1,
+      "broadband_intensity|O3|r|attenuated": 1,
+      "broadband_intensity|O3|r|nodust": 1,
+      "broadband_intensity|O3|u|attenuated": 1,
+      "broadband_intensity|O3|u|nodust": 1,
+      "broadband_intensity|O3|z|attenuated": 1,
+      "broadband_intensity|O3|z|nodust": 1,
+      "broadband_intensity|O4|g|attenuated": 1,
+      "broadband_intensity|O4|g|nodust": 1,
+      "broadband_intensity|O4|i|attenuated": 1,
+      "broadband_intensity|O4|i|nodust": 1,
+      "broadband_intensity|O4|r|attenuated": 1,
+      "broadband_intensity|O4|r|nodust": 1,
+      "broadband_intensity|O4|u|attenuated": 1,
+      "broadband_intensity|O4|u|nodust": 1,
+      "broadband_intensity|O4|z|attenuated": 1,
+      "broadband_intensity|O4|z|nodust": 1,
+      "broadband_intensity|O5|g|attenuated": 1,
+      "broadband_intensity|O5|g|nodust": 1,
+      "broadband_intensity|O5|i|attenuated": 1,
+      "broadband_intensity|O5|i|nodust": 1,
+      "broadband_intensity|O5|r|attenuated": 1,
+      "broadband_intensity|O5|r|nodust": 1,
+      "broadband_intensity|O5|u|attenuated": 1,
+      "broadband_intensity|O5|u|nodust": 1,
+      "broadband_intensity|O5|z|attenuated": 1,
+      "broadband_intensity|O5|z|nodust": 1,
+      "stellar_mass_map|-|-|attenuated": 2,
+      "stellar_mass_map|O1|-|attenuated": 1,
+      "stellar_mass_map|O2|-|attenuated": 1,
+      "stellar_mass_map|O3|-|attenuated": 1,
+      "stellar_mass_map|O4|-|attenuated": 1,
+      "stellar_mass_map|O5|-|attenuated": 1,
+      "unknown|-|-|attenuated": 46,
+      "unknown|-|-|nodust": 16,
+      "unknown|-|g|attenuated": 2,
+      "unknown|-|g|nodust": 2,
+      "unknown|-|i|attenuated": 2,
+      "unknown|-|i|nodust": 2,
+      "unknown|-|r|attenuated": 2,
+      "unknown|-|r|nodust": 2,
+      "unknown|-|u|attenuated": 2,
+      "unknown|-|u|nodust": 2,
+      "unknown|-|z|attenuated": 2,
+      "unknown|-|z|nodust": 2,
+      "unknown|O1|-|attenuated": 23,
+      "unknown|O1|-|nodust": 8,
+      "unknown|O2|-|attenuated": 23,
+      "unknown|O2|-|nodust": 8,
+      "unknown|O3|-|attenuated": 23,
+      "unknown|O3|-|nodust": 8,
+      "unknown|O4|-|attenuated": 23,
+      "unknown|O4|-|nodust": 8,
+      "unknown|O5|-|attenuated": 23,
+      "unknown|O5|-|nodust": 8
+    },
+    "members_sha256_manifest": "4cb716be2feefafad3ae5b52f63339db774017dc8c236ea48e858e177cd57576",
+    "n_members": 294,
+    "n_stellar_mass_maps": 7,
+    "sample_member_names": [
+      "TNG525534_EO_stellarmass.fits",
+      "TNG525534_FO_stellarmass.fits",
+      "TNG525534_O1_stellarmass.fits",
+      "TNG525534_O2_stellarmass.fits",
+      "TNG525534_O3_stellarmass.fits",
+      "TNG525534_O4_stellarmass.fits",
+      "TNG525534_EO_GALEX_FUV.fits",
+      "TNG525534_EO_GALEX_FUV_nodust.fits",
+      "TNG525534_EO_GALEX_NUV.fits",
+      "TNG525534_EO_GALEX_NUV_nodust.fits",
+      "TNG525534_EO_PACS_100.fits",
+      "TNG525534_EO_PACS_160.fits"
+    ],
+    "stellar_mass_members_outside_frozen_views": [
+      "TNG525534_EO_stellarmass.fits",
+      "TNG525534_FO_stellarmass.fits"
+    ],
+    "stellar_mass_views": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ],
+    "units_present": [
+      "(dimensionless)",
+      "Gyr",
+      "MJy/sr",
+      "Msun/pc2",
+      "Msun/yr/pc2"
+    ]
+  },
+  "duration_s": 31.5,
+  "particle": {
+    "antipodal": {
+      "basis_relation": [
+        [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0
+        ]
+      ],
+      "corr_direct": 0.93498,
+      "corr_mirror_x": 1.0,
+      "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+    },
+    "catalogue": {
+      "len": 592762,
+      "len_stars": 147888,
+      "mass_gas": 1.4794,
+      "mass_stars_msun": 8879288455.860643,
+      "raw_keys": {
+        "len": 592762,
+        "len_stars": 147888,
+        "mass_gas": 1.4794,
+        "mass_stars": 0.601483,
+        "windmass": 0.0
+      },
+      "windmass_msun": 0.0
+    },
+    "catalogue_status": 200,
+    "checks": {
+      "counts_equal": true,
+      "finite_arrays": true,
+      "mass_positive": true,
+      "unique_particle_ids": true
+    },
+    "duration_s": 4.8,
+    "error": null,
+    "exception_class": null,
+    "formation_time_stats": {
+      "max": 1.0,
+      "min": 0.05361604318022728,
+      "n_negative": 0,
+      "n_zero": 0
+    },
+    "inside_fraction": null,
+    "populations": {
+      "A_all": {
+        "mass_msun": 8879291834.568789,
+        "n": 147888
+      },
+      "B_stars": {
+        "mass_msun": 8879291834.568789,
+        "n": 147888
+      },
+      "C_wind": {
+        "mass_msun": 0.0,
+        "n": 0
+      },
+      "decomposition_residual_msun": 0.0,
+      "wind_mass_fraction": 0.0
+    },
+    "reconciliation": {
+      "count_stars_over_len_stars": 1.0,
+      "raw_over_catalogue": 1.0,
+      "stellar_over_catalogue": 1.0,
+      "stellar_relative_residual": 0.0,
+      "stellar_residual_msun": 3378.7081451416016,
+      "wind_explains_discrepancy": false,
+      "wind_over_catalogue_wind": null
+    },
+    "stage": "projected",
+    "units": {
+      "box_ckpch": 35000.0,
+      "box_kpc": 51668.14289932092,
+      "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+      "hubble": 0.6774,
+      "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+      "mass_unit_msun": 10000000000.0,
+      "redshift": 2.220446049250313e-16,
+      "scale_factor": 0.9999999999999998
+    },
+    "views": {
+      "O1": {
+        "assignment": "CIC",
+        "conservation_residual": 2.1484320053664563e-16,
+        "determinant": 1.0,
+        "fov_kpc": 80.0,
+        "los_unit": [
+          0.1478,
+          -0.8558,
+          -0.4958
+        ],
+        "map_sha256_80": "382cd30aeac2c83a0e6c8a5d02ffd4f7f2c5d3b4eb14da5ca923472a8afd0a76",
+        "mass_fraction_inside": 0.999839,
+        "n_stars_inside": 147864,
+        "pixel_mass_units": "Msun/pixel",
+        "pixel_scale_kpc": 0.1,
+        "projection_matrix": [
+          [
+            0.98541221,
+            0.17018453,
+            -0.0
+          ],
+          [
+            0.08437512,
+            -0.48855367,
+            0.86844468
+          ],
+          [
+            0.14779585,
+            -0.85577599,
+            -0.49578609
+          ]
+        ],
+        "stellar_mass_inside_msun": 8877863614.246265,
+        "stellar_mass_outside_msun": 1428220.322523,
+        "surface_density_units": "Msun/kpc^2"
+      },
+      "O2": {
+        "assignment": "CIC",
+        "conservation_residual": 6.445328440650202e-16,
+        "determinant": 1.0,
+        "fov_kpc": 80.0,
+        "los_unit": [
+          -0.9299,
+          0.333,
+          0.1564
+        ],
+        "map_sha256_80": "d853f2e973ec19cd297bb457d437aeb6355635bce5b9a14e57ac57989ea97882",
+        "mass_fraction_inside": 0.999834,
+        "n_stars_inside": 147863,
+        "pixel_mass_units": "Msun/pixel",
+        "pixel_scale_kpc": 0.1,
+        "projection_matrix": [
+          [
+            -0.33713797,
+            -0.94145525,
+            0.0
+          ],
+          [
+            0.14723889,
+            -0.05272669,
+            0.98769459
+          ],
+          [
+            -0.92987026,
+            0.33298935,
+            0.156395
+          ]
+        ],
+        "stellar_mass_inside_msun": 8877818952.326754,
+        "stellar_mass_outside_msun": 1472882.242035,
+        "surface_density_units": "Msun/kpc^2"
+      },
+      "O3": {
+        "assignment": "CIC",
+        "conservation_residual": 6.446359441189241e-16,
+        "determinant": 1.0,
+        "fov_kpc": 80.0,
+        "los_unit": [
+          0.782,
+          0.5227,
+          0.3394
+        ],
+        "map_sha256_80": "c5e6edbe83dd726b42c6ee0e1211bc1f30d40256f99d28e6b03055e53e1dcacf",
+        "mass_fraction_inside": 0.999674,
+        "n_stars_inside": 147842,
+        "pixel_mass_units": "Msun/pixel",
+        "pixel_scale_kpc": 0.1,
+        "projection_matrix": [
+          [
+            -0.55570569,
+            0.83137909,
+            0.0
+          ],
+          [
+            -0.28217971,
+            -0.18861296,
+            0.94063796
+          ],
+          [
+            0.78202673,
+            0.52271786,
+            0.3394116
+          ]
+        ],
+        "stellar_mass_inside_msun": 8876399075.540663,
+        "stellar_mass_outside_msun": 2892759.028126,
+        "surface_density_units": "Msun/kpc^2"
+      },
+      "O4": {
+        "assignment": "CIC",
+        "conservation_residual": 4.5054772437561467e-07,
+        "determinant": 1.0,
+        "fov_kpc": 80.0,
+        "los_unit": [
+          0.0361,
+          0.5056,
+          -0.862
+        ],
+        "map_sha256_80": "aa0e9489d0b0042ab01ffea0832d9d58adc6ec33f3521136f2036605cc027cf7",
+        "mass_fraction_inside": 0.999807,
+        "n_stars_inside": 147858,
+        "pixel_mass_units": "Msun/pixel",
+        "pixel_scale_kpc": 0.1,
+        "projection_matrix": [
+          [
+            -0.9974607,
+            0.07121901,
+            0.0
+          ],
+          [
+            0.06139144,
+            0.85982034,
+            0.50689257
+          ],
+          [
+            0.03610039,
+            0.50560542,
+            -0.86200924
+          ]
+        ],
+        "stellar_mass_inside_msun": 8877574951.89591,
+        "stellar_mass_outside_msun": 1716882.672878,
+        "surface_density_units": "Msun/kpc^2"
+      },
+      "O5": {
+        "assignment": "CIC",
+        "conservation_residual": 4.5054772437561467e-07,
+        "determinant": 1.0,
+        "fov_kpc": 80.0,
+        "los_unit": [
+          -0.0361,
+          -0.5056,
+          0.862
+        ],
+        "map_sha256_80": "4032efa600d9bd3c1bbf3d71d648a2a367989704037c6560abc099e75dc707d3",
+        "mass_fraction_inside": 0.999807,
+        "n_stars_inside": 147858,
+        "pixel_mass_units": "Msun/pixel",
+        "pixel_scale_kpc": 0.1,
+        "projection_matrix": [
+          [
+            0.9974607,
+            -0.07121901,
+            0.0
+          ],
+          [
+            0.06139144,
+            0.85982034,
+            0.50689257
+          ],
+          [
+            -0.03610039,
+            -0.50560542,
+            0.86200924
+          ]
+        ],
+        "stellar_mass_inside_msun": 8877574951.89591,
+        "stellar_mass_outside_msun": 1716882.672878,
+        "surface_density_units": "Msun/kpc^2"
+      }
+    }
+  },
+  "raw_peak_bytes": 573632598,
+  "selection": {
+    "mass_tercile": 1,
+    "selection_rationale": "log-mass tercile 1/3, interior quantile 190/380",
+    "stellar_mass_catalogue": 8879288500.0
+  },
+  "snapshot": 99,
+  "stage": "validated",
+  "subhalo_id": 525534,
+  "validated": true
+}

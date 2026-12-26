@@ -1,28 +1,133 @@
 catalogue=1154 selected=128 reserved_excluded=10
-665976: validated (26.2s) used=0.54GB
-670683: validated (23.7s) used=0.93GB
-482891: validated (16.9s) used=0.99GB
-74: validated (24.1s) used=1.27GB
-596400: validated (33.3s) used=1.88GB
-641249: validated (26.3s) used=2.26GB
-656142: validated (25.0s) used=2.71GB
-649094: validated (26.2s) used=3.28GB
-96794: validated (22.2s) used=3.62GB
-666210: validated (26.8s) used=4.21GB
-307490: validated (23.4s) used=4.48GB
-648822: validated (27.0s) used=5.05GB
+513106: validated (31.8s) used=0.58GB
+184947: validated (25.9s) used=0.99GB
+642542: validated (24.7s) used=1.22GB
+143899: validated (67.1s) used=1.67GB
+656524: validated (82.6s) used=2.20GB
+421556: validated (25.0s) used=2.51GB
+657139: validated (28.1s) used=3.06GB
+645295: validated (33.5s) used=3.60GB
+55: validated (18.7s) used=3.67GB
+525534: validated (31.5s) used=4.25GB
+626583: validated (28.9s) used=4.85GB
+635817: validated (30.5s) used=5.41GB
+63887: validated (33.5s) used=5.93GB
+624873: validated (28.3s) used=6.54GB
+502996: validated (33.0s) used=7.17GB
+563050: validated (28.0s) used=7.74GB
+220609: validated (18.4s) used=7.81GB
+432107: validated (27.8s) used=8.36GB
+629266: validated (28.4s) used=8.93GB
+637631: validated (27.8s) used=9.50GB
+642220: validated (29.2s) used=10.00GB
+63883: validated (28.3s) used=10.58GB
+620832: validated (33.3s) used=11.15GB
+617149: validated (33.3s) used=11.75GB
+595661: validated (33.3s) used=12.41GB
+40: validated (23.0s) used=12.66GB
+117272: validated (33.7s) used=13.20GB
+615182: validated (30.2s) used=13.81GB
+39: validated (44.5s) used=14.17GB
+583257: validated (30.0s) used=14.63GB
+117268: validated (32.0s) used=15.24GB
+375075: validated (30.2s) used=15.49GB
+264891: validated (28.5s) used=16.00GB
+628949: validated (39.8s) used=16.57GB
+486919: validated (39.2s) used=16.58GB
+585517: validated (38.8s) used=17.04GB
+198188: validated (18.6s) used=17.13GB
+626697: validated (28.0s) used=17.69GB
+333426: validated (55.9s) used=18.33GB
+564825: validated (30.6s) used=18.97GB
+630975: validated (28.8s) used=19.54GB
+601123: validated (29.2s) used=20.15GB
+198186: validated (29.2s) used=20.68GB
+563471: validated (27.5s) used=21.26GB
+36: validated (15.3s) used=21.27GB
+596660: validated (23.8s) used=21.70GB
+429472: validated (28.3s) used=22.28GB
+608745: validated (28.8s) used=22.87GB
+471997: validated (21.2s) used=23.11GB
+604667: validated (29.5s) used=23.49GB
+555815: validated (26.5s) used=23.98GB
+586836: validated (44.7s) used=24.39GB
+519720: validated (27.7s) used=25.00GB
+198183: validated (24.0s) used=25.39GB
+22: validated (24.7s) used=25.76GB
+595887: validated (29.0s) used=26.31GB
+329509: validated (30.4s) used=26.90GB
+96777: validated (19.0s) used=27.06GB
+574286: validated (26.6s) used=27.57GB
+586066: validated (28.4s) used=28.20GB
+608386: validated (26.1s) used=28.68GB
+167398: validated (25.1s) used=29.10GB
+208813: validated (30.1s) used=29.75GB
+577719: validated (37.7s) used=30.34GB
+589873: validated (51.4s) used=30.98GB
+478217: validated (36.8s) used=31.58GB
+508539: validated (28.2s) used=32.09GB
+561001: validated (29.1s) used=32.72GB
+14: validated (36.2s) used=33.15GB
+450917: validated (37.9s) used=33.74GB
+588178: validated (30.7s) used=34.36GB
+167397: validated (39.6s) used=34.93GB
+402556: validated (38.1s) used=35.58GB
+574037: validated (25.6s) used=35.99GB
+568923: validated (29.0s) used=36.62GB
+542662: validated (33.2s) used=37.19GB
+580406: validated (30.0s) used=37.74GB
+576516: validated (24.6s) used=38.14GB
+500576: validated (30.4s) used=38.80GB
+550475: validated (25.5s) used=39.24GB
+8: validated (30.2s) used=39.88GB
+565089: validated (49.8s) used=40.51GB
+96769: validated (19.0s) used=40.61GB
+559386: validated (30.1s) used=41.22GB
+537488: validated (31.0s) used=41.83GB
+459558: validated (30.2s) used=42.37GB
+541218: validated (37.3s) used=42.93GB
+362995: validated (95.7s) used=43.43GB
+392277: validated (30.6s) used=44.05GB
+538905: validated (32.3s) used=44.69GB
+490814: validated (30.0s) used=45.36GB
+552414: validated (63.1s) used=46.01GB
+10: validated (130.5s) used=46.66GB
+543114: particle_failed (Nones) used=46.66GB
+522530: particle_failed (Nones) used=46.66GB
+208812: particle_failed (Nones) used=46.66GB
+394622: particle_failed (Nones) used=46.66GB
+443049: validated (59.8s) used=47.30GB
+377656: validated (68.6s) used=47.95GB
+496186: validated (31.5s) used=48.53GB
+482889: validated (38.6s) used=49.18GB
+457431: validated (46.6s) used=49.84GB
+184934: particle_failed (Nones) used=49.84GB
+406942: particle_failed (Nones) used=49.84GB
+462710: particle_failed (Nones) used=49.84GB
+429471: particle_failed (Nones) used=49.84GB
+475619: particle_failed (Nones) used=49.84GB
+441709: particle_failed (Nones) used=49.84GB
+461785: validated (127.6s) used=50.50GB
+167394: validated (60.1s) used=51.17GB
+382215: validated (78.5s) used=51.84GB
+242790: particle_failed (Nones) used=51.84GB
+368843: particle_failed (Nones) used=51.84GB
+117251: particle_failed (Nones) used=51.84GB
+282779: particle_failed (Nones) used=51.84GB
+229933: particle_failed (Nones) used=51.84GB
 {
   "counts": {
     "candidates": 128,
-    "attempted": 20,
-    "acquired_and_validated": 12,
-    "incomplete_or_failed": 8,
+    "attempted": 128,
+    "attempts_total": 136,
+    "acquired_and_validated": 113,
+    "incomplete_or_failed": 15,
     "duplicate_validated_ids": 0,
-    "distinct_validated": 12
+    "distinct_validated": 113
   },
   "budget": {
-    "max_gb": 12.0,
-    "raw_bytes_downloaded": 7580458978,
+    "max_gb": 110.0,
+    "raw_bytes_downloaded": 59418147742,
     "storage_projection_128": {
       "galaxies": 128,
       "bytes_per_galaxy": 954177974,
@@ -32,18 +137,18 @@ catalogue=1154 selected=128 reserved_excluded=10
   },
   "completeness": {
     "band_present_any_view": {
-      "u": 12,
-      "g": 12,
-      "r": 12,
-      "i": 12,
-      "z": 12
+      "u": 113,
+      "g": 113,
+      "r": 113,
+      "i": 113,
+      "z": 113
     },
     "view_present_any_band": {
-      "O1": 12,
-      "O2": 12,
-      "O3": 12,
-      "O4": 12,
-      "O5": 12
+      "O1": 113,
+      "O2": 113,
+      "O3": 113,
+      "O4": 113,
+      "O5": 113
     }
   }
 }
