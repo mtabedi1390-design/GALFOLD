@@ -1,0 +1,199 @@
+{
+  "schema": "galfold.stage3b.effective_transform_equivalence/v1",
+  "parameter_combinations": 288,
+  "unique_effective_matrices_up_to_sign": 38,
+  "unique_effective_images": 144,
+  "largest_classes": [
+    [
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 5
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 175
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 185
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 355
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 85
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 95
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 265
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 275
+      }
+    ],
+    [
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 10
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 170
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 190
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 350
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 80
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 100
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 260
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 280
+      }
+    ],
+    [
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 15
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 165
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 195
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 345
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 75
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 105
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 255
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 285
+      }
+    ],
+    [
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 20
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 160
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 200
+      },
+      {
+        "axis": 0,
+        "parity": 1,
+        "roll_deg": 340
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 70
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 110
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 250
+      },
+      {
+        "axis": 1,
+        "parity": -1,
+        "roll_deg": 290
+      }
+    ]
+  ],
+  "interpretation": "members of one class are the same image-plane operation written with different parameters; individual parameters are not identifiable",
+  "matrix_example_class": [
+    [
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0
+      ]
+    ]
+  ]
+}
