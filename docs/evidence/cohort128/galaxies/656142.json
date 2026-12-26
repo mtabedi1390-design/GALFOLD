@@ -9,67 +9,107 @@
     "O1": {
       "corr_direct": 0.993391,
       "corr_xmirror": 0.99999,
+      "mass_ratio": 1.0000341830220618,
       "our_sum_msun": 6785229862.778759,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 6784997931.044793,
       "published_shape": [
         800,
         800
       ],
       "published_sum": 678499.7931044793,
       "status": "compared",
-      "sum_ratio": 10000.341830220617,
-      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
     },
     "O2": {
       "corr_direct": 0.748555,
       "corr_xmirror": 0.999987,
-      "our_sum_msun": 6799002056.425601,
+      "mass_ratio": 0.9999945068008087,
+      "our_sum_msun": 6799002056.425602,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 6799039404.903362,
       "published_shape": [
         800,
         800
       ],
       "published_sum": 679903.9404903363,
       "status": "compared",
-      "sum_ratio": 9999.945068008084,
-      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
     },
     "O3": {
       "corr_direct": 0.716202,
       "corr_xmirror": 0.99999,
+      "mass_ratio": 1.0000618449281264,
       "our_sum_msun": 6784742637.0342865,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 6784323061.062189,
       "published_shape": [
         800,
         800
       ],
       "published_sum": 678432.306106219,
       "status": "compared",
-      "sum_ratio": 10000.618449281263,
-      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
     },
     "O4": {
       "corr_direct": 0.9569,
       "corr_xmirror": 0.999988,
-      "our_sum_msun": 6803476690.275823,
+      "mass_ratio": 0.9998936871842441,
+      "our_sum_msun": 6803476690.275824,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 6804200063.943588,
       "published_shape": [
         800,
         800
       ],
       "published_sum": 680420.0063943588,
       "status": "compared",
-      "sum_ratio": 9998.93687184244,
-      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
     },
     "O5": {
       "corr_direct": 0.9569,
       "corr_xmirror": 0.999988,
+      "mass_ratio": 0.9998936874369954,
       "our_sum_msun": 6803476690.275824,
+      "pixel_area_applied": {
+        "source": "0.1 kpc/pixel",
+        "unit": "pc^2",
+        "value": 10000.0
+      },
+      "pixel_area_assumption": "DR2 carries no usable WCS, so the frozen contract's 0.1 kpc/pixel over the 80 kpc field is assumed for the published map too",
+      "published_bunit": "Msun/pc2",
+      "published_mass_msun": 6804200062.223635,
       "published_shape": [
         800,
         800
       ],
       "published_sum": 680420.0062223634,
       "status": "compared",
-      "sum_ratio": 9998.936874369954,
-      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+      "unit_note": "published surface densities are converted to a mass with the declared pixel area before any ratio is taken"
     }
   },
   "dr2": {
@@ -291,6 +331,10 @@
       "TNG656142_EO_PACS_100.fits",
       "TNG656142_EO_PACS_160.fits"
     ],
+    "stellar_mass_members_outside_frozen_views": [
+      "TNG656142_EO_stellarmass.fits",
+      "TNG656142_FO_stellarmass.fits"
+    ],
     "stellar_mass_views": [
       "O1",
       "O2",
@@ -306,7 +350,7 @@
       "Msun/yr/pc2"
     ]
   },
-  "duration_s": 25.0,
+  "duration_s": 31.7,
   "particle": {
     "antipodal": {
       "basis_relation": [
@@ -316,13 +360,13 @@
           -0.0
         ],
         [
-          -0.0,
+          0.0,
           1.0,
-          0.0
+          -0.0
         ],
         [
           -0.0,
-          -0.0,
+          0.0,
           -1.0
         ]
       ],
@@ -351,7 +395,7 @@
       "mass_positive": true,
       "unique_particle_ids": true
     },
-    "duration_s": 3.8,
+    "duration_s": 4.3,
     "error": null,
     "exception_class": null,
     "formation_time_stats": {
@@ -387,10 +431,20 @@
       "wind_over_catalogue_wind": null
     },
     "stage": "projected",
+    "units": {
+      "box_ckpch": 35000.0,
+      "box_kpc": 51668.14289932092,
+      "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+      "hubble": 0.6774,
+      "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+      "mass_unit_msun": 10000000000.0,
+      "redshift": 2.220446049250313e-16,
+      "scale_factor": 0.9999999999999998
+    },
     "views": {
       "O1": {
         "assignment": "CIC",
-        "conservation_residual": 7.3485418120275714e-06,
+        "conservation_residual": 7.348541811887021e-06,
         "determinant": 1.0,
         "fov_kpc": 80.0,
         "los_unit": [
@@ -398,7 +452,7 @@
           -0.8558,
           -0.4958
         ],
-        "map_sha256_80": "95f26808d9b6fa9b2fff714fc244e39104541d2a0d60c1b668942e21befbc3f1",
+        "map_sha256_80": "0c695c1392a46b75d799b9639ab93929b1b6764d8b8797b5fbcfda54ea922720",
         "mass_fraction_inside": 0.992973,
         "n_stars_inside": 115907,
         "pixel_mass_units": "Msun/pixel",
@@ -426,7 +480,7 @@
       },
       "O2": {
         "assignment": "CIC",
-        "conservation_residual": 2.0616141184680636e-05,
+        "conservation_residual": 2.0616141184540374e-05,
         "determinant": 1.0,
         "fov_kpc": 80.0,
         "los_unit": [
@@ -434,7 +488,7 @@
           0.333,
           0.1564
         ],
-        "map_sha256_80": "a4908e2585785d46e8007e92de73dad1e7c55c1b7fd1cfd821ffedc5b892cf40",
+        "map_sha256_80": "6322b0ec23cd11ce7e81caace166c11be73307c50bf5287d79b3856337f8757f",
         "mass_fraction_inside": 0.995002,
         "n_stars_inside": 116140,
         "pixel_mass_units": "Msun/pixel",
@@ -470,7 +524,7 @@
           0.5227,
           0.3394
         ],
-        "map_sha256_80": "e0f3c1c1b48583852411bc3f303a4b4c3c1f791a583809df626240f893e8337b",
+        "map_sha256_80": "a42471eb5efe66aaef2e6a10dd010784b27d0b44c52f0ccb66b295e108074ecf",
         "mass_fraction_inside": 0.992899,
         "n_stars_inside": 115899,
         "pixel_mass_units": "Msun/pixel",
@@ -506,7 +560,7 @@
           0.5056,
           -0.862
         ],
-        "map_sha256_80": "09a9611c50aedb5a063e71b350d77704ad5c3865f00d38fbfbdf6ab5b089ec7c",
+        "map_sha256_80": "030eb39a2fbca7b4bbf21e59409513a74caa2701aa81998786fb431b2fa1726b",
         "mass_fraction_inside": 0.99564,
         "n_stars_inside": 116221,
         "pixel_mass_units": "Msun/pixel",
@@ -534,7 +588,7 @@
       },
       "O5": {
         "assignment": "CIC",
-        "conservation_residual": 3.497781603307189e-06,
+        "conservation_residual": 3.497781603167015e-06,
         "determinant": 1.0,
         "fov_kpc": 80.0,
         "los_unit": [
@@ -542,7 +596,7 @@
           -0.5056,
           0.862
         ],
-        "map_sha256_80": "717958a266fd0e48ee0bd2eee751242d8bfc1790cdbdaf315e21235b646d7fd9",
+        "map_sha256_80": "2a1a3a4ee1ecdcdeed808be72c6d2262703c633e48579db12dac8a34236dd3cd",
         "mass_fraction_inside": 0.99564,
         "n_stars_inside": 116221,
         "pixel_mass_units": "Msun/pixel",
@@ -570,6 +624,13 @@
       }
     }
   },
+  "particle_attempts": [
+    {
+      "attempt": 1,
+      "error": null,
+      "stage": "projected"
+    }
+  ],
   "raw_peak_bytes": 453196141,
   "selection": {
     "mass_tercile": 1,
@@ -578,5 +639,6 @@
   },
   "snapshot": 99,
   "stage": "validated",
-  "subhalo_id": 656142
+  "subhalo_id": 656142,
+  "validated": true
 }

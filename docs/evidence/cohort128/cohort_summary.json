@@ -1,7 +1,7 @@
 {
   "budget": {
-    "max_gb": 30.0,
-    "raw_bytes_downloaded": 68786124147,
+    "max_gb": 12.0,
+    "raw_bytes_downloaded": 73831311061,
     "storage_projection_128": {
       "bytes_per_galaxy": 954177974,
       "galaxies": 128,
@@ -33,20 +33,20 @@
   "counts": {
     "acquired_and_validated": 128,
     "attempted": 128,
-    "attempts_total": 151,
+    "attempts_total": 163,
     "candidates": 128,
     "distinct_validated": 128,
     "duplicate_validated_ids": 0,
     "incomplete_or_failed": 0
   },
-  "elapsed_s": 1266.6,
+  "elapsed_s": 370.8,
   "note": "the headline count is distinct, validated galaxies; a run that exhausts its budget reports the count it achieved rather than the count it intended",
   "per_galaxy_seconds_median": 29.2,
   "qa": {
     "catalogue_reconciliation": {
-      "max_abs_stellar_relative_residual": 0.0,
-      "median_abs_stellar_relative_residual": 0.0,
-      "n_wind_explains_discrepancy": 34
+      "max_abs_stellar_relative_residual_ppm": 0.0,
+      "median_abs_stellar_relative_residual_ppm": 0.0,
+      "n_wind_explains_discrepancy": 37
     },
     "conservation_residual_abs_max": {
       "O1": {
@@ -67,44 +67,44 @@
     },
     "cross_pipeline_vs_published_stellarmass": {
       "O1": {
-        "median_corr_direct": 0.936764,
+        "median_corr_direct": 0.941596,
         "median_corr_xmirror": 0.999993,
-        "median_mass_ratio": 1.000013,
-        "n_compared": 116,
+        "median_mass_ratio": 1.000012,
+        "n_compared": 128,
         "n_unhandled_unit": 0,
-        "n_wins_xmirror": 116
+        "n_wins_xmirror": 128
       },
       "O2": {
-        "median_corr_direct": 0.940996,
-        "median_corr_xmirror": 0.999994,
-        "median_mass_ratio": 1.000015,
-        "n_compared": 116,
+        "median_corr_direct": 0.937649,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000014,
+        "n_compared": 128,
         "n_unhandled_unit": 0,
-        "n_wins_xmirror": 116
+        "n_wins_xmirror": 128
       },
       "O3": {
         "median_corr_direct": 0.926273,
-        "median_corr_xmirror": 0.999994,
+        "median_corr_xmirror": 0.999993,
         "median_mass_ratio": 1.000017,
-        "n_compared": 116,
+        "n_compared": 128,
         "n_unhandled_unit": 0,
-        "n_wins_xmirror": 116
+        "n_wins_xmirror": 128
       },
       "O4": {
-        "median_corr_direct": 0.929318,
-        "median_corr_xmirror": 0.999994,
-        "median_mass_ratio": 1.000017,
-        "n_compared": 116,
+        "median_corr_direct": 0.933527,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000016,
+        "n_compared": 128,
         "n_unhandled_unit": 0,
-        "n_wins_xmirror": 116
+        "n_wins_xmirror": 128
       },
       "O5": {
-        "median_corr_direct": 0.929318,
-        "median_corr_xmirror": 0.999994,
-        "median_mass_ratio": 1.000017,
-        "n_compared": 116,
+        "median_corr_direct": 0.933527,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000016,
+        "n_compared": 128,
         "n_unhandled_unit": 0,
-        "n_wins_xmirror": 116
+        "n_wins_xmirror": 128
       }
     },
     "dr2": {
@@ -116,7 +116,7 @@
           800
         ]
       ],
-      "median_archive_bytes": 575152513.0,
+      "median_archive_bytes": 572507978.0,
       "n_members_values": [
         294
       ],
@@ -130,34 +130,34 @@
     },
     "populations": {
       "decomposition_residual_max_msun": 0.000244,
-      "genuine_stars_mass_msun_median": 21610210967.194153,
-      "genuine_stars_total": 108862475,
-      "n_galaxies_with_wind_particles": 37,
+      "genuine_stars_mass_msun_median": 19102419382.79498,
+      "genuine_stars_total": 110263350,
+      "n_galaxies_with_wind_particles": 40,
       "wind_mass_fraction_median": 0.0,
       "wind_mass_msun_median": 0.0,
-      "wind_total": 2180
+      "wind_total": 2185
     },
     "retention_mass_fraction_inside": {
       "O1": {
-        "median": 0.997148
+        "median": 0.997457
       },
       "O2": {
-        "median": 0.996898
+        "median": 0.997499
       },
       "O3": {
-        "median": 0.997085
+        "median": 0.997453
       },
       "O4": {
-        "median": 0.996908
+        "median": 0.997611
       },
       "O5": {
-        "median": 0.996908
+        "median": 0.997611
       }
     },
     "schema": "galfold.cohort128.qa/v1",
     "selection_of_validated": {
       "tercile_counts": {
-        "1": 31,
+        "1": 43,
         "2": 43,
         "3": 42
       }

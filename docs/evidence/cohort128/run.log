@@ -1,36 +1,29 @@
 catalogue=1154 selected=128 reserved_excluded=10
-543114: retrying after 'cutout HTTP 504' in 4s
-543114: retrying after 'cutout HTTP 504' in 6s
-543114: validated (176.1s) used=0.58GB
-522530: validated (38.8s) used=1.23GB
-208812: validated (38.2s) used=1.89GB
-394622: validated (37.9s) used=2.52GB
-184934: validated (88.7s) used=2.90GB
-406942: validated (128.4s) used=3.54GB
-462710: retrying after 'cutout HTTP 504' in 5s
-462710: retrying after 'cutout HTTP 504' in 6s
-462710: validated (337.7s) used=4.20GB
-429471: validated (72.3s) used=4.86GB
-475619: validated (36.8s) used=5.39GB
-441709: validated (43.9s) used=6.06GB
-242790: validated (45.4s) used=6.72GB
-368843: validated (47.2s) used=7.39GB
-117251: validated (50.4s) used=8.05GB
-282779: validated (57.2s) used=8.71GB
-229933: validated (66.4s) used=9.37GB
+665976: validated (34.4s) used=0.54GB
+670683: validated (29.8s) used=0.93GB
+482891: validated (14.2s) used=0.99GB
+74: validated (24.3s) used=1.27GB
+596400: validated (45.0s) used=1.88GB
+641249: validated (29.8s) used=2.26GB
+656142: validated (31.7s) used=2.71GB
+649094: validated (35.5s) used=3.28GB
+96794: validated (28.5s) used=3.62GB
+666210: validated (37.0s) used=4.21GB
+307490: validated (24.5s) used=4.48GB
+648822: validated (35.2s) used=5.05GB
 {
   "counts": {
     "candidates": 128,
     "attempted": 128,
-    "attempts_total": 151,
+    "attempts_total": 163,
     "acquired_and_validated": 128,
     "incomplete_or_failed": 0,
     "duplicate_validated_ids": 0,
     "distinct_validated": 128
   },
   "budget": {
-    "max_gb": 30.0,
-    "raw_bytes_downloaded": 68786124147,
+    "max_gb": 12.0,
+    "raw_bytes_downloaded": 73831311061,
     "storage_projection_128": {
       "galaxies": 128,
       "bytes_per_galaxy": 954177974,
