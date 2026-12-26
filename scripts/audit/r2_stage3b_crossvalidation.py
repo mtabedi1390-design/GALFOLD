@@ -113,6 +113,8 @@ def azimuthal_model(img: np.ndarray, nbins: int = 20) -> np.ndarray:
 #     reported as zero: an impossible comparison returns a structured error.
 GRAD_ORIENT_GATE = 0.05
 GRAD_MIN_PIXELS = 100
+GRAD_MIN_FRACTION = 0.05
+GRAD_REL_SD_MIN = 1e-6  # relative spread below this is numerical noise, not structure
 GRAD_EPS = 1e-30
 
 
@@ -145,31 +147,49 @@ def sobel_gradient(img):
 
 
 def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GATE,
-                       min_pixels=GRAD_MIN_PIXELS, op="central", normalisation="sum"):
+                       min_pixels=GRAD_MIN_PIXELS, min_fraction=GRAD_MIN_FRACTION,
+                       op="central", normalisation="sum"):
     """Compare the spatial structure of two corresponding maps.
 
-    Returns structured diagnostics, or a dict carrying "error" when the
-    comparison cannot be made. It never returns a zero score for missing data.
+    Every return path carries the full record shape; an impossible comparison
+    sets "error" and leaves the numeric fields None. A missing measurement is
+    never reported as zero, and a direction is only reported when at least
+    min_fraction of the frame carries a common gradient -- otherwise a handful
+    of interface cells could make a confident claim.
     """
     m = np.asarray(mass_map, dtype=float)
     s = np.asarray(ref_map, dtype=float)
+    rec = {"operator": "sobel3x3_edge_pad" if op == "sobel" else
+                       "np.gradient edge_order=1 (central interior, one-sided boundary)",
+           "normalisation": normalisation, "orient_gate": orient_gate,
+           "min_pixels": min_pixels, "min_fraction": min_fraction,
+           "n_pixels_total": int(m.size), "n_pixels_valid": 0,
+           "valid_pixel_fraction": 0.0,
+           "corr_magnitude": None, "cosine_similarity": None,
+           "n_pixels_gradient": 0, "n_pixels_orientation": 0,
+           "orientation_pixel_fraction": 0.0,
+           "median_gradient_mass": None, "median_gradient_ref": None}
     if m.shape != s.shape:
-        return {"error": "shape_mismatch", "detail": f"{m.shape} vs {s.shape}"}
+        rec["error"] = "shape_mismatch"; rec["detail"] = f"{m.shape} vs {s.shape}"; return rec
     if m.ndim != 2:
-        return {"error": "expected_2d", "detail": f"ndim={m.ndim}"}
+        rec["error"] = "expected_2d"; rec["detail"] = f"ndim={m.ndim}"; return rec
     allow = np.isfinite(m) & np.isfinite(s)
     if mask is not None:
         allow = allow & np.asarray(mask, dtype=bool)
     tm = float(np.nansum(np.where(allow, m, np.nan)))
     ts = float(np.nansum(np.where(allow, s, np.nan)))
     if not (tm > GRAD_EPS and ts > GRAD_EPS):
-        return {"error": "nonpositive_total", "detail": {"mass_total": tm, "ref_total": ts}}
+        rec["error"] = "nonpositive_total"
+        rec["detail"] = {"mass_total": tm, "ref_total": ts}
+        return rec
     m = np.where(allow, m, np.nan)
     s = np.where(allow, s, np.nan)
     if normalisation == "peak":
         pm, ps = float(np.nanmax(m)), float(np.nanmax(s))
         if not (pm > GRAD_EPS and ps > GRAD_EPS):
-            return {"error": "nonpositive_peak", "detail": {"mass_peak": pm, "ref_peak": ps}}
+            rec["error"] = "nonpositive_peak"
+            rec["detail"] = {"mass_peak": pm, "ref_peak": ps}
+            return rec
         m, s = m / pm, s / ps
     else:
         m, s = m / tm, s / ts
@@ -179,42 +199,44 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
     mag_m, mag_s = np.hypot(gy_m, gx_m), np.hypot(gy_s, gx_s)
     valid = np.isfinite(mag_m) & np.isfinite(mag_s)
     n_valid = int(valid.sum())
-    rec = {"operator": "sobel3x3_edge_pad" if op == "sobel" else
-                       "np.gradient edge_order=1 (central interior, one-sided boundary)",
-           "normalisation": normalisation, "orient_gate": orient_gate,
-           "n_pixels_total": int(m.size), "n_pixels_valid": n_valid,
-           "valid_pixel_fraction": round(n_valid / float(m.size), 6),
-           "corr_magnitude": None, "cosine_similarity": None,
-           "n_pixels_gradient": 0, "n_pixels_orientation": 0,
-           "orientation_pixel_fraction": 0.0,
-           "median_gradient_mass": None, "median_gradient_ref": None}
-    if n_valid < min_pixels:
+    need = max(int(min_pixels), int(round(min_fraction * m.size)))
+    rec["n_pixels_valid"] = n_valid
+    rec["valid_pixel_fraction"] = round(n_valid / float(m.size), 6)
+    rec["required_pixels"] = need
+    if n_valid < need:
         rec["error"] = "insufficient_valid_pixels"
-        rec["detail"] = {"valid": n_valid, "required": min_pixels}
+        rec["detail"] = {"valid": n_valid, "required": need}
         return rec
     both = valid & (mag_m > 0.0) & (mag_s > 0.0)
     n_both = int(both.sum())
     rec["n_pixels_gradient"] = n_both
-    if n_both >= min_pixels:
+    if n_both >= need:
         a, b = mag_m[both], mag_s[both]
-        if a.std() > 0.0 and b.std() > 0.0:
+        rel_a = float(a.std()) / abs(float(a.mean())) if a.mean() != 0 else 0.0
+        rel_b = float(b.std()) / abs(float(b.mean())) if b.mean() != 0 else 0.0
+        if rel_a > GRAD_REL_SD_MIN and rel_b > GRAD_REL_SD_MIN:
             rec["corr_magnitude"] = round(float(np.corrcoef(a, b)[0, 1]), 6)
-        rec["median_gradient_mass"] = float(np.median(a))
-        rec["median_gradient_ref"] = float(np.median(b))
+        else:
+            # a field with negligible relative variation carries no structural
+            # information; correlating floating-point jitter would be a fiction
+            rec["magnitude_variation_too_small"] = {"rel_sd_mass": rel_a, "rel_sd_ref": rel_b}
+        rec["median_gradient_mass"] = round(float(np.median(a)), 12)
+        rec["median_gradient_ref"] = round(float(np.median(b)), 12)
     peak_m, peak_s = float(np.nanmax(mag_m)), float(np.nanmax(mag_s))
     gate = both & (mag_m >= orient_gate * peak_m) & (mag_s >= orient_gate * peak_s)
     n_gate = int(gate.sum())
     rec["n_pixels_orientation"] = n_gate
     rec["orientation_pixel_fraction"] = round(n_gate / float(m.size), 6)
-    if n_gate >= min_pixels:
+    if n_gate >= need:
         denom = mag_m[gate] * mag_s[gate]
         dot = gy_m[gate] * gy_s[gate] + gx_m[gate] * gx_s[gate]
         keep = denom > GRAD_EPS
-        if int(keep.sum()) >= 1:
+        if int(keep.sum()) >= need:
             rec["cosine_similarity"] = round(float(np.mean(dot[keep] / denom[keep])), 6)
     if rec["corr_magnitude"] is None and rec["cosine_similarity"] is None:
         rec["error"] = "no_measurable_common_gradient"
-        rec["detail"] = {"pixels_with_two_gradients": n_both, "pixels_passing_gate": n_gate}
+        rec["detail"] = {"pixels_with_two_gradients": n_both, "pixels_passing_gate": n_gate,
+                         "required": need}
     return rec
 
 
@@ -577,7 +599,14 @@ def main() -> int:
 
     def sensitivity():
         """Vary operator, normalisation and spatial mask on the frozen transform."""
-        n = next(iter(cal.values()))["sigma"]["O1"].shape[0]
+        n = None
+        for d in cal.values():
+            for arr in d["sigma"].values():
+                n = int(np.asarray(arr).shape[0]); break
+            if n:
+                break
+        if not n:
+            return {"error": "no_sigma_maps"}
         yy, xx = np.mgrid[0:n, 0:n]
         r = np.hypot(yy - (n - 1) / 2.0, xx - (n - 1) / 2.0)
         masks = {"full": None,

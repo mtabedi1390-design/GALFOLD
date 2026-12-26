@@ -62,16 +62,31 @@ def test_identical_maps_perfect_agreement():
 
 
 def test_180_rotation_inverts_orientation():
-    f = field()
-    got = score(f, np.rot90(f, 2))
-    assert got["cosine_similarity"] == pytest.approx(-1.0, abs=0.15)
-    assert got["corr_magnitude"] == pytest.approx(1.0, abs=0.05)
+    """Exact prediction on a uniform-gradient field: direction reverses."""
+    r = ramp(1)
+    got = score(r, np.rot90(r, 2))
+    assert got["cosine_similarity"] == pytest.approx(-1.0, abs=1e-6)
+    # a uniform-gradient field has constant magnitude, so magnitude agreement
+    # is undefined there by construction and must be reported as missing
+    assert got["corr_magnitude"] is None
+    assert got["magnitude_variation_too_small"]["rel_sd_mass"] < 1e-3
+
+
+def test_metric_is_rotation_equivariant():
+    """Rotating both maps by 180 degrees permutes cells exactly and must not
+    change the structural score at all."""
+    a, b = field(), other_field()
+    base = score(a, b)["corr_magnitude"]
+    rot = score(np.rot90(a, 2), np.rot90(b, 2))["corr_magnitude"]
+    assert rot == pytest.approx(base, abs=1e-9)
 
 
 def test_90_rotation_is_orthogonal():
-    f = field()
-    got = score(f, np.rot90(f, 1))
-    assert abs(got["cosine_similarity"]) < 0.35, "a 90-degree rotation must not read as agreement"
+    """Rotating a uniform x-gradient by 90 degrees gives a y-gradient: cos = 0."""
+    r = ramp(1)
+    got = score(r, np.rot90(r, 1))
+    assert got["cosine_similarity"] == pytest.approx(0.0, abs=1e-6), \
+        "a 90-degree rotation must not read as directional agreement"
 
 
 def test_horizontal_and_vertical_reflections_differ():
@@ -136,8 +151,10 @@ def test_zero_gradient_regions_do_not_claim_direction():
     b = np.zeros((N, N)); b[:, N // 2:] = ramp(1)[:, N // 2:]
     got = score(a, b)
     assert got["cosine_similarity"] is None
-    assert got.get("error") in ("no_measurable_common_gradient", None)
-    assert got["n_pixels_orientation"] == 0
+    assert got.get("error") == "no_measurable_common_gradient"
+    # the gate does see the interface cells, but there are too few of them to
+    # justify a direction, so no score is reported
+    assert got["n_pixels_orientation"] < got["required_pixels"]
 
 
 def test_sobel_operator_behaves_like_central_for_structure():
