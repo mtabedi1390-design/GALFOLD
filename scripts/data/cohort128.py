@@ -255,6 +255,14 @@ def dr2_inventory(archive: Path, max_members: int = 4000) -> Dict[str, object]:
     duplicates = [{"product": k[0], "view": k[1], "band": k[2], "nodust": k[3], "count": v}
                   for k, v in sorted(seen.items(), key=lambda kv: str(kv[0])) if v > 1]
     smass = [m for m in members if m.get("product") == "stellar_mass_map"]
+    classes: Dict[str, int] = {}
+    for m in members:
+        label = "|".join((str(m.get("product") or "unclassified"), str(m.get("view") or "-"),
+                          str(m.get("band") or "-"),
+                          "nodust" if m.get("nodust") else "attenuated"))
+        classes[label] = classes.get(label, 0) + 1
+    sample = sorted({m["member"] for m in smass})[:6]
+    sample += sorted({m["member"] for m in members if m.get("product") != "stellar_mass_map"})[:6]
     dims = {tuple(m["shape"]) for m in members if m.get("shape")}
     return {"archive_sha256": archive_sha, "archive_bytes": archive.stat().st_size,
             "n_members": len(members), "members": members,
@@ -266,7 +274,9 @@ def dr2_inventory(archive: Path, max_members: int = 4000) -> Dict[str, object]:
             "n_stellar_mass_maps": len(smass),
             "duplicate_products": duplicates[:40],
             "n_duplicate_products": len(duplicates),
-            "n_fits_members": sum(1 for m in members if "shape" in m or "bunit" in m)}
+            "n_fits_members": sum(1 for m in members if "shape" in m or "bunit" in m),
+            "member_classes": classes,
+            "sample_member_names": sample}
 
 
 def _sha256(path: Path) -> str:
@@ -323,6 +333,8 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
         rec["dr2"] = {k: inv[k] for k in ("archive_sha256", "archive_bytes", "n_members",
                                           "malformed", "units_present", "band_view_completeness",
                                           "image_shapes", "n_stellar_mass_maps")}
+        rec["dr2"]["member_classes"] = inv.get("member_classes")
+        rec["dr2"]["sample_member_names"] = inv.get("sample_member_names")
         rec["dr2"]["members_sha256_manifest"] = hashlib.sha256(
             json.dumps([[m["member"], m["sha256"]] for m in inv["members"]],
                        sort_keys=True).encode()).hexdigest()
@@ -330,18 +342,22 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
         # cross-pipeline consistency: our CIC projection (x-mirror frozen transform)
         # against the DR2 stellar-mass map, per view
         cross = {}
-        smaps = {}
-        if inv["stellar_mass_maps"]:
-            smaps = _read_stellar_mass_maps(atlas)
+        try:
+            smaps = _read_stellar_mass_maps(atlas) if inv["stellar_mass_maps"] else {}
+        except Exception as exc:  # noqa: BLE001
+            smaps = {}
+            rec["cross_pipeline_error"] = f"stellar-mass maps unreadable: {type(exc).__name__}: {exc}"
+        rec["dr2"]["stellar_mass_views"] = sorted(smaps)
         maps80 = part.get("mass_maps80") or {}
         for view in VIEWS:
+          try:
             got = smaps.get(view)
             ours = maps80.get(view)
             if got is None or ours is None:
                 cross[view] = {"status": "absent",
                                "ours": ours is not None, "published": got is not None}
                 continue
-            pub = _downsample_mean(got, ours.shape[0])
+            pub = _downsample_to(got, ours.shape[0])
             cross[view] = {
                 "status": "compared",
                 "corr_xmirror": _corr(ours[:, ::-1], pub),
@@ -353,6 +369,9 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
                              "recorded, never assumed to be a mass ratio"}
             if cross[view]["our_sum_msun"] and cross[view]["published_sum"]:
                 cross[view]["sum_ratio"] = cross[view]["our_sum_msun"] / cross[view]["published_sum"]
+          except Exception as exc:  # noqa: BLE001
+            cross[view] = {"status": "comparison_failed",
+                           "error": f"{type(exc).__name__}: {exc}"}
         rec["cross_pipeline"] = cross
         rec["stage"] = "validated"
         rec["duration_s"] = round(time.time() - t0, 1)
@@ -361,6 +380,7 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
         rec["stage"] = "exception"
         rec["error"] = f"{type(exc).__name__}: {exc}"
         rec["traceback"] = traceback.format_exc()[-1500:]
+        rec["duration_s"] = round(time.time() - t0, 1)
         return rec
     finally:
         for pattern in (f"atlas_{sid}.tar.gz", f"c_{sid}.hdf5", f"a_{sid}.tar.gz"):
@@ -400,11 +420,28 @@ def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
     return out
 
 
-def _downsample_mean(img, factor: int):
+def _downsample_to(img, size: int):
+    """Block-average an image down to ``size`` x ``size``.
+
+    The argument is the *target* size, not the block size. Conflating the two
+    silently produced a 10x10 array from an 800x800 map on the first real run,
+    which then failed to broadcast against the 80x80 projection. The output shape
+    is therefore asserted rather than assumed.
+    """
     import numpy as np
-    n = img.shape[0] // factor
-    trimmed = img[:n * factor, :n * factor]
-    return trimmed.reshape(n, factor, n, factor).mean(axis=(1, 3))
+
+    img = np.asarray(img, float)
+    if img.ndim != 2:
+        raise ValueError(f"expected a 2-D map, got shape {img.shape}")
+    if size <= 0 or size > img.shape[0] or size > img.shape[1]:
+        raise ValueError(f"cannot downsample {img.shape} to {size}")
+    if img.shape[0] % size or img.shape[1] % size:
+        raise ValueError(f"{img.shape} is not an integer multiple of {size}")
+    block = img.shape[0] // size
+    out = img.reshape(size, block, size, block).mean(axis=(1, 3))
+    if out.shape != (size, size):
+        raise ValueError(f"downsample contract violated: {img.shape} -> {out.shape}")
+    return out
 
 
 def _corr(a, b) -> Optional[float]:

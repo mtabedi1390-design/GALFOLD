@@ -181,9 +181,36 @@ def test_inventory_finite_fraction_and_dimensions(tmp_path):
     assert img["has_ctype"] is False, "DR2 carries no CTYPE; that must be recorded, not invented"
 
 
-def test_corr_and_downsmaple_helpers():
+def test_corr_helper():
     a = np.arange(100, dtype=float).reshape(10, 10)
     assert C._corr(a, a) == pytest.approx(1.0, abs=1e-9)
     assert C._corr(a, a[:, ::-1]) is None or abs(C._corr(a, a[:, ::-1])) <= 1.0
-    big = np.ones((80, 80))
-    assert C._downsample_mean(big, 10).shape == (8, 8)
+
+
+def test_downsample_targets_the_requested_size():
+    """The argument is the target side length, never the block size.
+
+    The first real cohort run passed a target of 80 for an 800x800 published map
+    into a helper that interpreted it as a block size, produced a 10x10 array and
+    failed to broadcast against the 80x80 projection. The earlier test asserted
+    the block-size reading, which is why it passed while the pipeline did not.
+    """
+    img = np.arange(800 * 800, dtype=float).reshape(800, 800)
+    out = C._downsample_to(img, 80)
+    assert out.shape == (80, 80)
+    # exact block means, not a reshape artefact
+    block = img[:10, :10]
+    assert out[0, 0] == pytest.approx(block.mean())
+    assert C._downsample_to(np.ones((800, 800)), 80).shape == (80, 80)
+    assert C._downsample_to(np.ones((80, 80)), 8).shape == (8, 8)
+
+
+@pytest.mark.parametrize("size", [0, -1, 81, 1600])
+def test_downsample_rejects_impossible_targets(size):
+    with pytest.raises(ValueError):
+        C._downsample_to(np.ones((800, 800)), size)
+
+
+def test_downsample_refuses_non_integer_ratios():
+    with pytest.raises(ValueError):
+        C._downsample_to(np.ones((800, 800)), 70)
