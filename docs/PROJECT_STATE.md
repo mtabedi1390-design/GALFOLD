@@ -269,3 +269,37 @@ reprocessing a new version; the same download had succeeded an hour earlier.
 Download retries with backoff were added to the audit. **So: the mount is proven
 against the earlier version (296 files, cutout byte-exact), and a fully verified
 mount of the digest-carrying version is the one gate still open.**
+
+## Cohort-128 acquired and validated (2026-12-21, `arena/25e818cd-galfold`)
+
+Acquisition and validation are **complete**: 128 of 128 selected galaxies are
+distinct, validated, and traceable to both a PartType4 particle reference and a
+checksummed DR2 archive. Evidence: `docs/evidence/cohort128/` (`README.md` is the
+scientific handoff; `cohort_summary.json` is the machine-readable summary;
+`manifest.jsonl` keeps every attempt including failures).
+
+What the numbers are: 128/128 in every band×view cell for both dust treatments;
+294 archive members each with 128 distinct archive checksums and zero malformed
+members; genuine stars (110 263 350 particles) and wind (2 185 particles in 40
+galaxies) reported separately; catalogue reconciliation median 0.58 ppm / max
+4.79 ppm; 99.75 % of stellar mass inside the 80 kpc field with worst conservation
+residual 8.4e-5.
+
+What the numbers are **not**: the 0.999993 correlation with the published DR2
+stellar-mass map is within-ecosystem consistency between two products of the same
+particles. It corroborates orientation (the frozen x-mirror beats the direct
+orientation in 128/128 galaxies) and mass normalisation (12–16 ppm), and it is not
+observational validation. `geometry_verified` remains `false`, projection losses
+remain disabled, and no training was performed.
+
+Cost and constraint: 73.8 GB of network volume, 1.46 h of galaxy-level work, raw
+bytes deleted per galaxy so peak disk is one archive (median 573 MB). The 122 GB
+worst-case footprint measured earlier is a network figure, not a storage
+requirement — that is what made a runner-sized execution possible.
+
+Leakage: `split.json`, seed 2027, tercile-stratified 89/21/18, membership
+sha256 `cb7cd759…ffdbe`, audit galaxies in no partition, `training_performed=false`.
+
+Next action: decide whether to train on this frozen cohort. The split, seeds,
+provenance and checksums are now in place; the decision is scientific, not
+engineering, and this mission intentionally stopped short of it.

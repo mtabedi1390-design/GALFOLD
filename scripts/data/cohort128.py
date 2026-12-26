@@ -724,6 +724,12 @@ def _write_split(out: Path, manifest: Path, count: int) -> int:
     return 0
 
 
+def _median(xs) -> Optional[float]:
+    import statistics as st
+    vals = [float(x) for x in xs if x is not None]
+    return round(st.median(vals), 1) if vals else None
+
+
 def _stellar_residual_ppm(records: List[Dict[str, object]]) -> List[Optional[float]]:
     """(our stellar mass - catalogue stellar mass) / catalogue, in ppm.
 
@@ -886,16 +892,16 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
             continue
         rec = json.loads(path.read_text())
         comp = (rec.get("dr2") or {}).get("band_view_completeness") or {}
-        dr2 = rec.get("dr2") or {}
-        if dr2.get("archive_sha256"):
-            archives.append(str(dr2["archive_sha256"]))
-        classes = dr2.get("member_classes") or {}
+        dr2_rec = rec.get("dr2") or {}
+        if dr2_rec.get("archive_sha256"):
+            archives.append(str(dr2_rec["archive_sha256"]))
+        classes = dr2_rec.get("member_classes") or {}
         if classes:
             # the archives carry each product twice (TNG<id>_ and TNG0<id>_); the
             # member classes are already in every record, so the duplication is
             # measured from evidence rather than re-read from the archives
             n_dup_products.append(sum(1 for c in classes.values() if c > 1))
-        malformed_total += len(dr2.get("malformed") or [])
+        malformed_total += len(dr2_rec.get("malformed") or [])
         for v in VIEWS:
             for b in BANDS:
                 cell = comp.get(v, {}).get(b, {}) or {}
@@ -934,7 +940,20 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
         "budget": {"max_gb": args.max_gb,
                    "raw_bytes_downloaded": int(sum(int(r.get("raw_peak_bytes") or 0) for r in rows)),
                    "storage_projection_128": storage_projection(128)},
+        "cost": {
+            "acquisition_seconds_total": round(sum(float(r.get("duration_s") or 0)
+                                                   for r in current), 1),
+            "raw_peak_bytes_median": _median([r.get("raw_peak_bytes") for r in current]),
+            "raw_peak_bytes_max": max([int(r.get("raw_peak_bytes") or 0) for r in current],
+                                      default=None),
+            "archive_bytes_median": _median([(r.get("dr2") or {}).get("archive_bytes")
+                                             for r in current]),
+            "note": ("peak disk per galaxy stays near one raw unit because raw bytes are "
+                     "deleted in a finally-block; the cumulative figure is network volume, "
+                     "not resident storage"),
+        },
         "elapsed_s": round(elapsed, 1),
+        "elapsed_s_scope": "this invocation only, not the whole campaign",
         "per_galaxy_seconds_median": (sorted(float(r.get("duration_s") or 0) for r in rows)[len(rows) // 2]
                                       if rows else None),
         "qa": _qa_aggregates(full_records),

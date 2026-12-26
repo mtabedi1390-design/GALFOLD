@@ -398,3 +398,49 @@ Read `docs/evidence/r2_camera_audit_stage3e_report.md`; contract is v6.
   A pipeline edit once swallowed `radial_profile`/`azimuthal_model` by replacing a
   span between two functions; use function-scoped replacement and re-run the suite.
 - Unchanged: frozen 6/4 split, `main` untouched, revert PR unopened, foreign edits in `stash@{0}`.
+
+## Cohort-128 — acquisition and validation (2026-12-21, `arena/25e818cd-galfold`)
+
+**Verdict: COMPLETE for acquisition and validation — 128 of 128 distinct galaxies
+validated. No training was performed.**
+
+- Code: `scripts/data/cohort128.py` (+ `tests/test_cohort128.py`, 48 tests),
+  job `cohort128` in `.github/workflows/ci.yml`, dispatched with the sentinel
+  `cohort_count=128[:max_galaxies[:max_gb[:minutes[:refetch_ids]]]]`. The legacy
+  `cohort` job skips that sentinel. A separate workflow file cannot be dispatched
+  by filename unless it also exists on `main`, which is why the job lives in
+  `ci.yml`.
+- Evidence: `docs/evidence/cohort128/` — `README.md` (scientific handoff),
+  `selection.json`, `manifest.jsonl` (163 attempts, append-only), `galaxies/*.json`
+  (128), `cohort_summary.json`, `split.json`, `run.log`.
+- Counts: candidates 128, attempted 128, **distinct validated 128**, duplicates 0,
+  failures 0. The 35 extra attempts are retries of transport failures (10× HTTP 504,
+  5× HTTP 403 in the big run), never substitutions.
+- DR2: 294 members per archive, 128 distinct archive checksums, zero malformed
+  members, **128/128 in all 25 band×view cells for both dust treatments**, units
+  preserved (`MJy/sr`, `Msun/pc2`), no CTYPE in DR2 — recorded as absent, not invented.
+- Particles: genuine stars (`SFT>0`) vs wind (`<=0`) reported separately —
+  110 263 350 vs 2 185 particles (wind present in 40 galaxies); header-derived units
+  recorded per galaxy; catalogue reconciliation median 0.58 ppm, max 4.79 ppm;
+  retention inside 80 kpc 0.9975 median; worst conservation residual 8.4e-5.
+- Cross-pipeline vs the published stellar-mass map: frozen x-mirror wins **128/128**
+  galaxies in every view, median corr 0.999993 vs 0.926–0.942 direct, mass ratio
+  1.000012–1.000016 after a declared 1e4 pc² pixel area. Within-ecosystem
+  consistency only; `geometry_verified` stays `false`.
+- Split: seed 2027, tercile-stratified, 89/21/18, membership sha256
+  `cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe`; the ten
+  audit galaxies are in no partition; nothing trained.
+- Cost: 73.8 GB network volume; raw deleted in a `finally` block so resident disk
+  stays near one galaxy (median raw peak 573 MB, max 671 MB) — the reason a 122 GB
+  worst case fits a 14 GB runner. Median 30.6 s per galaxy.
+- Defects found only by running against real archives, all fixed and regression
+  tested: (1) a downsampler that took a block size where a target size was passed
+  (the old test asserted the wrong reading, so it passed); (2) `sorted()` over a
+  `None` view from an unparseable member name; (3) a stellar-mass map classified as
+  broadband intensity because its name also carried a band; (4) QA covering 116 of
+  128 because twelve records predated the `validated` flag; (5) ppm residuals that
+  were an artefact of the orchestrator's five-decimal rounding.
+- Untouched: `main`, the revert PR, `stash@{0}`, the frozen transform
+  (`[[-1,0],[0,1]]`), projection losses, R1/R2 training paths. Unresolved: none
+  blocking acquisition; the open scientific question is the training decision,
+  which this mission deliberately did not take.
