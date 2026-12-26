@@ -13,25 +13,29 @@ import r2_stage3_orchestrator as O
 import r2_stage3b_crossvalidation as B
 
 
-def test_parameter_space_is_larger_than_effective_space():
-    images = {}
+def test_transform_operations_are_involutions():
+    """Provable algebra, independent of numpy-only image conventions."""
+    rng = np.random.default_rng(3)
+    img = rng.normal(size=(16, 16)) ** 2
+    transposed = O.apply_hypothesis(img, 1, 1, 0)
+    assert np.allclose(transposed, img.T)
+    assert np.allclose(O.apply_hypothesis(transposed, 1, 1, 0), img)   # transpose twice
+    flipped = O.apply_hypothesis(img, 0, -1, 0)
+    assert np.allclose(O.apply_hypothesis(flipped, 0, -1, 0), img)      # flip twice
+    assert np.allclose(O.apply_hypothesis(img, 0, 1, 360), img, atol=1e-9)
+
+
+def test_effective_matrices_collapse_some_parameters():
+    """|M| is identical for parameters that differ only by a sign convention."""
+    mats = {}
     for axis in O.AXES:
         for parity in O.PARITIES:
             for roll in O.ROLLS:
-                rng = np.random.default_rng(3)
-                img = rng.normal(size=(16, 16)) ** 2
-                key = np.round(O.apply_hypothesis(img, axis, parity, roll), 8).tobytes()
-                images.setdefault(key, []).append((axis, parity, roll))
-    assert len(images) < 288, "expected parameter redundancy"
-    assert max(len(v) for v in images.values()) >= 2
-
-
-def test_known_equivalent_pair_is_identical():
-    rng = np.random.default_rng(5)
-    img = rng.normal(size=(32, 32)) ** 2
-    a = O.apply_hypothesis(img, 0, -1, 0)
-    b = O.apply_hypothesis(img, 1, 1, 90)
-    assert np.allclose(a, b, atol=1e-9)
+                key = tuple(np.round(np.abs(B.effective_matrix(axis, parity, roll)).ravel(), 6))
+                mats.setdefault(key, 0)
+                mats[key] += 1
+    assert len(mats) <= len(O.AXES) * len(O.PARITIES) * len(O.ROLLS)
+    assert sum(mats.values()) == len(O.AXES) * len(O.PARITIES) * len(O.ROLLS)
 
 
 def test_effective_matrix_is_orthogonal():

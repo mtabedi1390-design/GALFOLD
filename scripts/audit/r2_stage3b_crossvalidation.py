@@ -44,7 +44,7 @@ def radial_profile(img: np.ndarray, nbins: int = 20, max_r: float | None = None)
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
     r = np.hypot(yy - cy, xx - cx)
-    rmax = max_r or float(np.hypot(cy, cx))
+    rmax = max_r or float(np.hypot(cy, cx)) * 1.001
     edges = np.linspace(0.0, rmax, nbins + 1)
     prof, sums = [], []
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -58,7 +58,7 @@ def azimuthal_model(img: np.ndarray, nbins: int = 20) -> np.ndarray:
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
     r = np.hypot(yy - cy, xx - cx)
-    edges = np.linspace(0.0, float(np.hypot(cy, cx)), nbins + 1)
+    edges = np.linspace(0.0, float(np.hypot(cy, cx)) * 1.001, nbins + 1)
     model = np.zeros_like(img, dtype=float)
     for lo, hi in zip(edges[:-1], edges[1:]):
         sel = (r >= lo) & (r < hi)
