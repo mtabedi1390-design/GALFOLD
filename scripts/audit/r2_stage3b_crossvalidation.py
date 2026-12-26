@@ -396,63 +396,12 @@ def process(sid: int, role: str, work: Path) -> dict:
     return rec
 
 
-def main() -> int:
-    work = Path("/tmp/r2s3b"); work.mkdir(parents=True, exist_ok=True)
-    avail = {"schema": "galfold.stage3b.physical_map_availability/v1",
-             "archive": "skirt_atlas2.tar.gz via product_url(sid,'atlas')",
-             "physical_products": list(PHYS),
-             "member_pattern": "<TNG><sid>_<VIEW>_<product>.fits (identifier may be zero-padded)",
-             "galaxies": []}
-    O.atomic_write(AVAIL, avail)
+def build_comparison(results):
+    """Fit the transform on calibration galaxies and build every comparison.
 
-    # ---- Mission 4: effective transform equivalence (pure algebra)
-    mats, classes = {}, {}
-    for axis in O.AXES:
-        for parity in O.PARITIES:
-            for roll in O.ROLLS:
-                m = effective_matrix(axis, parity, roll)
-                key = tuple(np.round(np.abs(m).ravel(), 4)) + (round(float(np.linalg.det(m)), 4),)
-                mats[(axis, parity, roll)] = m
-                classes.setdefault(key, []).append({"axis": axis, "parity": parity, "roll_deg": roll})
-    rng = np.random.default_rng(11)
-    probe_img = rng.normal(size=(WORK, WORK)) ** 2
-    images = {}
-    for (axis, parity, roll) in mats:
-        images.setdefault(np.round(O.apply_hypothesis(probe_img, axis, parity, roll), 6).tobytes().hex(), []).append(
-            {"axis": axis, "parity": parity, "roll_deg": roll})
-    equiv = {"schema": "galfold.stage3b.effective_transform_equivalence/v1",
-             "parameter_combinations": len(mats),
-             "unique_effective_matrices_up_to_sign": len(classes),
-             "unique_effective_images": len(images),
-             "largest_classes": sorted((c for c in classes.values()), key=len, reverse=True)[:4],
-             "interpretation": "members of one class are the same image-plane operation written with "
-                               "different parameters; individual parameters are not identifiable",
-             "matrix_example_class": [np.round(mats[(0, -1, 0)], 6).tolist(),
-                                       np.round(mats[(1, 1, 90)], 6).tolist()]}
-    O.atomic_write(EQUIV, equiv)
-
-    results, valids = {}, {"schema": "galfold.stage3b.physical_map_validation/v1", "galaxies": []}
-    for sid in O.CALIBRATION + O.VALIDATION:
-        role = "calibration" if sid in O.CALIBRATION else "validation"
-        try:
-            rec = process(sid, role, work)
-        except Exception as exc:  # noqa: BLE001
-            rec = {"subhalo": sid, "role": role, "exception_class": type(exc).__name__,
-                   "traceback": O.sanitise(traceback.format_exc())}
-        if "part_maps" in rec:
-            results[sid] = {"role": role, "mass": rec["part_maps"], "sigma": rec["sigma_maps"],
-                            "optical": rec["optical"], "centring": rec.get("centring", {}),
-                            "inside": rec["inside_fraction"], "sigma_totals": rec["sigma_totals"]}
-        valids["galaxies"].append({k: v for k, v in rec.items()
-                                   if k in ("subhalo", "role", "sigma_contract", "sigma_totals", "centring",
-                                            "error", "exception_class", "traceback", "members_total",
-                                            "physical_products_present", "inside_fraction")})
-        avail["galaxies"].append({"subhalo": sid, "role": role, "members_total": rec.get("members_total"),
-                                  "physical_products_present": len(rec.get("physical_products_present") or []),
-                                  "stellarmass_views": sorted(rec.get("sigma_contract", {})) })
-        O.atomic_write(AVAIL, avail); O.atomic_write(VALID, valids)
-        print(f"{role} {sid}: sigma={sorted(rec.get('sigma_contract', {}))} err={rec.get('error')}", flush=True)
-
+    Extracted from main() so the exact integration path can be executed
+    against synthetic galaxies in tests, instead of only inside CI.
+    """
     # ---- Missions 3/5: fit on Sigma_star, validate on Sigma_star and on optical
     cal = {s: d for s, d in results.items() if d["role"] == "calibration"}
     val = {s: d for s, d in results.items() if d["role"] == "validation"}
@@ -592,8 +541,10 @@ def main() -> int:
                 "margin_percentiles_5_50_95": [round(float(np.percentile(mar, q)), 6) for q in (5, 50, 95)]
                                               if mar.size else None,
                 "frozen_class_win_rate": round(wins.get(frozen_key, 0) / float(n_draw), 6),
-                "class_win_distribution": {str(list(k)): round(v / float(n_draw), 4)
-                                           for k, v in sorted(wins.items(), key=lambda kv: -kv[1])[:5]},
+                "class_win_distribution": [
+                    {"effective_matrix_abs": [[float(x) for x in row] for row in np.reshape(k, (2, 2))],
+                     "win_share": round(v / float(n_draw), 4)}
+                    for k, v in sorted(wins.items(), key=lambda kv: -kv[1])[:5]],
                 "note": "resampling unit is the galaxy; spatially correlated pixels are never "
                         "treated as independent observations"}
 
@@ -639,6 +590,23 @@ def main() -> int:
                 "spread": round(max(out.values()) - min(out.values()), 6) if out else None,
                 "note": "mask variants are applied to the frozen transform; the transform itself "
                         "is never re-selected on validation galaxies"}
+
+    def radial_baseline(subset, views=("O1", "O2", "O3", "O4")):
+        """How much of the correlation a purely azimuthally-symmetric model reproduces."""
+        raw, radial, resid = [], [], []
+        for d in subset.values():
+            for v in views:
+                if v not in d["sigma"]:
+                    continue
+                m = O.apply_hypothesis(d["mass"][v], *best)
+                s = d["sigma"][v]
+                raw.append(O.correlate(m, s))
+                radial.append(O.correlate(azimuthal_model(m), s))
+                mr = O.norm(m) - O.norm(azimuthal_model(m))
+                sr = O.norm(s) - O.norm(azimuthal_model(s))
+                resid.append(O.correlate(mr, sr))
+        mean = lambda xs: round(float(np.mean(xs)), 6) if xs else None
+        return {"raw_corr": mean(raw), "radial_model_corr": mean(radial), "residual_corr": mean(resid)}
 
     def mismatched_control(subset, views=("O1", "O2")):
         sids = list(subset)
@@ -719,6 +687,67 @@ def main() -> int:
             comparison["centring_summary"] = {"n": len(offs), "mean_px": np.round(arr.mean(0), 3).tolist(),
                                               "mean_kpc": np.round(arr.mean(0) * O.PIXEL_KPC * O.SUB, 3).tolist(),
                                               "max_abs_px": float(np.abs(arr).max())}
+    return comparison
+
+
+def main() -> int:
+    work = Path("/tmp/r2s3b"); work.mkdir(parents=True, exist_ok=True)
+    avail = {"schema": "galfold.stage3b.physical_map_availability/v1",
+             "archive": "skirt_atlas2.tar.gz via product_url(sid,'atlas')",
+             "physical_products": list(PHYS),
+             "member_pattern": "<TNG><sid>_<VIEW>_<product>.fits (identifier may be zero-padded)",
+             "galaxies": []}
+    O.atomic_write(AVAIL, avail)
+
+    # ---- Mission 4: effective transform equivalence (pure algebra)
+    mats, classes = {}, {}
+    for axis in O.AXES:
+        for parity in O.PARITIES:
+            for roll in O.ROLLS:
+                m = effective_matrix(axis, parity, roll)
+                key = tuple(np.round(np.abs(m).ravel(), 4)) + (round(float(np.linalg.det(m)), 4),)
+                mats[(axis, parity, roll)] = m
+                classes.setdefault(key, []).append({"axis": axis, "parity": parity, "roll_deg": roll})
+    rng = np.random.default_rng(11)
+    probe_img = rng.normal(size=(WORK, WORK)) ** 2
+    images = {}
+    for (axis, parity, roll) in mats:
+        images.setdefault(np.round(O.apply_hypothesis(probe_img, axis, parity, roll), 6).tobytes().hex(), []).append(
+            {"axis": axis, "parity": parity, "roll_deg": roll})
+    equiv = {"schema": "galfold.stage3b.effective_transform_equivalence/v1",
+             "parameter_combinations": len(mats),
+             "unique_effective_matrices_up_to_sign": len(classes),
+             "unique_effective_images": len(images),
+             "largest_classes": sorted((c for c in classes.values()), key=len, reverse=True)[:4],
+             "interpretation": "members of one class are the same image-plane operation written with "
+                               "different parameters; individual parameters are not identifiable",
+             "matrix_example_class": [np.round(mats[(0, -1, 0)], 6).tolist(),
+                                       np.round(mats[(1, 1, 90)], 6).tolist()]}
+    O.atomic_write(EQUIV, equiv)
+
+    results, valids = {}, {"schema": "galfold.stage3b.physical_map_validation/v1", "galaxies": []}
+    for sid in O.CALIBRATION + O.VALIDATION:
+        role = "calibration" if sid in O.CALIBRATION else "validation"
+        try:
+            rec = process(sid, role, work)
+        except Exception as exc:  # noqa: BLE001
+            rec = {"subhalo": sid, "role": role, "exception_class": type(exc).__name__,
+                   "traceback": O.sanitise(traceback.format_exc())}
+        if "part_maps" in rec:
+            results[sid] = {"role": role, "mass": rec["part_maps"], "sigma": rec["sigma_maps"],
+                            "optical": rec["optical"], "centring": rec.get("centring", {}),
+                            "inside": rec["inside_fraction"], "sigma_totals": rec["sigma_totals"]}
+        valids["galaxies"].append({k: v for k, v in rec.items()
+                                   if k in ("subhalo", "role", "sigma_contract", "sigma_totals", "centring",
+                                            "error", "exception_class", "traceback", "members_total",
+                                            "physical_products_present", "inside_fraction")})
+        avail["galaxies"].append({"subhalo": sid, "role": role, "members_total": rec.get("members_total"),
+                                  "physical_products_present": len(rec.get("physical_products_present") or []),
+                                  "stellarmass_views": sorted(rec.get("sigma_contract", {})) })
+        O.atomic_write(AVAIL, avail); O.atomic_write(VALID, valids)
+        print(f"{role} {sid}: sigma={sorted(rec.get('sigma_contract', {}))} err={rec.get('error')}", flush=True)
+
+    comparison = build_comparison(results)
     O.atomic_write(COMPARE, comparison)
     print(json.dumps({k: comparison.get(k) for k in ("hypotheses_evaluated", "best_distinct_transform")}, indent=2))
     return 0
