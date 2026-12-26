@@ -40,10 +40,11 @@ def effective_matrix(axis: int, parity: int, roll_deg: float) -> np.ndarray:
 
 
 def radial_profile(img: np.ndarray, nbins: int = 20, max_r: float | None = None) -> dict:
+    """Azimuthal average. The default radius must reach the corners or mass is lost."""
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
     r = np.hypot(yy - cy, xx - cx)
-    rmax = max_r or n / 2.0
+    rmax = max_r or float(np.hypot(cy, cx))
     edges = np.linspace(0.0, rmax, nbins + 1)
     prof, sums = [], []
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -57,7 +58,7 @@ def azimuthal_model(img: np.ndarray, nbins: int = 20) -> np.ndarray:
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
     r = np.hypot(yy - cy, xx - cx)
-    edges = np.linspace(0.0, n / 2.0, nbins + 1)
+    edges = np.linspace(0.0, float(np.hypot(cy, cx)), nbins + 1)
     model = np.zeros_like(img, dtype=float)
     for lo, hi in zip(edges[:-1], edges[1:]):
         sel = (r >= lo) & (r < hi)
@@ -70,7 +71,7 @@ def centroid(img: np.ndarray) -> tuple[float, float]:
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
     r = np.hypot(yy - cy, xx - cx)
-    sel = r < n / 2.0
+    sel = r <= float(np.hypot(cy, cx))
     w = np.where(sel, np.clip(img, 0, None), 0.0)
     tot = w.sum()
     if tot <= 0:

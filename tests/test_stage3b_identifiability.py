@@ -43,10 +43,16 @@ def test_effective_matrix_is_orthogonal():
                 assert abs(abs(np.linalg.det(m)) - 1.0) < 1e-12
 
 
-def test_radial_profile_conserves_total():
+def test_radial_profile_conserves_total_including_corners():
     img = np.ones((80, 80))
     prof = B.radial_profile(img, nbins=20)
+    # corners lie at r=55.9 > n/2=40: if bins stopped at n/2 the sum would be short
     assert sum(prof["mass_profile"]) == pytest.approx(img.sum(), rel=1e-9)
+
+
+def test_azimuthal_model_covers_corners():
+    img = np.ones((80, 80))
+    assert B.azimuthal_model(img, nbins=10).sum() == pytest.approx(img.sum(), rel=1e-9)
 
 
 def test_azimuthal_model_matches_radial_structure():
@@ -59,8 +65,9 @@ def test_centroid_detects_known_offset():
     img = np.zeros((80, 80))
     img[45, 35] = 1.0
     dy, dx = B.centroid(img)
-    assert dy == pytest.approx(5.0, abs=1e-6)
-    assert dx == pytest.approx(-5.0, abs=1e-6)
+    # array centre is (80-1)/2 = 39.5, so pixel 45 is +5.5 and 35 is -4.5
+    assert dy == pytest.approx(5.5, abs=1e-6)
+    assert dx == pytest.approx(-4.5, abs=1e-6)
 
 
 def test_moments_recover_axis_ratio():
