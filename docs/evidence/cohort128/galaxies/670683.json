@@ -5,6 +5,73 @@
     "sha256": "b876f7e1f2d8bd2b21efb8e7ac15375d949658d8c83c89a33ad1d0555b4a12bd",
     "status": "downloaded"
   },
+  "cross_pipeline": {
+    "O1": {
+      "corr_direct": 0.987237,
+      "corr_xmirror": 0.999989,
+      "our_sum_msun": 6413643739.240261,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 641493.5034638736,
+      "status": "compared",
+      "sum_ratio": 9997.987048362138,
+      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+    },
+    "O2": {
+      "corr_direct": 0.969076,
+      "corr_xmirror": 0.999993,
+      "our_sum_msun": 6413637868.051859,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 641468.0523540685,
+      "status": "compared",
+      "sum_ratio": 9998.37457924054,
+      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+    },
+    "O3": {
+      "corr_direct": 0.989089,
+      "corr_xmirror": 0.999989,
+      "our_sum_msun": 6413983323.563235,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 641537.5104489044,
+      "status": "compared",
+      "sum_ratio": 9997.830554093658,
+      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+    },
+    "O4": {
+      "corr_direct": 0.988192,
+      "corr_xmirror": 0.99999,
+      "our_sum_msun": 6415366323.244276,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 641612.783273696,
+      "status": "compared",
+      "sum_ratio": 9998.813132293284,
+      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+    },
+    "O5": {
+      "corr_direct": 0.988192,
+      "corr_xmirror": 0.99999,
+      "our_sum_msun": 6415366323.244276,
+      "published_shape": [
+        800,
+        800
+      ],
+      "published_sum": 641612.7831906793,
+      "status": "compared",
+      "sum_ratio": 9998.813133587006,
+      "unit_note": "published map sums are in the map's own units; a ratio is recorded, never assumed to be a mass ratio"
+    }
+  },
   "dr2": {
     "archive_bytes": 397235643,
     "archive_sha256": "b876f7e1f2d8bd2b21efb8e7ac15375d949658d8c83c89a33ad1d0555b4a12bd",
@@ -224,6 +291,13 @@
       "TNG670683_EO_PACS_100.fits",
       "TNG670683_EO_PACS_160.fits"
     ],
+    "stellar_mass_views": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ],
     "units_present": [
       "(dimensionless)",
       "Gyr",
@@ -232,8 +306,7 @@
       "Msun/yr/pc2"
     ]
   },
-  "duration_s": 23.0,
-  "error": "TypeError: '<' not supported between instances of 'str' and 'NoneType'",
+  "duration_s": 23.7,
   "particle": {
     "antipodal": {
       "basis_relation": [
@@ -278,7 +351,7 @@
       "mass_positive": true,
       "unique_particle_ids": true
     },
-    "duration_s": 3.2,
+    "duration_s": 3.7,
     "error": null,
     "exception_class": null,
     "formation_time_stats": {
@@ -504,7 +577,6 @@
     "stellar_mass_catalogue": 6417729600.0
   },
   "snapshot": 99,
-  "stage": "exception",
-  "subhalo_id": 670683,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/data/cohort128.py\", line 350, in acquire_and_validate\n    rec[\"dr2\"][\"stellar_mass_views\"] = sorted(smaps)\n                                       ^^^^^^^^^^^^^\nTypeError: '<' not supported between instances of 'str' and 'NoneType'\n"
+  "stage": "validated",
+  "subhalo_id": 670683
 }

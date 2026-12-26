@@ -1,20 +1,28 @@
 catalogue=1154 selected=128 reserved_excluded=10
-665976: exception (29.0s) used=0.54GB
-670683: exception (23.0s) used=0.93GB
-482891: exception (16.2s) used=0.99GB
-74: exception (26.0s) used=1.27GB
+665976: validated (26.2s) used=0.54GB
+670683: validated (23.7s) used=0.93GB
+482891: validated (16.9s) used=0.99GB
+74: validated (24.1s) used=1.27GB
+596400: validated (33.3s) used=1.88GB
+641249: validated (26.3s) used=2.26GB
+656142: validated (25.0s) used=2.71GB
+649094: validated (26.2s) used=3.28GB
+96794: validated (22.2s) used=3.62GB
+666210: validated (26.8s) used=4.21GB
+307490: validated (23.4s) used=4.48GB
+648822: validated (27.0s) used=5.05GB
 {
   "counts": {
     "candidates": 128,
-    "attempted": 8,
-    "acquired_and_validated": 0,
+    "attempted": 20,
+    "acquired_and_validated": 12,
     "incomplete_or_failed": 8,
     "duplicate_validated_ids": 0,
-    "distinct_validated": 0
+    "distinct_validated": 12
   },
   "budget": {
-    "max_gb": 8.0,
-    "raw_bytes_downloaded": 2535272064,
+    "max_gb": 12.0,
+    "raw_bytes_downloaded": 7580458978,
     "storage_projection_128": {
       "galaxies": 128,
       "bytes_per_galaxy": 954177974,
@@ -24,18 +32,18 @@ catalogue=1154 selected=128 reserved_excluded=10
   },
   "completeness": {
     "band_present_any_view": {
-      "u": 0,
-      "g": 0,
-      "r": 0,
-      "i": 0,
-      "z": 0
+      "u": 12,
+      "g": 12,
+      "r": 12,
+      "i": 12,
+      "z": 12
     },
     "view_present_any_band": {
-      "O1": 0,
-      "O2": 0,
-      "O3": 0,
-      "O4": 0,
-      "O5": 0
+      "O1": 12,
+      "O2": 12,
+      "O3": 12,
+      "O4": 12,
+      "O5": 12
     }
   }
 }
