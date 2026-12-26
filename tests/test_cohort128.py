@@ -214,3 +214,50 @@ def test_downsample_rejects_impossible_targets(size):
 def test_downsample_refuses_non_integer_ratios():
     with pytest.raises(ValueError):
         C._downsample_to(np.ones((800, 800)), 70)
+
+
+def test_stellar_mass_maps_skip_members_without_a_parseable_view(tmp_path):
+    """A stellar-mass member whose name carries no view must not poison sorting.
+
+    On the second real run a member with an unparseable view reached a sorted()
+    call and raised TypeError between str and None, discarding four otherwise
+    sound acquisitions.
+    """
+    import tarfile
+    from astropy.io import fits
+    import io as _io
+
+    buf = _io.BytesIO()
+    def _fits(name, shape=(8, 8)):
+        hdu = fits.PrimaryHDU(np.ones(shape, dtype=float))
+        hdu.header["BUNIT"] = "Msun/pc**2"
+        b = _io.BytesIO()
+        fits.HDUList([hdu]).writeto(b)
+        return name, b.getvalue()
+
+    members = [_fits("TNG7_O1_SDSS_r_stellarmass.fits"),
+               _fits("TNG7_stellarmass.fits"),          # no view at all
+               _fits("TNG7_O3_SDSS_g_stellarmass.fits")]
+    with tarfile.open(tmp_path / "a.tar.gz", "w:gz") as tar:
+        for name, blob in members:
+            info = tarfile.TarInfo(name)
+            info.size = len(blob)
+            tar.addfile(info, _io.BytesIO(blob))
+
+    smaps = C._read_stellar_mass_maps(tmp_path / "a.tar.gz")
+    assert sorted(k for k in smaps if k) == ["O1", "O3"]
+    assert None not in smaps
+    inv = C.dr2_inventory(tmp_path / "a.tar.gz")
+    assert inv["n_stellar_mass_maps"] == 3
+    assert any(k.startswith("stellar_mass_map") for k in inv["member_classes"])
+    # a stellar-mass map is not broadband intensity, so it must not fill the grid
+    assert inv["band_view_completeness"]["O1"]["r"] == {"attenuated": False, "nodust": False}
+
+
+def test_stellar_mass_map_wins_over_a_band_token():
+    """'...SDSS_r_stellarmass.fits' is a stellar-mass map, not an r-band image."""
+    cls = C.classify_member("TNG7_O1_SDSS_r_stellarmass.fits")
+    assert cls["product"] == "stellar_mass_map"
+    assert cls["view"] == "O1"
+    assert C.classify_member("TNG7_O1_SDSS_r.fits")["product"] == "broadband_intensity"
+    assert C.classify_member("TNG7_O1_SDSS_r_nodust.fits")["product"] == "broadband_intensity"

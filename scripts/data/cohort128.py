@@ -173,7 +173,9 @@ def classify_member(name: str) -> Optional[Dict[str, object]]:
             break
     if "NODUST" in m:
         kind["nodust"] = True
-    if kind["view"] and kind["band"]:
+    # a stellar-mass map keeps its identity even when its name also carries a
+    # band; the band token is metadata, not a statement that the file is an image
+    if kind["product"] != "stellar_mass_map" and kind["view"] and kind["band"]:
         kind["product"] = "broadband_intensity"
     return kind
 
@@ -237,7 +239,7 @@ def dr2_inventory(archive: Path, max_members: int = 4000) -> Dict[str, object]:
                 except Exception as exc:  # noqa: BLE001
                     malformed.append({"member": member.name, "reason": f"{type(exc).__name__}: {exc}"})
             members.append(entry)
-            if cls and cls["view"] and cls["band"]:
+            if cls and cls["view"] and cls["band"] and cls["product"] == "broadband_intensity":
                 cell = grid.setdefault(cls["view"], {}).setdefault(cls["band"], [False, False])
                 cell[1 if cls["nodust"] else 0] = True
 
@@ -347,7 +349,7 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
         except Exception as exc:  # noqa: BLE001
             smaps = {}
             rec["cross_pipeline_error"] = f"stellar-mass maps unreadable: {type(exc).__name__}: {exc}"
-        rec["dr2"]["stellar_mass_views"] = sorted(smaps)
+        rec["dr2"]["stellar_mass_views"] = sorted(k for k in smaps if k)
         maps80 = part.get("mass_maps80") or {}
         for view in VIEWS:
           try:
@@ -391,11 +393,15 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
 
 
 def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
-    """Load DR2 ``stellarmass`` maps per view. Units are preserved, not converted."""
+    """Load DR2 ``stellarmass`` maps per view. Units are preserved, not converted.
+
+    Preference per view: a map whose name carries no band wins over a banded one,
+    so the choice does not depend on archive ordering.
+    """
     import numpy as np
     from astropy.io import fits
 
-    out: Dict[str, object] = {}
+    cand: Dict[str, Dict[Optional[str], object]] = {}
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar.getmembers():
             if not member.isfile():
@@ -404,7 +410,11 @@ def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
             if not cls or cls.get("product") != "stellar_mass_map":
                 continue
             view = cls.get("view")
-            if view in out:
+            # a member whose view cannot be parsed is recorded by the inventory's
+            # member classes; it must not enter a keyed map or a sorted() call
+            if not view:
+                continue
+            if cls.get("band") in cand.get(view, {}):
                 continue
             fh = tar.extractfile(member)
             if fh is None:
@@ -413,10 +423,13 @@ def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
                 with fits.open(io.BytesIO(fh.read()), memmap=False) as hdul:
                     for hdu in hdul:
                         if getattr(hdu, "data", None) is not None and getattr(hdu.data, "ndim", 0) == 2:
-                            out[view] = np.asarray(hdu.data, dtype=float)
+                            cand.setdefault(view, {})[cls.get("band")] = np.asarray(hdu.data, dtype=float)
                             break
             except Exception:  # noqa: BLE001
                 continue
+    out: Dict[str, object] = {}
+    for view, by_band in cand.items():
+        out[view] = by_band.get(None) if None in by_band else by_band[sorted(by_band)[0]]
     return out
 
 
