@@ -2014,16 +2014,28 @@
   },
   "band_diagnostics": {
     "g_nodust": {
-      "calibration": null,
-      "validation": null
+      "calibration": 0.941723,
+      "validation": 0.969168
     },
     "r_nodust": {
-      "calibration": null,
-      "validation": null
+      "calibration": 0.970887,
+      "validation": 0.980373
     },
     "i_nodust": {
-      "calibration": null,
-      "validation": null
+      "calibration": 0.976956,
+      "validation": 0.982916
+    },
+    "g_attenuated": {
+      "calibration": 0.903745,
+      "validation": 0.934864
+    },
+    "r_attenuated": {
+      "calibration": 0.937025,
+      "validation": 0.958624
+    },
+    "i_attenuated": {
+      "calibration": 0.950894,
+      "validation": 0.967567
     }
   },
   "mismatched_galaxy_control": {
