@@ -35,9 +35,12 @@ mass map is centrally concentrated — the same reason the radial-only baseline 
 
 ## 4. Transform equivalence (Mission 4)
 
-288 parameter combinations collapse to **144 unique |M|** and **144 unique effective images** at the
-tested tolerance: parity and the sign of rotation are pure parameterisation redundancy, and the
-axis/roll/parity triple describes one image-plane operation. Best distinct transform:
+Measured, not assumed: 288 parameter combinations produce **144 distinct
+effective image operations** and, after folding the sign of the matrix, **38
+distinct |M| matrices**. Exactly a factor of two is pure redundancy (each operation appears in two
+parameterisations, e.g. (axis 0, parity −1, roll 0) and (axis 1, parity +1, roll 90)); the further
+collapse of |M| shows that the sign/handedness of the operation is not captured by |M| at all. The
+axis/roll/parity triple therefore parameterises one image-plane operation. Best distinct transform:
 **(axis 0, parity −1, roll 0°)**, score 0.999982, margin to the next distinct transform
 **0.000965**. That margin is small but non-zero, so a single transform is preferred; the *decomposition*
 into named parameters is not identifiable and must never be quoted as three measured values.
