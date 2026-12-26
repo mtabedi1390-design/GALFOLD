@@ -2045,20 +2045,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999992,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.504244,
             "n_pixels_gradient": 3994,
-            "n_pixels_orientation": 37,
-            "orientation_pixel_fraction": 0.005781,
+            "n_pixels_orientation": 2694,
+            "orientation_pixel_fraction": 0.420938,
             "median_gradient_mass": 6.177558e-06,
             "median_gradient_ref": 1.604295e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.9632773137642372e-09,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999983,
+            "corr_gy": 0.99998,
+            "sign_agreement_x": 0.710839,
+            "sign_agreement_y": 0.691537,
+            "n_pixels_signed": 2694,
+            "n_pixels_above_noise": 3994,
+            "noise_pixel_fraction": 0.624062,
+            "cosine_similarity_noise_gated": 0.387274,
             "input_sha256": {
               "mass_map": "3e04e988f4669455",
               "sigma_map": "1733a81c8a1a4339"
@@ -2067,20 +2079,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.99999,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.528918,
             "n_pixels_gradient": 4571,
-            "n_pixels_orientation": 41,
-            "orientation_pixel_fraction": 0.006406,
+            "n_pixels_orientation": 2623,
+            "orientation_pixel_fraction": 0.409844,
             "median_gradient_mass": 5.791999e-06,
             "median_gradient_ref": 1.251196e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.235584061217715e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999976,
+            "corr_gy": 0.999977,
+            "sign_agreement_x": 0.706824,
+            "sign_agreement_y": 0.722836,
+            "n_pixels_signed": 2623,
+            "n_pixels_above_noise": 4540,
+            "noise_pixel_fraction": 0.709375,
+            "cosine_similarity_noise_gated": 0.375908,
             "input_sha256": {
               "mass_map": "a0c34164ca239c00",
               "sigma_map": "f35e026f15e5f6f1"
@@ -2089,20 +2113,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999992,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.552032,
             "n_pixels_gradient": 4551,
-            "n_pixels_orientation": 29,
-            "orientation_pixel_fraction": 0.004531,
+            "n_pixels_orientation": 2645,
+            "orientation_pixel_fraction": 0.413281,
             "median_gradient_mass": 6.384642e-06,
             "median_gradient_ref": 1.450328e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.0537659265047762e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999985,
+            "corr_gy": 0.999984,
+            "sign_agreement_x": 0.71569,
+            "sign_agreement_y": 0.727032,
+            "n_pixels_signed": 2645,
+            "n_pixels_above_noise": 4538,
+            "noise_pixel_fraction": 0.709063,
+            "cosine_similarity_noise_gated": 0.385402,
             "input_sha256": {
               "mass_map": "08467f46446cbf21",
               "sigma_map": "4d992ce95208fa09"
@@ -2111,20 +2147,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999988,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.522309,
             "n_pixels_gradient": 4372,
-            "n_pixels_orientation": 26,
-            "orientation_pixel_fraction": 0.004063,
+            "n_pixels_orientation": 2650,
+            "orientation_pixel_fraction": 0.414062,
             "median_gradient_mass": 6.184145e-06,
             "median_gradient_ref": 1.366087e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 6.768270010960325e-09,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999981,
+            "corr_gy": 0.999981,
+            "sign_agreement_x": 0.719623,
+            "sign_agreement_y": 0.703019,
+            "n_pixels_signed": 2650,
+            "n_pixels_above_noise": 4358,
+            "noise_pixel_fraction": 0.680937,
+            "cosine_similarity_noise_gated": 0.370635,
             "input_sha256": {
               "mass_map": "bfeba099bdc1983e",
               "sigma_map": "a280c20b99e36af2"
@@ -2135,20 +2183,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999954,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.668426,
             "n_pixels_gradient": 5495,
-            "n_pixels_orientation": 49,
-            "orientation_pixel_fraction": 0.007656,
+            "n_pixels_orientation": 2596,
+            "orientation_pixel_fraction": 0.405625,
             "median_gradient_mass": 4.101951e-06,
             "median_gradient_ref": 8.29063e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 4.036688922984995e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.99991,
+            "corr_gy": 0.999907,
+            "sign_agreement_x": 0.792373,
+            "sign_agreement_y": 0.803544,
+            "n_pixels_signed": 2596,
+            "n_pixels_above_noise": 4810,
+            "noise_pixel_fraction": 0.751563,
+            "cosine_similarity_noise_gated": 0.422862,
             "input_sha256": {
               "mass_map": "29a3acea15cb5f37",
               "sigma_map": "355e99f35620334d"
@@ -2157,20 +2217,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999935,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.748141,
             "n_pixels_gradient": 5715,
-            "n_pixels_orientation": 55,
-            "orientation_pixel_fraction": 0.008594,
+            "n_pixels_orientation": 2663,
+            "orientation_pixel_fraction": 0.416094,
             "median_gradient_mass": 4.876651e-06,
             "median_gradient_ref": 1.106857e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 7.276417364355019e-21,
+            "noise_floor_ref": 4.087823546092278e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.99986,
+            "corr_gy": 0.999884,
+            "sign_agreement_x": 0.81825,
+            "sign_agreement_y": 0.837777,
+            "n_pixels_signed": 2663,
+            "n_pixels_above_noise": 5056,
+            "noise_pixel_fraction": 0.79,
+            "cosine_similarity_noise_gated": 0.469973,
             "input_sha256": {
               "mass_map": "9d4cce8416b7dbbf",
               "sigma_map": "e10e1ebc49798fff"
@@ -2179,20 +2251,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999961,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.607511,
             "n_pixels_gradient": 4926,
-            "n_pixels_orientation": 58,
-            "orientation_pixel_fraction": 0.009062,
+            "n_pixels_orientation": 2692,
+            "orientation_pixel_fraction": 0.420625,
             "median_gradient_mass": 3.672088e-06,
             "median_gradient_ref": 1.03239e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 3.0720908732435555e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999901,
+            "corr_gy": 0.999939,
+            "sign_agreement_x": 0.737741,
+            "sign_agreement_y": 0.785661,
+            "n_pixels_signed": 2692,
+            "n_pixels_above_noise": 4105,
+            "noise_pixel_fraction": 0.641406,
+            "cosine_similarity_noise_gated": 0.431579,
             "input_sha256": {
               "mass_map": "080ffc9d050289ed",
               "sigma_map": "70fb75e5a51c20f1"
@@ -2201,20 +2285,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999938,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.756494,
             "n_pixels_gradient": 5740,
-            "n_pixels_orientation": 53,
-            "orientation_pixel_fraction": 0.008281,
+            "n_pixels_orientation": 2729,
+            "orientation_pixel_fraction": 0.426406,
             "median_gradient_mass": 4.630851e-06,
             "median_gradient_ref": 1.140788e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 9.804279309167461e-07,
+            "noise_floor_ref": 7.186517313776145e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999891,
+            "corr_gy": 0.999864,
+            "sign_agreement_x": 0.846097,
+            "sign_agreement_y": 0.810553,
+            "n_pixels_signed": 2729,
+            "n_pixels_above_noise": 3443,
+            "noise_pixel_fraction": 0.537969,
+            "cosine_similarity_noise_gated": 0.645666,
             "input_sha256": {
               "mass_map": "526afd0050defefa",
               "sigma_map": "143efb2390515ed1"
@@ -2225,20 +2321,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999992,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.821839,
             "n_pixels_gradient": 6222,
-            "n_pixels_orientation": 30,
-            "orientation_pixel_fraction": 0.004687,
+            "n_pixels_orientation": 2639,
+            "orientation_pixel_fraction": 0.412344,
             "median_gradient_mass": 3.346098e-06,
             "median_gradient_ref": 1.162715e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.2931146146737313e-06,
+            "noise_floor_ref": 2.3181515807520285e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999988,
+            "corr_gy": 0.999988,
+            "sign_agreement_x": 0.887836,
+            "sign_agreement_y": 0.865858,
+            "n_pixels_signed": 2639,
+            "n_pixels_above_noise": 2613,
+            "noise_pixel_fraction": 0.408281,
+            "cosine_similarity_noise_gated": 0.830156,
             "input_sha256": {
               "mass_map": "f185b46b48545914",
               "sigma_map": "0eaa697ca0eb4bbf"
@@ -2247,20 +2355,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999993,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.928191,
             "n_pixels_gradient": 6365,
-            "n_pixels_orientation": 36,
-            "orientation_pixel_fraction": 0.005625,
+            "n_pixels_orientation": 2804,
+            "orientation_pixel_fraction": 0.438125,
             "median_gradient_mass": 5.654494e-06,
             "median_gradient_ref": 3.297732e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.499193409417731e-06,
+            "noise_floor_ref": 1.932877431138417e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999986,
+            "corr_gy": 0.999989,
+            "sign_agreement_x": 0.88766,
+            "sign_agreement_y": 0.942225,
+            "n_pixels_signed": 2804,
+            "n_pixels_above_noise": 3515,
+            "noise_pixel_fraction": 0.549219,
+            "cosine_similarity_noise_gated": 0.8621,
             "input_sha256": {
               "mass_map": "b5acb59f0fe699bd",
               "sigma_map": "00b6122839496a8d"
@@ -2269,20 +2389,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999994,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.944379,
             "n_pixels_gradient": 6394,
-            "n_pixels_orientation": 32,
-            "orientation_pixel_fraction": 0.005,
+            "n_pixels_orientation": 2784,
+            "orientation_pixel_fraction": 0.435,
             "median_gradient_mass": 6.401932e-06,
             "median_gradient_ref": 4.163692e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.8471666123461022e-06,
+            "noise_floor_ref": 4.611679144465494e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999988,
+            "corr_gy": 0.999989,
+            "sign_agreement_x": 0.933908,
+            "sign_agreement_y": 0.926006,
+            "n_pixels_signed": 2784,
+            "n_pixels_above_noise": 3376,
+            "noise_pixel_fraction": 0.5275,
+            "cosine_similarity_noise_gated": 0.901975,
             "input_sha256": {
               "mass_map": "88d445d56ce844fb",
               "sigma_map": "0c81c2ec5152e39b"
@@ -2291,20 +2423,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999993,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.91058,
             "n_pixels_gradient": 6327,
-            "n_pixels_orientation": 36,
-            "orientation_pixel_fraction": 0.005625,
+            "n_pixels_orientation": 2813,
+            "orientation_pixel_fraction": 0.439531,
             "median_gradient_mass": 5.022194e-06,
             "median_gradient_ref": 2.803507e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.1990907365875232e-06,
+            "noise_floor_ref": 1.4518009894252182e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999988,
+            "corr_gy": 0.999985,
+            "sign_agreement_x": 0.921792,
+            "sign_agreement_y": 0.88802,
+            "n_pixels_signed": 2813,
+            "n_pixels_above_noise": 3708,
+            "noise_pixel_fraction": 0.579375,
+            "cosine_similarity_noise_gated": 0.821963,
             "input_sha256": {
               "mass_map": "758ad0153dc4245f",
               "sigma_map": "0c674b9c8896d74a"
@@ -2315,20 +2459,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999976,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.476599,
             "n_pixels_gradient": 3925,
-            "n_pixels_orientation": 75,
-            "orientation_pixel_fraction": 0.011719,
+            "n_pixels_orientation": 2621,
+            "orientation_pixel_fraction": 0.409531,
             "median_gradient_mass": 5.688477e-06,
             "median_gradient_ref": 1.289447e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.3839319024845882e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999933,
+            "corr_gy": 0.999952,
+            "sign_agreement_x": 0.67417,
+            "sign_agreement_y": 0.679893,
+            "n_pixels_signed": 2621,
+            "n_pixels_above_noise": 3708,
+            "noise_pixel_fraction": 0.579375,
+            "cosine_similarity_noise_gated": 0.354333,
             "input_sha256": {
               "mass_map": "b575406f4d681eae",
               "sigma_map": "e3571cd4a59c9f64"
@@ -2337,20 +2493,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999985,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.457241,
             "n_pixels_gradient": 3968,
-            "n_pixels_orientation": 65,
-            "orientation_pixel_fraction": 0.010156,
+            "n_pixels_orientation": 2587,
+            "orientation_pixel_fraction": 0.404219,
             "median_gradient_mass": 5.500922e-06,
             "median_gradient_ref": 1.089609e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.7033201396229895e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999946,
+            "corr_gy": 0.999975,
+            "sign_agreement_x": 0.638191,
+            "sign_agreement_y": 0.6753,
+            "n_pixels_signed": 2587,
+            "n_pixels_above_noise": 3771,
+            "noise_pixel_fraction": 0.589219,
+            "cosine_similarity_noise_gated": 0.335195,
             "input_sha256": {
               "mass_map": "fb96952f00fc4a8d",
               "sigma_map": "b488e98d2c237856"
@@ -2359,20 +2527,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999978,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.462434,
             "n_pixels_gradient": 3697,
-            "n_pixels_orientation": 78,
-            "orientation_pixel_fraction": 0.012188,
+            "n_pixels_orientation": 2628,
+            "orientation_pixel_fraction": 0.410625,
             "median_gradient_mass": 5.494979e-06,
             "median_gradient_ref": 1.272961e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.2380098873323995e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999922,
+            "corr_gy": 0.999957,
+            "sign_agreement_x": 0.643455,
+            "sign_agreement_y": 0.663242,
+            "n_pixels_signed": 2628,
+            "n_pixels_above_noise": 3605,
+            "noise_pixel_fraction": 0.563281,
+            "cosine_similarity_noise_gated": 0.348466,
             "input_sha256": {
               "mass_map": "5045180132d2f74f",
               "sigma_map": "4d770691b5bb0172"
@@ -2381,20 +2561,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999963,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.552442,
             "n_pixels_gradient": 4097,
-            "n_pixels_orientation": 48,
-            "orientation_pixel_fraction": 0.0075,
+            "n_pixels_orientation": 2586,
+            "orientation_pixel_fraction": 0.404062,
             "median_gradient_mass": 5.952515e-06,
             "median_gradient_ref": 1.393859e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.7648961667626762e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999926,
+            "corr_gy": 0.999925,
+            "sign_agreement_x": 0.713844,
+            "sign_agreement_y": 0.722351,
+            "n_pixels_signed": 2586,
+            "n_pixels_above_noise": 3909,
+            "noise_pixel_fraction": 0.610781,
+            "cosine_similarity_noise_gated": 0.393293,
             "input_sha256": {
               "mass_map": "87ce6397be4f81f9",
               "sigma_map": "d4905500ffab10be"
@@ -2405,20 +2597,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999996,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.568907,
             "n_pixels_gradient": 5862,
-            "n_pixels_orientation": 61,
-            "orientation_pixel_fraction": 0.009531,
+            "n_pixels_orientation": 2475,
+            "orientation_pixel_fraction": 0.386719,
             "median_gradient_mass": 2.624314e-06,
             "median_gradient_ref": 4.47152e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 5.031859197646165e-07,
+            "noise_floor_ref": 3.564783726697447e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999994,
+            "corr_gy": 0.999991,
+            "sign_agreement_x": 0.752727,
+            "sign_agreement_y": 0.734141,
+            "n_pixels_signed": 2475,
+            "n_pixels_above_noise": 3750,
+            "noise_pixel_fraction": 0.585938,
+            "cosine_similarity_noise_gated": 0.423173,
             "input_sha256": {
               "mass_map": "4b9de8da1cade269",
               "sigma_map": "35de218f29c64309"
@@ -2427,20 +2631,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999995,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.558655,
             "n_pixels_gradient": 5587,
-            "n_pixels_orientation": 71,
-            "orientation_pixel_fraction": 0.011094,
+            "n_pixels_orientation": 2507,
+            "orientation_pixel_fraction": 0.391719,
             "median_gradient_mass": 2.631936e-06,
             "median_gradient_ref": 4.49619e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 3.839634572942313e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999992,
+            "corr_gy": 0.999987,
+            "sign_agreement_x": 0.747108,
+            "sign_agreement_y": 0.716793,
+            "n_pixels_signed": 2507,
+            "n_pixels_above_noise": 4275,
+            "noise_pixel_fraction": 0.667969,
+            "cosine_similarity_noise_gated": 0.363731,
             "input_sha256": {
               "mass_map": "ca314b2882c769f8",
               "sigma_map": "d497faf6754e0775"
@@ -2449,20 +2665,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999993,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.610799,
             "n_pixels_gradient": 6083,
-            "n_pixels_orientation": 85,
-            "orientation_pixel_fraction": 0.013281,
+            "n_pixels_orientation": 2428,
+            "orientation_pixel_fraction": 0.379375,
             "median_gradient_mass": 2.777791e-06,
             "median_gradient_ref": 4.31786e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 1.0911130830755828e-06,
+            "noise_floor_ref": 5.840311209535265e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999985,
+            "corr_gy": 0.999985,
+            "sign_agreement_x": 0.765239,
+            "sign_agreement_y": 0.761944,
+            "n_pixels_signed": 2428,
+            "n_pixels_above_noise": 2422,
+            "noise_pixel_fraction": 0.378437,
+            "cosine_similarity_noise_gated": 0.620138,
             "input_sha256": {
               "mass_map": "49d5330e66da55d2",
               "sigma_map": "fa9e7cc3d4129f5b"
@@ -2471,20 +2699,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999996,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.556666,
             "n_pixels_gradient": 5525,
-            "n_pixels_orientation": 64,
-            "orientation_pixel_fraction": 0.01,
+            "n_pixels_orientation": 2533,
+            "orientation_pixel_fraction": 0.395781,
             "median_gradient_mass": 2.780911e-06,
             "median_gradient_ref": 5.16984e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 7.999801586618492e-08,
+            "noise_floor_ref": 3.634068807332018e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999991,
+            "corr_gy": 0.99999,
+            "sign_agreement_x": 0.733912,
+            "sign_agreement_y": 0.731149,
+            "n_pixels_signed": 2533,
+            "n_pixels_above_noise": 4541,
+            "noise_pixel_fraction": 0.709531,
+            "cosine_similarity_noise_gated": 0.357731,
             "input_sha256": {
               "mass_map": "dfb1a01b56fd9b13",
               "sigma_map": "64b94bd6b1555170"
@@ -2495,20 +2735,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999999,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.916452,
             "n_pixels_gradient": 1896,
-            "n_pixels_orientation": 18,
-            "orientation_pixel_fraction": 0.002812,
+            "n_pixels_orientation": 1896,
+            "orientation_pixel_fraction": 0.29625,
             "median_gradient_mass": 8.184412e-06,
             "median_gradient_ref": 7.595507e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999999,
+            "corr_gy": 0.999999,
+            "sign_agreement_x": 0.89557,
+            "sign_agreement_y": 0.889768,
+            "n_pixels_signed": 1896,
+            "n_pixels_above_noise": 1896,
+            "noise_pixel_fraction": 0.29625,
+            "cosine_similarity_noise_gated": 0.916452,
             "input_sha256": {
               "mass_map": "11638f3b3da753eb",
               "sigma_map": "8972e2321df010ee"
@@ -2517,20 +2769,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 1.0,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.970909,
             "n_pixels_gradient": 1675,
-            "n_pixels_orientation": 22,
-            "orientation_pixel_fraction": 0.003438,
+            "n_pixels_orientation": 1675,
+            "orientation_pixel_fraction": 0.261719,
             "median_gradient_mass": 2.9009806e-05,
             "median_gradient_ref": 2.8851102e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999999,
+            "corr_gy": 0.999999,
+            "sign_agreement_x": 0.934328,
+            "sign_agreement_y": 0.934925,
+            "n_pixels_signed": 1675,
+            "n_pixels_above_noise": 1675,
+            "noise_pixel_fraction": 0.261719,
+            "cosine_similarity_noise_gated": 0.970909,
             "input_sha256": {
               "mass_map": "184de3fcb531c5cc",
               "sigma_map": "467e606623f5a535"
@@ -2539,20 +2803,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 1.0,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.975944,
             "n_pixels_gradient": 2006,
-            "n_pixels_orientation": 24,
-            "orientation_pixel_fraction": 0.00375,
+            "n_pixels_orientation": 2006,
+            "orientation_pixel_fraction": 0.313437,
             "median_gradient_mass": 2.4662813e-05,
             "median_gradient_ref": 2.4093301e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999999,
+            "corr_gy": 0.999999,
+            "sign_agreement_x": 0.932203,
+            "sign_agreement_y": 0.944666,
+            "n_pixels_signed": 2006,
+            "n_pixels_above_noise": 2006,
+            "noise_pixel_fraction": 0.313437,
+            "cosine_similarity_noise_gated": 0.975944,
             "input_sha256": {
               "mass_map": "1d50c01b28cddb73",
               "sigma_map": "0f49ab582cdb08c0"
@@ -2561,20 +2837,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999998,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.926961,
             "n_pixels_gradient": 2041,
-            "n_pixels_orientation": 21,
-            "orientation_pixel_fraction": 0.003281,
+            "n_pixels_orientation": 2041,
+            "orientation_pixel_fraction": 0.318906,
             "median_gradient_mass": 8.434453e-06,
             "median_gradient_ref": 7.969784e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999998,
+            "corr_gy": 0.999998,
+            "sign_agreement_x": 0.896129,
+            "sign_agreement_y": 0.89172,
+            "n_pixels_signed": 2041,
+            "n_pixels_above_noise": 2041,
+            "noise_pixel_fraction": 0.318906,
+            "cosine_similarity_noise_gated": 0.926961,
             "input_sha256": {
               "mass_map": "8ca663bdc9058eb3",
               "sigma_map": "7f45b1356fe438f8"
@@ -2583,10 +2871,10 @@
         }
       },
       "mean_corr_magnitude": 0.999983,
-      "mean_cosine": null,
+      "mean_cosine": 0.688628,
       "sd_corr_magnitude": 1.9e-05,
       "n_views_scored_corr": 24,
-      "n_views_scored_cosine": 0,
+      "n_views_scored_cosine": 24,
       "n_galaxies_scored": 6,
       "failures": [],
       "n_failures": 0
@@ -2597,20 +2885,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999994,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.941769,
             "n_pixels_gradient": 904,
-            "n_pixels_orientation": 35,
-            "orientation_pixel_fraction": 0.005469,
+            "n_pixels_orientation": 904,
+            "orientation_pixel_fraction": 0.14125,
             "median_gradient_mass": 3.8239462e-05,
             "median_gradient_ref": 3.6880561e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999992,
+            "corr_gy": 0.99999,
+            "sign_agreement_x": 0.892699,
+            "sign_agreement_y": 0.89823,
+            "n_pixels_signed": 904,
+            "n_pixels_above_noise": 904,
+            "noise_pixel_fraction": 0.14125,
+            "cosine_similarity_noise_gated": 0.941769,
             "input_sha256": {
               "mass_map": "62794b3fc71ccc4d",
               "sigma_map": "b792f5e1315fb38c"
@@ -2619,20 +2919,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999996,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.949848,
             "n_pixels_gradient": 817,
-            "n_pixels_orientation": 36,
-            "orientation_pixel_fraction": 0.005625,
+            "n_pixels_orientation": 817,
+            "orientation_pixel_fraction": 0.127656,
             "median_gradient_mass": 4.6977106e-05,
             "median_gradient_ref": 4.4257446e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999994,
+            "corr_gy": 0.999993,
+            "sign_agreement_x": 0.911873,
+            "sign_agreement_y": 0.875153,
+            "n_pixels_signed": 817,
+            "n_pixels_above_noise": 817,
+            "noise_pixel_fraction": 0.127656,
+            "cosine_similarity_noise_gated": 0.949848,
             "input_sha256": {
               "mass_map": "4a1ce6ae2605e752",
               "sigma_map": "bd8cdd6ff400f8fa"
@@ -2641,20 +2953,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999997,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.951145,
             "n_pixels_gradient": 640,
-            "n_pixels_orientation": 41,
-            "orientation_pixel_fraction": 0.006406,
+            "n_pixels_orientation": 640,
+            "orientation_pixel_fraction": 0.1,
             "median_gradient_mass": 5.799421e-05,
             "median_gradient_ref": 5.5687069e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999995,
+            "corr_gy": 0.999993,
+            "sign_agreement_x": 0.921875,
+            "sign_agreement_y": 0.895312,
+            "n_pixels_signed": 640,
+            "n_pixels_above_noise": 640,
+            "noise_pixel_fraction": 0.1,
+            "cosine_similarity_noise_gated": 0.951145,
             "input_sha256": {
               "mass_map": "433529c18dde6cad",
               "sigma_map": "f38bbc95ad8822b4"
@@ -2663,20 +2987,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999998,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.925294,
             "n_pixels_gradient": 847,
-            "n_pixels_orientation": 40,
-            "orientation_pixel_fraction": 0.00625,
+            "n_pixels_orientation": 847,
+            "orientation_pixel_fraction": 0.132344,
             "median_gradient_mass": 3.0667886e-05,
             "median_gradient_ref": 2.7999783e-05,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 0.0,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999996,
+            "corr_gy": 0.999997,
+            "sign_agreement_x": 0.885478,
+            "sign_agreement_y": 0.904368,
+            "n_pixels_signed": 847,
+            "n_pixels_above_noise": 847,
+            "noise_pixel_fraction": 0.132344,
+            "cosine_similarity_noise_gated": 0.925294,
             "input_sha256": {
               "mass_map": "5fe3143c9a8e9d1d",
               "sigma_map": "97062f131007fc0a"
@@ -2687,20 +3023,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999997,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.79972,
             "n_pixels_gradient": 5194,
-            "n_pixels_orientation": 17,
-            "orientation_pixel_fraction": 0.002656,
+            "n_pixels_orientation": 2813,
+            "orientation_pixel_fraction": 0.439531,
             "median_gradient_mass": 3.118526e-06,
             "median_gradient_ref": 1.277576e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 3.5225668771435795e-07,
+            "noise_floor_ref": 3.60973151808158e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999995,
+            "corr_gy": 0.999995,
+            "sign_agreement_x": 0.867401,
+            "sign_agreement_y": 0.854248,
+            "n_pixels_signed": 2813,
+            "n_pixels_above_noise": 3822,
+            "noise_pixel_fraction": 0.597187,
+            "cosine_similarity_noise_gated": 0.635811,
             "input_sha256": {
               "mass_map": "ef629190b2d5330b",
               "sigma_map": "a0c51d6ddfc43776"
@@ -2709,20 +3057,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999996,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.943325,
             "n_pixels_gradient": 6286,
-            "n_pixels_orientation": 20,
-            "orientation_pixel_fraction": 0.003125,
+            "n_pixels_orientation": 2797,
+            "orientation_pixel_fraction": 0.437031,
             "median_gradient_mass": 7.190083e-06,
             "median_gradient_ref": 4.73162e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.1600334778963247e-06,
+            "noise_floor_ref": 1.716590794926395e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999995,
+            "corr_gy": 0.999994,
+            "sign_agreement_x": 0.912049,
+            "sign_agreement_y": 0.923847,
+            "n_pixels_signed": 2797,
+            "n_pixels_above_noise": 4394,
+            "noise_pixel_fraction": 0.686562,
+            "cosine_similarity_noise_gated": 0.839417,
             "input_sha256": {
               "mass_map": "7789e6508696132d",
               "sigma_map": "0ea616be33e45a05"
@@ -2731,20 +3091,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999996,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.898309,
             "n_pixels_gradient": 6059,
-            "n_pixels_orientation": 17,
-            "orientation_pixel_fraction": 0.002656,
+            "n_pixels_orientation": 2902,
+            "orientation_pixel_fraction": 0.453437,
             "median_gradient_mass": 5.16493e-06,
             "median_gradient_ref": 3.082928e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 7.809264115977869e-07,
+            "noise_floor_ref": 5.2306346210046836e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999995,
+            "corr_gy": 0.999995,
+            "sign_agreement_x": 0.919366,
+            "sign_agreement_y": 0.876637,
+            "n_pixels_signed": 2902,
+            "n_pixels_above_noise": 3934,
+            "noise_pixel_fraction": 0.614688,
+            "cosine_similarity_noise_gated": 0.776574,
             "input_sha256": {
               "mass_map": "981b8b3ec24a95d3",
               "sigma_map": "281e6f1be133ef51"
@@ -2753,20 +3125,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999995,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.901425,
             "n_pixels_gradient": 5921,
-            "n_pixels_orientation": 20,
-            "orientation_pixel_fraction": 0.003125,
+            "n_pixels_orientation": 2948,
+            "orientation_pixel_fraction": 0.460625,
             "median_gradient_mass": 4.947301e-06,
             "median_gradient_ref": 3.082743e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 7.009246520809401e-07,
+            "noise_floor_ref": 3.782760509244405e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999992,
+            "corr_gy": 0.999989,
+            "sign_agreement_x": 0.922999,
+            "sign_agreement_y": 0.877544,
+            "n_pixels_signed": 2948,
+            "n_pixels_above_noise": 3894,
+            "noise_pixel_fraction": 0.608437,
+            "cosine_similarity_noise_gated": 0.775434,
             "input_sha256": {
               "mass_map": "5b2520508534ae08",
               "sigma_map": "67122c297d05a0cf"
@@ -2777,20 +3161,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999998,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.971279,
             "n_pixels_gradient": 6400,
-            "n_pixels_orientation": 38,
-            "orientation_pixel_fraction": 0.005938,
+            "n_pixels_orientation": 2806,
+            "orientation_pixel_fraction": 0.438437,
             "median_gradient_mass": 3.43883e-06,
             "median_gradient_ref": 2.239237e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.4094894606274648e-06,
+            "noise_floor_ref": 3.502223868045813e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999997,
+            "corr_gy": 0.999997,
+            "sign_agreement_x": 0.953671,
+            "sign_agreement_y": 0.949751,
+            "n_pixels_signed": 2806,
+            "n_pixels_above_noise": 2729,
+            "noise_pixel_fraction": 0.426406,
+            "cosine_similarity_noise_gated": 0.971046,
             "input_sha256": {
               "mass_map": "4849eda4e699c92d",
               "sigma_map": "bf78b0f0e1834a56"
@@ -2799,20 +3195,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999997,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.971774,
             "n_pixels_gradient": 6400,
-            "n_pixels_orientation": 30,
-            "orientation_pixel_fraction": 0.004687,
+            "n_pixels_orientation": 2828,
+            "orientation_pixel_fraction": 0.441875,
             "median_gradient_mass": 3.591455e-06,
             "median_gradient_ref": 2.45481e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.5214187441797482e-06,
+            "noise_floor_ref": 4.536746561534565e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999997,
+            "corr_gy": 0.999997,
+            "sign_agreement_x": 0.949788,
+            "sign_agreement_y": 0.951909,
+            "n_pixels_signed": 2828,
+            "n_pixels_above_noise": 2609,
+            "noise_pixel_fraction": 0.407656,
+            "cosine_similarity_noise_gated": 0.976369,
             "input_sha256": {
               "mass_map": "d9de7a87212795e4",
               "sigma_map": "b3f8cdbe1e61e158"
@@ -2821,20 +3229,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999999,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.970466,
             "n_pixels_gradient": 6400,
-            "n_pixels_orientation": 33,
-            "orientation_pixel_fraction": 0.005156,
+            "n_pixels_orientation": 2842,
+            "orientation_pixel_fraction": 0.444063,
             "median_gradient_mass": 3.61363e-06,
             "median_gradient_ref": 2.571913e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.2695408636370835e-06,
+            "noise_floor_ref": 4.120625350108678e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999998,
+            "corr_gy": 0.999998,
+            "sign_agreement_x": 0.93209,
+            "sign_agreement_y": 0.961295,
+            "n_pixels_signed": 2842,
+            "n_pixels_above_noise": 3026,
+            "noise_pixel_fraction": 0.472813,
+            "cosine_similarity_noise_gated": 0.962083,
             "input_sha256": {
               "mass_map": "6e750ab51ee6b699",
               "sigma_map": "ec2ba0c4abaf0466"
@@ -2843,20 +3263,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999998,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.974879,
             "n_pixels_gradient": 6400,
-            "n_pixels_orientation": 46,
-            "orientation_pixel_fraction": 0.007188,
+            "n_pixels_orientation": 2806,
+            "orientation_pixel_fraction": 0.438437,
             "median_gradient_mass": 3.858531e-06,
             "median_gradient_ref": 2.890298e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 1.5841956023245376e-06,
+            "noise_floor_ref": 5.830574851157005e-07,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999997,
+            "corr_gy": 0.999997,
+            "sign_agreement_x": 0.960086,
+            "sign_agreement_y": 0.943336,
+            "n_pixels_signed": 2806,
+            "n_pixels_above_noise": 2659,
+            "noise_pixel_fraction": 0.415469,
+            "cosine_similarity_noise_gated": 0.976644,
             "input_sha256": {
               "mass_map": "cc0484fae530cd64",
               "sigma_map": "82ba0a93988a5194"
@@ -2867,20 +3299,32 @@
           "O1": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.99998,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.615237,
             "n_pixels_gradient": 4333,
-            "n_pixels_orientation": 30,
-            "orientation_pixel_fraction": 0.004687,
+            "n_pixels_orientation": 2648,
+            "orientation_pixel_fraction": 0.41375,
             "median_gradient_mass": 4.111482e-06,
             "median_gradient_ref": 1.070499e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 9.867489960347687e-09,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.99996,
+            "corr_gy": 0.999961,
+            "sign_agreement_x": 0.761707,
+            "sign_agreement_y": 0.742825,
+            "n_pixels_signed": 2648,
+            "n_pixels_above_noise": 4119,
+            "noise_pixel_fraction": 0.643594,
+            "cosine_similarity_noise_gated": 0.433824,
             "input_sha256": {
               "mass_map": "4351a0e60209a3a9",
               "sigma_map": "3562acec60598020"
@@ -2889,20 +3333,32 @@
           "O2": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999983,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.578977,
             "n_pixels_gradient": 4290,
-            "n_pixels_orientation": 32,
-            "orientation_pixel_fraction": 0.005,
+            "n_pixels_orientation": 2595,
+            "orientation_pixel_fraction": 0.405469,
             "median_gradient_mass": 3.895486e-06,
             "median_gradient_ref": 8.46306e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.4330761712447159e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999964,
+            "corr_gy": 0.999965,
+            "sign_agreement_x": 0.730636,
+            "sign_agreement_y": 0.74104,
+            "n_pixels_signed": 2595,
+            "n_pixels_above_noise": 3950,
+            "noise_pixel_fraction": 0.617188,
+            "cosine_similarity_noise_gated": 0.407617,
             "input_sha256": {
               "mass_map": "3b649f6928d62fce",
               "sigma_map": "4f409ea28a7f1f7e"
@@ -2911,20 +3367,32 @@
           "O3": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999979,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.752198,
             "n_pixels_gradient": 5082,
-            "n_pixels_orientation": 36,
-            "orientation_pixel_fraction": 0.005625,
+            "n_pixels_orientation": 2685,
+            "orientation_pixel_fraction": 0.419531,
             "median_gradient_mass": 4.572936e-06,
             "median_gradient_ref": 1.252042e-06,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 2.444424612940211e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999955,
+            "corr_gy": 0.999954,
+            "sign_agreement_x": 0.822346,
+            "sign_agreement_y": 0.832775,
+            "n_pixels_signed": 2685,
+            "n_pixels_above_noise": 4524,
+            "noise_pixel_fraction": 0.706875,
+            "cosine_similarity_noise_gated": 0.501603,
             "input_sha256": {
               "mass_map": "adb9352db4ee87af",
               "sigma_map": "17fc4cd0f2b27974"
@@ -2933,20 +3401,32 @@
           "O4": {
             "operator": "np.gradient edge_order=1 (central interior, one-sided boundary)",
             "normalisation": "sum",
-            "orient_gate": 0.05,
+            "orient_gate": 0.5,
+            "orient_gate_mode": "percentile",
             "min_pixels": 100,
             "min_fraction": 0.05,
             "n_pixels_total": 6400,
             "n_pixels_valid": 6400,
             "valid_pixel_fraction": 1.0,
             "corr_magnitude": 0.999986,
-            "cosine_similarity": null,
+            "cosine_similarity": 0.537246,
             "n_pixels_gradient": 4101,
-            "n_pixels_orientation": 32,
-            "orientation_pixel_fraction": 0.005,
+            "n_pixels_orientation": 2616,
+            "orientation_pixel_fraction": 0.40875,
             "median_gradient_mass": 3.508303e-06,
             "median_gradient_ref": 8.04128e-07,
             "required_pixels": 320,
+            "noise_floor_mass": 0.0,
+            "noise_floor_ref": 1.106431683182847e-08,
+            "noise_multiple": 3.0,
+            "corr_gx": 0.999971,
+            "corr_gy": 0.999973,
+            "sign_agreement_x": 0.706422,
+            "sign_agreement_y": 0.700306,
+            "n_pixels_signed": 2616,
+            "n_pixels_above_noise": 3764,
+            "noise_pixel_fraction": 0.588125,
+            "cosine_similarity_noise_gated": 0.397718,
             "input_sha256": {
               "mass_map": "3090eeb89f4844d4",
               "sigma_map": "395ba3879df84494"
@@ -2955,10 +3435,10 @@
         }
       },
       "mean_corr_magnitude": 0.999993,
-      "mean_cosine": null,
+      "mean_cosine": 0.855181,
       "sd_corr_magnitude": 7e-06,
       "n_views_scored_corr": 16,
-      "n_views_scored_cosine": 0,
+      "n_views_scored_cosine": 16,
       "n_galaxies_scored": 4,
       "failures": [],
       "n_failures": 0
@@ -2972,7 +3452,7 @@
   },
   "bootstrap": {
     "n_galaxies": 6,
-    "n_draws": 1000,
+    "n_draws": 2000,
     "resampling_unit": "galaxy",
     "calibration_mean": 0.999982,
     "per_galaxy_mean": {
@@ -2986,20 +3466,122 @@
     "bootstrap_sd": 7e-06,
     "percentiles_5_50_95": [
       0.999971,
-      0.999983,
+      0.999982,
       0.999992
     ],
     "margin_percentiles_5_50_95": [
-      0.000855,
-      0.000961,
+      0.000837,
+      0.000957,
       0.001089
     ],
     "frozen_class_win_rate": 1.0,
+    "per_class": [
+      {
+        "effective_matrix": [
+          [
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        "mean_score": 0.999982,
+        "median_score": 0.999988,
+        "sd_across_galaxies": 1.6e-05,
+        "ci_5_95": [
+          0.999956,
+          0.999998
+        ],
+        "win_frequency": 1.0
+      },
+      {
+        "effective_matrix": [
+          [
+            -0.9962,
+            0.0872
+          ],
+          [
+            0.0872,
+            0.9962
+          ]
+        ],
+        "mean_score": 0.999017,
+        "median_score": 0.999069,
+        "sd_across_galaxies": 0.000194,
+        "ci_5_95": [
+          0.998712,
+          0.999217
+        ],
+        "win_frequency": 0.0
+      },
+      {
+        "effective_matrix": [
+          [
+            -0.9962,
+            -0.0872
+          ],
+          [
+            -0.0872,
+            0.9962
+          ]
+        ],
+        "mean_score": 0.999005,
+        "median_score": 0.999025,
+        "sd_across_galaxies": 0.000204,
+        "ci_5_95": [
+          0.998706,
+          0.999248
+        ],
+        "win_frequency": 0.0
+      },
+      {
+        "effective_matrix": [
+          [
+            -0.9848,
+            0.1736
+          ],
+          [
+            0.1736,
+            0.9848
+          ]
+        ],
+        "mean_score": 0.996179,
+        "median_score": 0.996385,
+        "sd_across_galaxies": 0.000802,
+        "ci_5_95": [
+          0.994904,
+          0.996941
+        ],
+        "win_frequency": 0.0
+      },
+      {
+        "effective_matrix": [
+          [
+            -0.9848,
+            -0.1736
+          ],
+          [
+            -0.1736,
+            0.9848
+          ]
+        ],
+        "mean_score": 0.996152,
+        "median_score": 0.996243,
+        "sd_across_galaxies": 0.000832,
+        "ci_5_95": [
+          0.994885,
+          0.997088
+        ],
+        "win_frequency": 0.0
+      }
+    ],
     "class_win_distribution": [
       {
-        "effective_matrix_abs": [
+        "effective_matrix": [
           [
-            1.0,
+            -1.0,
             0.0
           ],
           [
@@ -3012,6 +3594,524 @@
     ],
     "note": "resampling unit is the galaxy; spatially correlated pixels are never treated as independent observations"
   },
+  "parity_diagnostics": {
+    "calibration": {
+      "per_galaxy": {
+        "208816": {
+          "scores": {
+            "frozen": 0.999986,
+            "rot180_partner": 0.997759,
+            "identity": 0.925433
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.99746,
+              "sigma_xmirror_selfcorr": 0.998587,
+              "sigma_ymirror_selfcorr": 0.996856,
+              "mass_rot180_selfcorr": 0.997436
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.99744,
+              "sigma_xmirror_selfcorr": 0.994849,
+              "sigma_ymirror_selfcorr": 0.995096,
+              "mass_rot180_selfcorr": 0.997403
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.997041,
+              "sigma_xmirror_selfcorr": 0.871536,
+              "sigma_ymirror_selfcorr": 0.871781,
+              "mass_rot180_selfcorr": 0.997018
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.999155,
+              "sigma_xmirror_selfcorr": 0.834207,
+              "sigma_ymirror_selfcorr": 0.833705,
+              "mass_rot180_selfcorr": 0.999134
+            }
+          },
+          "gap_frozen_minus_partner": 0.002227
+        },
+        "601997": {
+          "scores": {
+            "frozen": 0.999952,
+            "rot180_partner": 0.988838,
+            "identity": 0.934228
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.989292,
+              "sigma_xmirror_selfcorr": 0.892144,
+              "sigma_ymirror_selfcorr": 0.897032,
+              "mass_rot180_selfcorr": 0.989116
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.986653,
+              "sigma_xmirror_selfcorr": 0.966073,
+              "sigma_ymirror_selfcorr": 0.964305,
+              "mass_rot180_selfcorr": 0.986391
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.994476,
+              "sigma_xmirror_selfcorr": 0.914851,
+              "sigma_ymirror_selfcorr": 0.91584,
+              "mass_rot180_selfcorr": 0.99445
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.985357,
+              "sigma_xmirror_selfcorr": 0.962443,
+              "sigma_ymirror_selfcorr": 0.962929,
+              "mass_rot180_selfcorr": 0.984978
+            }
+          },
+          "gap_frozen_minus_partner": 0.011114
+        },
+        "544697": {
+          "scores": {
+            "frozen": 0.99999,
+            "rot180_partner": 0.997777,
+            "identity": 0.931143
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.998685,
+              "sigma_xmirror_selfcorr": 0.739576,
+              "sigma_ymirror_selfcorr": 0.740047,
+              "mass_rot180_selfcorr": 0.998673
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.99614,
+              "sigma_xmirror_selfcorr": 0.995832,
+              "sigma_ymirror_selfcorr": 0.998623,
+              "mass_rot180_selfcorr": 0.996112
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.99898,
+              "sigma_xmirror_selfcorr": 0.99393,
+              "sigma_ymirror_selfcorr": 0.99431,
+              "mass_rot180_selfcorr": 0.998937
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.99734,
+              "sigma_xmirror_selfcorr": 0.993719,
+              "sigma_ymirror_selfcorr": 0.992917,
+              "mass_rot180_selfcorr": 0.997357
+            }
+          },
+          "gap_frozen_minus_partner": 0.002213
+        },
+        "208818": {
+          "scores": {
+            "frozen": 0.999971,
+            "rot180_partner": 0.983512,
+            "identity": 0.9875
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.990684,
+              "sigma_xmirror_selfcorr": 0.9967,
+              "sigma_ymirror_selfcorr": 0.992556,
+              "mass_rot180_selfcorr": 0.990372
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.981844,
+              "sigma_xmirror_selfcorr": 0.983268,
+              "sigma_ymirror_selfcorr": 0.990179,
+              "mass_rot180_selfcorr": 0.981936
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.980701,
+              "sigma_xmirror_selfcorr": 0.980744,
+              "sigma_ymirror_selfcorr": 0.997286,
+              "mass_rot180_selfcorr": 0.980576
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.981039,
+              "sigma_xmirror_selfcorr": 0.989431,
+              "sigma_ymirror_selfcorr": 0.980466,
+              "mass_rot180_selfcorr": 0.980943
+            }
+          },
+          "gap_frozen_minus_partner": 0.016459
+        },
+        "582137": {
+          "scores": {
+            "frozen": 0.999994,
+            "rot180_partner": 0.983267,
+            "identity": 0.943809
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.974797,
+              "sigma_xmirror_selfcorr": 0.913486,
+              "sigma_ymirror_selfcorr": 0.926152,
+              "mass_rot180_selfcorr": 0.975008
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.98686,
+              "sigma_xmirror_selfcorr": 0.967563,
+              "sigma_ymirror_selfcorr": 0.959144,
+              "mass_rot180_selfcorr": 0.986909
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.987664,
+              "sigma_xmirror_selfcorr": 0.982445,
+              "sigma_ymirror_selfcorr": 0.981587,
+              "mass_rot180_selfcorr": 0.987874
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.983392,
+              "sigma_xmirror_selfcorr": 0.911122,
+              "sigma_ymirror_selfcorr": 0.924751,
+              "mass_rot180_selfcorr": 0.983634
+            }
+          },
+          "gap_frozen_minus_partner": 0.016727
+        },
+        "184935": {
+          "scores": {
+            "frozen": 0.999999,
+            "rot180_partner": 0.993653,
+            "identity": 0.956173
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.987174,
+              "sigma_xmirror_selfcorr": 0.95121,
+              "sigma_ymirror_selfcorr": 0.963535,
+              "mass_rot180_selfcorr": 0.987265
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.999665,
+              "sigma_xmirror_selfcorr": 0.998959,
+              "sigma_ymirror_selfcorr": 0.998786,
+              "mass_rot180_selfcorr": 0.999659
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.998221,
+              "sigma_xmirror_selfcorr": 0.99786,
+              "sigma_ymirror_selfcorr": 0.998369,
+              "mass_rot180_selfcorr": 0.998229
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.989449,
+              "sigma_xmirror_selfcorr": 0.87569,
+              "sigma_ymirror_selfcorr": 0.886159,
+              "mass_rot180_selfcorr": 0.989565
+            }
+          },
+          "gap_frozen_minus_partner": 0.006346
+        }
+      },
+      "frozen_matrix": [
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "partner_matrix": [
+        [
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -1.0
+        ]
+      ],
+      "partner_label": [
+        0,
+        -1,
+        180
+      ],
+      "gap_n": 6,
+      "gap_mean": 0.009181,
+      "gap_min": 0.002213,
+      "galaxies_preferring_frozen": 6,
+      "galaxies_preferring_partner": 0,
+      "sigma_rot180_selfcorr_median": 0.990066,
+      "identifiable": true,
+      "note": "identifiable means every galaxy agrees on the sign of the gap; a split vote means the ambiguity is physical rather than a sorting artefact"
+    },
+    "validation": {
+      "per_galaxy": {
+        "63891": {
+          "scores": {
+            "frozen": 0.999996,
+            "rot180_partner": 0.972696,
+            "identity": 0.931693
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.995247,
+              "sigma_xmirror_selfcorr": 0.951775,
+              "sigma_ymirror_selfcorr": 0.950137,
+              "mass_rot180_selfcorr": 0.995242
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.966129,
+              "sigma_xmirror_selfcorr": 0.852412,
+              "sigma_ymirror_selfcorr": 0.885829,
+              "mass_rot180_selfcorr": 0.96618
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.961341,
+              "sigma_xmirror_selfcorr": 0.930852,
+              "sigma_ymirror_selfcorr": 0.968456,
+              "mass_rot180_selfcorr": 0.961967
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.967533,
+              "sigma_xmirror_selfcorr": 0.990187,
+              "sigma_ymirror_selfcorr": 0.958275,
+              "mass_rot180_selfcorr": 0.967934
+            }
+          },
+          "gap_frozen_minus_partner": 0.0273
+        },
+        "63871": {
+          "scores": {
+            "frozen": 0.999994,
+            "rot180_partner": 0.954152,
+            "identity": 0.826875
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.926206,
+              "sigma_xmirror_selfcorr": 0.93727,
+              "sigma_ymirror_selfcorr": 0.979389,
+              "mass_rot180_selfcorr": 0.927045
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.991188,
+              "sigma_xmirror_selfcorr": 0.718818,
+              "sigma_ymirror_selfcorr": 0.714477,
+              "mass_rot180_selfcorr": 0.991076
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.994485,
+              "sigma_xmirror_selfcorr": 0.762986,
+              "sigma_ymirror_selfcorr": 0.766689,
+              "mass_rot180_selfcorr": 0.994563
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.903372,
+              "sigma_xmirror_selfcorr": 0.884479,
+              "sigma_ymirror_selfcorr": 0.974044,
+              "mass_rot180_selfcorr": 0.905279
+            }
+          },
+          "gap_frozen_minus_partner": 0.045842
+        },
+        "418335": {
+          "scores": {
+            "frozen": 0.999998,
+            "rot180_partner": 0.996097,
+            "identity": 0.946105
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.995133,
+              "sigma_xmirror_selfcorr": 0.932212,
+              "sigma_ymirror_selfcorr": 0.927489,
+              "mass_rot180_selfcorr": 0.995127
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.995874,
+              "sigma_xmirror_selfcorr": 0.889677,
+              "sigma_ymirror_selfcorr": 0.885839,
+              "mass_rot180_selfcorr": 0.995878
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.994356,
+              "sigma_xmirror_selfcorr": 0.977537,
+              "sigma_ymirror_selfcorr": 0.972024,
+              "mass_rot180_selfcorr": 0.994405
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.999009,
+              "sigma_xmirror_selfcorr": 0.984033,
+              "sigma_ymirror_selfcorr": 0.983213,
+              "mass_rot180_selfcorr": 0.998997
+            }
+          },
+          "gap_frozen_minus_partner": 0.003901
+        },
+        "610988": {
+          "scores": {
+            "frozen": 0.999976,
+            "rot180_partner": 0.996468,
+            "identity": 0.94862
+          },
+          "self_symmetry": {
+            "O1": {
+              "sigma_rot180_selfcorr": 0.995943,
+              "sigma_xmirror_selfcorr": 0.961606,
+              "sigma_ymirror_selfcorr": 0.961957,
+              "mass_rot180_selfcorr": 0.99579
+            },
+            "O2": {
+              "sigma_rot180_selfcorr": 0.996288,
+              "sigma_xmirror_selfcorr": 0.925976,
+              "sigma_ymirror_selfcorr": 0.927069,
+              "mass_rot180_selfcorr": 0.996179
+            },
+            "O3": {
+              "sigma_rot180_selfcorr": 0.996872,
+              "sigma_xmirror_selfcorr": 0.998102,
+              "sigma_ymirror_selfcorr": 0.996701,
+              "mass_rot180_selfcorr": 0.99679
+            },
+            "O4": {
+              "sigma_rot180_selfcorr": 0.996975,
+              "sigma_xmirror_selfcorr": 0.908486,
+              "sigma_ymirror_selfcorr": 0.908936,
+              "mass_rot180_selfcorr": 0.996909
+            }
+          },
+          "gap_frozen_minus_partner": 0.003508
+        }
+      },
+      "frozen_matrix": [
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "partner_matrix": [
+        [
+          1.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -1.0
+        ]
+      ],
+      "partner_label": [
+        0,
+        -1,
+        180
+      ],
+      "gap_n": 4,
+      "gap_mean": 0.020138,
+      "gap_min": 0.003508,
+      "galaxies_preferring_frozen": 4,
+      "galaxies_preferring_partner": 0,
+      "sigma_rot180_selfcorr_median": 0.994809,
+      "identifiable": true,
+      "note": "identifiable means every galaxy agrees on the sign of the gap; a split vote means the ambiguity is physical rather than a sorting artefact"
+    }
+  },
+  "band_gradient": {
+    "calibration": {
+      "g_nodust": {
+        "corr_magnitude": 0.965664,
+        "cosine": 0.619263,
+        "corr_gx": 0.945616,
+        "corr_gy": 0.949687,
+        "sign_agreement": 0.756013,
+        "n_views": 24
+      },
+      "r_nodust": {
+        "corr_magnitude": 0.982432,
+        "cosine": 0.639723,
+        "corr_gx": 0.971536,
+        "corr_gy": 0.974417,
+        "sign_agreement": 0.766016,
+        "n_views": 24
+      },
+      "i_nodust": {
+        "corr_magnitude": 0.986156,
+        "cosine": 0.646184,
+        "corr_gx": 0.977625,
+        "corr_gy": 0.980103,
+        "sign_agreement": 0.769392,
+        "n_views": 24
+      },
+      "g_attenuated": {
+        "corr_magnitude": 0.905838,
+        "cosine": 0.618584,
+        "corr_gx": 0.87753,
+        "corr_gy": 0.860615,
+        "sign_agreement": 0.755169,
+        "n_views": 24
+      },
+      "r_attenuated": {
+        "corr_magnitude": 0.937944,
+        "cosine": 0.634672,
+        "corr_gx": 0.920566,
+        "corr_gy": 0.907938,
+        "sign_agreement": 0.763293,
+        "n_views": 24
+      },
+      "i_attenuated": {
+        "corr_magnitude": 0.952753,
+        "cosine": 0.638949,
+        "corr_gx": 0.940091,
+        "corr_gy": 0.931227,
+        "sign_agreement": 0.766956,
+        "n_views": 24
+      }
+    },
+    "validation": {
+      "g_nodust": {
+        "corr_magnitude": 0.986293,
+        "cosine": 0.784914,
+        "corr_gx": 0.983303,
+        "corr_gy": 0.983736,
+        "sign_agreement": 0.839091,
+        "n_views": 16
+      },
+      "r_nodust": {
+        "corr_magnitude": 0.993529,
+        "cosine": 0.805324,
+        "corr_gx": 0.992222,
+        "corr_gy": 0.992364,
+        "sign_agreement": 0.848218,
+        "n_views": 16
+      },
+      "i_nodust": {
+        "corr_magnitude": 0.994865,
+        "cosine": 0.809881,
+        "corr_gx": 0.993894,
+        "corr_gy": 0.993977,
+        "sign_agreement": 0.850333,
+        "n_views": 16
+      },
+      "g_attenuated": {
+        "corr_magnitude": 0.961032,
+        "cosine": 0.783317,
+        "corr_gx": 0.954195,
+        "corr_gy": 0.955269,
+        "sign_agreement": 0.837204,
+        "n_views": 16
+      },
+      "r_attenuated": {
+        "corr_magnitude": 0.982874,
+        "cosine": 0.802952,
+        "corr_gx": 0.978903,
+        "corr_gy": 0.979379,
+        "sign_agreement": 0.846319,
+        "n_views": 16
+      },
+      "i_attenuated": {
+        "corr_magnitude": 0.988559,
+        "cosine": 0.808074,
+        "corr_gx": 0.985859,
+        "corr_gy": 0.986165,
+        "sign_agreement": 0.849504,
+        "n_views": 16
+      }
+    }
+  },
   "robustness": {
     "leave_one_out": {
       "per_held_out": {
@@ -3022,7 +4122,7 @@
             90
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
@@ -3038,7 +4138,7 @@
             0
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
@@ -3054,7 +4154,7 @@
             0
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
@@ -3070,7 +4170,7 @@
             0
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
@@ -3086,7 +4186,7 @@
             0
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
@@ -3102,7 +4202,7 @@
             0
           ],
           "selected_class": [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             1.0
