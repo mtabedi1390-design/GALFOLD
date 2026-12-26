@@ -252,7 +252,9 @@
       }
     ],
     "artifact_sha256_16": "see stage3e report",
-    "report": "docs/evidence/r2_camera_audit_stage3e_report.md"
+    "report": "docs/evidence/r2_camera_audit_stage3e_report.md",
+    "artifact_sha256": "4780703b838bfea3a02ecf21a6a3b3a2eb508f1855bf1b17fe063f4a67b2db6d",
+    "artifact": "docs/evidence/r2_camera_audit/stage3b_parttype4_vs_sigmastar.json"
   },
   "label_ambiguity": {
     "status": "documented_non_blocking",

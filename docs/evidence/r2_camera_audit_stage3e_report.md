@@ -13,6 +13,7 @@ remains, and the WCS axis semantics are still undocumented.
 | earlier successful run | `52000951243`, head_sha `45a94be` (parity + band diagnostics) |
 | instrumented failure | `52000215231`, head_sha `5d6598d` — see section 1 |
 | base commit | `62d3a29` |
+| artifact sha256 | `4780703b838bfea3a02ecf21a6a3b3a2eb508f1855bf1b17fe063f4a67b2db6d` |
 | frozen split | calibration `208816, 601997, 544697, 208818, 582137, 184935`; validation `63891, 63871, 418335, 610988` |
 
 ## 1. The outstanding CI failure, resolved
