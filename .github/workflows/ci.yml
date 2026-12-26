@@ -579,7 +579,7 @@ jobs:
       - name: Unit tests for transform identifiability and morphology
         run: |
           set -o pipefail
-          python -m pytest tests/test_stage3b_identifiability.py tests/test_stage3d_gradient.py tests/test_stage3d_integration.py -q 2>&1 | tee docs/evidence/r2_camera_audit/pytest_stage3d.log
+          python -m pytest tests/test_stage3b_identifiability.py tests/test_stage3d_gradient.py tests/test_stage3d_integration.py tests/test_stage3e_transform_algebra.py -q 2>&1 | tee docs/evidence/r2_camera_audit/pytest_stage3d.log
       - name: Mask the credential
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}

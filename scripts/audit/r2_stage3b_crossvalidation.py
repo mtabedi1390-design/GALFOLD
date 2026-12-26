@@ -60,12 +60,26 @@ WORK = O.WORK
 
 
 def effective_matrix(axis: int, parity: int, roll_deg: float) -> np.ndarray:
-    """2x2 matrix of the combined image-plane operation (transpose, flip, rotate)."""
-    t = math.radians(roll_deg)
-    R = np.array([[math.cos(t), math.sin(t)], [-math.sin(t), math.cos(t)]])
+    """Matrix of the image-plane operation that ``apply_hypothesis`` performs.
+
+    ``O.apply_hypothesis`` transposes (axis), mirrors x (parity), then rotates by
+    ``roll_deg``. Its ``rotate`` maps output coordinates through [c, s; -s, c], so
+    the image-space rotation is R(-roll) and the composite operation is
+
+        W = R(-roll) @ F^parity @ P^axis
+
+    verified against the rendered operation to 1e-16 on ramps
+    (tests/test_stage3e_transform_algebra.py). The previous definition used
+    R(+roll), the transpose of the scored operation: the candidate set is the same
+    144 matrices either way, so no score changes, but every label -> matrix
+    association was inverted, which made the mirror axis look ambiguous when the
+    two competing labels were in fact the same operation.
+    """
+    theta = math.radians(roll_deg)
+    R = np.array([[math.cos(theta), math.sin(theta)], [-math.sin(theta), math.cos(theta)]])
     F = np.array([[-1.0, 0.0], [0.0, 1.0]])
     P = np.array([[0.0, 1.0], [1.0, 0.0]])
-    return R @ (F if parity < 0 else np.eye(2)) @ (P if axis else np.eye(2))
+    return R.T @ (F if parity < 0 else np.eye(2)) @ (P if axis else np.eye(2))
 
 
 def radial_profile(img: np.ndarray, nbins: int = 20, max_r: float | None = None) -> dict:
@@ -115,7 +129,8 @@ GRAD_ORIENT_GATE = 0.5  # fraction of valid cells kept for orientation
 GRAD_ORIENT_MODE = "percentile"  # 'percentile' | 'peak' (relative to each map's own peak)
 GRAD_MIN_PIXELS = 100
 GRAD_MIN_FRACTION = 0.05
-GRAD_REL_SD_MIN = 1e-6  # relative spread below this is numerical noise, not structure
+GRAD_REL_SD_MIN = 1e-6
+NOISE_MULTIPLE = 3.0  # a gradient must clear 3x the outer-annulus noise floor  # relative spread below this is numerical noise, not structure
 GRAD_EPS = 1e-30
 
 
@@ -224,6 +239,14 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
             rec["magnitude_variation_too_small"] = {"rel_sd_mass": rel_a, "rel_sd_ref": rel_b}
         rec["median_gradient_mass"] = round(float(np.median(a)), 12)
         rec["median_gradient_ref"] = round(float(np.median(b)), 12)
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    rr = np.hypot(yy - (m.shape[0] - 1) / 2.0, xx - (m.shape[1] - 1) / 2.0)
+    outer = valid & (rr > 0.8 * float(rr.max()))
+    noise_m = float(np.median(mag_m[outer])) if int(outer.sum()) > 10 else 0.0
+    noise_s = float(np.median(mag_s[outer])) if int(outer.sum()) > 10 else 0.0
+    rec["noise_floor_mass"] = noise_m
+    rec["noise_floor_ref"] = noise_s
+    rec["noise_multiple"] = NOISE_MULTIPLE
     if orient_gate_mode == "percentile":
         # a peak-relative gate on a centrally peaked profile keeps only the few
         # cells nearest the centre; a percentile gate keeps a fixed fraction of
@@ -243,6 +266,30 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
         keep = denom > GRAD_EPS
         if int(keep.sum()) >= need:
             rec["cosine_similarity"] = round(float(np.mean(dot[keep] / denom[keep])), 6)
+    if n_gate >= need:
+        gm_x, gm_y, gs_x, gs_y = gx_m[gate], gy_m[gate], gx_s[gate], gy_s[gate]
+        ok = np.isfinite(gm_x) & np.isfinite(gm_y) & np.isfinite(gs_x) & np.isfinite(gs_y)
+        if int(ok.sum()) >= need:
+            def _pearson(u, v):
+                if u.std() == 0.0 or v.std() == 0.0:
+                    return None
+                return round(float(np.corrcoef(u, v)[0, 1]), 6)
+            rec["corr_gx"] = _pearson(gm_x[ok], gs_x[ok])
+            rec["corr_gy"] = _pearson(gm_y[ok], gs_y[ok])
+            rec["sign_agreement_x"] = round(float(np.mean(np.sign(gm_x[ok]) == np.sign(gs_x[ok]))), 6)
+            rec["sign_agreement_y"] = round(float(np.mean(np.sign(gm_y[ok]) == np.sign(gs_y[ok]))), 6)
+            rec["n_pixels_signed"] = int(ok.sum())
+    noise_gate = both & (mag_m >= NOISE_MULTIPLE * max(noise_m, GRAD_EPS)) \
+                      & (mag_s >= NOISE_MULTIPLE * max(noise_s, GRAD_EPS))
+    n_noise = int(noise_gate.sum())
+    rec["n_pixels_above_noise"] = n_noise
+    rec["noise_pixel_fraction"] = round(n_noise / float(m.size), 6)
+    if n_noise >= need:
+        denom_n = mag_m[noise_gate] * mag_s[noise_gate]
+        dot_n = gy_m[noise_gate] * gy_s[noise_gate] + gx_m[noise_gate] * gx_s[noise_gate]
+        keep_n = denom_n > GRAD_EPS
+        if int(keep_n.sum()) >= need:
+            rec["cosine_similarity_noise_gated"] = round(float(np.mean(dot_n[keep_n] / denom_n[keep_n])), 6)
     if rec["corr_magnitude"] is None and rec["cosine_similarity"] is None:
         rec["error"] = "no_measurable_common_gradient"
         rec["detail"] = {"pixels_with_two_gradients": n_both, "pixels_passing_gate": n_gate,
@@ -519,7 +566,7 @@ def build_comparison(results):
                 "frozen_class_retained": sum(1 for v in out.values() if v["matches_frozen_class"]),
                 "varying_params_across_folds": len({tuple(v["selected_params"]) for v in out.values()})}
 
-    def galaxy_bootstrap(n_draw=1000, seed=13):
+    def galaxy_bootstrap(n_draw=2000, seed=13):
         """Resample GALAXIES with replacement; pixels are not independent samples."""
         rng = np.random.default_rng(seed)
         sids = sorted(next(iter(per_gal_score.values())).keys())
@@ -556,8 +603,17 @@ def build_comparison(results):
                 "margin_percentiles_5_50_95": [round(float(np.percentile(mar, q)), 6) for q in (5, 50, 95)]
                                               if mar.size else None,
                 "frozen_class_win_rate": round(wins.get(frozen_key, 0) / float(n_draw), 6),
+                "per_class": [
+                    {"effective_matrix": [[float(x) for x in row] for row in np.reshape(k, (2, 2))],
+                     "mean_score": round(float(np.nanmean(v)), 6),
+                     "median_score": round(float(np.nanmedian(v)), 6),
+                     "sd_across_galaxies": round(float(np.nanstd(v)), 6),
+                     "ci_5_95": [round(float(np.nanpercentile(v, 5)), 6),
+                                 round(float(np.nanpercentile(v, 95)), 6)],
+                     "win_frequency": round(wins.get(k, 0) / float(n_draw), 4)}
+                    for k, v in sorted(classes.items(), key=lambda kv: -float(np.nanmean(kv[1])))[:5]],
                 "class_win_distribution": [
-                    {"effective_matrix_abs": [[float(x) for x in row] for row in np.reshape(k, (2, 2))],
+                    {"effective_matrix": [[float(x) for x in row] for row in np.reshape(k, (2, 2))],
                      "win_share": round(v / float(n_draw), 4)}
                     for k, v in sorted(wins.items(), key=lambda kv: -kv[1])[:5]],
                 "note": "resampling unit is the galaxy; spatially correlated pixels are never "
@@ -623,6 +679,91 @@ def build_comparison(results):
         mean = lambda xs: round(float(np.mean(xs)), 6) if xs else None
         return {"raw_corr": mean(raw), "radial_model_corr": mean(radial), "residual_corr": mean(resid)}
 
+    def label_map():
+        """One label tuple per distinct effective matrix (144 matrices)."""
+        m = {}
+        for a in O.AXES:
+            for p in O.PARITIES:
+                for r in O.ROLLS:
+                    m.setdefault(tuple(np.round(effective_matrix(a, p, r).ravel(), 9)), (a, p, r))
+        return m
+
+    def parity_diagnostics(subset, views=("O1", "O2", "O3", "O4")):
+        """Is the mirror axis identifiable, and why or why not?
+
+        For every galaxy: how symmetric its own morphology is under the 180-degree
+        rotation relating the two mirror hypotheses, and the score gap between the
+        frozen operation and its 180-degree partner. The axis is called
+        identifiable only if every galaxy agrees on the sign of the gap.
+        """
+        lm = label_map()
+        best_mat = effective_matrix(*best)
+        R180 = np.array([[-1.0, 0.0], [0.0, -1.0]])
+        partner = lm.get(tuple(np.round((R180 @ best_mat).ravel(), 9)))
+        identity = lm[tuple(np.round(np.eye(2).ravel(), 9))]
+        per = {}
+        for sid, d in subset.items():
+            rec = {"scores": {}, "self_symmetry": {}}
+            for name, lab in (("frozen", best), ("rot180_partner", partner), ("identity", identity)):
+                if lab is None:
+                    rec["scores"][name] = None
+                    continue
+                vals = [O.correlate(O.apply_hypothesis(d["mass"][v], *lab), d["sigma"][v])
+                        for v in views if v in d["sigma"]]
+                rec["scores"][name] = round(float(np.mean(vals)), 6) if vals else None
+            for v in views:
+                s = d["sigma"].get(v)
+                if s is None:
+                    continue
+                rec["self_symmetry"][v] = {
+                    "sigma_rot180_selfcorr": round(O.correlate(s, np.rot90(s, 2)), 6),
+                    "sigma_xmirror_selfcorr": round(O.correlate(s, s[:, ::-1]), 6),
+                    "sigma_ymirror_selfcorr": round(O.correlate(s, s[::-1, :]), 6),
+                    "mass_rot180_selfcorr": round(O.correlate(d["mass"][v], np.rot90(d["mass"][v], 2)), 6)}
+            if rec["scores"].get("frozen") is not None and rec["scores"].get("rot180_partner") is not None:
+                rec["gap_frozen_minus_partner"] = round(
+                    rec["scores"]["frozen"] - rec["scores"]["rot180_partner"], 6)
+            per[str(sid)] = rec
+        gaps = [v["gap_frozen_minus_partner"] for v in per.values()
+                if v.get("gap_frozen_minus_partner") is not None]
+        syms = [s["sigma_rot180_selfcorr"] for v in per.values() for s in v["self_symmetry"].values()]
+        return {"per_galaxy": per,
+                "frozen_matrix": [[round(float(x), 6) for x in row] for row in best_mat],
+                "partner_matrix": [[round(float(x), 6) for x in row] for row in (R180 @ best_mat)],
+                "partner_label": list(partner) if partner else None,
+                "gap_n": len(gaps),
+                "gap_mean": round(float(np.mean(gaps)), 6) if gaps else None,
+                "gap_min": round(float(np.min(gaps)), 6) if gaps else None,
+                "galaxies_preferring_frozen": int(sum(1 for g in gaps if g > 0)),
+                "galaxies_preferring_partner": int(sum(1 for g in gaps if g < 0)),
+                "sigma_rot180_selfcorr_median": round(float(np.median(syms)), 6) if syms else None,
+                "identifiable": bool(gaps) and (all(g > 0 for g in gaps) or all(g < 0 for g in gaps)),
+                "note": "identifiable means every galaxy agrees on the sign of the gap; a split "
+                        "vote means the ambiguity is physical rather than a sorting artefact"}
+
+    def band_gradient(subset, variants, views=("O1", "O2", "O3", "O4")):
+        """Signed gradient agreement against each optical band variant."""
+        out = {}
+        for var in variants:
+            mags, coss, cx, cy, signs = [], [], [], [], []
+            for d in subset.values():
+                for v in views:
+                    if (v, var) not in d.get("optical", {}):
+                        continue
+                    got = gradient_agreement(O.apply_hypothesis(d["mass"][v], *best), d["optical"][(v, var)])
+                    if got.get("error"):
+                        continue
+                    for store, key in ((mags, "corr_magnitude"), (coss, "cosine_similarity"),
+                                       (cx, "corr_gx"), (cy, "corr_gy")):
+                        if got.get(key) is not None:
+                            store.append(got[key])
+                    if got.get("sign_agreement_x") is not None:
+                        signs.append((got["sign_agreement_x"] + got["sign_agreement_y"]) / 2.0)
+            mean = lambda xs: round(float(np.mean(xs)), 6) if xs else None
+            out[var] = {"corr_magnitude": mean(mags), "cosine": mean(coss), "corr_gx": mean(cx),
+                        "corr_gy": mean(cy), "sign_agreement": mean(signs), "n_views": len(mags)}
+        return out
+
     def mismatched_control(subset, views=("O1", "O2")):
         sids = list(subset)
         vals = []
@@ -674,6 +815,18 @@ def build_comparison(results):
             comparison["bootstrap"] = {"error": f"{type(exc).__name__}: {exc}",
                                        "stage": "galaxy_bootstrap",
                                        "traceback": O.sanitise(traceback.format_exc()[-1500:])}
+        try:
+            comparison["parity_diagnostics"] = {"calibration": parity_diagnostics(cal),
+                                                "validation": parity_diagnostics(val)}
+        except Exception as exc:  # noqa: BLE001
+            comparison["parity_diagnostics"] = {"error": f"{type(exc).__name__}: {exc}",
+                                                "traceback": O.sanitise(traceback.format_exc()[-1500:])}
+        try:
+            comparison["band_gradient"] = {"calibration": band_gradient(cal, BANDS),
+                                           "validation": band_gradient(val, BANDS)}
+        except Exception as exc:  # noqa: BLE001
+            comparison["band_gradient"] = {"error": f"{type(exc).__name__}: {exc}",
+                                           "traceback": O.sanitise(traceback.format_exc()[-1500:])}
         try:
             comparison["robustness"] = {"leave_one_out": leave_one_out(), "sensitivity": sensitivity()}
         except Exception as exc:  # noqa: BLE001
