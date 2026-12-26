@@ -376,3 +376,45 @@ def test_failure_stages_reach_the_taxonomy(tmp_path):
                            {"source": "test"}, type("A", (), {"count": 128, "max_gb": 10})(), 1.0)
     assert summary["qa"]["stage_taxonomy"] == {"validated": 1, "particle_failed": 1}
     assert summary["counts"]["distinct_validated"] == 1
+
+
+def test_split_is_deterministic_disjoint_and_complete():
+    rows = [{"subhalo_id": 1000 + i, "mass_tercile": (i % 3) + 1} for i in range(128)]
+    s1 = C.make_split(rows)
+    s2 = C.make_split(list(reversed(rows)))          # input order must not matter
+    assert s1["membership_sha256"] == s2["membership_sha256"] == s1["membership_sha256"]
+    ids = [i for p in s1["partitions"].values() for i in p["subhalo_ids"]]
+    assert len(ids) == len(set(ids)) == 128
+    assert set(ids) == {r["subhalo_id"] for r in rows}
+    assert s1["n_total"] == 128
+    assert s1["training_performed"] is False
+    # a galaxy-level split keeps every product together by construction
+    assert all(isinstance(i, int) for i in ids)
+
+
+def test_split_is_stratified_and_excludes_the_audit_galaxies():
+    rows = [{"subhalo_id": 3000 + i, "mass_tercile": (i % 3) + 1} for i in range(120)]
+    split = C.make_split(rows)
+    comp = [split["partitions"]["train"]["tercile_composition"].get(str(t), 0) for t in (1, 2, 3)]
+    assert max(comp) - min(comp) <= 1
+    reserved = sorted(C.RESERVED)
+    assert all(r not in split["partitions"][p]["subhalo_ids"]
+               for p in split["partitions"] for r in reserved)
+    with pytest.raises(ValueError):
+        C.make_split([{"subhalo_id": reserved[0], "mass_tercile": 1}])
+
+
+def test_split_seed_changes_membership():
+    rows = [{"subhalo_id": 5000 + i, "mass_tercile": (i % 3) + 1} for i in range(60)]
+    a = C.make_split(rows, seed=1)
+    b = C.make_split(rows, seed=2)
+    assert a["membership_sha256"] != b["membership_sha256"]
+    assert a["n_total"] == b["n_total"] == 60
+
+
+def test_records_without_the_validated_flag_still_count():
+    """Twelve records predate the flag; the QA must read them, not drop them."""
+    rec = {"subhalo_id": 1, "stage": "validated", "particle": {}, "dr2": {}, "cross_pipeline": {}}
+    qa = C._qa_aggregates([rec])
+    assert qa["stage_taxonomy"] == {"validated": 1}
+    assert "median_abs_stellar_relative_residual_ppm" in qa["catalogue_reconciliation"]

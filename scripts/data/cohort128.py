@@ -546,6 +546,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("docs/evidence/cohort128"))
     parser.add_argument("--work", type=Path, default=Path("/tmp/cohort128_work"))
     parser.add_argument("--cache", type=Path, default=Path("/tmp/cohort128_cache"))
+    parser.add_argument("--refetch", default="",
+                        help="comma-separated subhalo ids to re-acquire even if already validated")
+    parser.add_argument("--emit-split", action="store_true",
+                        help="write split.json from existing evidence and exit (no network)")
     parser.add_argument("--minute-budget", type=float, default=240.0,
                         help="stop starting new galaxies after this many minutes")
     args = parser.parse_args(argv)
@@ -556,6 +560,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     manifest_path = out / "manifest.jsonl"
     summary_path = out / "cohort_summary.json"
     started = time.time()
+
+    if args.emit_split:
+        return _write_split(out, manifest_path, args.count)
 
     catalogue = fetch_catalogue(args.cache / "baes24_tng50_skirt_atlas.txt")
     prov = catalogue_provenance(args.cache / "baes24_tng50_skirt_atlas.txt")
@@ -569,6 +576,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(f"catalogue={len(catalogue)} selected={len(selected)} reserved_excluded={len(RESERVED)}", flush=True)
 
     done = _validated_ids(manifest_path)
+    refetch = {int(x) for x in str(args.refetch).replace(" ", "").split(",") if x}
+    if refetch:
+        # re-acquisition is requested explicitly, so resume does not skip them
+        done -= refetch
     budget_bytes = int(args.max_gb * 1e9)
     used = 0
     attempted = 0
@@ -632,6 +643,84 @@ def _atomic_json(path: Path, payload: Dict[str, object]) -> None:
     os.replace(tmp, path)
 
 
+SPLIT_SEED = 2027
+SPLIT_FRACTIONS = {"train": 0.70, "val": 0.15, "test": 0.15}
+
+
+def make_split(rows: Sequence[Dict[str, object]], seed: int = SPLIT_SEED) -> Dict[str, object]:
+    """Galaxy-level partition, stratified by mass tercile.
+
+    A partition is a property of the galaxy, so every view, band and product of a
+    galaxy lands in the same partition by construction: membership is a list of
+    subhalo ids, never of files. Within each tercile the ids are ordered by a
+    seeded hash and cut at the declared fractions, which makes the split
+    reproducible from (seed, membership) alone and keeps the partitions balanced
+    in stellar mass. No training is performed on it here.
+    """
+    strata: Dict[str, List[int]] = {}
+    for row in rows:
+        sid = int(row["subhalo_id"])
+        if sid in RESERVED:
+            raise ValueError(f"reserved camera-audit galaxy {sid} cannot join the cohort split")
+        key = str(row.get("mass_tercile") if row.get("mass_tercile") is not None else "unknown")
+        strata.setdefault(key, []).append(sid)
+
+    parts: Dict[str, List[int]] = {name: [] for name in SPLIT_FRACTIONS}
+    for key in sorted(strata):
+        ids = sorted(strata[key], key=lambda i: hashlib.sha256(f"{seed}:{i}".encode()).hexdigest())
+        n = len(ids)
+        cut_train = int(round(n * SPLIT_FRACTIONS["train"]))
+        cut_val = int(round(n * (SPLIT_FRACTIONS["train"] + SPLIT_FRACTIONS["val"])))
+        parts["train"] += ids[:cut_train]
+        parts["val"] += ids[cut_train:cut_val]
+        parts["test"] += ids[cut_val:]
+
+    for name in parts:
+        parts[name] = sorted(parts[name])
+    all_ids = sorted(i for ids in parts.values() for i in ids)
+    if len(all_ids) != len(set(all_ids)):
+        raise ValueError("split partitions overlap")
+    membership = json.dumps({k: parts[k] for k in sorted(parts)}, sort_keys=True)
+    tercile_of = {int(r["subhalo_id"]): r.get("mass_tercile") for r in rows}
+    return {
+        "schema": "galfold.cohort128.split/v1",
+        "seed": seed,
+        "policy": ("galaxy-level, stratified by stellar-mass tercile; ids ordered by "
+                   "sha256(seed:id) inside each tercile and cut at 0.70/0.15/0.15"),
+        "fractions": SPLIT_FRACTIONS,
+        "assignment_unit": "subhalo id (a galaxy carries all of its views, bands and products)",
+        "reserved_camera_audit_ids_excluded": sorted(RESERVED),
+        "partitions": {k: {"n": len(v), "subhalo_ids": v,
+                           "tercile_composition": _tercile_counts(
+                               [{"selection": {"mass_tercile": tercile_of.get(i)}} for i in v])}
+                       for k, v in parts.items()},
+        "n_total": len(all_ids),
+        "membership_sha256": hashlib.sha256(membership.encode()).hexdigest(),
+        "training_performed": False,
+        "note": ("a reproducible partition for future work; nothing in this mission trained "
+                 "on it, and the ten camera-audit galaxies are not members of any partition"),
+    }
+
+
+def _write_split(out: Path, manifest: Path, count: int) -> int:
+    """Emit the split from evidence already on disk (no network access needed)."""
+    rows = []
+    for sid in sorted(_validated_ids(manifest)):
+        path = out / "galaxies" / f"{sid}.json"
+        if not path.exists():
+            continue
+        rec = json.loads(path.read_text())
+        rows.append({"subhalo_id": sid,
+                     "mass_tercile": (rec.get("selection") or {}).get("mass_tercile")})
+    split = make_split(rows, SPLIT_SEED)
+    split["requested_count"] = count
+    split["validated_in_evidence"] = len(rows)
+    _atomic_json(out / "split.json", split)
+    print(json.dumps({k: split["partitions"][k]["n"] for k in split["partitions"]}), flush=True)
+    print(f"membership_sha256={split['membership_sha256']}", flush=True)
+    return 0
+
+
 def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
     """Cohort-level distributions behind the headline count.
 
@@ -649,7 +738,11 @@ def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
         xs = [abs(float(x)) for x in xs if x is not None]
         return round(max(xs), 6) if xs else None
 
-    ok = [r for r in records if r.get("validated")]
+    def validated(rec: Dict[str, object]) -> bool:
+        flag = rec.get("validated")
+        return bool(flag) if flag is not None else rec.get("stage") == "validated"
+
+    ok = [r for r in records if validated(r)]
     stages: Dict[str, int] = {}
     for r in records:
         key = str(r.get("stage"))
@@ -697,10 +790,12 @@ def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
             "decomposition_residual_max_msun": mx([x.get("decomposition_residual_msun") for x in pops]),
         },
         "catalogue_reconciliation": {
-            "median_abs_stellar_relative_residual": med(
-                [x.get("stellar_relative_residual") for x in recon]),
-            "max_abs_stellar_relative_residual": mx([x.get("stellar_relative_residual")
-                                                    for x in recon]),
+            "median_abs_stellar_relative_residual_ppm": med(
+                [None if x.get("stellar_relative_residual") is None
+                 else abs(float(x["stellar_relative_residual"])) * 1e6 for x in recon]),
+            "max_abs_stellar_relative_residual_ppm": mx(
+                [None if x.get("stellar_relative_residual") is None
+                 else abs(float(x["stellar_relative_residual"])) * 1e6 for x in recon]),
             "n_wind_explains_discrepancy": sum(1 for x in recon
                                                if x.get("wind_explains_discrepancy")),
         },

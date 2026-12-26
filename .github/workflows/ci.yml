@@ -650,12 +650,15 @@ jobs:
           MAXG="$(printf '%s'  "$SPEC" | cut -d: -f2)"; MAXG="${MAXG:-24}"
           GB="$(printf '%s'    "$SPEC" | cut -d: -f3)"; GB="${GB:-${{ inputs.cohort_max_gb }}}"
           MIN="$(printf '%s'   "$SPEC" | cut -d: -f4)"; MIN="${MIN:-200}"
+          # optional fifth field: comma-separated ids to re-acquire
+          REFETCH="$(printf '%s' "$SPEC" | cut -d: -f5)"
           for v in "$COUNT" "$MAXG" "$GB" "$MIN"; do
             case "$v" in ''|*[!0-9.]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
           done
           echo "cohort128: count=$COUNT max_galaxies=$MAXG max_gb=$GB minutes=$MIN"
           python scripts/data/cohort128.py \
             --count "$COUNT" --max-galaxies "$MAXG" --max-gb "$GB" \
+            --refetch "${REFETCH:-}" \
             --minute-budget "$MIN" --out docs/evidence/cohort128 2>&1 | tee /tmp/cohort128_run.log
       - name: Summarise and report disk
         if: always()
