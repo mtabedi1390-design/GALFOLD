@@ -214,7 +214,7 @@ jobs:
   cohort:
     # Manual dispatch only, independent of the single-pair job.
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') }}
     permissions:
       contents: write
     uses: ./.github/workflows/tng-cohort.yml
@@ -604,6 +604,90 @@ jobs:
           if [ -f docs/evidence/r2_camera_audit/pytest_stage3d.log ]; then
             python scripts/ci/record_evidence.py docs/evidence/r2_camera_audit/pytest_stage3d.log docs/evidence/r2_camera_audit/pytest_stage3d.log
           fi
+
+  cohort128:
+    name: Cohort-128 selection, acquisition and validation
+    # Dispatched through ci.yml because GitHub only accepts a dispatch by filename
+    # for workflows that also exist on the default branch, which this branch must
+    # not modify. The sentinel 'cohort_count=128[:max_galaxies[:max_gb[:minutes]]]'
+    # selects this job; the legacy cohort job skips that sentinel.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, '128') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for the cohort contract
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_cohort128.py -q 2>&1 | tee /tmp/cohort128_pytest.log
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Acquire and validate the cohort
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -euo pipefail
+          COUNT="$(printf '%s' "$SPEC" | cut -d: -f1)"
+          MAXG="$(printf '%s'  "$SPEC" | cut -d: -f2)"; MAXG="${MAXG:-24}"
+          GB="$(printf '%s'    "$SPEC" | cut -d: -f3)"; GB="${GB:-${{ inputs.cohort_max_gb }}}"
+          MIN="$(printf '%s'   "$SPEC" | cut -d: -f4)"; MIN="${MIN:-200}"
+          for v in "$COUNT" "$MAXG" "$GB" "$MIN"; do
+            case "$v" in ''|*[!0-9.]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          done
+          echo "cohort128: count=$COUNT max_galaxies=$MAXG max_gb=$GB minutes=$MIN"
+          python scripts/data/cohort128.py \
+            --count "$COUNT" --max-galaxies "$MAXG" --max-gb "$GB" \
+            --minute-budget "$MIN" --out docs/evidence/cohort128 2>&1 | tee /tmp/cohort128_run.log
+      - name: Summarise and report disk
+        if: always()
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          if [ -f docs/evidence/cohort128/cohort_summary.json ]; then
+            python -c "import json;d=json.load(open('docs/evidence/cohort128/cohort_summary.json'));print(json.dumps(d['counts'],indent=1));print(json.dumps(d['completeness'],indent=1))"
+          fi
+      - name: Commit the evidence package to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/evidence/cohort128
+          cp /tmp/cohort128_run.log docs/evidence/cohort128/run.log 2>/dev/null || echo "no run log" > docs/evidence/cohort128/run.log
+          cp /tmp/cohort128_pytest.log docs/evidence/cohort128_pytest.log 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold evidence bot"
+          git add docs/evidence/cohort128 docs/evidence/cohort128_pytest.log
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128): selection, per-galaxy validation records, summary"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push evidence after 5 attempts"
+          exit 4
+
 
   r2_fit:
     name: R2 Stage 3 - stellar semantics, star-only maps, camera calibration
