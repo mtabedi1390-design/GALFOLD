@@ -418,3 +418,21 @@ def test_records_without_the_validated_flag_still_count():
     qa = C._qa_aggregates([rec])
     assert qa["stage_taxonomy"] == {"validated": 1}
     assert "median_abs_stellar_relative_residual_ppm" in qa["catalogue_reconciliation"]
+
+
+def test_stellar_residual_uses_exact_masses_not_the_rounded_field():
+    rec = {"particle": {"populations": {"B_stars": {"mass_msun": 1.0000008e9}},
+                        "catalogue": {"mass_stars_msun": 1.0e9},
+                        # the orchestrator's rounded field would say 0.0
+                        "reconciliation": {"stellar_relative_residual": -0.0}}}
+    ppm = C._stellar_residual_ppm([rec])
+    assert ppm[0] == pytest.approx(0.8, abs=1e-6)
+    qa = C._qa_aggregates([{"validated": True, "stage": "validated",
+                            "particle": rec["particle"], "dr2": {}, "cross_pipeline": {}}])
+    assert qa["catalogue_reconciliation"]["max_abs_stellar_relative_residual_ppm"] == pytest.approx(0.8, abs=1e-6)
+    assert qa["catalogue_reconciliation"]["exact_masses_available"] == 1
+
+
+def test_stellar_residual_is_none_when_the_catalogue_mass_is_missing():
+    rec = {"particle": {"populations": {"B_stars": {"mass_msun": 1e9}}, "catalogue": {}}}
+    assert C._stellar_residual_ppm([rec]) == [None]

@@ -612,6 +612,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     summary = _summarise(out, manifest_path, selected, prov, args, time.time() - started)
     _atomic_json(summary_path, summary)
+    if _validated_ids(manifest_path):
+        _write_split(out, manifest_path, args.count)
     print(json.dumps({k: summary[k] for k in ("counts", "budget", "completeness")}, indent=2)[:2000])
     return 0
 
@@ -721,6 +723,24 @@ def _write_split(out: Path, manifest: Path, count: int) -> int:
     return 0
 
 
+def _stellar_residual_ppm(records: List[Dict[str, object]]) -> List[Optional[float]]:
+    """(our stellar mass - catalogue stellar mass) / catalogue, in ppm.
+
+    Uses the unrounded masses in each record; the orchestrator's own residual field
+    is rounded to five decimals and is not precise enough for a ppm statement.
+    """
+    out: List[Optional[float]] = []
+    for rec in records:
+        part = rec.get("particle") or {}
+        ours = ((part.get("populations") or {}).get("B_stars") or {}).get("mass_msun")
+        cat = (part.get("catalogue") or {}).get("mass_stars_msun")
+        if ours is None or not cat:
+            out.append(None)
+            continue
+        out.append(abs(float(ours) - float(cat)) / float(cat) * 1e6)
+    return out
+
+
 def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
     """Cohort-level distributions behind the headline count.
 
@@ -789,13 +809,15 @@ def _qa_aggregates(records: List[Dict[str, object]]) -> Dict[str, object]:
             "wind_mass_fraction_median": med([x.get("wind_mass_fraction") for x in pops]),
             "decomposition_residual_max_msun": mx([x.get("decomposition_residual_msun") for x in pops]),
         },
+        # the orchestrator stores this residual rounded to five decimals, which
+        # collapses ~1e-7 values to -0.0; recompute it from the full-precision
+        # masses it also stores rather than reporting a rounding artefact
         "catalogue_reconciliation": {
             "median_abs_stellar_relative_residual_ppm": med(
-                [None if x.get("stellar_relative_residual") is None
-                 else abs(float(x["stellar_relative_residual"])) * 1e6 for x in recon]),
+                [x for x in _stellar_residual_ppm(ok)]),
             "max_abs_stellar_relative_residual_ppm": mx(
-                [None if x.get("stellar_relative_residual") is None
-                 else abs(float(x["stellar_relative_residual"])) * 1e6 for x in recon]),
+                [x for x in _stellar_residual_ppm(ok)]),
+            "exact_masses_available": sum(1 for x in _stellar_residual_ppm(ok) if x is not None),
             "n_wind_explains_discrepancy": sum(1 for x in recon
                                                if x.get("wind_explains_discrepancy")),
         },
