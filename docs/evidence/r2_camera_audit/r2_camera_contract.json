@@ -5,127 +5,55 @@
   "geometry_verified": false,
   "projection_losses": "disabled",
   "properties": {
-    "observer_directions": {
+    "published_observer_directions": {
       "status": "documented",
-      "source": "Baes et al. (2024) Table 1 + DR2 paper",
-      "detail": "O1-O4 published; O5 derived as the antipode of O4 (<1e-6 deg)",
-      "evidence": [
-        "stage3_star_only_reference_manifest.json"
-      ]
-    },
-    "field_of_view": {
-      "status": "provisionally_supported",
-      "value_kpc": 80.0,
-      "basis": "CUNIT=pc, CDELT=100, 800 px",
-      "gap": "CTYPE1/2 absent, so an image plane is not declared"
-    },
-    "pixel_scale": {
-      "status": "provisionally_supported",
-      "value_kpc": 0.1,
-      "basis": "declared CUNIT/CDELT",
-      "gap": "same as field_of_view"
-    },
-    "galaxy_centering": {
-      "status": "empirically_verified",
-      "detail": "SubhaloPos vs published Sigma_star centroid over 50 maps: mean 0.069 px in y, 0.003 px in x (~0.07 kpc), max |offset| 0.649 px; no per-galaxy correction applied",
-      "evidence": [
-        "stage3b_parttype4_vs_sigmastar.json"
-      ]
-    },
-    "image_axis_order": {
-      "status": "unresolved",
-      "detail": "the top two hypotheses score identically (margin 0.0): (axis=0,parity=-1,roll=0) and (axis=1,parity=1,roll=90) are the same linear map, so axis order alone is not identifiable"
-    },
-    "roll": {
-      "status": "unresolved",
-      "detail": "5-degree grid is a search resolution, not a measurement; the best point sits inside a degenerate family rather than an isolated peak"
-    },
-    "parity_handedness": {
-      "status": "unresolved",
-      "detail": "entangled with axis order by the same symmetry"
-    },
-    "line_of_sight_sign": {
-      "status": "unresolved",
-      "detail": "the O4/O5 maps satisfy mirror-x correlation 1.0 exactly for all ten galaxies, which confirms the basis construction and also shows the mass projection is symmetric under LOS reversal; dust attenuation was not shown to break the symmetry"
-    },
-    "o4_o5_relationship": {
-      "status": "verified_geometric",
-      "detail": "x5 = -x4, y5 = y4 with a fixed reference axis; measured correlation 1.0 in 10/10 galaxies",
-      "evidence": [
-        "stage3_camera_fit_results.json"
-      ]
-    },
-    "particle_semantics": {
-      "status": "verified",
-      "detail": "genuine stars gated on GFM_StellarFormationTime > 0; wind-phase mass measured separately",
-      "evidence": [
-        "stage3_mass_reconciliation.json"
-      ]
-    },
-    "stellar_mass_scale": {
-      "status": "empirically_verified",
-      "detail": "sum(stellarmass.fits) x (100 pc)^2 equals the genuine-stellar PartType4 total to 0.99994",
-      "evidence": [
-        "stage3b_parttype4_vs_sigmastar.json"
-      ]
-    },
-    "effective_image_plane_transform": {
-      "status": "supported_with_margin",
-      "matrix": [
-        [
-          -1.0,
-          0.0
-        ],
-        [
-          0.0,
-          1.0
-        ]
-      ],
-      "determinant": -1.0,
-      "detail": "288 parameter combinations -> 144 distinct matrices, sign preserved, every class of size exactly 2; best distinct transform scores 0.999982 (calibration) and 0.999991 (validation), margin 0.000965"
-    },
-    "axis_parity_roll_decomposition": {
-      "status": "unresolved",
-      "detail": "144 of 144 matrices are reachable by more than one axis label, so no individual label is identifiable"
+      "source": "TSA DR2 / DR1 O1-O5 angles; camera forward = -v_obs"
     },
     "signed_los_convention": {
       "status": "documented_derived",
-      "detail": "v_obs = (sin(theta)cos(phi), sin(theta)sin(phi), cos(theta)) from Table 1; dot(-v_obs, implemented LOS) = +1.000028/+1.000032/+0.999966/+0.999989/+0.999989 for O1..O5; O4.v_O5 = -1.000000. Camera forward = -v_obs (opposite photon propagation); depth axis = camera forward with right-handed (u,v,n), det +1.",
-      "separate_from": "observational near/far-side asymmetry, which a LOS-integrated mass map cannot establish"
+      "evidence": "per-view identity to ~3e-5; O4.O5 = -1"
     },
-    "optical_image_registration": {
-      "status": "supported",
-      "detail": {
-        "g_nodust": {
-          "calibration": 0.941723,
-          "validation": 0.969168
-        },
-        "r_nodust": {
-          "calibration": 0.970887,
-          "validation": 0.980373
-        },
-        "i_nodust": {
-          "calibration": 0.976956,
-          "validation": 0.982916
-        },
-        "g_attenuated": {
-          "calibration": 0.903745,
-          "validation": 0.934864
-        },
-        "r_attenuated": {
-          "calibration": 0.937025,
-          "validation": 0.958624
-        },
-        "i_attenuated": {
-          "calibration": 0.950894,
-          "validation": 0.967567
-        }
-      },
-      "note": "structural and morphological only; MJy/sr never converted to stellar mass"
+    "effective_image_plane_transformation": {
+      "status": "supported_score_only",
+      "evidence": "score 0.999982 calibration, 0.999991 validation",
+      "limitation": "sign/topology ambiguous; two D4 elements score 0.999982"
     },
-    "image_centering": {
+    "axis_parity_roll_labels": {
+      "status": "unresolved_non_identifiable",
+      "note": "288 labels -> 8 matrices; labels are not individually identifiable and are not required operationally"
+    },
+    "physical_pixel_scale": {
+      "status": "documented_derived",
+      "value": "0.1 kpc/px native, 1.0 kpc/px downsampled"
+    },
+    "field_of_view": {
+      "status": "documented_derived",
+      "value": "80 kpc"
+    },
+    "centring": {
       "status": "provisional",
-      "detail": "mean offset [0.069, 0.003] px, max 0.649 px over 50 maps; same-pipeline consistency, not an independent DR2 convention"
+      "evidence": "50 maps, mean (0.069, 0.003) px, max 0.649 px",
+      "limitation": "shared-pipeline self-consistency, not independent observation"
+    },
+    "o4_o5_relationship": {
+      "status": "documented",
+      "evidence": "antipodal; dot = -1.000000"
+    },
+    "optical_registration": {
+      "status": "supported",
+      "evidence": "g 0.941723/0.969168, r 0.970887/0.980373, i 0.976956/0.982916 dust-free; attenuated lower in all six"
+    },
+    "gradient_agreement": {
+      "status": "partially_measured",
+      "magnitude": {
+        "status": "supported",
+        "calibration": 0.999983,
+        "validation": 0.999993
+      },
+      "orientation": {
+        "status": "unresolved",
+        "note": "peak-relative gate retained 0.28-1.17% of cells; percentile gate implemented, not yet evidenced in CI"
+      }
     }
   },
   "evidence": {
@@ -252,5 +180,37 @@
     },
     "gradient_agreement": "null in this run: the metric produced no value, so gradient agreement is UNVERIFIED",
     "main_incident": "commit 93df022 landed on main by an API misuse; revert prepared on branch fix/revert-main-93df022 (0005961, single-file deletion), PR intentionally not opened"
+  },
+  "version": "v5",
+  "supersedes": "v4",
+  "stage": "3D",
+  "effective_matrix": {
+    "candidate": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0
+      ]
+    ],
+    "determinant": -1.0,
+    "status": "provisional_sign_unresolved",
+    "note": "Sign-preserving classing shows the 288 parameter labels collapse to 8 distinct matrices (D4). Runs on 0404fa7 and a1efe1a select y-flip [[1,0],[0,-1]] and x-flip [[-1,0],[0,1]] respectively at the same calibration score 0.999982, so the mirror axis is not robustly determined by this evidence. The matrix, not the label, is the operational object."
+  },
+  "projection_losses_enabled": false,
+  "provenance": {
+    "evidence_run": {
+      "run_id": 51995776067,
+      "head_sha": "0404fa70816f5d63b0d94c1092dec1c6ac1d8e99",
+      "conclusion": "success"
+    },
+    "implemented_but_unverified_run": {
+      "run_id": 51996931661,
+      "head_sha": "5f9e75cf7c0",
+      "conclusion": "failure at test step"
+    },
+    "report": "docs/evidence/r2_camera_audit_stage3d_report.md"
   }
 }

@@ -338,3 +338,27 @@ honoured with no refit. Contract updated to v4 with `signed_los_convention = doc
 
 **Next task.** Authorise the revert PR; then investigate why the gradient metric returned null before
 any further camera claim.
+
+## Stage 3D — gradient diagnostics, robustness, final readiness (PARTIAL)
+
+Read `docs/evidence/r2_camera_audit_stage3d_report.md` first; the camera contract is v5.
+
+- Evidence run `51995776067` on `0404fa7` succeeded: gradient magnitude agreement
+  0.999983 (cal, sd 1.9e-05, 24 views, 0 failures) and 0.999993 (val, sd 7e-06, 16 views).
+  Optical bands and centring reproduced exactly from that run.
+- Four defects were fixed to get there: the metric never existed on the branch; a bare `norm()`
+  raised NameError; my own patch deleted `radial_baseline` (this killed run `51994770253`); and
+  `abs()` class keys collapsed a mirror into the identity.
+- Corrected finding: 288 labels map to 8 distinct sign-preserving matrices. Runs `a1efe1a` and
+  `0404fa7` select different mirror axes at identical score 0.999982, so the mirror axis is
+  **not** established and the 0.000965 margin does not establish it. `geometry_verified` stays false.
+- Gradient orientation is still unmeasured on real data (peak-relative gate retained <1.2 % of
+  cells). A percentile gate is implemented and unit-tested locally.
+- Open blocker: the three test files pass locally (44 passed) but fail in the CI test step on
+  `5f9e75c`; Actions logs cannot be fetched from the sandbox. Identify the failing case from the
+  Actions UI before trusting any further Stage 3D number.
+- New: `scripts/audit/r2_stage3b_crossvalidation.py` now exposes `build_comparison(results)` so the
+  whole comparison path runs locally against synthetic galaxies; `tests/test_stage3d_integration.py`
+  plants a known image-plane relation and asserts the fit follows the data.
+- Local numeric work is possible again: `python -m venv /tmp/venv && /tmp/venv/bin/pip install numpy pytest`.
+- Unchanged: frozen 6/4 split, `main` untouched, revert PR still unopened, projection losses disabled.
