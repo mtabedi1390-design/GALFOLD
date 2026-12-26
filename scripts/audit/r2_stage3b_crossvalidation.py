@@ -111,7 +111,8 @@ def azimuthal_model(img: np.ndarray, nbins: int = 20) -> np.ndarray:
 #     contribute a meaningless direction;
 #   * nothing is divided without a guard and a missing measurement is never
 #     reported as zero: an impossible comparison returns a structured error.
-GRAD_ORIENT_GATE = 0.05
+GRAD_ORIENT_GATE = 0.5  # fraction of valid cells kept for orientation
+GRAD_ORIENT_MODE = "percentile"  # 'percentile' | 'peak' (relative to each map's own peak)
 GRAD_MIN_PIXELS = 100
 GRAD_MIN_FRACTION = 0.05
 GRAD_REL_SD_MIN = 1e-6  # relative spread below this is numerical noise, not structure
@@ -148,7 +149,7 @@ def sobel_gradient(img):
 
 def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GATE,
                        min_pixels=GRAD_MIN_PIXELS, min_fraction=GRAD_MIN_FRACTION,
-                       op="central", normalisation="sum"):
+                       op="central", normalisation="sum", orient_gate_mode=GRAD_ORIENT_MODE):
     """Compare the spatial structure of two corresponding maps.
 
     Every return path carries the full record shape; an impossible comparison
@@ -162,6 +163,7 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
     rec = {"operator": "sobel3x3_edge_pad" if op == "sobel" else
                        "np.gradient edge_order=1 (central interior, one-sided boundary)",
            "normalisation": normalisation, "orient_gate": orient_gate,
+           "orient_gate_mode": orient_gate_mode,
            "min_pixels": min_pixels, "min_fraction": min_fraction,
            "n_pixels_total": int(m.size), "n_pixels_valid": 0,
            "valid_pixel_fraction": 0.0,
@@ -222,8 +224,16 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
             rec["magnitude_variation_too_small"] = {"rel_sd_mass": rel_a, "rel_sd_ref": rel_b}
         rec["median_gradient_mass"] = round(float(np.median(a)), 12)
         rec["median_gradient_ref"] = round(float(np.median(b)), 12)
-    peak_m, peak_s = float(np.nanmax(mag_m)), float(np.nanmax(mag_s))
-    gate = both & (mag_m >= orient_gate * peak_m) & (mag_s >= orient_gate * peak_s)
+    if orient_gate_mode == "percentile":
+        # a peak-relative gate on a centrally peaked profile keeps only the few
+        # cells nearest the centre; a percentile gate keeps a fixed fraction of
+        # the cells that carry any gradient, independent of the profile shape
+        thr_m = float(np.nanpercentile(mag_m[valid], 100.0 * (1.0 - orient_gate)))
+        thr_s = float(np.nanpercentile(mag_s[valid], 100.0 * (1.0 - orient_gate)))
+        gate = both & (mag_m >= max(thr_m, GRAD_EPS)) & (mag_s >= max(thr_s, GRAD_EPS))
+    else:
+        peak_m, peak_s = float(np.nanmax(mag_m)), float(np.nanmax(mag_s))
+        gate = both & (mag_m >= orient_gate * peak_m) & (mag_s >= orient_gate * peak_s)
     n_gate = int(gate.sum())
     rec["n_pixels_orientation"] = n_gate
     rec["orientation_pixel_fraction"] = round(n_gate / float(m.size), 6)
@@ -241,8 +251,13 @@ def gradient_agreement(mass_map, ref_map, mask=None, orient_gate=GRAD_ORIENT_GAT
 
 
 def canon_key(params):
-    """Sign-preserving canonical key of the effective image-plane matrix."""
-    return tuple(np.round(np.abs(effective_matrix(*params)).ravel(), 4))
+    """Sign-preserving class key of the effective image-plane matrix.
+
+    The previous key used abs(matrix), which collapsed identity, x-mirror,
+    y-mirror and 180-degree rotation into one class and hid the very ambiguity
+    the margin is supposed to measure. Signs are part of the transformation.
+    """
+    return tuple(np.round(effective_matrix(*params).ravel(), 4))
 
 
 def _array_sha(a):

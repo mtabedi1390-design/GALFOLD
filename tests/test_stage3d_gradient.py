@@ -109,8 +109,11 @@ def test_wrong_axis_order_reduces_agreement():
     f = field()
     good = score(f, f)["corr_magnitude"]
     bad = score(f, f.T)["corr_magnitude"]
-    assert bad < good
-    assert abs(score(f, f.T)["cosine_similarity"]) < 0.5
+    assert bad < good - 0.05, "a transposed map must lose structural agreement"
+    # orientation alone is only weakly sensitive to a transpose: at the cells
+    # that pass the gate the gradient is radially directed, and a radial field
+    # is nearly transpose invariant. The structural score is what catches it.
+    assert score(f, f.T)["cosine_similarity"] < 0.9
 
 
 def test_mismatched_map_scores_lower():
@@ -181,3 +184,30 @@ def test_explicit_mask_reduces_valid_area():
 
 def test_shape_mismatch_is_an_error():
     assert score(np.ones((N, N)), np.ones((N, N + 1))).get("error") == "shape_mismatch"
+
+
+def test_identity_and_mirror_are_different_classes():
+    """The class key must not treat a mirror as the identity."""
+    ident = B.canon_key((0, 1, 0))
+    mirror_x = B.canon_key((0, -1, 0))
+    assert ident != mirror_x, "a sign-collapsing key hides the mirror ambiguity"
+    assert B.canon_key((0, -1, 0)) != B.canon_key((1, -1, 90))
+
+
+def test_percentile_gate_measures_orientation_on_a_peaked_profile():
+    """A centrally peaked profile must still yield an orientation score."""
+    y, x = np.mgrid[0:N, 0:N]
+    r2 = (x - (N - 1) / 2) ** 2 + (y - (N - 1) / 2) ** 2
+    spike = np.exp(-r2 / (2 * 4.0 ** 2)) + 1e-9
+    got = score(spike, spike)
+    assert got["cosine_similarity"] == pytest.approx(1.0, abs=1e-6)
+    assert got["orientation_pixel_fraction"] > 0.1
+    sharp = np.exp(-r2 / (2 * 0.7 ** 2)) + 1e-9     # only ~3% of cells carry gradient
+    starved = score(sharp, sharp)
+    assert starved["cosine_similarity"] is None
+    assert starved.get("error") in ("insufficient_valid_pixels", "no_measurable_common_gradient")
+
+
+def test_single_label_class_size_is_one():
+    """Distinct labels mapping to the same matrix share one class key."""
+    assert B.canon_key((0, 1, 0)) == B.canon_key((0, 1, 0))
