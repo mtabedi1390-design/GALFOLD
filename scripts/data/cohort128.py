@@ -24,6 +24,7 @@ import io
 import json
 import math
 import os
+import random
 import sys
 import tarfile
 import time
@@ -312,7 +313,18 @@ def acquire_and_validate(sid: int, work: Path, budget_bytes: int) -> Dict[str, o
                               "validated": False}
     work.mkdir(parents=True, exist_ok=True)
     try:
-        part = O.process(sid, "cohort", work)
+        part, particle_attempts = None, []
+        for attempt in range(PARTICLE_ATTEMPTS):
+            part = O.process(sid, "cohort", work)
+            particle_attempts.append({"attempt": attempt + 1, "stage": part.get("stage"),
+                                      "error": part.get("error")})
+            if not part.get("error") or not _retryable(part.get("error")):
+                break
+            if attempt + 1 < PARTICLE_ATTEMPTS:
+                delay = min(90.0, 5.0 * (2 ** attempt)) * (0.5 + random.random() / 2.0)
+                print(f"{sid}: retrying after '{part.get('error')}' in {delay:.0f}s", flush=True)
+                time.sleep(delay)
+        rec["particle_attempts"] = particle_attempts
         rec["particle"] = {k: part.get(k) for k in
                            ("stage", "catalogue_status", "populations", "catalogue",
                             "reconciliation", "formation_time_stats", "checks", "views",
@@ -460,6 +472,19 @@ def _read_stellar_mass_maps(archive: Path) -> Dict[str, "object"]:
         out[view] = {"data": picked["data"], "bunit": picked["bunit"],
                      "sum": float(np.nansum(picked["data"]))}
     return out
+
+
+PARTICLE_ATTEMPTS = 3
+
+
+def _retryable(error: object) -> bool:
+    """Transport failures are worth retrying; a 404 means the product is absent."""
+    text = str(error or "").lower()
+    if "http 404" in text:
+        return False
+    return any(tok in text for tok in ("http 403", "http 429", "http 500", "http 502",
+                                       "http 503", "http 504", "timed out", "timeout",
+                                       "urlopen error", "connection reset", "connection aborted"))
 
 
 def _pixel_area_for(bunit: str, pixel_kpc: float) -> Optional[Dict[str, object]]:
@@ -726,12 +751,18 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
     band_cov = {b: 0 for b in BANDS}
     view_cov = {v: 0 for v in VIEWS}
     full_records: List[Dict[str, object]] = []
+    for sid in [int(k) for k in latest]:
+        path = out / "galaxies" / f"{sid}.json"
+        if path.exists():
+            try:
+                full_records.append(json.loads(path.read_text()))
+            except json.JSONDecodeError:
+                continue
     for sid in ids:
         path = out / "galaxies" / f"{sid}.json"
         if not path.exists():
             continue
         rec = json.loads(path.read_text())
-        full_records.append(rec)
         comp = (rec.get("dr2") or {}).get("band_view_completeness") or {}
         for v in VIEWS:
             if any(comp.get(v, {}).get(b, {}).get("attenuated") for b in BANDS):

@@ -339,3 +339,40 @@ def test_manifest_retry_counts_once(tmp_path):
     assert summary["counts"]["distinct_validated"] == 1
     assert summary["counts"]["incomplete_or_failed"] == 1
     assert summary["completeness"]["band_present_any_view"]["r"] == 1
+
+
+@pytest.mark.parametrize("err,expected", [
+    ("cutout HTTP 504", True),
+    ("cutout HTTP 403", True),
+    ("cutout HTTP 429", True),
+    ("<urlopen error timed out>", True),
+    ("cutout HTTP 404", False),
+    ("no PartType4; top=[]", False),
+    ("array integrity checks failed", False),
+    (None, False),
+])
+def test_retryable_classification(err, expected):
+    """Transport failures are retried; an absent product is not."""
+    assert C._retryable(err) is expected
+
+
+def test_failure_stages_reach_the_taxonomy(tmp_path):
+    """Failures must appear in the stage taxonomy, not vanish with the successes."""
+    out = tmp_path
+    (out / "galaxies").mkdir()
+    manifest = out / "manifest.jsonl"
+    rows = [{"subhalo_id": 1, "stage": "validated", "validated": True, "duration_s": 20.0},
+            {"subhalo_id": 2, "stage": "particle_failed", "validated": False,
+             "error": "cutout HTTP 504"}]
+    manifest.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / "galaxies" / "1.json").write_text(json.dumps(
+        {"subhalo_id": 1, "validated": True, "stage": "validated",
+         "dr2": {"band_view_completeness": {v: {b: {"attenuated": True, "nodust": True}
+                                               for b in C.BANDS} for v in C.VIEWS}}}))
+    (out / "galaxies" / "2.json").write_text(json.dumps(
+        {"subhalo_id": 2, "validated": False, "stage": "particle_failed",
+         "error": "cutout HTTP 504"}))
+    summary = C._summarise(out, manifest, [{"subhalo_id": 1}, {"subhalo_id": 2}],
+                           {"source": "test"}, type("A", (), {"count": 128, "max_gb": 10})(), 1.0)
+    assert summary["qa"]["stage_taxonomy"] == {"validated": 1, "particle_failed": 1}
+    assert summary["counts"]["distinct_validated"] == 1
