@@ -86,3 +86,44 @@ def test_matched_beats_mismatched_for_distinct_structures():
     a = rng.normal(size=(20, 20)) ** 2
     b = rng.normal(size=(20, 20)) ** 2
     assert O.correlate(a, a) > O.correlate(a, b)
+
+
+# ---- optical member classification (regression for the SDSS_ defect) ----
+def test_sdss_member_names_parse():
+    for name, variant, band in (
+        ("TNG208816_O4_SDSS_r.fits", "attenuated", "r"),
+        ("TNG208816_O4_SDSS_r_nodust.fits", "nodust", "r"),
+        ("TNG208816_O4_SDSS_u_nodust.fits", "nodust", "u"),
+        ("TNG208816_O4_SDSS_z.fits", "attenuated", "z"),
+    ):
+        info = B.classify_member(name)
+        assert info and info["kind"] == "optical" and info["instrument"] == "SDSS"
+        assert info["band"] == band and info["variant"] == variant and info["subhalo"] == 208816
+
+
+def test_zero_padded_identifier_parses():
+    info = B.classify_member("TNG063891_O1_SDSS_i.fits")
+    assert info and info["subhalo"] == 63891 and info["band"] == "i"
+
+
+def test_physical_maps_are_not_optical():
+    info = B.classify_member("TNG208816_O1_stellarmass.fits")
+    assert info and info["kind"] == "physical" and info["instrument"] is None
+    assert B.classify_member("TNG208816_O1_sfr.fits")["kind"] == "physical"
+
+
+def test_non_sdss_instruments_are_excluded_from_sdss_selection():
+    info = B.classify_member("TNG208816_O1_UKIDSS_J_nodust.fits")
+    assert info and info["instrument"] == "UKIDSS" and info["kind"] == "optical"
+    assert info["instrument"] != "SDSS"
+
+
+def test_control_views_are_recognised_but_not_r2_views():
+    info = B.classify_member("TNG208816_FO_SDSS_g.fits")
+    assert info and info["view"] == "FO" and info["view"] not in O.VIEWS
+
+
+def test_unrecognised_names_return_none_not_a_guess():
+    for bad in ("TNG208816_O1_SDSS_g.txt", "notes.txt", "TNG208816_O9_SDSS_g.fits",
+                "TNG208816_O1_unknownproduct.fits"):
+        assert B.classify_member(bad) is None

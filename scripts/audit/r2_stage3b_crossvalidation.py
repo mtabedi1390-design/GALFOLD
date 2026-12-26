@@ -9,7 +9,7 @@ canonicalisation, strengthened scoring with radial baselines and controls, O4/O5
 published maps, and centring offsets.
 """
 from __future__ import annotations
-import hashlib, io, json, math, os, sys, tarfile, time, traceback
+import hashlib, io, json, math, os, re, sys, tarfile, time, traceback
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +26,36 @@ VALID = EV / "stage3b_physical_map_validation.json"
 COMPARE = EV / "stage3b_parttype4_vs_sigmastar.json"
 EQUIV = EV / "stage3b_effective_transform_equivalence.json"
 PHYS = ("stellarmass", "dustmass", "sfr", "stellarmetallicity", "gasmass", "gasmetallicity", "stellarage")
-BANDS = ("g_nodust", "r_nodust", "i_nodust")
+BANDS = ("g_nodust", "r_nodust", "i_nodust", "g_attenuated", "r_attenuated", "i_attenuated")
+SDSS_BANDS = ("u", "g", "r", "i", "z")
+INSTRUMENTS = ("SDSS", "UKIDSS", "WISE", "GALEX", "PACS", "SPIRE", "SCUBA2")
+PHYSICAL = ("stellarmass", "dustmass", "sfr", "stellarmetallicity", "gasmass",
+            "gasmetallicity", "stellarage")
+_MEMBER_RE = re.compile(
+    r"^TNG0*(?P<sid>\d+)_(?P<view>O[1-5]|FO|EO)_"
+    r"(?P<product>(?P<instr>" + "|".join(INSTRUMENTS) + r")_(?P<band>[A-Za-z0-9]+)|"
+    + "|".join(PHYSICAL) + r")(?P<nodust>_nodust)?\.fits$")
+
+
+def classify_member(name: str):
+    """Parse an archive member. Returns None for anything unrecognised.
+
+    kind: "optical" (instrument intensity) or "physical" (surface-density style map).
+    Never guesses: an unparsed name is excluded, not defaulted.
+    """
+    base = Path(name).name
+    m = _MEMBER_RE.match(base)
+    if not m:
+        return None
+    product = m.group("product")
+    instr = m.group("instr")
+    kind = "optical" if instr else "physical"
+    return {"member": base, "subhalo": int(m.group("sid")), "view": m.group("view"),
+            "kind": kind, "instrument": instr,
+            "quantity": (m.group("band") if instr else product),
+            "band": (m.group("band") if instr else None),
+            "variant": "nodust" if m.group("nodust") else "attenuated"}
+
 WORK = O.WORK
 
 
@@ -158,10 +187,17 @@ def process(sid: int, role: str, work: Path) -> dict:
     download(product_url(sid, "atlas"), arc, retries=2, timeout=3600)
     sigma, optical, members, contract = {}, {}, {}, {}
     wanted = {}
-    for v in O.VIEWS:
-        for prod in ("stellarmass",) + BANDS:
-            for prefix in (f"TNG{sid}_", f"TNG0{sid}_"):
-                wanted[f"{prefix}{v}_{prod}.fits"] = (v, prod)
+    # select from the ACTUAL member names discovered in the archive, never by constructing them
+    with tarfile.open(arc, "r:gz") as tar:
+        all_names = [m.name for m in tar.getmembers() if m.isfile()]
+    for name in all_names:
+        info = classify_member(name)
+        if not info or info["subhalo"] != sid or info["view"] not in O.VIEWS:
+            continue
+        if info["kind"] == "physical" and info["quantity"] == "stellarmass":
+            wanted[name] = (info["view"], "stellarmass")
+        elif info["kind"] == "optical" and info["instrument"] == "SDSS" and info["band"] in ("g", "r", "i"):
+            wanted[name] = (info["view"], f"{info['band']}_{info['variant']}")
     with tarfile.open(arc, "r:gz") as tar:
         names = [m.name for m in tar.getmembers() if m.isfile()]
         rec["members_total"] = len(names)
