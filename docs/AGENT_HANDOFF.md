@@ -362,3 +362,39 @@ Read `docs/evidence/r2_camera_audit_stage3d_report.md` first; the camera contrac
   plants a known image-plane relation and asserts the fit follows the data.
 - Local numeric work is possible again: `python -m venv /tmp/venv && /tmp/venv/bin/pip install numpy pytest`.
 - Unchanged: frozen 6/4 split, `main` untouched, revert PR still unopened, projection losses disabled.
+
+## Stage 3E — geometric identifiability and final camera determination (PARTIAL)
+
+Read `docs/evidence/r2_camera_audit_stage3e_report.md`; contract is v6.
+
+- CI blocker resolved: `5f9e75c` failed because `test_recovers_the_planted_mirror`
+  asserted a *label* while CI's fit returned the other label at the same score.
+  The step now tees pytest output to `docs/evidence/r2_camera_audit/pytest_stage3d.log`
+  and the always() evidence step publishes it, so CI failures are readable without
+  runner logs. CI is green: 66 tests.
+- Operations were reconstructed independently and three claims were corrected:
+  (1) `effective_matrix` returned the **transpose** of the scored operation — the
+  scored image rotation is R(-roll); (2) the true space is 288 labels -> **144**
+  matrices, each with exactly 2 preimages because transpose+mirror = rotation by
+  -90 (my Stage 3D "8 matrices" came from sampling only quadrant rolls);
+  (3) under the corrected matrix, labels `(1,1,90)` and `(0,-1,0)` are the **same**
+  x-mirror, so the Stage 3D "x-flip vs y-flip ambiguity" was a labelling artefact.
+- The mirror axis is identifiable in this sample: 6/6 calibration and 4/4 validation
+  galaxies prefer the x-mirror over its 180-degree partner. The margin is small
+  (0.0092 cal, 0.0201 val) because the published maps are 0.990 self-symmetric under
+  180 degrees — measured, not assumed.
+- Bootstrap (2000 galaxy-level draws) win frequency 1.0, margin 5-95%
+  [0.000837, 0.001089] never crossing zero; LOOCV 6/6 at matrix level (labels vary,
+  which is the documented 2-to-1 redundancy; `margin_to_next_params` = 0.0 is an
+  artefact, not evidence).
+- Signed gradients: magnitude 0.999983/0.999993, magnitude-weighted direction
+  0.999985/0.999994, corr_gx/corr_gy 0.999963-0.999987. Unweighted direction is only
+  0.689/0.855 because weak cells dominate it; all variants are reported, none
+  substituted.
+- `operational_camera_frozen = true`, `geometry_verified = false`, projection losses
+  still disabled. R2 may acquire the cohort with the transform frozen; it may not
+  train on projections.
+- Local numeric work: `python -m venv /tmp/venv && /tmp/venv/bin/pip install numpy pytest`.
+  A pipeline edit once swallowed `radial_profile`/`azimuthal_model` by replacing a
+  span between two functions; use function-scoped replacement and re-run the suite.
+- Unchanged: frozen 6/4 split, `main` untouched, revert PR unopened, foreign edits in `stash@{0}`.

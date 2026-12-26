@@ -14,9 +14,9 @@
       "evidence": "per-view identity to ~3e-5; O4.O5 = -1"
     },
     "effective_image_plane_transformation": {
-      "status": "supported_score_only",
-      "evidence": "score 0.999982 calibration, 0.999991 validation",
-      "limitation": "sign/topology ambiguous; two D4 elements score 0.999982"
+      "status": "empirically_supported",
+      "evidence": "10/10 galaxies, bootstrap 1.0, LOOCV 6/6",
+      "limitation": "small margin on 180-symmetric morphology from a shared pipeline"
     },
     "axis_parity_roll_labels": {
       "status": "unresolved_non_identifiable",
@@ -44,16 +44,32 @@
       "evidence": "g 0.941723/0.969168, r 0.970887/0.980373, i 0.976956/0.982916 dust-free; attenuated lower in all six"
     },
     "gradient_agreement": {
-      "status": "partially_measured",
       "magnitude": {
         "status": "supported",
         "calibration": 0.999983,
         "validation": 0.999993
       },
-      "orientation": {
-        "status": "unresolved",
-        "note": "peak-relative gate retained 0.28-1.17% of cells; percentile gate implemented, not yet evidenced in CI"
+      "direction_magnitude_weighted": {
+        "status": "supported",
+        "calibration": 0.999985,
+        "validation": 0.999994
+      },
+      "direction_unweighted": {
+        "status": "reported_with_caveat",
+        "calibration": 0.688628,
+        "validation": 0.855181,
+        "note": "dominated by cells carrying almost no gradient"
+      },
+      "signed_components": {
+        "corr_gx_calibration": 0.999963,
+        "corr_gy_calibration": 0.999968,
+        "corr_gx_validation": 0.999987,
+        "corr_gy_validation": 0.999987
       }
+    },
+    "wcs_axis_semantics": {
+      "status": "unresolved",
+      "note": "CUNIT/CDELT documented; CTYPE/axis order not established. Does not affect the relative operation, which is measured in image space"
     }
   },
   "evidence": {
@@ -181,36 +197,72 @@
     "gradient_agreement": "null in this run: the metric produced no value, so gradient agreement is UNVERIFIED",
     "main_incident": "commit 93df022 landed on main by an API misuse; revert prepared on branch fix/revert-main-93df022 (0005961, single-file deletion), PR intentionally not opened"
   },
-  "version": "v5",
-  "supersedes": "v4",
-  "stage": "3D",
+  "version": "v6",
+  "supersedes": "v5",
+  "stage": "3E",
   "effective_matrix": {
-    "candidate": [
+    "matrix": [
       [
-        1.0,
+        -1.0,
         0.0
       ],
       [
         0.0,
-        -1.0
+        1.0
       ]
     ],
     "determinant": -1.0,
-    "status": "provisional_sign_unresolved",
-    "note": "Sign-preserving classing shows the 288 parameter labels collapse to 8 distinct matrices (D4). Runs on 0404fa7 and a1efe1a select y-flip [[1,0],[0,-1]] and x-flip [[-1,0],[0,1]] respectively at the same calibration score 0.999982, so the mirror axis is not robustly determined by this evidence. The matrix, not the label, is the operational object."
+    "operation": "x-mirror in image space; equivalent to the label tuple (axis=1, parity=1, roll=90) and to (axis=0, parity=-1, roll=0)",
+    "status": "supported",
+    "evidence": {
+      "calibration_parity_vote": "6/6",
+      "validation_parity_vote": "4/4",
+      "bootstrap_win_frequency": 1.0,
+      "bootstrap_draws": 2000,
+      "loocv_folds_retaining_matrix": "6/6",
+      "margin_to_next_distinct_matrix": 0.000965,
+      "margin_bootstrap_5_95": [
+        0.000837,
+        0.001089
+      ]
+    },
+    "why_the_margin_is_small": {
+      "sigma_rot180_selfcorr_median": 0.990066,
+      "note": "the published stellar-mass maps are ~99% self-symmetric under 180-degree rotation, so the x-flip and its 180-degree partner (y-flip) differ by only ~0.009 in score; 10/10 galaxies nonetheless agree on the sign"
+    }
   },
   "projection_losses_enabled": false,
   "provenance": {
     "evidence_run": {
-      "run_id": 51995776067,
-      "head_sha": "0404fa70816f5d63b0d94c1092dec1c6ac1d8e99",
-      "conclusion": "success"
+      "run_id": 52001809087,
+      "head_sha": "6791555",
+      "conclusion": "success",
+      "tests": "66 passed in CI"
     },
-    "implemented_but_unverified_run": {
-      "run_id": 51996931661,
-      "head_sha": "5f9e75cf7c0",
-      "conclusion": "failure at test step"
-    },
-    "report": "docs/evidence/r2_camera_audit_stage3d_report.md"
-  }
+    "earlier_runs": [
+      {
+        "run_id": 52000951243,
+        "head_sha": "45a94be",
+        "conclusion": "success"
+      },
+      {
+        "run_id": 52000215231,
+        "head_sha": "5d6598d",
+        "conclusion": "failure, test step instrumented"
+      }
+    ],
+    "artifact_sha256_16": "see stage3e report",
+    "report": "docs/evidence/r2_camera_audit_stage3e_report.md"
+  },
+  "label_ambiguity": {
+    "status": "documented_non_blocking",
+    "detail": "288 labels -> 144 matrices, each with exactly 2 preimages, because transpose+mirror is an image rotation by -90 degrees: (0,1,t) == (1,-1,t-90)",
+    "consequence": "labels are not identifiable and are not used operationally; the matrix is"
+  },
+  "operational_camera_frozen": true,
+  "what_would_flip_geometry_verified": [
+    "an independent orientation witness (a bar, warp or companion with known position angle) rather than 180-symmetric light",
+    "128-galaxy replication in which the margin sign stays consistent",
+    "documented DR2 CTYPE/axis-order semantics"
+  ]
 }
