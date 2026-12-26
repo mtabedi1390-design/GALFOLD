@@ -143,6 +143,13 @@
       "O5": 128
     }
   },
+  "cost": {
+    "acquisition_seconds_total": 5258.2,
+    "archive_bytes_median": null,
+    "note": "peak disk per galaxy stays near one raw unit because raw bytes are deleted in a finally-block; the cumulative figure is network volume, not resident storage",
+    "raw_peak_bytes_max": 670677923,
+    "raw_peak_bytes_median": 572507978.0
+  },
   "counts": {
     "acquired_and_validated": 128,
     "attempted": 128,
@@ -152,7 +159,8 @@
     "duplicate_validated_ids": 0,
     "incomplete_or_failed": 0
   },
-  "elapsed_s": 0.6,
+  "elapsed_s": 0.7,
+  "elapsed_s_scope": "this invocation only, not the whole campaign",
   "identity": {
     "distinct_archive_sha256": 128,
     "malformed_members_total": 0,
