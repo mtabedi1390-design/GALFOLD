@@ -577,7 +577,7 @@ jobs:
           python -m pip install -e ".[tng,experiment,test]"
           python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
       - name: Unit tests for transform identifiability and morphology
-        run: python -m pytest tests/test_stage3b_identifiability.py -q
+        run: python -m pytest tests/test_stage3b_identifiability.py tests/test_stage3d_gradient.py -q
       - name: Mask the credential
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}

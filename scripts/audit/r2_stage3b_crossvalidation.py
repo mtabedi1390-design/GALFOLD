@@ -96,6 +96,44 @@ def azimuthal_model(img: np.ndarray, nbins: int = 20) -> np.ndarray:
     return model
 
 
+def gradient_field(img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Central-difference gradient, edge_order=1 (one-sided at the boundary).
+
+    Defined explicitly so the operator is reproducible: no smoothing, no wrap,
+    NaN/inf treated as missing, physical pixel scale is carried by the caller.
+    """
+    a = np.asarray(img, dtype=float)
+    a = np.where(np.isfinite(a), a, np.nan)
+    gy, gx = np.gradient(a, edge_order=1)
+    return gy, gx
+
+
+def gradient_agreement(mass_map: np.ndarray, ref_map: np.ndarray, mask=None) -> dict | None:
+    """Compare normalised gradient fields of two maps.
+
+    corr_magnitude: Pearson correlation of gradient magnitude (alignment of structure).
+    cosine_similarity: mean cosine between gradient vectors (agreement of direction).
+    Returns None when too few valid pixels exist; never substitutes zero.
+    """
+    m, s = norm(np.asarray(mass_map, float)), norm(np.asarray(ref_map, float))
+    if mask is not None:
+        m, s = m * mask, s * mask
+    gy_m, gx_m = gradient_field(m)
+    gy_s, gx_s = gradient_field(s)
+    mag_m, mag_s = np.hypot(gy_m, gx_m), np.hypot(gy_s, gx_s)
+    sel = np.isfinite(mag_m) & np.isfinite(mag_s) & (mag_m > 0) & (mag_s > 0)
+    if int(sel.sum()) < 50:
+        return None
+    a, b = mag_m[sel], mag_s[sel]
+    if a.std() == 0 or b.std() == 0:
+        return None
+    corr = float(np.corrcoef(a, b)[0, 1])
+    denom = a * b
+    cos = float(np.mean((gy_m[sel] * gy_s[sel] + gx_m[sel] * gx_s[sel]) / denom))
+    return {"corr_magnitude": round(corr, 6), "cosine_similarity": round(cos, 6),
+            "n_pixels": int(sel.sum()), "operator": "np.gradient edge_order=1"}
+
+
 def centroid(img: np.ndarray) -> tuple[float, float]:
     n = img.shape[0]; cy = cx = (n - 1) / 2.0
     yy, xx = np.mgrid[0:n, 0:n]
@@ -335,6 +373,41 @@ def main() -> int:
         agg = [v["mean"] for v in per.values() if v["mean"] is not None]
         return per, (round(float(np.mean(agg)), 6) if agg else None)
 
+    def gradient_agreement_set(subset, views=("O1", "O2", "O3", "O4")):
+        per, vals, cosines = {}, [], []
+        for sid, d in subset.items():
+            rec = {}
+            for v in views:
+                if v not in d["sigma"]:
+                    continue
+                got = gradient_agreement(O.apply_hypothesis(d["mass"][v], *best), d["sigma"][v])
+                if got:
+                    rec[v] = got; vals.append(got["corr_magnitude"]); cosines.append(got["cosine_similarity"])
+            per[str(sid)] = rec
+        return {"per_galaxy": per,
+                "mean_corr_magnitude": round(float(np.mean(vals)), 6) if vals else None,
+                "mean_cosine": round(float(np.mean(cosines)), 6) if cosines else None,
+                "n_galaxies_scored": len([p for p in per.values() if p])}
+
+    def galaxy_bootstrap(subset_cal, subset_val, n_draw=2000, seed=13):
+        """Resample GALAXIES (not pixels) with replacement to get score uncertainty."""
+        rng = np.random.default_rng(seed)
+        cal_means = {}
+        for sid, d in subset_cal.items():
+            cs = [O.correlate(O.apply_hypothesis(d["mass"][v], *best), d["sigma"][v])
+                  for v in ("O1", "O2", "O3", "O4") if v in d["sigma"]]
+            cal_means[sid] = float(np.mean(cs)) if cs else None
+        vals = [v for v in cal_means.values() if v is not None]
+        if len(vals) < 3:
+            return {"error": "insufficient calibration galaxies"}
+        draws = [float(np.mean(rng.choice(vals, size=len(vals), replace=True))) for _ in range(n_draw)]
+        return {"n_galaxies": len(vals), "n_draws": n_draw,
+                "calibration_mean": round(float(np.mean(vals)), 6),
+                "bootstrap_sd": round(float(np.std(draws)), 6),
+                "percentiles_5_50_95": [round(float(np.percentile(draws, q)), 6) for q in (5, 50, 95)],
+                "per_galaxy": {k: (round(v, 6) if v is not None else None) for k, v in cal_means.items()},
+                "note": "resampling unit is the galaxy; pixels are not independent samples"}
+
     def radial_baseline(subset, views=("O1", "O2", "O3", "O4")):
         """How much of the correlation a purely azimuthally-symmetric model reproduces."""
         raw, radial, resid = [], [], []
@@ -381,6 +454,16 @@ def main() -> int:
         comparison["band_diagnostics"] = {f"{b}": {"calibration": score(cal, ref="optical", variant=b)[1],
                                                    "validation": score(val, ref="optical", variant=b)[1]}
                                           for b in BANDS}
+        try:
+            comparison["gradient_agreement"] = {"calibration": gradient_agreement_set(cal),
+                                                "validation": gradient_agreement_set(val),
+                                                "note": "mass gradient vs published stellar-mass-map gradient"}
+        except Exception as exc:  # noqa: BLE001
+            comparison["gradient_agreement"] = {"error": f"{type(exc).__name__}: {exc}"}
+        try:
+            comparison["bootstrap"] = galaxy_bootstrap(cal, val)
+        except Exception as exc:  # noqa: BLE001
+            comparison["bootstrap"] = {"error": f"{type(exc).__name__}: {exc}"}
         comparison["mismatched_galaxy_control"] = {"calibration": mismatched_control(cal),
                                                    "validation": mismatched_control(val)}
         antipodal = {}
