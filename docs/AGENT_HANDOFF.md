@@ -313,3 +313,28 @@ CI without the `torch` extra.
 canonical galaxy inputs (§6 requirements), or — if data remains
 unavailable — raise the KL/capacity schedule and re-run the synthetic
 experiment at 64³ with GPU before any real-data claim.
+
+---
+
+## Stage 3C — optical registration and main-branch incident (2026-12-26)
+
+**Branch:** `arena/25e818cd-galfold` (PR #17 open). Working tree recovered by stashing 80 pre-existing
+foreign edits (stash kept), then re-checking out the remote branch; the previous detached state no
+longer blocks pushes.
+
+**Incident.** Commit `93df022` was created directly on `main` by an API write that ignored the branch
+parameter. It is byte-identical (same patch md5) to local `76b4ce6`. A revert is prepared on branch
+`fix/revert-main-93df022` (`0005961`, single-file deletion restoring main's prior content). The revert
+PR is **not opened** pending explicit authorisation. No history was rewritten.
+
+**Completed.** Optical member selection now parses the archive listing (instrument, view, quantity,
+dust variant; zero-padded ids; physical maps separated; unrecognised names excluded) with regression
+tests. Corrected diagnostics ran on all ten galaxies under the frozen 6/4 split: band scores rise with
+wavelength (g < r < i) and dust-free exceeds attenuated throughout; calibration/validation separation
+honoured with no refit. Contract updated to v4 with `signed_los_convention = documented_derived`.
+
+**Still unverified.** Spatial-gradient agreement (metric returned no value), DR2 centroid convention
+(same-pipeline only), near/far-side depth asymmetry, and any population-level claim.
+
+**Next task.** Authorise the revert PR; then investigate why the gradient metric returned null before
+any further camera claim.

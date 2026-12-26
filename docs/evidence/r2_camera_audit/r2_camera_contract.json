@@ -1,7 +1,7 @@
 {
-  "schema": "galfold.r2_camera_contract/v3",
+  "schema": "galfold.r2_camera_contract/v4",
   "updated": "stage3",
-  "summary": "PARTIAL: an independent published physical map reproduces the PartType4 projection to 1e-5 and fixes one effective image-plane transform; the transform transfers to the four validation galaxies, centring is sub-pixel, but the axis/parity/roll decomposition and the LOS sign remain non-identifiable.",
+  "summary": "PARTIAL: observer directions and the signed LOS convention are documented-derived, one effective image-plane matrix is fixed and transfers to validation, and DR2 optical intensities now register against the published stellar-mass maps band by band. Neither depth asymmetry nor an independent DR2 centring convention is established, so geometry_verified stays false.",
   "geometry_verified": false,
   "projection_losses": "disabled",
   "properties": {
@@ -71,15 +71,61 @@
     },
     "effective_image_plane_transform": {
       "status": "supported_with_margin",
-      "detail": "best distinct operation (axis 0, parity -1, roll 0) scores 0.999982 on calibration and 0.999991 on validation with no refit; margin to the next distinct operation 0.000965",
-      "evidence": [
-        "stage3b_parttype4_vs_sigmastar.json",
-        "stage3b_effective_transform_equivalence.json"
-      ]
+      "matrix": [
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "determinant": -1.0,
+      "detail": "288 parameter combinations -> 144 distinct matrices, sign preserved, every class of size exactly 2; best distinct transform scores 0.999982 (calibration) and 0.999991 (validation), margin 0.000965"
     },
     "axis_parity_roll_decomposition": {
       "status": "unresolved",
-      "detail": "288 parameter combinations -> 144 distinct operations (38 distinct |M|); the named parameters are a parameterisation of one transform, not three measurable quantities"
+      "detail": "144 of 144 matrices are reachable by more than one axis label, so no individual label is identifiable"
+    },
+    "signed_los_convention": {
+      "status": "documented_derived",
+      "detail": "v_obs = (sin(theta)cos(phi), sin(theta)sin(phi), cos(theta)) from Table 1; dot(-v_obs, implemented LOS) = +1.000028/+1.000032/+0.999966/+0.999989/+0.999989 for O1..O5; O4.v_O5 = -1.000000. Camera forward = -v_obs (opposite photon propagation); depth axis = camera forward with right-handed (u,v,n), det +1.",
+      "separate_from": "observational near/far-side asymmetry, which a LOS-integrated mass map cannot establish"
+    },
+    "optical_image_registration": {
+      "status": "supported",
+      "detail": {
+        "g_nodust": {
+          "calibration": 0.941723,
+          "validation": 0.969168
+        },
+        "r_nodust": {
+          "calibration": 0.970887,
+          "validation": 0.980373
+        },
+        "i_nodust": {
+          "calibration": 0.976956,
+          "validation": 0.982916
+        },
+        "g_attenuated": {
+          "calibration": 0.903745,
+          "validation": 0.934864
+        },
+        "r_attenuated": {
+          "calibration": 0.937025,
+          "validation": 0.958624
+        },
+        "i_attenuated": {
+          "calibration": 0.950894,
+          "validation": 0.967567
+        }
+      },
+      "note": "structural and morphological only; MJy/sr never converted to stellar mass"
+    },
+    "image_centering": {
+      "status": "provisional",
+      "detail": "mean offset [0.069, 0.003] px, max 0.649 px over 50 maps; same-pipeline consistency, not an independent DR2 convention"
     }
   },
   "evidence": {
@@ -160,5 +206,51 @@
         "sha256": "95b2b500c02f7e1ce9005c86738916fcdcb83bfdcb94e210beff745bc4be7122"
       }
     }
+  },
+  "stage3c": {
+    "bands": {
+      "g_nodust": {
+        "calibration": 0.941723,
+        "validation": 0.969168
+      },
+      "r_nodust": {
+        "calibration": 0.970887,
+        "validation": 0.980373
+      },
+      "i_nodust": {
+        "calibration": 0.976956,
+        "validation": 0.982916
+      },
+      "g_attenuated": {
+        "calibration": 0.903745,
+        "validation": 0.934864
+      },
+      "r_attenuated": {
+        "calibration": 0.937025,
+        "validation": 0.958624
+      },
+      "i_attenuated": {
+        "calibration": 0.950894,
+        "validation": 0.967567
+      }
+    },
+    "radial_baseline": {
+      "calibration": {
+        "raw_corr": 0.999982,
+        "radial_model_corr": 0.68762,
+        "residual_corr": 0.999958
+      },
+      "validation": {
+        "raw_corr": 0.999991,
+        "radial_model_corr": 0.640291,
+        "residual_corr": 0.999984
+      }
+    },
+    "mismatched_control": {
+      "calibration": 0.917331,
+      "validation": 0.919845
+    },
+    "gradient_agreement": "null in this run: the metric produced no value, so gradient agreement is UNVERIFIED",
+    "main_incident": "commit 93df022 landed on main by an API misuse; revert prepared on branch fix/revert-main-93df022 (0005961, single-file deletion), PR intentionally not opened"
   }
 }
