@@ -35,6 +35,72 @@ membership_sha256=cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffd
       "O3": 128,
       "O4": 128,
       "O5": 128
-    }
-  }
-}
+    },
+    "band_by_view": {
+      "O1": {
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O2": {
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O3": {
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+ 

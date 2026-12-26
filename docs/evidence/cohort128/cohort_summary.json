@@ -15,6 +15,118 @@
     "url": "https://www.tng-project.org/files/data/baes24_tng50_skirt_atlas.txt"
   },
   "completeness": {
+    "band_by_view": {
+      "O1": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O2": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O3": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O4": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O5": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      }
+    },
     "band_present_any_view": {
       "g": 128,
       "i": 128,
@@ -22,6 +134,7 @@
       "u": 128,
       "z": 128
     },
+    "definition": "counts of validated galaxies whose archive carries the product; attenuated and dust-free are counted separately, and an absent product is 0 here, never a zero-filled image",
     "view_present_any_band": {
       "O1": 128,
       "O2": 128,
@@ -39,7 +152,16 @@
     "duplicate_validated_ids": 0,
     "incomplete_or_failed": 0
   },
-  "elapsed_s": 0.8,
+  "elapsed_s": 0.6,
+  "identity": {
+    "distinct_archive_sha256": 128,
+    "malformed_members_total": 0,
+    "member_classes_duplicated_median": 23,
+    "n_archives_hashed": 128,
+    "snapshots": [
+      99
+    ]
+  },
   "note": "the headline count is distinct, validated galaxies; a run that exhausts its budget reports the count it achieved rather than the count it intended",
   "per_galaxy_seconds_median": 29.2,
   "qa": {
