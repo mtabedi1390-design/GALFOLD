@@ -145,7 +145,7 @@
   },
   "cost": {
     "acquisition_seconds_total": 5258.2,
-    "archive_bytes_median": null,
+    "archive_bytes_median": 572507978.0,
     "note": "peak disk per galaxy stays near one raw unit because raw bytes are deleted in a finally-block; the cumulative figure is network volume, not resident storage",
     "raw_peak_bytes_max": 670677923,
     "raw_peak_bytes_median": 572507978.0
