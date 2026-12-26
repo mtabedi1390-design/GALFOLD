@@ -947,7 +947,7 @@ def _summarise(out: Path, manifest: Path, selected, prov, args, elapsed: float) 
             "raw_peak_bytes_max": max([int(r.get("raw_peak_bytes") or 0) for r in current],
                                       default=None),
             "archive_bytes_median": _median([(r.get("dr2") or {}).get("archive_bytes")
-                                             for r in current]),
+                                             for r in full_records]),
             "note": ("peak disk per galaxy stays near one raw unit because raw bytes are "
                      "deleted in a finally-block; the cumulative figure is network volume, "
                      "not resident storage"),
