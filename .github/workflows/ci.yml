@@ -1172,6 +1172,7 @@ jobs:
           set -euo pipefail
           git config user.email "actions@github.com"
           git config user.name "galfold cinematic render bot"
+          rm -f docs/evidence/cinematic_inference/.gif-render-requested
           git add assets/galfold-inference.gif docs/evidence/cinematic_inference/gif_render.json README.md
           git diff --cached --check
           git commit -m "docs: embed verified GCBP-U inference as animated GIF"
