@@ -22,6 +22,7 @@ from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 FORENSIC = ROOT / "docs" / "evidence" / "cohort128_forensic"
+LOADER = ROOT / "docs" / "evidence" / "cohort128_loader"
 
 # tests whose absence or skipping would leave a mandatory scientific contract unchecked
 # runs verified with `gh run view` during this audit; each entry records the exact SHA
@@ -349,11 +350,221 @@ def evaluate() -> Dict:
     }
 
 
+# ------------------------------------------------------- loader mission (E/F/G)
+def evaluate_loader(directory: Path = LOADER) -> Dict:
+    """Re-score gates E, F and G against the repaired data pipeline.
+
+    A–D are carried forward unchanged from the committed forensic scorecard: this mission
+    was forbidden to reopen them, and no new evidence about provenance, catalogue
+    validity, archive integrity or interpretation is produced here.
+    """
+    split = load("split_integration_audit.json", directory)
+    particles = load("particle_target_audit.json", directory)
+    camera = load("camera_contract_audit.json", directory)
+    inputs = load("input_contract.json", directory)
+    target = load("target_contract.json", directory)
+    norm = load("normalization.json", directory)
+    dataset = load("tensor_dataset_manifest.json", directory)
+    validation = load("tensor_validation.json", directory)
+    leakage = load("leakage_audit.json", directory)
+    inventory = load("member_inventory.json", directory)
+    tests = load("test_results.json", directory)
+    smoke = load("cpu_smoke_test.json", directory)
+    forensic = load("readiness_scorecard.json", FORENSIC) or {}
+
+    def gate(name: str, checks: List[Dict], limitations: Optional[List[str]] = None) -> Dict:
+        passed = [c for c in checks if c["pass"]]
+        if any(c.get("blocking") and not c["pass"] for c in checks):
+            status = "FAIL"
+        elif len(passed) == len(checks):
+            status = "PASS"
+        else:
+            status = "UNVERIFIED"
+        return {"gate": name, "status": status, "checks": checks,
+                "n_pass": len(passed), "n_checks": len(checks),
+                "limitations": limitations or []}
+
+    def ok(payload, *path, default=None):
+        node = payload
+        for key in path:
+            if not isinstance(node, dict):
+                return default
+            node = node.get(key, default)
+            if node is None:
+                return default
+        return node
+
+    def test_named(name: str) -> str:
+        for case in (tests or {}).get("cases", []):
+            if case.get("name", "").split("::")[-1].split("[")[0] == name:
+                return case.get("outcome", "missing")
+        return "missing"
+
+    carried = [{"gate": g["gate"], "status": g["status"]} for g in forensic.get("gates", [])
+               if g["gate"].startswith(("A ", "B ", "C ", "D ")) or
+               g["gate"][:1] in ("A", "B", "C", "D")]
+    carried_fail = [g for g in carried if g["status"] != "PASS"]
+
+    gates = [
+        gate("E — split integration", [
+            {"check": "the loader consumes the committed split.json and its checksum matches",
+             "pass": bool(split) and split.get("checksum_matches_contract") is True
+                     and split.get("seed") == 2027, "blocking": True,
+             "evidence": "split_integration_audit.json"},
+            {"check": "partitions are exactly 89/21/18 with no duplicate or missing galaxy",
+             "pass": bool(split) and split.get("counts_match") is True
+                     and split.get("each_galaxy_once") is True, "blocking": True,
+             "evidence": "split_integration_audit.json:counts"},
+            {"check": "no reserved camera-audit galaxy appears in any partition",
+             "pass": bool(split) and split.get("reserved_excluded") is True, "blocking": True,
+             "evidence": "split_integration_audit.json:reserved_excluded"},
+            {"check": "every view of a galaxy resolves to that galaxy's partition",
+             "pass": bool(split) and (split.get("view_level_samples") or {}) != {}
+                     and sum((split.get("view_level_samples") or {}).values()) == 640,
+             "evidence": "split_integration_audit.json:view_level_samples"},
+            {"check": "no seeded re-split is reachable and a broken split fails closed",
+             "pass": bool(split) and split.get("implicit_resplit_available") is False
+                     and test_named("test_a_broken_split_fails_closed") == "passed",
+             "blocking": True,
+             "evidence": ("split_integration_audit.json:no_fallback_statement, "
+                          "tests/test_cohort_contract.py")},
+        ], limitations=["the split is consumed, never recomputed; changing the membership "
+                        "would invalidate every audit that depends on it"]),
+
+        gate("F — physical target, views and preprocessing", [
+            {"check": "target contains genuine stars only (GFM_StellarFormationTime > 0)",
+             "pass": bool(particles) and particles.get("mask", "").startswith(
+                 "GFM_StellarFormationTime > 0")
+                     and (particles.get("totals") or {}).get("n_wind", 0) > 0, "blocking": True,
+             "evidence": "particle_target_audit.json:mask, populations"},
+            {"check": "one fixed 80 kpc cube, CIC deposition, no renormalisation, mass conserved",
+             "pass": bool(target) and target.get("extent_kpc") == 80.0
+                     and target.get("n_vox") == 64 and target.get("renormalised") is False
+                     and particles is not None
+                     and (ok(particles, "conservation", "max_abs_relative_residual", default=1.0)
+                          < 1e-6), "blocking": True,
+             "evidence": "target_contract.json, particle_target_audit.json:conservation"},
+            {"check": "the model input is attenuated u,g,r,i,z intensity in MJy/sr with the "
+                      "frozen 2D transform applied exactly once",
+             "pass": bool(inputs) and inputs.get("dust_treatment") == "attenuated"
+                     and inputs.get("bands") == ["u", "g", "r", "i", "z"]
+                     and inputs.get("unit") == "MJy/sr"
+                     and inputs.get("transform_applied_at", "").startswith("ingestion"),
+             "blocking": True, "evidence": "input_contract.json"},
+            {"check": "views use published lines of sight with provenance and no oracle frame",
+             "pass": bool(camera) and camera.get("oracle_removed", {})
+                     .get("target_derived_principal_axis_used") is False
+                     and camera.get("operational_camera_frozen") is True
+                     and all(entry.get("los_provenance")
+                             for entry in (camera.get("views") or {}).values())
+                     and all(entry.get("unresolved")
+                             for entry in (camera.get("views") or {}).values()),
+             "blocking": True, "evidence": "camera_contract_audit.json"},
+            {"check": "normalization is fitted on the 89 training galaxies only and reused "
+                      "unchanged for validation and test",
+             "pass": bool(norm) and norm.get("fit_partitions") == ["train"]
+                     and norm.get("validation_or_test_used") is False
+                     and norm.get("source_split_sha256") ==
+                     (split or {}).get("membership_sha256"),
+             "blocking": True, "evidence": "normalization.json"},
+            {"check": "versioned tensors exist for all 128 galaxies with declared units and "
+                      "per-galaxy checksums",
+             "pass": bool(dataset) and dataset.get("n_galaxies_complete") == 128
+                     and (validation or {}).get("coverage_complete") is True
+                     and (validation or {}).get("failures") == [],
+             "blocking": True, "evidence": "tensor_dataset_manifest.json, tensor_validation.json"},
+            {"check": "the full 3D camera geometry is independently verified",
+             "pass": bool(camera) and camera.get("geometry_verified") is True,
+             "evidence": ("camera_contract_audit.json: geometry_verified=false. The published "
+                          "lines of sight and the calibrated in-plane convention constitute a "
+                          "documented, frozen view contract (Outcome A); they do not verify "
+                          "handedness, near/far, or that the 2D transform is a 3D camera basis")},
+        ], limitations=["the view contract is documented and frozen but not geometrically "
+                        "verified; UNVERIFIED is not a pass"]),
+
+        gate("G — leakage prevention and reproducibility", [
+            {"check": "a target-leakage test executes in ordinary CI (no skip, no archive)",
+             "pass": test_named("test_model_input_allowlist_excludes_every_target_map") == "passed"
+                     and test_named("test_committed_archive_inventory_keeps_targets_out_of_the_inputs")
+                     == "passed", "blocking": True,
+             "evidence": "test_results.json, tests/test_leakage_control.py"},
+            {"check": "every archive member of all 128 galaxies carries an explicit category",
+             "pass": bool(inventory) and inventory.get("archives_examined") == 128
+                     and inventory.get("unrecognised") == []
+                     and inventory.get("every_archive_has_25_inputs") is True,
+             "blocking": True, "evidence": "member_inventory.json"},
+            {"check": "the tensors of all 128 galaxies were validated end to end on CPU",
+             "pass": bool(validation) and validation.get("coverage_complete") is True
+                     and (validation.get("n_view_tensors") or 0) == 640
+                     and bool(smoke) and bool((smoke.get("partitions") or {}).get("test")),
+             "blocking": True, "evidence": "tensor_validation.json, cpu_smoke_test.json"},
+            {"check": "the full test suite is green at the committed source state",
+             "pass": bool(tests) and (tests.get("summary") or {}).get("failed") == 0
+                     and (tests.get("summary") or {}).get("passed", 0) >= 550,
+             "blocking": True, "evidence": "test_results.json"},
+        ], limitations=["archive-level leakage checks still require the raw DR2 archive; the "
+                        "committed-evidence checks run everywhere"]),
+    ]
+
+    blocking_fail = [g["gate"] for g in gates if g["status"] == "FAIL"]
+    unverified = [g["gate"] for g in gates if g["status"] == "UNVERIFIED"]
+    verdict = ("READY" if not blocking_fail and not unverified and not carried_fail
+               else "NOT READY")
+    return {
+        "schema": "galfold.cohort128_loader.readiness/v1",
+        "mission": "GALFOLD — Cohort-128 Loader Contract Repair & Canonical Tensorization",
+        "verdict": verdict,
+        "scope": ("data-pipeline readiness only; this is not an authorisation to train"),
+        "carried_gates": carried,
+        "gates": gates + [{"gate": "A–D — carried from the forensic audit",
+                           "status": "PASS" if not carried_fail else "FAIL",
+                           "checks": carried, "n_pass": len(carried) - len(carried_fail),
+                           "n_checks": len(carried),
+                           "limitations": ["not reopened: no new evidence about provenance, "
+                                           "catalogue validity, archive integrity or "
+                                           "interpretation was produced"]}],
+        "failing_gates": blocking_fail,
+        "unverified_gates": unverified,
+        "decision_rule": ("READY only if every gate is PASS; FAIL and UNVERIFIED both block, "
+                          "and a 2D image transform can never satisfy the 3D camera requirement"),
+        "decisive_reasons": [r for r in [
+            (None if not blocking_fail else
+             "Gate FAIL: " + ", ".join(blocking_fail)),
+            (None if not unverified else
+             "Gate UNVERIFIED: " + "; ".join(
+                 f"{g['gate']} -> " + " | ".join(
+                     c["check"] for c in next(x for x in gates if x["gate"] == g["gate"])["checks"]
+                     if not c["pass"]) for g in gates if g["status"] == "UNVERIFIED")),
+        ] if r],
+        "not_claimed": [
+            "that the 3D camera geometry is verified",
+            "that the 3D stellar distribution is uniquely reconstructible from five views",
+            "that same-simulation agreement is observational validation",
+            "that this dataset is authorised for training",
+        ],
+    }
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Cohort-128 readiness scorecard")
     ap.add_argument("--tests", action="store_true", help="run the suite and write test_audit.json")
-    ap.add_argument("--out", type=Path, default=FORENSIC)
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--loader", action="store_true",
+                    help="re-score gates E/F/G for the repaired data pipeline")
     args = ap.parse_args(argv)
+    if args.loader:
+        args.out = args.out or LOADER
+        args.out.mkdir(parents=True, exist_ok=True)
+        scorecard = evaluate_loader(args.out)
+        (args.out / "readiness_scorecard.json").write_text(
+            json.dumps(scorecard, indent=2) + "\n")
+        print(json.dumps({"verdict": scorecard["verdict"],
+                          "failing": scorecard["failing_gates"],
+                          "unverified": scorecard["unverified_gates"]}, indent=1))
+        for g in scorecard["gates"]:
+            print(f"  {g['status']:10} {g['gate']}  ({g['n_pass']}/{g['n_checks']} checks)")
+        return 0
+    args.out = args.out or FORENSIC
     args.out.mkdir(parents=True, exist_ok=True)
     if args.tests:
         payload = run_tests(args.out)

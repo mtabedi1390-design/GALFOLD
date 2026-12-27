@@ -690,6 +690,118 @@ jobs:
           exit 4
 
 
+  cohort128_loader:
+    name: Cohort-128 loader repair and canonical tensorization (manual dispatch only)
+    # Dispatched as cohort_count=loader[:max_galaxies]. Lives in ci.yml because GitHub
+    # only accepts a dispatch by filename for workflows that also exist on the default
+    # branch, which this branch must not modify. No new workflow inputs (25-input cap):
+    # the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'loader') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/cohort128_loader
+      TENSORS: /tmp/cohort128_tensors
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite (ordinary tests, including the mandatory leak tests)
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_loader.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Build the canonical tensors (resumable, bounded, sequential)
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          MAX="$(printf '%s' "$SPEC" | cut -d: -f2)"; MAX="${MAX:-128}"
+          case "$MAX" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "building up to $MAX galaxies"
+          python scripts/data/build_canonical_tensors.py \
+            --count 128 --max-galaxies "$MAX" --minute-budget 150 \
+            --tensors "$TENSORS" --evidence "$EVIDENCE" 2>&1 | tee /tmp/tensor_build.log
+      - name: Validate every tensor, member and normalization on CPU
+        if: always()
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/data/validate_canonical_tensors.py \
+            --tensors "$TENSORS" --evidence "$EVIDENCE" 2>&1 | tee /tmp/tensor_validation.log
+      - name: Re-score gates E, F and G
+        if: always()
+        run: |
+          python scripts/audit/cohort128_readiness.py --loader --out "$EVIDENCE" 2>&1 | tee /tmp/readiness.log
+      - name: Upload the tensor dataset (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cohort128-canonical-tensors
+          path: /tmp/cohort128_tensors
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Enforce completeness
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("docs/evidence/cohort128_loader/tensor_dataset_manifest.json"))
+          v = json.load(open("docs/evidence/cohort128_loader/tensor_validation.json"))
+          print(json.dumps({"complete": d["n_galaxies_complete"],
+                            "failures": len(v["failures"]),
+                            "view_tensors": d["n_view_tensors"]}, indent=1))
+          if d["n_galaxies_complete"] != 128 or v["failures"]:
+              print("::error::tensor dataset is incomplete or invalid")
+              sys.exit(1)
+          PY
+      - name: Commit the evidence (code, manifests, checksums only)
+        if: always()
+        run: |
+          set -euo pipefail
+          cp /tmp/tensor_build.log "$EVIDENCE/tensor_build.log" 2>/dev/null || true
+          cp /tmp/tensor_validation.log "$EVIDENCE/tensor_validation.log" 2>/dev/null || true
+          cp /tmp/pytest_loader.log "$EVIDENCE/pytest_loader.log" 2>/dev/null || true
+          cp /tmp/readiness.log "$EVIDENCE/readiness.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold loader bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128_loader): canonical tensor build, validation and E/F/G re-score"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push loader evidence after 5 attempts"
+          exit 4
+
+
   cohort128:
     name: Cohort-128 selection, acquisition and validation
     # Dispatched through ci.yml because GitHub only accepts a dispatch by filename
