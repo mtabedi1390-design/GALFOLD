@@ -216,7 +216,7 @@ jobs:
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
     # Sentinels are reserved for their own jobs: 128 -> cohort128, forensic -> forensic
     # audit, loader -> loader repair. Only a bare count reaches the legacy acquisition.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') && !startsWith(inputs.cohort_count, 'vdr') }}
     permissions:
       contents: write
     uses: ./.github/workflows/tng-cohort.yml
@@ -821,6 +821,118 @@ jobs:
             sleep $((attempt * 10))
           done
           echo "::error::could not push loader evidence after 5 attempts"
+          exit 4
+
+
+  view_domain_resolution:
+    name: 3D view contract, spatial domain and resolution audit (manual dispatch only)
+    # Dispatched as cohort_count=vdr[:max_galaxies]. Lives in ci.yml for the same reason as
+    # the forensic and loader jobs: GitHub only accepts a dispatch by filename for workflows
+    # that also exist on the default branch, which this branch must not modify. No new
+    # workflow inputs (25-input cap): the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'vdr') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/view_domain_resolution
+      WORK: /tmp/vdr_work
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Geometry, domain and resolution contract tests
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest tests/test_view_geometry.py tests/test_spatial_domain.py \
+            tests/test_resolution_study.py -q 2>&1 | tee /tmp/vdr_contract_tests.log
+      - name: Reconstruct the five camera bases independently and compare with the contract
+        run: |
+          set -o pipefail
+          python scripts/audit/view_geometry.py --out "$EVIDENCE" 2>&1 | tee /tmp/vdr_geometry.log
+      - name: Restore the canonical tensors if a previous build is available (best effort)
+        id: tensors
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=cohort128-canonical-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          if [ -n "$ID" ]; then
+            gh run download "$ID" -n cohort128-canonical-tensors -D /tmp/cohort128_tensors \
+              || echo "::warning::tensor artifact could not be restored; materialised checks skipped"
+          fi
+      - name: Galaxy to target to five views to basis to mirror consistency (all 128)
+        run: |
+          set -o pipefail
+          ARGS=""
+          if [ -d /tmp/cohort128_tensors ] && [ -n "$(ls -A /tmp/cohort128_tensors 2>/dev/null)" ]; then
+            ARGS="--tensors /tmp/cohort128_tensors"
+          fi
+          python scripts/audit/input_target_consistency.py $ARGS --out "$EVIDENCE" \
+            2>&1 | tee /tmp/vdr_consistency.log
+      - name: Fix the sample before any diagnostic, then measure domain and resolution
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          MAX="$(printf '%s' "$SPEC" | cut -d: -f2)"; MAX="${MAX:-0}"
+          case "$MAX" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          LIMIT=""
+          if [ "$MAX" != "0" ]; then LIMIT="--limit $MAX"; fi
+          python scripts/audit/view_domain_resolution_audit.py --stage all \
+            --out "$EVIDENCE" --work "$WORK" $LIMIT 2>&1 | tee /tmp/vdr_audit.log
+      - name: Upload per-galaxy diagnostics (not committed, too large for Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: view-domain-resolution-per-galaxy
+          path: /tmp/vdr_work/per_galaxy
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Commit the evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          for f in /tmp/vdr_contract_tests.log /tmp/vdr_geometry.log /tmp/vdr_consistency.log /tmp/vdr_audit.log; do
+            [ -f "$f" ] && cp "$f" "$EVIDENCE/$(basename "${f#/tmp/}")" || true
+          done
+          git config user.email "actions@github.com"
+          git config user.name "galfold view-domain bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(view_domain_resolution): geometry, domain and resolution audit"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push view-domain evidence after 5 attempts"
           exit 4
 
 

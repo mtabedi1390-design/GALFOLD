@@ -1,0 +1,2140 @@
+{
+  "schema": "galfold.view_domain_resolution.input_target_consistency/v1",
+  "n_galaxies": 128,
+  "n_checked": 128,
+  "views_per_galaxy": 5,
+  "view_record_counts": {
+    "O1": 128,
+    "O2": 128,
+    "O3": 128,
+    "O4": 128,
+    "O5": 128
+  },
+  "n_input_tensors": 3200,
+  "input_allowlist": [
+    "O1_SDSS_g",
+    "O1_SDSS_i",
+    "O1_SDSS_r",
+    "O1_SDSS_u",
+    "O1_SDSS_z",
+    "O2_SDSS_g",
+    "O2_SDSS_i",
+    "O2_SDSS_r",
+    "O2_SDSS_u",
+    "O2_SDSS_z",
+    "O3_SDSS_g",
+    "O3_SDSS_i",
+    "O3_SDSS_r",
+    "O3_SDSS_u",
+    "O3_SDSS_z",
+    "O4_SDSS_g",
+    "O4_SDSS_i",
+    "O4_SDSS_r",
+    "O4_SDSS_u",
+    "O4_SDSS_z",
+    "O5_SDSS_g",
+    "O5_SDSS_i",
+    "O5_SDSS_r",
+    "O5_SDSS_u",
+    "O5_SDSS_z"
+  ],
+  "transform": {
+    "operator": [
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "determinant": -1.0,
+    "applied": "once, at ingestion",
+    "evidence": "scripts/data/build_canonical_tensors.py:tensorise_images"
+  },
+  "target_identity": {
+    "one_target_per_galaxy": true,
+    "shared_targets_across_views": false,
+    "target_is_shared_by_the_five_views": true,
+    "distinct_target_checksums": 128,
+    "galaxies": 128,
+    "duplicates_within_a_galaxy": {},
+    "cross_galaxy_target_reuse": {}
+  },
+  "view_basis": {
+    "O1": {
+      "camera_forward": [
+        0.147826,
+        -0.85578,
+        -0.49577
+      ],
+      "tensor_pixel_x": [
+        0.985407,
+        0.170217,
+        -0.0
+      ],
+      "tensor_pixel_y": [
+        0.084388,
+        -0.488535,
+        0.868454
+      ],
+      "basis_determinant": 1.0,
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "O2": {
+      "camera_forward": [
+        -0.929852,
+        0.333045,
+        0.156384
+      ],
+      "tensor_pixel_x": [
+        -0.337194,
+        -0.941435,
+        0.0
+      ],
+      "tensor_pixel_y": [
+        0.147225,
+        -0.052732,
+        0.987696
+      ],
+      "basis_determinant": 1.0,
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "O3": {
+      "camera_forward": [
+        0.782026,
+        0.522735,
+        0.339386
+      ],
+      "tensor_pixel_x": [
+        -0.555718,
+        0.831371,
+        0.0
+      ],
+      "tensor_pixel_y": [
+        -0.282156,
+        -0.188603,
+        0.940647
+      ],
+      "basis_determinant": 1.0,
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "O4": {
+      "camera_forward": [
+        0.036123,
+        0.505615,
+        -0.862003
+      ],
+      "tensor_pixel_x": [
+        -0.997458,
+        0.071262,
+        0.0
+      ],
+      "tensor_pixel_y": [
+        0.061428,
+        0.859811,
+        0.506904
+      ],
+      "basis_determinant": 1.0,
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "O5": {
+      "camera_forward": [
+        -0.036123,
+        -0.505615,
+        0.862003
+      ],
+      "tensor_pixel_x": [
+        0.997458,
+        -0.071262,
+        0.0
+      ],
+      "tensor_pixel_y": [
+        0.061428,
+        0.859811,
+        0.506904
+      ],
+      "basis_determinant": 1.0,
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "oracle_free": {
+    "target_derived_orientation_used": false,
+    "particle_moments_used": false,
+    "statement": "the view basis depends only on published angles and the documented reference-axis rule; no galaxy property enters it"
+  },
+  "problems": [],
+  "clean": true,
+  "per_galaxy": {
+    "8": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "181a43aff2f5befdd8e8bdcd530034bcd78626adb6963be45e0a7127ae3c5421",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "20dc05713122ef06d6d9a18de5928e33c469cb9239d8aed5c623385c7fd9230b"
+    },
+    "10": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "40de4c293355d88fcdf009830a625d64ee18e4dd41701a9d55b4732d896bc59c",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "1496b1faff927dc0350465fe9db985b507a7ba7f5cf62d1df3446fd94b5c3bb7"
+    },
+    "14": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "6c602325d004870d68a6f6a80adeb6c79becdbff03b429741b141b0bf47f1169",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "e750d4c15a93dba80b86d2ae1359c38840f8e0e84751145e5ef2138c459cf772"
+    },
+    "22": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d4be3fd68a90a419002672b20ad6595a1956daad290f1789a57068bfc1725c25",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "bfeb8fc4596cfc06cf33a895bb5761d8656d80c7ca4e1781efe6b44adeda5590"
+    },
+    "36": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "bfef1e504758634d06e8b3d9f44f17d94c006ed357ffc4f962833696eca0b894",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "875a64c0454b53d423249fd908ab670dc6fc837d8877b1224ce1b921745fac65"
+    },
+    "39": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "55717472f3e8500434757fbbd43f160141ea3d4c43e8c373e911d86f123818c2",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b3b3ef9c91a5982e5b40fa22df066096937cd438a88970cc273e38fad1cc7f2e"
+    },
+    "40": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3acd8f864b4f00adb60d5f3a3fc8d87034efdf6a86f43f4ab0501f9ed62fee4b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "37631548ad5efa1e24bf2352f69bfa9e3c2bfc05b16f397c334e4211853509e8"
+    },
+    "55": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "559e62ac8c7e4800f51d895e3df58ea88aa4bce4254b6bd5e25226619e94edab",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b27150bfd12b787a35dc5fb1f2d6e94feca4291a6b8745062e669dcda5277306"
+    },
+    "74": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "56b78127c4919b1cde4a132f9a69fe293ddab50466da3c24994e2199cf4dfec9",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "ab8e39efe8034f9902fe9c78f703b0c572a082e95e1ac6ee13848121223b8d1a"
+    },
+    "63883": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "9b7ae6e1f4a9deddc4fb0acadacc9100cc669a963d323728bd18b37914e16a28",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6695c6ce859a80194a3edb538a51ad21e9511cc2db9acffb8f7abeec0a3e1910"
+    },
+    "63887": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c01cf75a5078c5f7ed2bd774f64fee0c2176476645f3c5fc1977581700121afd",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "d1d8428264a5675a8511ae24fcaac4f28939f683d81e9daad93c6c309729d437"
+    },
+    "96769": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "8aba5763bf0e1b1640d1c3908b6f7fcfa59edc59f707b4d5e5db7244621fb52c",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5e568c12aac3440909d7091aa7fd0dde7f26756cd17edf2c3ba4a363534c7f7e"
+    },
+    "96777": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "917e1bb53dc1245d9e0c02f1552b98572be28edf2961c6ed60bbd8fd299a4696",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "be3862624faa2499622efe737a719380053894b4c907384ae4eb0c388190e630"
+    },
+    "96794": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "a7a27b265ed6e5fa250ab92702001e12a050b5c9db0451a82ea4f4c6f298aafb",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6d9241d5f949029c6d5bdff1625e9017c02cf6cf0d6b7131120fb6674eed232b"
+    },
+    "117251": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "66db22ffbc87984a0390d83a37116c0fdd98810bec3785a73a8cdc51f223f5ab",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5c327dcd7e1169590877e92a79a93dac839342300930e4a11e0aaa666bbb4178"
+    },
+    "117268": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "eefc13a349068ebdc46d8ed164a7f52b7242d8d55ee928f077b7a708567b0f8b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "de141eb7d2d249eda1738e50e58f6c9be2f540c39ca72c5b0b05164ff204e62b"
+    },
+    "117272": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "70b8e8c15428137985e1c0ef55a041f5e181f42b418d7ad921204cd06792bb58",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "d6e35ff4225a19196d06ed8adbb310c56baa9a414a022cebaea94c2060d33936"
+    },
+    "143899": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "1d0dfabbcafc790dde9930f9e52a259b1adc44d194d26da9c76f95add4e7e506",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "ef7f73afa5003fb352ed23c2d1f3927919e74abb2d92c29834622855588b5216"
+    },
+    "167394": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "80c1dfdf90c5c08cae11f3852ab0317586f15e2d112f9c80c08042bdc74b76b6",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "28fed0564631f491008c76323f3a5762dc2b3f17389ea268760289229fce6a53"
+    },
+    "167397": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "b17e076316f1cd23fc8d36ebf4e31c095d6b8b986e9507421cb93071c2a426fb",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "9d55c2aaf3ec8c8d224700672d4985635280a27d6b4f8bea5cb8566b99fe2880"
+    },
+    "167398": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "7c2626ac7be0af75f406cc1cd716870b05f5454337bb482292371ae6f2e6bff8",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "1ff1cbabe0d9e63ba988b7975247d9ebdbe44f4362c5735ce2c24e3b04cc8951"
+    },
+    "184934": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "4e53d527ebe2e7f2761d9f90604ceb130c2c468cd6cf71843945095b25ec42b5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "764334190032190e3021f216bd4bff707f0765199f98611f66c9b233938e79f1"
+    },
+    "184947": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "5dde18f9ec03d7cf6bdbe9af2876a98f8f3f6a2f32813cfeebf8e629708f693f",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "8a965e425bfb131ffb44bb19d35e02427bfeaf98b26fd4a9cf7c67e72e6a5b76"
+    },
+    "198183": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "999132fcdcf81be02440a8b8ef28cfe4cf16f22c179007f314a04cb6a3b5cf7f",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "aa1cf22046e2aaa37d1a3316818aadac48c8a0722e35f080040ade77a1ee8efb"
+    },
+    "198186": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "cf2dafbc2e829ba2ca782004d4076c6cd85432b58b5ce6843e011f6610265d55",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b54ceffb1e7f54cd8b7c9aece2b7e26f69c5891255d59a71e1fb7e3ae3485719"
+    },
+    "198188": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c4a7ff2bff54a43eab8c3702387bfea5b59865f89b216be8850aa996ca5a4da8",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "9b86c0f22d7af25a0ce86d67b1d37d07f73cf6baa2f323cd3bf54197154dd04a"
+    },
+    "208812": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "74931277d053359f9d93146ccd04149da08a274bb62043d96350968f33800adb",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b0a6fa51624ccf6278603ea2ae4c9a2e9c24ce938f5a093830d918621657ea07"
+    },
+    "208813": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "ee21b48cbd296b0f3d6d5d60857b459a0575d2059affdc7b297ef845a5dbeddc",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "17956cd688ebbe9886920d46796640b25354b7322c3aa7659aedaa9aa1e324da"
+    },
+    "220609": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "57b7cb22a4c9728542fb9e05ad7eb8e9c8ba8a9c9006d0d83190fba9af310744",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "82c563e11c702f75e481cc41da930d05f2201cdb51eee44b3315d356d216f59e"
+    },
+    "229933": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "7592c755d80379d6b51b5fd9b0a1d46137c2178c3207d366ec76cf4b9d6e883b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "79dba29a25c42cdd3036200bc5d36c755a1425f252c8a46841d1d7c636cc70b3"
+    },
+    "242790": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "8e3b8232818af0e9dc6a770083d24bf8170053ffb17fc60ad9466fea6a438723",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "33e221a841f82e572c9df6266cb95d62f251630af378f65ca95780603cd331f6"
+    },
+    "264891": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "a2bf98c1f90ba21bda8d24ec64275342e1e3501547bd1de62f437e8847dff7e4",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "865f41ba36b7ef95652d7b2d335d42ab93dccb1c1f486f200396ae3badc1bfca"
+    },
+    "282779": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "21a34932c44758e4521e1bfd2e8b7d6d474ac1388192d4d5ca19f98a0d657246",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "306d225ce4add787e25c0286f5cf8ac5959a9e3ad5606caae7c08efd1f2bea77"
+    },
+    "307490": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "b07000727f7a565cdb50ba8937340d45389197fc9c8f09a44fa504e5491bdf05",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "90d3c6078e0da2b15e23c5b387d16dd55c50a723412d82296027ae741244b49f"
+    },
+    "329509": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "e6fa5cf7814f2792e97f5aea7e888cc998e26281ff2f7d9fc2b5e23ea8f93a29",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "421e1eed685fc444ba3e18c88324b908b7077bd2e865c6f887be0a3db28da250"
+    },
+    "333426": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "6b0d21d1bf525553b360853ca50d06b50bfc5b418868ce5f24da47089f44fe29",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "21e9bf2ecbc0c96874811f7a560829b74c1fa8d22b7086abf7c65ececd04fe38"
+    },
+    "362995": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c91079e54d397f14902d2eb591e6f6ee090e75871ab284c55231c292ecd25df9",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "d3ef738fafe62a131a35041ac198311474952c7585fdf9ea475941447e3e8669"
+    },
+    "368843": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d58eb9fc42ba515c48be497bf1aff1538e114a297c25c12268ee85ebee799445",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5e9e5b12d4661ec2fe033fb324004872ef3be2d3df9c850e24f66dac230ee584"
+    },
+    "375075": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "dce5f6a073f3677fdcecffb6575455aa3fc1c4d07b35d80c76508cf07c91047d",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "7cfc4591a4c9ec9e8b9a6d2f57440dd65920812c7ef6a297e2ebd992099094f7"
+    },
+    "377656": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "9716248344ecd3de36c790c1d76d93f6cfcf7d946db4470f6c65860fcfa4d6c2",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "349bea81abb3451dfeda519d9f9d166e09afe1b10199d395aa17274abb6581fc"
+    },
+    "382215": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "968697f3fab5b397a3689cfc4923f7fe34adf7e6fadfb10c5a44c9a4d88cea70",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "39b23a861ce72a81dbd3ce078bf8eafdc06ca589b30dcd52e576630bfa47df24"
+    },
+    "392277": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "09f6e0b4e3aefba3e2e93c4fdf24d02971b61d6caeed84b68063351050c0507f",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a3656ce20e20aeb0864ecf491f2e4c7c620c95be90ea22b4398dcb0a4303db5a"
+    },
+    "394622": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "56841898c6ba4da2d13937497fa23cd185059aa50989c2fa95172dcea454e9f6",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "c3801e767eae56caac71c76aa8c3bac0a9e790af6abe14ec744b628e8f5262e8"
+    },
+    "402556": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "4cf226c5f854d330ed05658d24de6245d0a367a838f8679862a9a05e1eefa725",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "8c86d19e0cb831e76f09612be5a813c3b8d09985bdd7c5d60f0968012fdbcce8"
+    },
+    "406942": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "99be20495c101c1cf0650d48cb16a7f787f471138519090e85eeec9fd0f7ec20",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "24cf05c7f834fdc4dda6c2b01d794b689adfa53ba42c38bebe5e4eb1793c860f"
+    },
+    "421556": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3f93062def694088da42c5471dabfb22e2a01c17cf4baed0cff1dd89259bdbd5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a8e45959a73dcfb03134372a334a4bfda7474a9838f0e196f2029ab0514f97fd"
+    },
+    "429471": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f8ce6124a3dd0c3618ef22d59d8aeb7db6df974abc3a98eb974b6644e7a3147f",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5edebbf0f747ebd3a2dd163a862c9f4646bda34863726499c85f859a5aaa7548"
+    },
+    "429472": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "41b5039938fe9fc609e098385f24101a63036c7c1b2398c632a005d952972b33",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "be977fbc2d086c55e5d225fbd89bebaf849b761c6d10919ad67b68b8b94aa8e1"
+    },
+    "432107": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "650d274fd8a333dbeab78c553a349942aa36017dd28ab0eddcec9b0f5ad04bd8",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "472d3790667d54e2d57c1e5f68ec081fd6f353d45b3495cec6a21f9cfa85d68c"
+    },
+    "441709": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "1819b94e65b15838331eafdf5ef96aa2defee64f24dac784be19e57ab576cd4e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "57a1852c6db9b51ccdb0598a9d04b058168f3023db7467dc0314f30bc7dfe395"
+    },
+    "443049": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3bea8544fc9e1399799a0c834d241070c97f6604f6a9ee053d7195d2a4ba659e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "321be1ce058bca60d488999c6d9a0486faf6e0397dc04718cd6ab95d826d395a"
+    },
+    "450917": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "2597e34c7058171f6a032b7a9828c5945568c2d17a7abe3458b712a3e2439f51",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "59aae4cc254f440b56ab186261df3f2e926a79d594cd545bb1b5c47019adb673"
+    },
+    "457431": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "ac23cb29844aef130b1cdfbb1efeb5da8ba13ad9046e2c2f573ba73e72d74a53",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6f18b812bb1c26014a5b23d6fe0d752248ae49429cfe77d3ecc3b28bfcea8aec"
+    },
+    "459558": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "600b4fdf5f66b2808f9d809ac1bb4748897bc9b571c9bde483a6bf706bd6fdec",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "96e42537de8d661d5fbed3dbed56d001d97911e0bc7476d69269948435109540"
+    },
+    "461785": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d96faf8fbd4f261673db5ff85dd302942166bf7fc18513e61fd6dbfec525565a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "f2fa89a25157e24989bd14cacccff9a9ae7b145025f382b7957b1695a02d4008"
+    },
+    "462710": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "4eae2dd0e4aa0db9abff8bd8f29dba140c0edb17b1d3e4ef83f75b0fc1e99404",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "f28bf1c315fe09ab991b229e97c4bd159aba9a0ee92fa80f763430daa3491e5a"
+    },
+    "471997": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "75987b7525f17fe7231cfd4f5cd00566e2b3961d286b3778a3b28b4075fc22c8",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "96f4b33aba90ea2048f1e791472ef815a613cccd5e90f71e27762490c089fba5"
+    },
+    "475619": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c8577026b65f0d334e922204e320b3d008f56cf9c365dea953a3eaf25f15dd60",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "fb176c3c8c22c3683e8326934b48852cc8364397223658da4c7643e47d04e79e"
+    },
+    "478217": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "533e8c4b7639360eb5bac277173b3f811defd4a12d31e7b92b4eebdba6d018d4",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "bb71910a6d8502937404e4f7c40d85f5a646b7bff4c31c8b284c6b31f8a8933d"
+    },
+    "482889": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "88f3eb7f0ad90f4f576d9d8e76d5b8a912b15a84c6b384823c30c2d8b5e22b50",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "10246759b4f80667b0bb12f31f320e509197a4a16e2db237803dbaa682c3e6f2"
+    },
+    "482891": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d16bfac2664063d44c9365bef21dbdcc093c3c5706044d2a7d5b5aacd4da432b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "25a915c3d601d0cef3d17365e3722eb8c5ab4d0c3fe88cf11138354e14607691"
+    },
+    "486919": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "44200476e543cd9d92191905a875b8d8724b55d8e01c07195a9e1844b5c2cd51",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "2d58ff835093dda3d4d4dc8ad5dd507cc71f4aa8006d6ca205ee937d63f3f08f"
+    },
+    "490814": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f2401451bb0699d8e6441888e34aabc79ec4b7fe353536eea1f473f93a94c8d2",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5590e4d9fd22e68795bd73ac0e6b8f697a914d14f363ff87f37aa437e686ef22"
+    },
+    "496186": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f732668382852b3dd2cf33cf93e1676ae44ee4a0bfe1104adefd906901468396",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "acca67789f6d56d5d20128eba46579a3d807ef94a98305e286f9b9ab429cc285"
+    },
+    "500576": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "fff6fd659b620187aa9cb460fb8b8e3677685215903455d6ba8c3a560c9b8614",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "84ecb0c6327e0d396e4a82e46bc2918d55fd242d6ef19070bd6daf49fa96d9c4"
+    },
+    "502996": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "b3f4ef90dccd7e6d6798bb8b75acd78aa864a0eea1a3dbaf31607203106a5cb3",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "824f028f52ebf086b496b2161a78c981f29b99062e5a658d374f27040cf66145"
+    },
+    "508539": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "48aead1734dc06f974d109bb3afc4733543d30dfc86712ee27509fc9d1caf37a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "30b80d5c38ee29aa0a814eeb8ad12562ca689562b0a8331d49eb8bb5340493e9"
+    },
+    "513106": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f5d145924c08f6abc1dae6ac623b792d49a27776c7607a1ba21f469058519e38",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "e75279737a1d12e5f4b456ee4beb6dd1d9e004eb9b34523593c8f7b922e7c060"
+    },
+    "519720": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "696fd28b32956c926b53145e91d6a703d9b6134b9fbcfdb9c4bfcc5f6dd149d5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "86037f542e3b3aa94c6977c430366c5315e7da6ed2cf9a4439f05dd75a517558"
+    },
+    "522530": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "24feabfbea708b07933ea1b51cb72a2efe148bad5b62f0c87ba7d1954868314a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "8b9801399bdbfdce714bc74b85a3e0a7eebe7e2cb9ca7ed51b83dc88113933b4"
+    },
+    "525534": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "0ae0074c5078e7dc49fc0b7f6dd7aabc356830b477acfc52902cc53ff1745a9e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "44f6bde72948a41b3c02e975b75c19d87539643cb4b6dc96f20a11357071e290"
+    },
+    "537488": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "af260535fd5e463071da973459b1a72ced05d2a8964f5eb861383e51e117290d",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "796f066de31ac91aa6ebeca2ab71ca62c255ec2ba575f7239f117b48b0d0014c"
+    },
+    "538905": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "de9ef611c83db0cb259e7853c2525dfd2701c9a2adeb1300334810131822fdb1",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "418dedaea70db99fdb30252b7b8dd8a75317d3bb2d318ec76258b4bbd92460f8"
+    },
+    "541218": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "20f77414982227be16c49eeb767d19cd7af7c0c6eff6d10cf5746c6bfb6a4b8f",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "02efb14ab2c2bd09b1f53f1aef7570f39595abaae5e6023a04ac83a4b63c3a8e"
+    },
+    "542662": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "e5b92a1de1541d3e8fc0eafb41847292c146808edbbb49998aaf2f7614786b59",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "ca4c715a0f79e6e49d654765da2a28c7b22c78ac4ccdca97d21068a2c6446987"
+    },
+    "543114": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "e76a2e74cd635337d6ae103f9ac4554bfa91336fe84958b6a4e625a5876eb399",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "49366f629b86fdfb833c1c178cd6fe03341bdefb801543f115bb3efec2672468"
+    },
+    "550475": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "4f66430cad8febd4b9a1ac8f2206debd744bab9013d8522e8de63f86becd980b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b6697aff39be64baa6fa39789c5240ff3d7d821f52486fd84e28d2560e564d76"
+    },
+    "552414": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "20d5b7e6d3ef926072d5c043c7624d3db7aa311eaf450cb12cd19889e3059243",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "2a08bdf546d1fe3a0b09112c0fbae0dc06fc77a9eeab67a9580c6ac3f9a7b3b2"
+    },
+    "555815": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "24e461f7cf36d34b0efac3bc14c5c21d8bfbc14ed07ca2ee51c87c74f4b78ea5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "c96cb054519469e6d5a64e1afc1d6d7351ae93bfc3925a9df9b1e6ffa75ced18"
+    },
+    "559386": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "8dad8bb9b91dfdc43738ef81c9f74a501c131e05cca181022b471646a09fb075",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a5552234773550314b02f074a6de17056debe19fbf332254ffa07fd0ac0ff700"
+    },
+    "561001": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "28dfa76e53b0a8c1911f099075afd0926327b6bc5bd135187bfc7a625b19b0ca",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "3cff140c57513565faf330072a27b6431b27704171bee39c8a9a7ed12a0d02da"
+    },
+    "563050": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "a67fac76ed499c5928f32036ca4f904833aa20d84be14b249c2a7e008b7a92f7",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "d16991217a34dc33ccae0df22502cc82d635757321f2e61e562c84149bbcbf89"
+    },
+    "563471": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "651543c1a39bd1bb42525dbdf3b74a0811277699007329bdc065fa75e1ea4e17",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "0092263dfdf2b89a8f0996dda57d5df30bbd4b4081a488c41018185ed42def97"
+    },
+    "564825": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c397ac691e4899d54d578203317bd089b4970b17e399204a95dddf664c1153e2",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6c300e11a233417c9f0b828caf442da8b1e300afb3cc3f15a2e3a6fdef91e83c"
+    },
+    "565089": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "6316cadd4e57bcb575adee1b39a7da1527e3b3a70661d5261c924c202e1cd645",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "545307d25fc4e65e6464374cd63e8124d62d8e94cef17bfa31befed4b279bdd3"
+    },
+    "568923": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "12cf66b69388e2b741ff03158dd5596f557d85b031321a5057ae7f7ed0fc1a7e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "00678073bae2c14c4ee1b46a8e8f1cc3dbff126b0b673f08f1db1fc586cdc958"
+    },
+    "574037": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "ee6fa5e5d2564429016bd5b690128cf717d0eb2bd4dc57d6d34c25d656316b75",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "f9f94c16dcfd24bcd090a55b28d30842970ac407cf5b7eb748d878a18dac58e6"
+    },
+    "574286": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "790eb2462a04fa09902767e0782620129b46a25e4cbf5c121b8be6895b142fd1",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "86c7db95c8ffc56d8edfcb79e0ae317c38232feec061e6b0400d7e9461870c54"
+    },
+    "576516": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "10a5d64a25ec9a7908cbc92d5a381b9db26a9064cc7397ae658dc7625e23ff1e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "519d4439de54d75b01b8f897993bf710a98f1d7908d7314c3b3bc98b6f81c9d7"
+    },
+    "577719": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "9eb6fb3e754f962edc107bf370d1a039de121d8cbc6b1445f3fd6a61127be66a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "e2cfd30096fe97304b82d41dd621024ece9f1623ed76277046463c64ce30c143"
+    },
+    "580406": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "78bb543c1dda49de3e27a6ea8cb50e47e555b8ff647412247cacf85537d9dff3",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b49132f1c2da1a8762e9c5783c45e7dbc95121ef2ed11d262a2ce3136705d0dc"
+    },
+    "583257": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "a8fb11e8c9814aa4b65b7942f1e4faceea018633845333439975bb948dc7b585",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "2475d8d30a3811ceb88f87573127d93b27a6f7a544f5a3fff9c42729dcb9269d"
+    },
+    "585517": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "efaa0bc93f4be9eeaa55ce95cbe3836e3d008ee19a669cf6c79dd15f50a74c6a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "cf076688a724afa6487ae283f6eda4ead2dcfda40aa95b1b943ab8eed8d7ef18"
+    },
+    "586066": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "4af9d07019d910a47539100cbe6d022f4315fd65eea0483e9a54f699e29811c0",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "7a7747fcff26832183976f86136acce3bb65b23c833608d8dc371a3b5e121758"
+    },
+    "586836": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "2c582f8e81596fc51e48fdf0f07bd9b29e82df06467c1c48928b7197f12c2fad",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "2204b1f8ea639c0e6a20c19ef0af09a2c8c48b175e513ae29108279c7b1ec6b6"
+    },
+    "588178": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f297d4f8736c8316e4d9f4b9a5ef902442187a16128e28015232371f8c7d0939",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "cd99bb1183e1f492bdc9e9c6a701834af35217cc0cd2da82de838e16723f7f6f"
+    },
+    "589873": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "6e259d49c808620d542a4524c32b60936f4a74a7840e6a51c5efca88dd14b52a",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "ff798b5558189440613fd6796a412baac1becec706b3bc72104a5a0d0e4c45e6"
+    },
+    "595661": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "9ee652882072a73a36df1ce949ec58886863f17ac709ca0d6cc195dd3babd357",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a6209d96ab615ce280f9d98f86bc4135840be1750b7eba855fb6b9a4fc85a862"
+    },
+    "595887": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "22f84deba142dfd77dc000d68e3bc1e46be91affee68a68b4ff85a9e918605cc",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "019d87b86122009b66bd0b32f7ae82f66665aa2539e99ca3c91cc7e5c19da430"
+    },
+    "596400": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "68a835b0d4e49d36dcbd805500276746c3f4de6f20364c6f004c2353ca5c8fb4",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "3ea654e72660366a8237dda96f6835aa2bb53b86379b5c3c28c4269d4adb48a5"
+    },
+    "596660": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "a7dacd0dc2d851889f4e77043d1c3a88ac346b83544c8df3315dc103ac207ed1",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6f3c8ffa54c5f3cc79942450bacdf2233ac8c102424c4a05f6a0aa27d80acd15"
+    },
+    "601123": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "59e70ab8e72490a574c45d15586a15a03aa0f4cda30776ebeaf841aa5d835d03",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "3b30efdf0c21b7b058cff87dae02258d4f86eded0b3a61ec4dec651838191802"
+    },
+    "604667": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3a3e8bd66ca97ad64a2ac7da8303ddbfd89dbb67f8b479890ed23073f6cca668",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "bdc3809e9470f23aa5544e94df7fcc7688de466a1ac3874378e3feddc6eb4b36"
+    },
+    "608386": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "73a26629b95937980a2b66653d60cc930c95d47be4263712f77811b171d0e761",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "96973b5e523fa529a77696ed98c2a8dd328ce7f2a3786ec34a21c4efe72a4fdb"
+    },
+    "608745": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "964c89ce73b7b1d3fef31aa3f82b359bef41ec41cd2997e81d1719bc35eb2e8e",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "e2d322571a2880921c2567424e7d202586c0b0576c772c7a9846f685c580015f"
+    },
+    "615182": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "60b7eeee0535c02900771f2dcfb3bb6fdbf30f497dc7692b4ac3dc618f180361",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "8bd53c1a8b68f2a2b09d5a43bbdc24e628658b49099c85a796a880ce1d980669"
+    },
+    "617149": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d1df4e04b01bd17b57385bf0c55d59a85013f82bac5fed59cb756f76c0b36587",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "d1edeb88b49c49312c23c60c1d3c4c8d038b32392b11322001d9e3fcfd699a0a"
+    },
+    "620832": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "b38cbe4439285288eb5617e8279d1880c156f354441ff94e9b94f65dfaa75b23",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "3c52a185d5c79da833847ba63b9a640b0a8aa08748629cb2356cba8bc1319a94"
+    },
+    "624873": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c41816fb570084fe733813655615c45717dcb3354184aed2deb38f631e6bd9b4",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6dce860db4b59f4de31e6c84cee7cc23489f1f6cc841b755a10b33f58b35abe1"
+    },
+    "626583": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "55a617e54d23147073c6a01b0b1caa325a6973093c0045eb0d2f35ac233552cc",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "5b0462a074e73635f19376dfae2e5291e1bef6dac01d52657de71442b93ce23b"
+    },
+    "626697": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "b78e96c7678aea648f224ca43fe8eed04f57611f58dbc6b197b2d9c0bc6cb325",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "4ea5f0c3ecf5b39b31ec595c7c20becce30b81426cba1d06457e3e160b464b7e"
+    },
+    "628949": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "49fe199222f3032550976e529ffcd8de8d265bd031654936f5478305cd5dd6b0",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "456675e1e28fbc8a2e0f16a6c437698f2b1b05d7c94b6adfa521eb90e324dac5"
+    },
+    "629266": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "83540b35e98196151ccce18668764e1ce55ac4a6d27cf046594de622a46d65cb",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a72dfbab54b08d38ecd91724b1193a1353be50efec2410302f36e91ac368912a"
+    },
+    "630975": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "bb5c38c67a7a5d67b7ceb0dbcfbe5a131d523ee86d74acc3a781a86a709a1e9b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "4ff9afbad4fa998ed4d9b6d82b57ba21e0a83fa26da714504eb3e13325ef84ad"
+    },
+    "635817": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "d1a3329e71da4a02ca6e13d1e3ba34f63857fce5b5492fade246ed3e6232eaf5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "1cd0c1aed193f905d0bc936d0bbb9bd7ffc071fbb62e59e47e574dd10a3d7076"
+    },
+    "637631": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3c9fae38dd2c4083fc2bb4c14a5bf199b890fc374ea74f2bc32624a2fff21596",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "8c5636f7ed43a48a5b3081f10cdc6526ab4e35e0eabfbdc64d5fe5ceb569a0b2"
+    },
+    "641249": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "5f318207de8162a165bc3763b863bae5aa1f7e90c7bed8f5e19c2d1108ea4d4d",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "024224cc1e02f88dc09d367c411dea14462d637480188fbdf4c5134f7c704a48"
+    },
+    "642220": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "200444b4a691c3857faf7a65e4effe8995b701f0c1fdb7c527d2161ddd9e8161",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "0b81603397a2d9538e5a696184b3a2d4bda7b2273c703b3524db950cd91fd9e8"
+    },
+    "642542": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "7b447b0653c0567f73aa2e438ad05a08ecf792199ad9bee75c0dab9fda95dd9b",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "6e1d9fbef1d8bcd2c779f94552221ace9bcce4c0062f297a81c08764ee6319f9"
+    },
+    "645295": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "355fdb661dd963238d7c150589fef303dc1cda0fcc1c08e13dd0b5ca987f51a9",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "2268347ff840df0788930e2efb797246ae45f059911e8ec3d59044b5fa799e4e"
+    },
+    "648822": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "8a6c6a6ef6865349cbf4bfa22ef37eef906fed9fd97861cab1286a44c95fb89d",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "e1ffa387417c6dda11588c72402316fcd04e108f9596f71a8f356f4c5c2d4a0f"
+    },
+    "649094": {
+      "partition": "test",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "368522e1db0bcb81da32b8d1de8f155e8b70561284690e78c4a421441e46ccd5",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a41596c774c0e2cb34d585b460421baeb2d3b24434f5da8ea241451ea6f06051"
+    },
+    "656142": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "f1a6df05375ccc47efeebc18f84ac3ed60e6c44c99066e37145931dff666e3e0",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "01e1c329dd4a29b2240dbbe3368c559761f05cf34d7f3e7f06a02d3ea6339b1d"
+    },
+    "656524": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "3a080a8aab342cb0f397b7d4a04ff2f7b0b559d25576bfed09a37f695e346ab4",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "f88729946efb3cf5397b7cdcb35218719040b0be50c54dd19f2ff0d7849aae22"
+    },
+    "657139": {
+      "partition": "val",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "c08a49a259b18259e2b5b4acef0f71e83946332e921bf4dfa0a1cb9814fe1450",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "cb0e6a2d063e26a304e06c4d44030731ca9ae9c8ae5e6152a2ea9798397e9576"
+    },
+    "665976": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "79fea492d5c1fe0fc00f6d8e63fa7eca7266250c99865a08eb3abbe3d425a5e1",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "a5d504f9878f17cb950e71cc2c4074de625f05c3670bc1ee2f40922625572de9"
+    },
+    "666210": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "7bf964d78e56866ea05d0072c4e43563166c4eec02b6ea6240b62ab873a79dc0",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "f640baaab54af5b9824661f8d35f53d7307a1760deb7964c04f413afa72e9cc8"
+    },
+    "670683": {
+      "partition": "train",
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_cells": 25,
+      "target_sha256": "bb4cd1d90e26b8a749093c1d14f7b188ad03fa97a15c7c8bd58a482ae1930cd1",
+      "target_source": "PartType4 GFM_StellarFormationTime > 0 (genuine stars)",
+      "target_contract": "cohort128-target/fov80-n64/v2",
+      "archive_sha256": "b876f7e1f2d8bd2b21efb8e7ac15375d949658d8c83c89a33ad1d0555b4a12bd"
+    }
+  },
+  "materialised": {
+    "checked": false,
+    "reason": "tensor artifact not restored in this environment"
+  }
+}

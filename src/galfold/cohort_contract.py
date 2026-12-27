@@ -42,7 +42,19 @@ import numpy as np
 DATA_CONTRACT_VERSION = "cohort128-data/v2"
 TENSOR_SCHEMA_VERSION = "cohort128-tensors/v1"
 PREPROCESSING_VERSION = "cohort128-preproc/asinh-robust/v1"
-VIEW_CONTRACT_VERSION = "cohort128-views/published-los-v1"
+VIEW_CONTRACT_VERSION = "cohort128-views/effective-operator-v2"
+
+#: the image-plane operator between the documented projection and the delivered DR2 FITS
+#: plane, established empirically (12 cohort galaxies x 5 views, r >= 0.9999, mass ratio
+#: 1.0000) and re-verified held-out in the view/domain/resolution mission. It is the same
+#: operation for every view and it is a reflection, not a 3D rotation.
+EFFECTIVE_IMAGE_OPERATOR = ((-1.0, 0.0), (0.0, 1.0))
+
+#: ``camera_forward = -v_obs``: the frame the stored tensors live in is built from the
+#: forward axis, not from the observer position, because the effective operator is
+#: absorbed at ingestion.
+REFERENCE_AXIS_RULE = ("ref = +z unless |n_z| >= 0.9, then +y; pixel_x = normalise(ref x n); "
+                       "pixel_y = n x pixel_x")
 TARGET_CONTRACT_VERSION = "cohort128-target/fov80-n64/v2"
 
 # ------------------------------------------------------------------- identities
@@ -141,21 +153,115 @@ def image_basis(los: Sequence[float]) -> Tuple[np.ndarray, np.ndarray]:
     return u, v
 
 
+#: the decision file written by the view/domain/resolution audit. Until it exists the
+#: contract reports both verification flags as false: a claim needs evidence on disk.
+VIEW_DECISION_EVIDENCE = ("docs/evidence/view_domain_resolution/camera_contract_decision.json")
+
+
+def _view_flags() -> Dict[str, bool]:
+    """Read the two verification states from committed evidence, defaulting to false."""
+    path = Path(__file__).resolve().parents[2] / VIEW_DECISION_EVIDENCE
+    flags = {"simulation_view_contract_verified": False, "geometry_verified": False}
+    if path.exists():
+        try:
+            payload = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError):
+            return flags
+        for key in flags:
+            flags[key] = bool(payload.get(key, False))
+    return flags
+
+
+def camera_forward(view: str) -> np.ndarray:
+    """``camera_forward = -v_obs`` for one view (documented convention)."""
+    if view not in PUBLISHED_ANGLES:
+        raise ContractError(f"unknown view {view!r}")
+    return -los_from_angles(*PUBLISHED_ANGLES[view])
+
+
+def camera_frame(view: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The frame the stored tensors are in: ``(pixel_x, pixel_y, camera_forward)``.
+
+    The reference-axis rule is the repository convention documented in
+    :data:`REFERENCE_AXIS_RULE`. The triad is right-handed by construction, so the 3x3
+    matrix with these rows has determinant +1; the delivered FITS plane differs from this
+    frame by :data:`EFFECTIVE_IMAGE_OPERATOR`, which is absorbed once at ingestion.
+    """
+    n = camera_forward(view)
+    n = n / np.linalg.norm(n)
+    ref = np.array([0.0, 0.0, 1.0]) if abs(n[2]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    x = np.cross(ref, n)
+    x /= np.linalg.norm(x)
+    y = np.cross(n, x)
+    return x, y, n
+
+
 def view_contract() -> Dict[str, Dict[str, object]]:
-    """Explicit, versioned view metadata. Unresolved fields are marked unresolved."""
+    """Explicit, versioned view metadata. Unresolved fields stay unresolved.
+
+    Version 2 records the frame the *tensors* are in (``camera_forward``), not the
+    observer-frame basis that version 1 reported. That is a metadata correction, not a
+    change of the applied transform: the tensors have always been the delivered FITS
+    plane composed once with the effective operator, and a regression test asserts it.
+
+    The legacy per-view ``roll_deg`` / ``parity_flip`` / ``depth_sign`` labels are kept for
+    provenance but marked as a **superseded, non-identifiable label set**: the calibration
+    label space (2 axis x 2 parity x 72 rolls) contains only 144 distinct image operators,
+    and the values below were produced in a different image-frame convention. They must not
+    be used as camera rolls.
+    """
     out: Dict[str, Dict[str, object]] = {}
     for view in VIEWS:
         theta, phi = PUBLISHED_ANGLES[view]
-        los = los_from_angles(theta, phi)
-        u, v = image_basis(los)
+        observer = los_from_angles(theta, phi)
+        x, y, n = camera_frame(view)
+        u, v = image_basis(observer)
         calib = PHASE1_CALIBRATION[view]
         out[view] = {
             "view_id": view,
             "published_theta_deg": theta,
             "published_phi_deg": phi,
-            "los_unit": [round(float(c), 6) for c in los],
+            # observer frame (documented angles)
+            "observer_direction": [round(float(c), 6) for c in observer],
+            "camera_forward": [round(float(c), 6) for c in n],
+            "los_unit": [round(float(c), 6) for c in observer],
+            "los_unit_meaning": "observer direction d; camera_forward = -d",
+            "observer_frame_u": [round(float(c), 6) for c in u],
+            "observer_frame_v": [round(float(c), 6) for c in v],
             "image_basis_u": [round(float(c), 6) for c in u],
             "image_basis_v": [round(float(c), 6) for c in v],
+            "image_basis_note": ("observer-frame basis, kept for continuity: it is -pixel_x "
+                                 "and pixel_y of the stored tensor frame"),
+            # tensor frame
+            "tensor_pixel_x": [round(float(c), 6) for c in x],
+            "tensor_pixel_y": [round(float(c), 6) for c in y],
+            "basis_matrix": [[round(float(c), 6) for c in row] for row in (x, y, n)],
+            "basis_convention": "rows (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+            "basis_determinant": round(float(np.linalg.det(np.vstack([x, y, n]))), 12),
+            "reference_axis_rule": REFERENCE_AXIS_RULE,
+            "image_plane_transform": [[int(c) for c in row] for row in EFFECTIVE_IMAGE_OPERATOR],
+            "image_plane_transform_status": "empirically established, applied exactly once",
+            "simulation_view_contract_verified": _view_flags()["simulation_view_contract_verified"],
+            "simulation_view_contract_evidence": {
+                "angles": ("Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 "
+                           "directions (Baes et al. 2026 section 2.2.3)"),
+                "operator": ("docs/evidence/view_domain_resolution/view_validation.json: "
+                             "held-out cohort projections, r >= 0.9999, mass ratio 1.0000, "
+                             "and docs/evidence/cohort128_forensic/reacquisition (12 galaxies)"),
+            },
+            # legacy labels, recorded but not used as camera parameters
+            "legacy_phase1_labels": {
+                "status": "superseded_non_identifiable_label_set",
+                "roll_deg": calib["roll_deg"],
+                "parity_flip": calib["parity_flip"],
+                "depth_sign": calib["depth_sign"],
+                "why_not_used": ("the label space (2 axis x 2 parity x 72 rolls) realises only "
+                                 "144 distinct image operators, so the labels are not "
+                                 "individually identifiable; and these per-view values were "
+                                 "produced by a fitting pipeline whose source is not in this "
+                                 "repository, whereas the delivered data are reproduced by the "
+                                 "single effective operator above"),
+            },
             "roll_deg": calib["roll_deg"],
             "parity_flip": calib["parity_flip"],
             "depth_sign": calib["depth_sign"],
@@ -163,15 +269,17 @@ def view_contract() -> Dict[str, Dict[str, object]]:
                                  "under LOS reversal)",
             "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the "
                               "DR1 directions (Baes et al. 2026 section 2.2.3)",
-            "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated "
-                                  "on the reserved audit galaxies, 20-40 kpc held out",
-            "image_plane_transform": [[-1, 0], [0, 1]],
-            "geometry_verified": False,
+            "inplane_provenance": ("effective operator established empirically; the earlier "
+                                   "per-view roll labels are superseded"),
+            "geometry_verified": _view_flags()["geometry_verified"],
             "unresolved": [
-                "absolute handedness of the published-angle convention (invariant under "
-                "the x-y exchange that reproduces the same pairwise angles)",
+                "absolute handedness of the delivered FITS plane relative to the physical sky "
+                "(the array-index map is orientation reversing)",
                 "near/far orientation is a convention, not an observable in a scalar map",
-                "the image-plane transform is a 2D operation and is not a 3D camera basis",
+                "the renderer's absolute roll is identified only through the empirical "
+                "operator, not documented",
+                "WCS axis semantics (CTYPE/axis order) are not established in the DR2 headers",
+                "the galaxy-centring convention is provisional",
             ],
         }
     return out
