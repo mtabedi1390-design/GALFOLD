@@ -1096,7 +1096,7 @@ jobs:
             -filter_complex "[0:v]fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \
             -loop 0 "$OUT"
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gifsicle
+          sudo apt-get install -y -qq ffmpeg gifsicle
           gifsicle -O3 "$OUT" -o /tmp/galfold-inference-optimized.gif
           mv /tmp/galfold-inference-optimized.gif "$OUT"
           python -m pip install --quiet Pillow
