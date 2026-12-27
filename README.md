@@ -1,4 +1,4 @@
-<!-- GALFOLD research showcase | main branch -->
+<!-- GALFOLD research showcase -->
 <p align="center">
   <img src="assets/galfold-hero.svg" alt="GALFOLD — From 2D light to 3D structure" width="100%" />
 </p>
@@ -9,7 +9,7 @@
 <p align="center"><a href="https://galfold-web.vercel.app/"><strong>Visit the GALFOLD project website ↗</strong></a></p>
 <p align="center">
   <a href="https://github.com/mtabedi1390-design/GALFOLD"><img src="https://img.shields.io/badge/research-computational%20astrophysics-6f7cff?style=flat-square" alt="Computational astrophysics" /></a>
-  <img src="https://img.shields.io/badge/status-foundation%20%26%20validation-e3a34b?style=flat-square" alt="Foundation and validation" />
+  <img src="https://img.shields.io/badge/status-scientific%20validation%20%26%203D%20readiness-5478c8?style=flat-square" alt="Scientific validation and 3D reconstruction readiness" />
   <a href="https://www.tng-project.org/"><img src="https://img.shields.io/badge/data-IllustrisTNG-4b9bca?style=flat-square" alt="IllustrisTNG data" /></a>
   <a href="https://github.com/mtabedi1390-design/GALFOLD/commits/main"><img src="https://img.shields.io/github/last-commit/mtabedi1390-design/GALFOLD/main?style=flat-square&color=8b7ee8" alt="Last commit" /></a>
   <a href="https://doi.org/10.5281/zenodo.25367405"><img src="https://zenodo.org/badge/github/1474965763.svg" alt="Zenodo DOI: 10.5281/zenodo.25367405" /></a>
@@ -18,12 +18,20 @@
 <p align="center">
   <a href="#research-problem">Research problem</a> ·
   <a href="#visual-atlas">Visual atlas</a> ·
-  <a href="#verified-foundation">Verified foundation</a> ·
+  <a href="#established-computational-foundation">Established foundation</a> ·
   <a href="#methodology">Methodology</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
 
-> **Research status — December 2026.** GALFOLD is in its simulation-grounded computational-foundation and methodology-validation stage. The repository includes the Phase 0.3 estimator comparison and an initial Python foundation for canonical particle schemas, provenance-aware HDF5 ingestion, galaxy-level splits, seeded viewing rotations, and Level 1 intrinsic stellar-mass projections, together with the M1.5 line: a source-verified camera-frame gauge, mass-conserving CIC volume construction, map-comparison validation, DR2 cohort acquisition tooling, and a NumPy cVAE baseline whose hand-written gradients now pass an extended finite-difference audit. An end-to-end neural 2D-to-3D reconstruction system, canonical TNG production validation, instrument-aware observation synthesis, validation on real telescope observations, and scientific reconstruction-performance claims are **not yet completed**.
+> **Current research stage — 27 December 2026.** **COMPUTATIONAL FOUNDATION ESTABLISHED — SCIENTIFIC VALIDATION & 3D RECONSTRUCTION READINESS.** GALFOLD has completed its initial computational foundation, Cohort-128 acquisition and forensic validation, and canonical tensor/data-pipeline implementation. The repository now contains a 128-galaxy simulation cohort, a fixed galaxy-level split, a versioned five-band/multi-view tensor pipeline, genuine-star-only 3D mass targets, train-only preprocessing, and automated leakage controls. The active research stage is no longer infrastructure construction: it is validation of the O1–O5 simulation-view contract, 3D target-domain compatibility, out-of-domain mass, and spatial-resolution adequacy.
+
+> **Current readiness.** The cohort and loader contracts are established, but GALFOLD is **NOT READY for training**. Gates E and G passed the loader-readiness audit; Gate F remains **UNVERIFIED** because independent verification of the complete physical 3D camera geometry has not been established. The current contract keeps `geometry_verified=false`. The committed view-basis audit reports numerically orthonormal, right-handed O1–O5 basis constructions; that is a mathematical consistency result, not independent physical camera verification. The 80 kpc / 64³ target is also still under domain and resolution assessment. No Cohort-128 reconstruction training, end-to-end reconstruction-performance claim, or validation on real telescope observations is claimed.
+
+> **Cohort-128 at a glance.** The committed dataset contains 128 galaxies in an 89/21/18 galaxy-level train/validation/test split, 640 attenuated five-band view tensors of shape `(5, 100, 100)`, and 128 genuine-stellar mass targets of shape `(64, 64, 64)`. The 12-galaxy bounded raw-data re-acquisition audit matched 12/12 source archives; the remaining 116 records are supported by committed provenance records and checksums rather than a new raw-byte re-acquisition in that audit. The target-domain audit reports a median out-of-domain stellar-mass fraction of approximately 0.32%, with a maximum of approximately 27.25%; this is an active scientific issue, not a discarded failure.
+
+> **Training status — NOT AUTHORIZED.** A successful data pipeline is not evidence that 3D reconstruction works. Training remains a separate decision after the current view/domain/resolution validation and an explicitly defined experimental protocol.
+
+> **Evidence.** See the [Cohort-128 acquisition and validation record](docs/evidence/cohort128/README.md), [forensic audit](docs/evidence/cohort128_forensic/README.md), [loader and tensorization report](docs/COHORT128_LOADER_RESULT.md), [loader evidence](docs/evidence/cohort128_loader/README.md), and the [current view/domain/resolution evidence](docs/evidence/view_domain_resolution/).
 
 > **M1.5 research update — 18 December 2026.** A first NumPy cVAE prototype was executed on four DR2 views of one simulated galaxy. It is not a validated reconstruction model: the original training metrics predate a corrected KL-gradient implementation, the spatial reconstruction was weak, and no cross-galaxy generalisation or calibrated uncertainty has been demonstrated. See [current status](docs/STATUS_2026-12-18.md), [handoff review](docs/REVIEW_AND_IMPORT_2026-12-18.md), and [gradient audit](docs/GRADIENT_AUDIT_2026-12-21.md).
 
@@ -158,11 +166,62 @@ These NASA Scientific Visualization Studio GIFs illustrate how a galaxy’s appa
 
 More official material: [TNG simulation media library](https://www.tng-project.org/media/) · [NASA Milky Way Anatomy](https://science.nasa.gov/svs/milky-way-anatomy/) · [TNG50 galaxy-formation movie](https://www.tng-project.org/movies/tng/tng50_single_galaxy_formation_g1_2160p.mp4).
 
-## Verified computational foundation
+## Established computational foundation
 
-The first reference case is **IllustrisTNG TNG50-1 · Snapshot 99 · Subhalo 503987**.
+The computational-foundation milestone is complete. GALFOLD has moved from building its initial scientific software and acquisition infrastructure to testing whether the simulation-view geometry, target domain, and spatial resolution support a defensible 2D-to-3D reconstruction problem.
 
-| Reference quantity | Result |
+### Cohort-128 and canonical tensor dataset
+
+| Dataset property | Verified record |
+|---|---:|
+| Distinct galaxies | **128** |
+| Galaxy-level split | **89 train / 21 validation / 18 test** |
+| Split seed | **2027** |
+| Input views | **O1–O5** |
+| Optical bands | **u, g, r, i, z** |
+| Attenuated five-band view tensors | **640**, each `(5, 100, 100)` |
+| Individual band/view input cells | **3,200** |
+| 3D genuine-stellar targets | **128**, each `(64, 64, 64)` |
+| Target domain | **80 kpc** cube, SubhaloPos-centred |
+| Target voxel size | **1.25 kpc** per axis |
+| Stored target quantity | **stellar mass per voxel (`Msun`)** |
+| Genuine stellar particles | **110,263,350** |
+| Wind-phase particles excluded | **2,185** |
+| Genuine stellar mass represented by the cohort | **6.4192 × 10¹² M☉** |
+| Wind-phase mass recorded separately | **1.9620 × 10⁸ M☉** |
+
+The native SKIRT DR2 images are 800 × 800 at 100 pc/pixel over an 80 kpc field. The model-facing images are 100 × 100, produced by an 8 × 8 area mean; the resulting pixel scale is 0.8 kpc while the field of view is preserved. These are attenuated intensity inputs in `MJy/sr`. Dust-free products remain separate diagnostic data, not silently mixed into the primary input.
+
+The 3D target is constructed from PartType4 particles with `GFM_StellarFormationTime > 0`, using current particle masses. Wind-phase particles (`GFM_StellarFormationTime <= 0`) are excluded from the stellar target and accounted for separately. The stored quantity is mass per voxel in `Msun`; density is derived only through the documented voxel volume.
+
+CIC deposition is conservative within the declared in-domain support, with a reported maximum relative residual of approximately `7.76 × 10⁻¹⁵`. This does **not** mean the cube contains the entire galaxy. The committed cohort audit reports a median out-of-domain stellar-mass fraction of approximately **0.32%**, a maximum of approximately **27.25%**, and a mass-weighted out-of-domain fraction of approximately **9.87%**. High-loss systems remain visible in the cohort and are part of the active spatial-domain investigation; the targets are not renormalized to hide excluded mass.
+
+The canonical split is read from the committed `docs/evidence/cohort128/split.json`; it is not regenerated by the loader. Preprocessing parameters are fitted on training galaxies only and then reused for validation and test. The input allowlist separates attenuated optical intensity from intrinsic mass targets and diagnostic maps.
+
+The tensor dataset was generated and validated through CI. Its binary artifacts are not stored in Git; the repository preserves the builder, schema, manifest, checksums, and evidence. The complete loader contract and its limitations are documented in [the Cohort-128 loader result](docs/COHORT128_LOADER_RESULT.md).
+
+> **Verification scope.** The forensic audit independently re-acquired and re-derived raw source data for a bounded 12-galaxy sample, matching all 12 archive checksums. The other 116 galaxies are supported by the committed per-galaxy records and archive digests; they were not all independently re-downloaded during that bounded audit. This distinction is retained rather than overstating raw-source re-verification.
+
+### Current view and spatial validation
+
+The O1–O5 provenance records contain published line-of-sight angles and a documented reference-axis construction. The latest committed basis audit reports right-handed bases with determinants numerically equal to +1 and orthonormality deviations no larger than approximately `4.4 × 10⁻¹⁶`. The input/target consistency audit reports 128/128 galaxy records checked, 3,200 band/view input cells, and no recorded identity or allowlist problems.
+
+These results establish internal mathematical and data-contract consistency. They do **not** independently verify the complete physical camera geometry. The frozen image-plane X-mirror remains a 2D reflection, not a 3D rotation, and `geometry_verified=false` remains the project contract.
+
+The current scientific workstream examines:
+
+- Whether the documented O1–O5 basis construction fully and correctly maps each view to the simulation frame.
+- Whether the projected 80 kpc image support is physically compatible with the fixed 80 kpc 3D cube.
+- Whether high out-of-domain mass in extended systems is scientifically acceptable.
+- Whether 64³ preserves the spatial information needed for the intended inference task, compared with 96³ and 128³ diagnostic grids.
+
+See [view-source provenance](docs/evidence/view_domain_resolution/view_source_provenance.json), [camera-basis audit](docs/evidence/view_domain_resolution/camera_basis_audit.json), and [input/target consistency results](docs/evidence/view_domain_resolution/input_target_consistency.json).
+
+### Initial single-galaxy reference case
+
+The first reference case remains **IllustrisTNG TNG50-1 · Snapshot 99 · Subhalo 503987**.
+
+| Reference quantity | Historical canonical result |
 |---|---:|
 | Genuine stellar particles extracted | **1,073,719** |
 | Physical stellar mass from particle sum | **6.1313 × 10¹⁰ M☉** |
@@ -170,28 +229,31 @@ The first reference case is **IllustrisTNG TNG50-1 · Snapshot 99 · Subhalo 503
 | Relative particle-sum/catalog mass discrepancy | **4.22 × 10⁻⁸** |
 | Wind particles in the selected stellar sample | **0** |
 
-The selected sample consists of genuine stellar PartType4 particles. The particle-sum/catalog comparison is a numerical extraction check; it is not an observational mass measurement.
+The particle-sum/catalog comparison is a numerical extraction check, not an observational mass measurement.
 
-### Multi-scale density fields
+### Historical multi-scale density fields
 
-Cloud-in-Cell (CIC) deposition has been constructed and checked at two scales.
+The original single-galaxy work also constructed two Cloud-in-Cell (CIC) fields:
 
 | Field | Grid | Half-width | Particle retention | Mass-deposition error |
 |---|---:|---:|---:|---:|
 | CORE | 128³ | 5 R₁/₂ | **96.3423%** | ≈ 2.2 × 10⁻¹⁶ |
 | EXTENDED | 256³ | 50 R₁/₂ | **99.9315%** | ≈ 1.5 × 10⁻¹⁵ |
 
-> **Two different diagnostics:** particle retention measures how much of the selected sample falls inside a spatial crop; mass-deposition error measures conservation for the particles deposited into that grid. A small deposition error does not mean that a crop contains all particles.
+These CORE/EXTENDED grids belong to the original single-galaxy reference work. They are not the current Cohort-128 target contract.
+
+> **Two different diagnostics:** particle retention measures how much of the selected sample falls inside a spatial crop; mass-deposition error measures conservation for particles deposited into that grid. A small deposition error does not mean that a crop contains all particles.
 
 ## Methodology
 
-The current foundation focuses on reliable simulation-grounded inputs and geometric characterization before model complexity is introduced.
+The computational and data foundation is now established. The active methodology has shifted to validating the geometric and spatial assumptions that connect the observed 2D inputs to the intrinsic 3D target.
 
-- **Particle-level provenance:** preserve the reference simulation, snapshot, subhalo identity, units, centering, and mass accounting.
-- **Multi-scale representation:** retain both a high-resolution central field and a wider context field.
-- **Morphology diagnostics:** inspect radial profiles, projections, principal axes, and iterative ellipsoidal shape estimates.
-- **Estimator validation:** compare geometric selection/shape estimators using synthetic tests before interpreting production measurements.
-- **Forward consistency (planned):** project a candidate 3D reconstruction and compare it with the input observation under the relevant observing model.
+- **Particle-level provenance:** retain simulation identity, snapshot, subhalo identity, source-header units, centering, genuine-star selection, and explicit mass accounting.
+- **Observation semantics:** keep SKIRT intensity (`MJy/sr`), intrinsic surface-mass density, and intrinsic 3D stellar mass as separate physical quantities.
+- **Galaxy-level evaluation:** keep every view and band of one galaxy in one committed partition; fit preprocessing on training galaxies only.
+- **View geometry:** derive O1–O5 directions from documented sources, keep the 3D basis separate from the 2D image reflection, and expose unresolved camera information.
+- **Spatial validity:** quantify target-domain truncation and compare resolutions using the same particles, coordinate frame, and physical bounds.
+- **Forward consistency:** remains a required research validation path; it is not yet evidence of a trained or validated reconstruction model.
 
 ### Target inference workflow
 
@@ -209,9 +271,11 @@ flowchart LR
 
 Candidate research directions include geometric representations, rotation-aware or E(3)/SE(3)-equivariant learning, Neural ODEs, and Liquid Neural Networks. These are **candidates for investigation**, not methods currently demonstrated by GALFOLD.
 
-### Geometric estimator work
+### Historical geometric-estimator work
 
-The Phase 0.3 A/B/C estimator comparison, Variant A reproduction gate, methodology, synthetic regression tests, and TNG Lab execution procedure are included in this main-branch integration. A historical GitHub Actions run on the Phase 0.3 development branch passed **24/24 estimator tests**; the new full-project CI must be checked on the exact integrated `main` SHA. Synthetic tests validate software contracts, not scientific validity on the canonical galaxy.
+The Phase 0.3 A/B/C estimator comparison, Variant A reproduction gate, methodology, synthetic regression tests, and TNG Lab execution procedure remain part of the repository's earlier geometric-methodology work.
+
+The historical **24/24 synthetic-test result** validates the tested software contracts only. It does not establish physical estimator validity across the Cohort-128 population, verify O1–O5 camera geometry, or demonstrate 3D reconstruction performance.
 
 - [Estimator analysis script](scripts/analysis/compare_ellipsoidal_estimators.py)
 - [Synthetic estimator test suite](tests/test_ellipsoidal_estimators.py)
@@ -220,20 +284,21 @@ The Phase 0.3 A/B/C estimator comparison, Variant A reproduction gate, methodolo
 - [TNG Lab production runbook](docs/TNG_LAB_RUNBOOK.md)
 - [Exact-SHA TNG Lab bridge](docs/TNG_LAB_GITHUB_BRIDGE.md)
 
-**Still pending:** execute the Variant A reproduction gate and Variants B/C against the canonical TNG50-1 snapshot 99, subhalo 503987 HDF5 in authorized TNG JupyterLab.
+For the exact status of the historical canonical estimator reproduction gate, use its methodology, runbook, and current project-state evidence. Do not infer completion from the synthetic test count.
 
 ## Roadmap
 
-| Stage | Workstream | Status |
+| Milestone | Workstream | Status |
 |---|---|---|
-| 0 | TNG50 reference extraction and numerical accounting | **Established** |
-| 0 | Multi-scale CIC density fields and diagnostics | **Established** |
-| 0.3 | Ellipsoidal estimator comparison and synthetic tests | **24/24 synthetic tests passing; real TNG run pending** |
-| 1 | Reproducible simulation adapters and dataset schema | Schema, canonical HDF5 adapter, galaxy-level split manifest, projection foundation, **camera-frame gauge, CIC volume contract, map-comparison validation, and DR2 cohort acquisition tooling implemented**; cross-galaxy cohort acquisition blocked on storage/credentials |
-| 2 | Synthetic observations: stellar populations, dust, filters, PSF, noise | Planned |
-| 3 | Transparent 2D-to-3D baseline and benchmark protocol | **NumPy cVAE baseline executed on one galaxy (4 views); gradients audited; results provisional and unvalidated** — see [status](docs/STATUS_2026-12-18.md) and [gradient audit](docs/GRADIENT_AUDIT_2026-12-21.md) |
-| 4 | Probabilistic volumetric reconstruction and calibrated uncertainty | Planned |
-| 5 | Held-out simulation evaluation and real-observation validation | Planned |
+| 1 | Computational foundation: particle schemas, provenance, HDF5 ingestion, projection and numerical accounting | **COMPLETED** |
+| 2 | Cohort-128 acquisition and forensic data validation | **COMPLETED** |
+| 3 | Canonical tensor pipeline, physical target semantics, persisted split and leakage controls | **COMPLETED** |
+| 4 | O1–O5 simulation-view contract, spatial-domain compatibility and resolution convergence | **CURRENT** |
+| 5 | Controlled training preparation: experimental protocol, baselines, metrics, uncertainty and stop conditions | **NOT STARTED — gated by scientific validation and explicit authorization** |
+| 6 | Cohort-based training and held-out scientific evaluation | **NOT AUTHORIZED** |
+| 7 | Instrument-specific observation modeling, external telescope validation and broader generalization | **FUTURE** |
+
+The completion of Milestones 1–3 describes computational and data-pipeline maturity. It does not imply that the inverse problem has been solved, that the complete physical camera geometry is verified, or that a Cohort-128 model has been trained.
 
 ## Scientific safeguards
 
@@ -255,7 +320,7 @@ Large raw simulation files and derived HDF5 products are intentionally kept outs
 
 
 
-## Software foundation and developer workflow
+## Reproducibility and developer workflow
 
 From a fresh checkout with Python 3.10 or newer:
 
@@ -297,32 +362,32 @@ Specialist Codex profiles are included. Their presence does not mean a persisten
 
 ```text
 GALFOLD/
-├── .codex/agents/              # scout, physics, pipeline, and test specialist profiles
+├── .codex/agents/              # specialist agent profiles
 ├── .agents/skills/             # bounded work-cycle skill
-├── .github/workflows/          # full package/test CI
+├── .github/workflows/          # package, contract, and test CI
 ├── assets/                     # credited research visuals
-├── ROADMAP.md                  # research phases and bounded work packages
-├── docs/                       # methods, audits, handoff, Phase 1 records, governance
+├── docs/
+│   ├── evidence/
+│   │   ├── cohort128/          # acquisition manifest and per-galaxy records
+│   │   ├── cohort128_forensic/ # independent cohort audit
+│   │   ├── cohort128_loader/   # canonical tensorization and loader evidence
+│   │   └── view_domain_resolution/ # active geometry/domain/resolution evidence
 │   ├── science/                # metric definitions and verification rules
-│   ├── audits/                 # recovery and notebook audits
-│   └── handoff/                # M1.5 provenance, experiment records
-├── scripts/analysis/           # Phase 0.3 estimator comparison
-├── scripts/experiments/        # synthetic pilot and M1.5 cVAE baseline
-├── scripts/data/               # storage-budgeted DR2 cohort acquisition
-├── scripts/codex/              # bounded orchestration runner (historical INFRA evidence)
-├── src/galfold/                # schema, splits, projection, HDF5 adapter,
-│   │                           # camera gauge, CIC volumes, validation,
-│   │                           # cohort acquisition, cVAE model, providers
-├── tests/                      # estimator, schema, HDF5, projection, camera,
-│                               # volumes, validation, leakage, cVAE, gradient,
-│   │                           # training-closure, and provider tests
-├── pyproject.toml
+│   ├── audits/                 # historical and current audit records
+│   └── handoff/                # research provenance and experiment records
+├── scripts/
+│   ├── analysis/               # geometric estimator analyses
+│   ├── data/                   # DR2 acquisition and canonical tensor builders
+│   └── experiments/            # bounded synthetic research prototypes
+├── src/galfold/                # schemas, projections, cohort contract, data interfaces
+├── tests/                      # scientific contracts, geometry, data and regression tests
+├── ROADMAP.md
 ├── AGENTS.md
 ├── README.md
 └── Untitled.ipynb              # preserved historical notebook
 ```
 
-The estimator comparison, Python package foundation, M1.5 research line, tests, governance documents, and reproducible TNG Lab procedures are included in this integration. See the [branch audit](docs/BRANCH_AUDIT_2026-12-12.md) for the original consolidation decisions and the [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md) for the 21 December 2026 integration.
+The repository preserves the historical estimator and M1.5/M1.6 prototype work alongside the current Cohort-128 acquisition, forensic validation, canonical tensor pipeline, and scientific-governance records. Historical prototype experiments are not evidence of a validated Cohort-128 reconstruction model. See the [branch audit](docs/BRANCH_AUDIT_2026-12-12.md), [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md), and [Cohort-128 loader result](docs/COHORT128_LOADER_RESULT.md).
 
 ## Collaboration
 
