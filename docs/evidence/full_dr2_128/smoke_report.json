@@ -1,9 +1,9 @@
 {
   "schema": "galfold.full_dr2.smoke/v1",
-  "started_utc": "2026-12-27T21:36:20Z",
+  "started_utc": "2026-12-27T22:24:18Z",
   "dataset_root": "/tmp/full_dr2_128_tensors",
   "hardware": {
-    "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+    "platform": "Linux-7.0.0-1021-aws-x86_64-with-glibc2.43",
     "processor": "",
     "cpu_count": 4,
     "torch_version": "2.16.0+cu132",
@@ -86,22 +86,56 @@
       "lambda_proj": 0.0
     },
     "parameter_count": 155619,
-    "checksum_initial": "c384dae8b6458346b89cd086dcd4f3f54af44757a6e12d9f9f6220d10c673ae9",
+    "checksum_initial": "cb0439b8ae29c41f17e57a4058cb97443ba39f050881edc22d84fa9f6e7f925f",
     "out_vox": 128
   },
   "measurement": {
+    "batch_1": {
+      "batch_size": 1,
+      "galaxy_ids": [
+        1
+      ],
+      "image_shape": [
+        1,
+        5,
+        10,
+        100,
+        100
+      ],
+      "target_shape": [
+        1,
+        1,
+        128,
+        128,
+        128
+      ],
+      "losses": {
+        "shape": 0.7828537225723267,
+        "mass": 366.1163635253906,
+        "total": 366.89923095703125,
+        "sigma": -0.05547168850898743
+      },
+      "batch_load_seconds": 0.069,
+      "forward_backward_seconds": 30.853,
+      "gradient_norm": 21972.943359375,
+      "parameters_with_gradient": 48,
+      "parameter_count": 155619,
+      "parameter_checksum_before": "cb0439b8ae29c41f17e57a4058cb97443ba39f050881edc22d84fa9f6e7f925f",
+      "parameter_checksum_after": "cb0439b8ae29c41f17e57a4058cb97443ba39f050881edc22d84fa9f6e7f925f",
+      "weights_unchanged": true,
+      "peak_rss_mb": 8130.3,
+      "peak_cuda_allocated_mb": 0.0,
+      "finite_losses": true,
+      "optimizer_steps": 0
+    },
     "skipped": [
       {
-        "batch_size": 1,
-        "reason": "RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead."
-      },
-      {
         "batch_size": 2,
-        "reason": "RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead."
+        "reason": "peak RSS 8130 MB already above half the 16000 MB limit"
       }
     ],
     "notes": "no optimizer step; 128^3 target is 8x the voxels of 64^3, and these are the numbers that size the micro-batch, not the 64^3 configuration",
-    "peak_rss_across_batches_mb": 0.0
+    "peak_rss_across_batches_mb": 8130.3
   },
   "smoke": {
     "executed": true,
@@ -121,14 +155,14 @@
       "clip_grad_norm": 1.0,
       "patience": 10,
       "min_delta": 0.001,
-      "eval_every_updates": 21,
+      "eval_every_updates": 10,
       "checkpoint_every_updates": 10,
       "seed": 2029,
       "device": "cpu",
       "dtype": "float32",
       "max_updates": 20,
       "limit_train_galaxies": 2,
-      "limit_val_galaxies": null,
+      "limit_val_galaxies": 1,
       "authorize_run": true
     },
     "counters": {
@@ -142,128 +176,174 @@
       {
         "epoch": 0,
         "update": 1,
-        "train_loss": 1589.7929077148438,
+        "train_loss": 366.8270721435547,
         "lr": 5.9999999999999995e-05
       },
       {
         "epoch": 1,
         "update": 2,
-        "train_loss": 1246.0941772460938,
+        "train_loss": 273.2703552246094,
         "lr": 0.00011999999999999999
       },
       {
         "epoch": 2,
         "update": 3,
-        "train_loss": 787.8860473632812,
+        "train_loss": 152.41722106933594,
         "lr": 0.00017999999999999998
       },
       {
         "epoch": 3,
         "update": 4,
-        "train_loss": 444.46263122558594,
+        "train_loss": 68.42577362060547,
         "lr": 0.00023999999999999998
       },
       {
         "epoch": 4,
         "update": 5,
-        "train_loss": 278.1098327636719,
+        "train_loss": 30.43186664581299,
         "lr": 0.0003
       },
       {
         "epoch": 5,
         "update": 6,
-        "train_loss": 215.55411529541016,
+        "train_loss": 15.880345344543457,
         "lr": 0.0003
       },
       {
         "epoch": 6,
         "update": 7,
-        "train_loss": 180.58280181884766,
+        "train_loss": 10.249550342559814,
         "lr": 0.0002970499260990637
       },
       {
         "epoch": 7,
         "update": 8,
-        "train_loss": 149.07755279541016,
+        "train_loss": 7.560620307922363,
         "lr": 0.0002883286367817511
       },
       {
         "epoch": 8,
         "update": 9,
-        "train_loss": 121.83077621459961,
+        "train_loss": 6.1539177894592285,
         "lr": 0.00027421729424061787
       },
       {
         "epoch": 9,
         "update": 10,
-        "train_loss": 100.10963821411133,
-        "lr": 0.00025533263185844587
+        "train_loss": 5.341160774230957,
+        "lr": 0.00025533263185844587,
+        "val": {
+          "n": 1,
+          "median_abs_log_mass_error": 25.349637364164057,
+          "mass_weighted_abs_log_mass_error": 25.349637364164057,
+          "max_abs_log_mass_error": 25.349637364164057,
+          "median_relative_mass_error": 0.9999999999902098,
+          "retention_strata": {
+            "retention_ge_95pct": {
+              "n": 0
+            },
+            "retention_90_95pct": {
+              "n": 0
+            },
+            "retention_lt_90pct": {
+              "n": 1,
+              "median_abs_log_mass_error": 25.349637364164057
+            }
+          },
+          "mean_sigma_total": 14.054983062671829,
+          "coverage_1sigma": 0.0,
+          "median_shape_tv": 0.6607954502105713
+        },
+        "val_metric": 25.349637364164057
       },
       {
         "epoch": 10,
         "update": 11,
-        "train_loss": 83.56542587280273,
+        "train_loss": 4.861608505249023,
         "lr": 0.00023249999999999999
       },
       {
         "epoch": 11,
         "update": 12,
-        "train_loss": 71.04576873779297,
+        "train_loss": 4.604013681411743,
         "lr": 0.00020671729424061788
       },
       {
         "epoch": 12,
         "update": 13,
-        "train_loss": 61.45269775390625,
+        "train_loss": 4.487274885177612,
         "lr": 0.0001791113425411332
       },
       {
         "epoch": 13,
         "update": 14,
-        "train_loss": 54.019412994384766,
+        "train_loss": 4.451042890548706,
         "lr": 0.0001508886574588668
       },
       {
         "epoch": 14,
         "update": 15,
-        "train_loss": 48.24740791320801,
+        "train_loss": 4.453077077865601,
         "lr": 0.00012328270575938212
       },
       {
         "epoch": 15,
         "update": 16,
-        "train_loss": 43.799312591552734,
+        "train_loss": 4.460904836654663,
         "lr": 9.750000000000003e-05
       },
       {
         "epoch": 16,
         "update": 17,
-        "train_loss": 40.4251766204834,
+        "train_loss": 4.463937520980835,
         "lr": 7.466736814155418e-05
       },
       {
         "epoch": 17,
         "update": 18,
-        "train_loss": 37.91703414916992,
+        "train_loss": 4.462395906448364,
         "lr": 5.578270575938211e-05
       },
       {
         "epoch": 18,
         "update": 19,
-        "train_loss": 36.081912994384766,
+        "train_loss": 4.4586076736450195,
         "lr": 4.167136321824887e-05
       },
       {
         "epoch": 19,
         "update": 20,
-        "train_loss": 34.73015785217285,
-        "lr": 3.2950073900936234e-05
+        "train_loss": 4.4542622566223145,
+        "lr": 3.2950073900936234e-05,
+        "val": {
+          "n": 1,
+          "median_abs_log_mass_error": 24.58977780224389,
+          "mass_weighted_abs_log_mass_error": 24.58977780224389,
+          "max_abs_log_mass_error": 24.58977780224389,
+          "median_relative_mass_error": 0.9999999999790687,
+          "retention_strata": {
+            "retention_ge_95pct": {
+              "n": 0
+            },
+            "retention_90_95pct": {
+              "n": 0
+            },
+            "retention_lt_90pct": {
+              "n": 1,
+              "median_abs_log_mass_error": 24.58977780224389
+            }
+          },
+          "mean_sigma_total": 26.830513787555926,
+          "coverage_1sigma": 0.0,
+          "median_shape_tv": 0.6427203416824341
+        },
+        "val_metric": 24.58977780224389
       }
     ],
     "early_stopping": {
       "patience": 10,
       "min_delta": 0.001,
-      "best": null,
+      "best": 24.58977780224389,
       "bad_epochs": 0
     },
     "optimizer_steps": 20,
@@ -273,8 +353,8 @@
     "grad_accum": 2,
     "effective_batch_galaxies": 2,
     "optimizer_steps_match": true,
-    "wall_seconds": 1522.21,
-    "peak_rss_mb": 15121.4,
+    "wall_seconds": 1272.19,
+    "peak_rss_mb": 8284.1,
     "peak_cuda_allocated_mb": 0.0,
     "partition_counts": {
       "train": 845,
@@ -287,14 +367,15 @@
     ],
     "validation": {
       "requested": 1,
-      "exercised": false,
-      "available": [],
-      "reason": "ContractError: galaxy 229933 is in the split but has no tensors"
+      "exercised": true,
+      "available": [
+        229933
+      ]
     },
     "checkpoint": {
       "path": "/tmp/full_dr2_128_checkpoints/checkpoint.pt",
-      "bytes": 1941735,
-      "sha256": "28e53a1ebb5fadb0872fbf1223171e5ce75cded10001c60612978243efcd654a",
+      "bytes": 1942439,
+      "sha256": "7536ee906ad7272f2b369115967655a358f95365771632f47dfda3a9592937c6",
       "reloaded_checksum_matches": true,
       "provenance_matches": true,
       "provenance_pins": {
@@ -318,7 +399,7 @@
     },
     "cross_contract": {
       "checkpoint": "/tmp/full_dr2_128_checkpoints/checkpoint_64x64.pt",
-      "sha256": "1ac2a2b9586afefa5775d9dffe44280621111a6e30ff0a969b4c37f9a3521d29",
+      "sha256": "3be33a85ce4a06254d233295f8cf796d2cee9300e29efd5c0a0fd3ce0bd9babd",
       "refused_by_contract": true,
       "contract_message": "checkpoint does not describe the current scientific contract: model_config, target_contract",
       "refused_by_shapes": false,
@@ -349,6 +430,6 @@
     },
     "test_partition_read": false
   },
-  "finished_utc": "2026-12-27T22:03:45Z",
+  "finished_utc": "2026-12-27T22:46:02Z",
   "passed": true
 }

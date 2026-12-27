@@ -37,11 +37,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 357826560,
-          "sha256": "58c8af52c31f81b523bcc96f65859621ec6dacdfc98397cc0aa298db2d2bd71f",
+          "sha256": "ff34a689dcd2b9b5fd75b3659b39313fa31a5ba91501240ea133f593c66bdfe9",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "77b06166475e6f6f800ef718b2a56781943517c846f35e7d397b0cdc25c38440"
+        "npz_sha256": "3147f68a40ec5868f02296f9ff825fa4094f561897dcf136877ae3074b936640"
       },
       "views_present": [
         "O1",
@@ -95,11 +95,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 173211648,
-          "sha256": "f1e43d91ae5a7f5de304c61b3f0d9c0cfc97bc4fec03dbc7dc4a65bcb969e5d6",
+          "sha256": "02b11135c50f0cfea68f165089bdb3711132ca18a70333cc9c12128e3a2d7643",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "6ed392e7be42720d81a230481c06be86327680ff29e0071b4c00fadc8ac79cda"
+        "npz_sha256": "f8c182f48d20d9e75098b079a1a30d1ace9941690f6bbc75885a6b673ff1d4c9"
       },
       "views_present": [
         "O1",
@@ -8173,18 +8173,38 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": null,
-        "cutout": null,
-        "target": null
+        "atlas": {
+          "status": "downloaded",
+          "bytes": 661760941,
+          "sha256": "79dba29a25c42cdd3036200bc5d36c755a1425f252c8a46841d1d7c636cc70b3",
+          "attempts": null
+        },
+        "cutout": {
+          "status": "downloaded",
+          "bytes": 738131968,
+          "sha256": "6bed00b4b9dd554068d193a5877ff2566c27046c1f9a32828d255744519e7601",
+          "attempts": null
+        },
+        "target": true,
+        "npz_sha256": "e5ac340331882f6bdd7918aa53deef549eff1ff4f9e1a28fdc5dfafd5480db89"
       },
-      "views_present": [],
-      "bands_present": [],
-      "status": "failed",
+      "views_present": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "bands_present": [
+        "u",
+        "g",
+        "r",
+        "i",
+        "z"
+      ],
+      "status": "products_verified",
       "partition": "val",
-      "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
-      "last_error": [
-        "AcquisitionError: HTTP 504"
-      ]
+      "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
     {
       "subhalo_id": 229934,

@@ -21,9 +21,9 @@
   "total": 16,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 30,
-    "n_with_gaps": 1124,
-    "completeness_fraction": 0.025996533795493933
+    "n_complete": 31,
+    "n_with_gaps": 1123,
+    "completeness_fraction": 0.026863084922010397
   },
   "partitions": {
     "train": 845,

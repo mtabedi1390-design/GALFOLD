@@ -17,6 +17,6 @@
  },
  "passed": 14,
  "total": 14,
- "checksum": "e60670d2bc90cd8311471d062440f46979bc1457db8216f8decd25afc43bc78d",
- "grad_norm": 14742.3271484375
+ "checksum": "67cb9b6418c7a044539a21960c186f4817bcba5403b0ba330ea0e79db38512ff",
+ "grad_norm": 11689.6279296875
 }

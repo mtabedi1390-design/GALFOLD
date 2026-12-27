@@ -23,9 +23,9 @@
   "total": 16,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 30,
-    "n_with_gaps": 1124,
-    "completeness_fraction": 0.025996533795493933
+    "n_complete": 31,
+    "n_with_gaps": 1123,
+    "completeness_fraction": 0.026863084922010397
   },
   "partitions": {
     "train": 845,
@@ -35,17 +35,18 @@
   "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
   "acquired_galaxies": [
     1,
-    2
+    2,
+    229933
   ],
   "mass_accounting": {
-    "n_galaxies": 2,
-    "mass_weighted_out_of_domain_fraction": 0.06869080187277224,
-    "median_out_of_domain_fraction": 0.06958744421899393,
-    "max_out_of_domain_fraction": 0.07218831906119713,
-    "count_gt_5pct": 2,
-    "count_gt_10pct": 0,
-    "count_gt_20pct": 0,
-    "max_abs_conservation_residual": 8.552937959264935e-16,
+    "n_galaxies": 3,
+    "mass_weighted_out_of_domain_fraction": 0.18753809274470157,
+    "median_out_of_domain_fraction": 0.07218831906119713,
+    "max_out_of_domain_fraction": 0.27249159039066534,
+    "count_gt_5pct": 3,
+    "count_gt_10pct": 1,
+    "count_gt_20pct": 1,
+    "max_abs_conservation_residual": 2.043612248494688e-15,
     "max_catalogue_relative_residual": 2.2220167323504736e-06,
     "domain": {
       "extent_kpc": 80.0,
@@ -65,7 +66,7 @@
   "training_performed": false,
   "verdict": "CONDITIONALLY READY",
   "blockers": [
-    "products complete for 30/1154 members"
+    "products complete for 31/1154 members"
   ],
   "dataset_manifest_present": true,
   "real_data_verification": {
@@ -73,8 +74,8 @@
       1,
       2
     ],
-    "model_parameter_checksum": "e60670d2bc90cd8311471d062440f46979bc1457db8216f8decd25afc43bc78d",
-    "gradient_norm": 14742.3271484375,
+    "model_parameter_checksum": "67cb9b6418c7a044539a21960c186f4817bcba5403b0ba330ea0e79db38512ff",
+    "gradient_norm": 11689.6279296875,
     "optimizer_steps": 0,
     "passed": 14,
     "total": 14
