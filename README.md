@@ -91,11 +91,11 @@ with \(G_{3D}\) the latent 3D galaxy structure, \(S\) spectroscopic information,
 ### Actual model inference — early GCBP-U checkpoint
 
 <p align="center">
-  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">
-    <img src="docs/evidence/cinematic_inference/galfold_reconstruction_still.png" alt="Rendered prediction from an actual GCBP-U inference pass: predicted intrinsic stellar-mass volume for held-out TNG50 subhalo 208816" width="92%" />
-  </a>
+  <video controls playsinline preload="metadata" poster="docs/evidence/cinematic_inference/galfold_reconstruction_still.png" width="92%">
+    <source src="https://raw.githubusercontent.com/mtabedi1390-design/GALFOLD/arena/25e818cd-galfold/docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4" type="video/mp4" />
+  </video>
   <br />
-  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4"><strong>Watch the 168-frame model-inference render (MP4) ↗</strong></a>
+  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4"><strong>Open the original 168-frame MP4 ↗</strong></a>
   · <a href="docs/evidence/cinematic_inference/inference_validation_report.md">Inference validation report</a>
 </p>
 
