@@ -14,16 +14,16 @@
     "mass_conservation": true,
     "no_renormalisation": true,
     "real_data_galaxies_verified": true,
-    "real_data_forward_backward_verified": false,
+    "real_data_forward_backward_verified": true,
     "no_training_performed": true
   },
-  "passed": 12,
+  "passed": 13,
   "total": 14,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 24,
-    "n_with_gaps": 1130,
-    "completeness_fraction": 0.02079722703639515
+    "n_complete": 30,
+    "n_with_gaps": 1124,
+    "completeness_fraction": 0.025996533795493933
   },
   "partitions": {
     "train": 845,
@@ -55,18 +55,24 @@
     22,
     23,
     24,
-    25
+    25,
+    26,
+    27,
+    28,
+    30,
+    31,
+    32
   ],
   "mass_accounting": {
-    "n_galaxies": 24,
-    "mass_weighted_out_of_domain_fraction": 0.030878022262084335,
-    "median_out_of_domain_fraction": 0.0038204969261191254,
+    "n_galaxies": 30,
+    "mass_weighted_out_of_domain_fraction": 0.029442116998921592,
+    "median_out_of_domain_fraction": 0.002391763643758571,
     "max_out_of_domain_fraction": 0.07218831906119713,
     "count_gt_5pct": 2,
     "count_gt_10pct": 0,
     "count_gt_20pct": 0,
     "max_abs_conservation_residual": 3.446164070557436e-15,
-    "max_catalogue_relative_residual": 3.0822243902708693e-06,
+    "max_catalogue_relative_residual": 4.485952260590875e-06,
     "domain": {
       "extent_kpc": 80.0,
       "n_vox": 64,
@@ -83,7 +89,7 @@
   "training_performed": false,
   "verdict": "CONDITIONALLY READY",
   "blockers": [
-    "products complete for 24/1154 members"
+    "products complete for 30/1154 members"
   ],
   "dataset_manifest_present": true,
   "real_data_verification": {
@@ -111,12 +117,18 @@
       22,
       23,
       24,
-      25
+      25,
+      26,
+      27,
+      28,
+      30,
+      31,
+      32
     ],
-    "model_parameter_checksum": "a4ff9e71db37c75e57ab483594e603773852a7360e6064dd1f0ca04238109ac6",
-    "gradient_norm": 11384.9287109375,
+    "model_parameter_checksum": "f0f8c1d63ccc0c600006b4633059015f502093aa3741ac69aa2a1b4d1dcf53bb",
+    "gradient_norm": 24794.44140625,
     "optimizer_steps": 0,
-    "passed": 12,
+    "passed": 13,
     "total": 13
   }
 }

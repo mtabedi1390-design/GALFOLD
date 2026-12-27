@@ -26,4 +26,4 @@ tests/test_r1_experiment.py::TestExperimentStructure::test_three_variants_are_ev
     bins = torch.bucketize(radii.expand(masses.shape[0], -1), edges) - 1
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-925 passed, 4 skipped, 3 warnings in 93.56s (0:01:33)
+925 passed, 4 skipped, 3 warnings in 73.86s (0:01:13)
