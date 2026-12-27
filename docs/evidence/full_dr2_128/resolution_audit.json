@@ -1,6 +1,6 @@
 {
   "schema": "galfold.full_dr2.resolution_audit/v1",
-  "generated_utc": "2026-12-27T20:46:23Z",
+  "generated_utc": "2026-12-27T21:36:18Z",
   "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
   "partition": "train",
   "pixel_scales": {
@@ -35,7 +35,7 @@
       "cutout": {
         "status": "downloaded",
         "bytes": 357826560,
-        "sha256": "7b6d94fa0bcd0cf708d29835fd7f052060bad3422300cc18c51b0276811b43bc"
+        "sha256": "2251559a21bb39a287e156d97088f62efa4488e6146b7d80537f131b6870df8d"
       },
       "n_particles_total": 6880180,
       "n_particles_genuine": 6880180,
@@ -99,7 +99,7 @@
         "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
         "flat_upsampling_used": false
       },
-      "duration_s": 28.2
+      "duration_s": 58.7
     },
     {
       "subhalo_id": 2,
@@ -108,7 +108,7 @@
       "cutout": {
         "status": "downloaded",
         "bytes": 173211648,
-        "sha256": "e2a19b4786275a7bc39ca9807ee2c2248bd34273eb84883317c4ed2bfac8ab4f"
+        "sha256": "573bf160923379ec36873a9b8e9825703a633f7fa2bcae81d5750bc8e8cbb1a0"
       },
       "n_particles_total": 3329764,
       "n_particles_genuine": 3329764,
@@ -172,7 +172,7 @@
         "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
         "flat_upsampling_used": false
       },
-      "duration_s": 17.2
+      "duration_s": 14.7
     }
   ],
   "targets": {

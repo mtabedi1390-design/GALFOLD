@@ -37,11 +37,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 357826560,
-          "sha256": "f13e2778100e9ef7729cf0db04557b1b8317468248ebb72ed2a945fac0c0d4df",
+          "sha256": "58c8af52c31f81b523bcc96f65859621ec6dacdfc98397cc0aa298db2d2bd71f",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "6ad0ccf1ad368d393cb55faec94fcf75276b258e01159e3c6744b2bab5ba64a5"
+        "npz_sha256": "77b06166475e6f6f800ef718b2a56781943517c846f35e7d397b0cdc25c38440"
       },
       "views_present": [
         "O1",
@@ -95,11 +95,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 173211648,
-          "sha256": "127c46c76a94f690f62fc66076fe7367aae3b550ab8d54bf85e2e7923eccf8fd",
+          "sha256": "f1e43d91ae5a7f5de304c61b3f0d9c0cfc97bc4fec03dbc7dc4a65bcb969e5d6",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "8fa1653b4392ce91f3f08d042fa0f060f2bee85ec8b83d89972a7930a684973b"
+        "npz_sha256": "6ed392e7be42720d81a230481c06be86327680ff29e0071b4c00fadc8ac79cda"
       },
       "views_present": [
         "O1",
@@ -8179,9 +8179,12 @@
       },
       "views_present": [],
       "bands_present": [],
-      "status": "inventoried",
+      "status": "failed",
       "partition": "val",
-      "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
+      "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+      "last_error": [
+        "AcquisitionError: HTTP 504"
+      ]
     },
     {
       "subhalo_id": 229934,
