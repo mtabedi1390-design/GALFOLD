@@ -214,7 +214,9 @@ jobs:
   cohort:
     # Manual dispatch only, independent of the single-pair job.
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') }}
+    # Sentinels are reserved for their own jobs: 128 -> cohort128, forensic -> forensic
+    # audit, loader -> loader repair. Only a bare count reaches the legacy acquisition.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') }}
     permissions:
       contents: write
     uses: ./.github/workflows/tng-cohort.yml
@@ -730,6 +732,26 @@ jobs:
           mkdir -p "$EVIDENCE"
           python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_loader.log
           python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent tensor artifact
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=cohort128-canonical-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous loader run: ${ID:-none}"
+      - name: Restore previously built tensors so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: cohort128-canonical-tensors
+          path: /tmp/cohort128_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
       - name: Build the canonical tensors (resumable, bounded, sequential)
         env:
           SPEC: ${{ inputs.cohort_count }}
