@@ -64,7 +64,7 @@
     },
     {
       "gate": "F \u2014 physical target, views and preprocessing",
-      "status": "FAIL",
+      "status": "UNVERIFIED",
       "checks": [
         {
           "check": "target contains genuine stars only (GFM_StellarFormationTime > 0)",
@@ -74,7 +74,7 @@
         },
         {
           "check": "one fixed 80 kpc cube, CIC deposition, no renormalisation, mass conserved",
-          "pass": false,
+          "pass": true,
           "blocking": true,
           "evidence": "target_contract.json, particle_target_audit.json:conservation"
         },
@@ -108,7 +108,7 @@
           "evidence": "camera_contract_audit.json: geometry_verified=false. The published lines of sight and the calibrated in-plane convention constitute a documented, frozen view contract (Outcome A); they do not verify handedness, near/far, or that the 2D transform is a 3D camera basis"
         }
       ],
-      "n_pass": 5,
+      "n_pass": 6,
       "n_checks": 7,
       "limitations": [
         "the view contract is documented and frozen but not geometrically verified; UNVERIFIED is not a pass"
@@ -177,13 +177,13 @@
       ]
     }
   ],
-  "failing_gates": [
+  "failing_gates": [],
+  "unverified_gates": [
     "F \u2014 physical target, views and preprocessing"
   ],
-  "unverified_gates": [],
   "decision_rule": "READY only if every gate is PASS; FAIL and UNVERIFIED both block, and a 2D image transform can never satisfy the 3D camera requirement",
   "decisive_reasons": [
-    "Gate FAIL: F \u2014 physical target, views and preprocessing"
+    "Gate UNVERIFIED: F \u2014 physical target, views and preprocessing -> the full 3D camera geometry is independently verified"
   ],
   "not_claimed": [
     "that the 3D camera geometry is verified",

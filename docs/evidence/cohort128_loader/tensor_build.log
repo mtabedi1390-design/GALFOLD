@@ -1,259 +1,259 @@
 [train] 8: building
-[train] 8: ok (39.3s, 1.34 MB)
+[train] 8: ok (41.9s, 1.34 MB)
 [train] 10: building
-[train] 10: ok (39.3s, 1.44 MB)
+[train] 10: ok (39.7s, 1.44 MB)
 [train] 22: building
-[train] 22: ok (28.7s, 1.05 MB)
+[train] 22: ok (31.2s, 1.05 MB)
 [train] 36: building
-[train] 36: ok (17.7s, 0.02 MB)
+[train] 36: ok (19.3s, 0.02 MB)
 [train] 40: building
-[train] 40: ok (24.4s, 0.72 MB)
+[train] 40: ok (27.0s, 0.72 MB)
 [train] 55: building
-[train] 55: ok (19.1s, 0.17 MB)
+[train] 55: ok (21.6s, 0.17 MB)
 [train] 74: building
-[train] 74: ok (25.3s, 0.74 MB)
+[train] 74: ok (26.9s, 0.75 MB)
 [train] 63883: building
-[train] 63883: ok (33.9s, 1.09 MB)
+[train] 63883: ok (40.5s, 1.09 MB)
 [train] 96769: building
-[train] 96769: ok (21.3s, 0.26 MB)
+[train] 96769: ok (23.0s, 0.26 MB)
 [train] 117251: building
-[train] 117251: ok (48.4s, 1.86 MB)
+[train] 117251: ok (52.5s, 1.86 MB)
 [train] 117268: building
-[train] 117268: ok (35.0s, 1.14 MB)
+[train] 117268: ok (38.0s, 1.14 MB)
 [train] 117272: building
-[train] 117272: ok (32.2s, 1.10 MB)
+[train] 117272: ok (36.0s, 1.10 MB)
 [train] 143899: building
-[train] 143899: ok (33.6s, 0.94 MB)
+[train] 143899: ok (32.3s, 0.94 MB)
 [train] 167394: building
-[train] 167394: ok (44.0s, 1.85 MB)
+[train] 167394: ok (44.8s, 1.85 MB)
 [train] 167397: building
-[train] 167397: ok (35.3s, 1.23 MB)
+[train] 167397: ok (37.3s, 1.23 MB)
 [train] 167398: building
-[train] 167398: ok (30.6s, 1.14 MB)
+[train] 167398: ok (32.9s, 1.14 MB)
 [train] 184947: building
-[train] 184947: ok (30.4s, 0.99 MB)
+[train] 184947: ok (31.9s, 0.99 MB)
 [train] 198183: building
-[train] 198183: ok (28.6s, 1.14 MB)
+[train] 198183: ok (31.6s, 1.14 MB)
 [train] 198186: building
-[train] 198186: ok (34.2s, 1.18 MB)
+[train] 198186: ok (36.1s, 1.18 MB)
 [train] 198188: building
-[train] 198188: ok (20.0s, 0.23 MB)
+[train] 198188: ok (21.5s, 0.23 MB)
 [train] 208812: building
-[train] 208812: ok (42.3s, 1.69 MB)
+[train] 208812: ok (44.6s, 1.69 MB)
 [train] 220609: building
-[train] 220609: ok (19.3s, 0.17 MB)
+[train] 220609: ok (21.8s, 0.17 MB)
 [train] 229933: building
-[train] 229933: ok (65.2s, 1.85 MB)
+[train] 229933: ok (69.1s, 1.85 MB)
 [train] 242790: building
-[train] 242790: ok (54.1s, 1.85 MB)
+[train] 242790: ok (48.5s, 1.85 MB)
 [train] 264891: building
-[train] 264891: ok (32.8s, 1.06 MB)
+[train] 264891: ok (36.2s, 1.06 MB)
 [train] 282779: building
-[train] 282779: ok (57.1s, 1.86 MB)
+[train] 282779: ok (62.4s, 1.86 MB)
 [train] 329509: building
-[train] 329509: ok (34.9s, 1.25 MB)
+[train] 329509: ok (37.9s, 1.25 MB)
 [train] 375075: building
-[train] 375075: ok (24.7s, 0.58 MB)
+[train] 375075: ok (26.7s, 0.58 MB)
 [train] 377656: building
-[train] 377656: ok (38.8s, 1.63 MB)
+[train] 377656: ok (42.2s, 1.63 MB)
 [train] 394622: building
-[train] 394622: ok (37.9s, 1.57 MB)
+[train] 394622: ok (41.0s, 1.57 MB)
 [train] 402556: building
-[train] 402556: ok (36.7s, 1.35 MB)
+[train] 402556: ok (40.2s, 1.35 MB)
 [train] 406942: building
-[train] 406942: ok (40.2s, 1.67 MB)
+[train] 406942: ok (44.3s, 1.67 MB)
 [train] 429471: building
-[train] 429471: ok (41.4s, 1.55 MB)
+[train] 429471: ok (42.8s, 1.55 MB)
 [train] 441709: building
-[train] 441709: ok (41.4s, 1.84 MB)
+[train] 441709: ok (45.7s, 1.84 MB)
 [train] 450917: building
-[train] 450917: ok (35.0s, 1.14 MB)
+[train] 450917: ok (37.5s, 1.14 MB)
 [train] 457431: building
-[train] 457431: ok (39.4s, 1.69 MB)
+[train] 457431: ok (42.8s, 1.69 MB)
 [train] 461785: building
-[train] 461785: ok (41.7s, 1.84 MB)
+[train] 461785: ok (44.5s, 1.84 MB)
 [train] 462710: building
-[train] 462710: ok (41.2s, 1.73 MB)
+[train] 462710: ok (45.6s, 1.73 MB)
 [train] 475619: building
-[train] 475619: ok (37.6s, 1.62 MB)
+[train] 475619: ok (41.7s, 1.62 MB)
 [train] 478217: building
-[train] 478217: ok (35.4s, 1.31 MB)
+[train] 478217: ok (37.5s, 1.31 MB)
 [train] 482889: building
-[train] 482889: ok (41.3s, 1.81 MB)
+[train] 482889: ok (42.0s, 1.81 MB)
 [train] 482891: building
-[train] 482891: ok (18.8s, 0.17 MB)
+[train] 482891: ok (20.2s, 0.17 MB)
 [train] 486919: building
-[train] 486919: ok (17.6s, 0.03 MB)
+[train] 486919: ok (18.9s, 0.04 MB)
 [train] 500576: building
-[train] 500576: ok (42.4s, 1.35 MB)
+[train] 500576: ok (39.3s, 1.35 MB)
 [train] 502996: building
-[train] 502996: ok (35.2s, 1.13 MB)
+[train] 502996: ok (38.5s, 1.13 MB)
 [train] 508539: building
-[train] 508539: ok (33.9s, 1.25 MB)
+[train] 508539: ok (35.6s, 1.25 MB)
 [train] 513106: building
-[train] 513106: ok (35.0s, 1.06 MB)
+[train] 513106: ok (37.2s, 1.06 MB)
 [train] 522530: building
-[train] 522530: ok (40.5s, 1.55 MB)
+[train] 522530: ok (41.9s, 1.55 MB)
 [train] 525534: building
-[train] 525534: ok (34.2s, 1.10 MB)
+[train] 525534: ok (35.2s, 1.10 MB)
 [train] 537488: building
-[train] 537488: ok (38.3s, 1.30 MB)
+[train] 537488: ok (39.2s, 1.30 MB)
 [train] 542662: building
-[train] 542662: ok (36.0s, 1.18 MB)
+[train] 542662: ok (43.7s, 1.18 MB)
 [train] 550475: building
-[train] 550475: ok (38.2s, 1.16 MB)
+[train] 550475: ok (34.1s, 1.16 MB)
 [train] 552414: building
-[train] 552414: ok (38.7s, 1.43 MB)
+[train] 552414: ok (40.6s, 1.43 MB)
 [train] 555815: building
-[train] 555815: ok (33.3s, 1.24 MB)
+[train] 555815: ok (35.1s, 1.24 MB)
 [train] 559386: building
-[train] 559386: ok (39.6s, 1.28 MB)
+[train] 559386: ok (41.6s, 1.28 MB)
 [train] 561001: building
-[train] 561001: ok (36.8s, 1.24 MB)
+[train] 561001: ok (42.1s, 1.24 MB)
 [train] 563050: building
-[train] 563050: ok (35.8s, 1.11 MB)
+[train] 563050: ok (36.2s, 1.11 MB)
 [train] 565089: building
-[train] 565089: ok (37.1s, 1.27 MB)
+[train] 565089: ok (42.9s, 1.27 MB)
 [train] 568923: building
-[train] 568923: ok (36.0s, 1.22 MB)
+[train] 568923: ok (41.6s, 1.22 MB)
 [train] 574037: building
-[train] 574037: ok (30.7s, 1.15 MB)
+[train] 574037: ok (32.8s, 1.15 MB)
 [train] 574286: building
-[train] 574286: ok (33.2s, 1.05 MB)
+[train] 574286: ok (34.5s, 1.05 MB)
 [train] 576516: building
-[train] 576516: ok (29.8s, 1.15 MB)
+[train] 576516: ok (31.3s, 1.15 MB)
 [train] 577719: building
-[train] 577719: ok (34.1s, 1.18 MB)
+[train] 577719: ok (38.0s, 1.18 MB)
 [train] 583257: building
-[train] 583257: ok (30.7s, 1.15 MB)
+[train] 583257: ok (33.5s, 1.15 MB)
 [train] 585517: building
-[train] 585517: ok (31.1s, 1.16 MB)
+[train] 585517: ok (34.1s, 1.16 MB)
 [train] 586836: building
-[train] 586836: ok (30.4s, 1.11 MB)
+[train] 586836: ok (33.6s, 1.11 MB)
 [train] 588178: building
-[train] 588178: ok (37.7s, 1.21 MB)
+[train] 588178: ok (40.3s, 1.21 MB)
 [train] 595661: building
-[train] 595661: ok (37.8s, 1.22 MB)
+[train] 595661: ok (38.1s, 1.22 MB)
 [train] 595887: building
-[train] 595887: ok (34.6s, 1.11 MB)
+[train] 595887: ok (37.4s, 1.11 MB)
 [train] 596400: building
-[train] 596400: ok (35.5s, 1.08 MB)
+[train] 596400: ok (36.2s, 1.08 MB)
 [train] 601123: building
-[train] 601123: ok (35.0s, 1.24 MB)
+[train] 601123: ok (39.7s, 1.24 MB)
 [train] 604667: building
-[train] 604667: ok (29.5s, 1.06 MB)
+[train] 604667: ok (31.3s, 1.06 MB)
 [train] 608386: building
-[train] 608386: ok (31.6s, 1.04 MB)
+[train] 608386: ok (33.9s, 1.04 MB)
 [train] 608745: building
-[train] 608745: ok (36.8s, 1.13 MB)
+[train] 608745: ok (40.3s, 1.13 MB)
 [train] 615182: building
-[train] 615182: ok (36.1s, 1.15 MB)
+[train] 615182: ok (41.9s, 1.15 MB)
 [train] 617149: building
-[train] 617149: ok (34.8s, 1.09 MB)
+[train] 617149: ok (38.0s, 1.09 MB)
 [train] 620832: building
-[train] 620832: ok (34.6s, 1.08 MB)
+[train] 620832: ok (38.1s, 1.08 MB)
 [train] 624873: building
-[train] 624873: ok (35.6s, 1.11 MB)
+[train] 624873: ok (36.5s, 1.12 MB)
 [train] 626583: building
-[train] 626583: ok (36.6s, 1.10 MB)
+[train] 626583: ok (38.2s, 1.10 MB)
 [train] 628949: building
-[train] 628949: ok (34.6s, 1.07 MB)
+[train] 628949: ok (36.6s, 1.07 MB)
 [train] 629266: building
-[train] 629266: ok (34.8s, 1.09 MB)
+[train] 629266: ok (39.9s, 1.09 MB)
 [train] 630975: building
-[train] 630975: ok (34.2s, 1.08 MB)
+[train] 630975: ok (36.8s, 1.08 MB)
 [train] 635817: building
-[train] 635817: ok (33.2s, 1.06 MB)
+[train] 635817: ok (42.6s, 1.06 MB)
 [train] 642542: building
-[train] 642542: ok (23.8s, 0.89 MB)
+[train] 642542: ok (25.2s, 0.89 MB)
 [train] 656142: building
-[train] 656142: ok (31.1s, 1.09 MB)
+[train] 656142: ok (33.2s, 1.09 MB)
 [train] 656524: building
-[train] 656524: ok (33.9s, 1.01 MB)
+[train] 656524: ok (34.5s, 1.01 MB)
 [train] 665976: building
-[train] 665976: ok (33.6s, 1.02 MB)
+[train] 665976: ok (35.2s, 1.02 MB)
 [train] 666210: building
-[train] 666210: ok (37.4s, 1.08 MB)
+[train] 666210: ok (36.6s, 1.08 MB)
 [train] 670683: building
-[train] 670683: ok (29.4s, 0.94 MB)
+[train] 670683: ok (29.9s, 0.94 MB)
 [val] 63887: building
-[val] 63887: ok (33.2s, 1.05 MB)
+[val] 63887: ok (35.6s, 1.05 MB)
 [val] 96777: building
-[val] 96777: ok (22.2s, 0.41 MB)
+[val] 96777: ok (24.6s, 0.41 MB)
 [val] 208813: building
-[val] 208813: ok (37.2s, 1.37 MB)
+[val] 208813: ok (65.1s, 1.37 MB)
 [val] 307490: building
-[val] 307490: ok (25.2s, 0.85 MB)
+[val] 307490: ok (26.8s, 0.85 MB)
 [val] 333426: building
-[val] 333426: ok (36.3s, 1.22 MB)
+[val] 333426: ok (38.2s, 1.22 MB)
 [val] 362995: building
-[val] 362995: ok (32.9s, 1.18 MB)
+[val] 362995: ok (36.1s, 1.18 MB)
 [val] 382215: building
-[val] 382215: ok (48.3s, 1.86 MB)
+[val] 382215: ok (47.9s, 1.86 MB)
 [val] 421556: building
-[val] 421556: ok (26.4s, 0.72 MB)
+[val] 421556: ok (28.6s, 0.72 MB)
 [val] 432107: building
-[val] 432107: ok (49.4s, 1.11 MB)
+[val] 432107: ok (35.3s, 1.11 MB)
 [val] 459558: building
-[val] 459558: ok (34.5s, 1.55 MB)
+[val] 459558: ok (38.1s, 1.55 MB)
 [val] 496186: building
-[val] 496186: ok (37.4s, 1.72 MB)
+[val] 496186: ok (41.2s, 1.72 MB)
 [val] 541218: building
-[val] 541218: ok (36.2s, 1.47 MB)
+[val] 541218: ok (38.1s, 1.47 MB)
 [val] 543114: building
-[val] 543114: ok (37.9s, 1.37 MB)
+[val] 543114: ok (39.0s, 1.37 MB)
 [val] 564825: building
-[val] 564825: ok (37.4s, 1.21 MB)
+[val] 564825: ok (37.2s, 1.21 MB)
 [val] 580406: building
-[val] 580406: ok (35.3s, 1.20 MB)
+[val] 580406: ok (35.8s, 1.20 MB)
 [val] 589873: building
-[val] 589873: ok (69.2s, 1.22 MB)
+[val] 589873: ok (38.2s, 1.22 MB)
 [val] 596660: building
-[val] 596660: ok (45.4s, 1.11 MB)
+[val] 596660: ok (31.8s, 1.11 MB)
 [val] 626697: building
-[val] 626697: ok (33.9s, 1.05 MB)
+[val] 626697: ok (35.3s, 1.05 MB)
 [val] 645295: building
-[val] 645295: ok (33.6s, 1.02 MB)
+[val] 645295: ok (35.1s, 1.02 MB)
 [val] 648822: building
-[val] 648822: ok (36.0s, 1.01 MB)
+[val] 648822: ok (38.5s, 1.01 MB)
 [val] 657139: building
 [val] 657139: ok (35.6s, 1.01 MB)
 [test] 14: building
-[test] 14: ok (32.0s, 1.18 MB)
+[test] 14: ok (32.7s, 1.18 MB)
 [test] 39: building
-[test] 39: ok (28.9s, 1.02 MB)
+[test] 39: ok (29.3s, 1.02 MB)
 [test] 96794: building
-[test] 96794: ok (27.8s, 0.99 MB)
+[test] 96794: ok (29.6s, 0.99 MB)
 [test] 184934: building
-[test] 184934: ok (31.9s, 0.98 MB)
+[test] 184934: ok (34.0s, 0.98 MB)
 [test] 368843: building
-[test] 368843: ok (45.7s, 1.87 MB)
+[test] 368843: ok (50.2s, 1.87 MB)
 [test] 392277: building
-[test] 392277: ok (37.4s, 1.34 MB)
+[test] 392277: ok (39.2s, 1.34 MB)
 [test] 429472: building
-[test] 429472: ok (34.4s, 1.08 MB)
+[test] 429472: ok (36.4s, 1.08 MB)
 [test] 443049: building
-[test] 443049: ok (38.9s, 1.71 MB)
+[test] 443049: ok (44.4s, 1.71 MB)
 [test] 471997: building
-[test] 471997: ok (25.3s, 0.68 MB)
+[test] 471997: ok (26.3s, 0.68 MB)
 [test] 490814: building
-[test] 490814: ok (41.3s, 1.54 MB)
+[test] 490814: ok (39.6s, 1.54 MB)
 [test] 519720: building
-[test] 519720: ok (34.7s, 1.15 MB)
+[test] 519720: ok (36.0s, 1.15 MB)
 [test] 538905: building
-[test] 538905: ok (43.1s, 1.44 MB)
+[test] 538905: ok (39.8s, 1.44 MB)
 [test] 563471: building
-[test] 563471: ok (35.2s, 1.17 MB)
+[test] 563471: ok (36.0s, 1.17 MB)
 [test] 586066: building
-[test] 586066: ok (64.5s, 1.25 MB)
+[test] 586066: ok (37.7s, 1.25 MB)
 [test] 637631: building
-[test] 637631: ok (34.8s, 1.09 MB)
+[test] 637631: ok (35.2s, 1.09 MB)
 [test] 641249: building
-[test] 641249: ok (27.6s, 1.00 MB)
+[test] 641249: ok (28.7s, 1.00 MB)
 [test] 642220: building
-[test] 642220: ok (133.0s, 1.01 MB)
+[test] 642220: ok (33.3s, 1.01 MB)
 [test] 649094: building
-[test] 649094: ok (34.7s, 1.04 MB)
+[test] 649094: ok (35.1s, 1.04 MB)
 complete tensors: 128 / 128
 {
  "complete": 128,

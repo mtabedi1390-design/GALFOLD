@@ -1,5 +1,17 @@
 {
-  "member_inventory": {},
+  "member_inventory": {
+    "archives_examined": 128,
+    "counts_by_category": {
+      "optical_unsupported_view": 8960,
+      "physical_map_unsupported": 5376,
+      "diagnostic_reference": 896,
+      "auxiliary_filter_unsupported": 16000,
+      "canonical_input": 3200,
+      "diagnostic_dustfree": 3200
+    },
+    "unrecognised": [],
+    "complete": true
+  },
   "schema": "galfold.cohort128_loader.leakage/v1",
   "input_allowlist": [
     "O1_SDSS_u",

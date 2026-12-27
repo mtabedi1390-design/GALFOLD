@@ -1,11 +1,11 @@
 {
  "verdict": "NOT READY",
- "failing": [
+ "failing": [],
+ "unverified": [
   "F \u2014 physical target, views and preprocessing"
- ],
- "unverified": []
+ ]
 }
   PASS       E — split integration  (5/5 checks)
-  FAIL       F — physical target, views and preprocessing  (5/7 checks)
+  UNVERIFIED F — physical target, views and preprocessing  (6/7 checks)
   PASS       G — leakage prevention and reproducibility  (4/4 checks)
   PASS       A–D — carried from the forensic audit  (4/4 checks)

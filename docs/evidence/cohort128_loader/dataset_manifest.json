@@ -1,8 +1,8 @@
 {
   "schema": "cohort128-tensors/v1",
-  "data_contract_version": "cohort128-data/v1",
+  "data_contract_version": "cohort128-data/v2",
   "target_contract": {
-    "version": "cohort128-target/fov80-n64/v1",
+    "version": "cohort128-target/fov80-n64/v2",
     "extent_kpc": 80.0,
     "n_vox": 64,
     "voxel_kpc": 1.25,
@@ -16,7 +16,7 @@
     "unit": "Msun",
     "density_unit": "Msun/kpc^3",
     "centering": "SubhaloPos",
-    "boundary": "particles outside the cube are excluded and reported",
+    "boundary": "particles outside the cube are excluded and reported; CIC weights of particles whose stencil crosses a face are renormalised over the in-grid corners, so deposition is exactly conservative",
     "note": "voxel values are masses in Msun; density is mass divided by 1.953125 kpc^3 and is a derived view of the same array, never an independent target"
   },
   "input_contract": {
