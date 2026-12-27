@@ -98,11 +98,29 @@ def test_direct_and_downsampled_targets_agree_to_a_measurable_tolerance():
     direct64, _ = RS.deposit(rel, mass, 64)
     fine128, _ = RS.deposit(rel, mass, 128)
     comparison = RS.compare_direct_and_downsampled(direct64, fine128, 128, 64)
-    assert comparison["factor"] == 2
+    assert comparison["comparison_resolution"] == 64
+    assert comparison["factor_fine"] == 2 and comparison["factor_coarse"] == 1
     # float64 summation order can differ by a few ulp; the relative difference must not
     assert abs(comparison["mass_difference_msun"]) / comparison["direct_mass_msun"] < 1e-12
     assert 0.0 <= comparison["relative_l1"] < 0.5
     assert comparison["peak_ratio"] > 0.5
+
+
+def test_non_divisible_resolutions_meet_on_the_common_grid():
+    """96 and 256 share no integer ratio; both are block-summed onto their common grid."""
+    rel, mass = cloud(4000)
+    g96, _ = RS.deposit(rel, mass, 96)
+    g256, _ = RS.deposit(rel, mass, 256)
+    assert RS.comparison_resolution(96, 256) == 32
+    comparison = RS.compare_direct_and_downsampled(g96, g256, 256, 96)
+    assert comparison["comparison_resolution"] == 32
+    assert comparison["factor_fine"] == 8 and comparison["factor_coarse"] == 3
+    assert abs(comparison["mass_difference_msun"]) / g96.sum() < 1e-12
+    smoothed = RS.common_scale_difference(g96, g256, 96, 256)
+    assert smoothed["comparison_resolution"] == 32
+    assert 0.0 <= smoothed["relative_l1_after_smoothing"] < 0.5
+    with pytest.raises(ValueError):
+        RS.comparison_resolution(1, 96)
 
 
 def test_radial_diagnostics_are_monotone_and_mass_weighted():

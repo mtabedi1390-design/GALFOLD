@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import math
+
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
@@ -192,24 +194,41 @@ def relative_l1(first: np.ndarray, second: np.ndarray) -> float:
     return float(np.abs(first - second).sum() / total)
 
 
+def comparison_resolution(first: int, second: int) -> int:
+    """The coarsest grid that both resolutions tile exactly (their greatest common divisor).
+
+    Comparing a 96-voxel grid with a 256-voxel grid cannot be done at either grid; both are
+    conservatively block-summed onto the common 32-voxel grid, so the comparison stays a
+    like-for-like comparison of masses and never an interpolation.
+    """
+    common = math.gcd(int(first), int(second))
+    if common < 2:
+        raise ValueError(f"{first} and {second} share no usable common grid")
+    return common
+
+
 def compare_direct_and_downsampled(direct: np.ndarray, fine: np.ndarray,
                                    fine_resolution: int,
                                    coarse_resolution: Optional[int] = None) -> Dict[str, float]:
-    """Compare a directly deposited coarse grid with a conservatively downsampled fine one."""
+    """Compare a directly deposited grid with a conservatively downsampled fine one."""
     coarse = coarse_resolution or direct.shape[0]
-    factor = fine_resolution // coarse
-    downsampled = conservative_downsample(fine, factor)
-    sigma_vox = 0.0
+    common = comparison_resolution(coarse, fine_resolution)
+    direct_grid = direct if direct.shape[0] == common else \
+        conservative_downsample(direct, direct.shape[0] // common)
+    downsampled = fine if fine.shape[0] == common else \
+        conservative_downsample(fine, fine_resolution // common)
     return {
-        "factor": factor,
-        "direct_mass_msun": float(direct.sum()),
+        "comparison_resolution": common,
+        "factor_fine": fine_resolution // common,
+        "factor_coarse": coarse // common,
+        "direct_mass_msun": float(direct_grid.sum()),
         "downsampled_mass_msun": float(downsampled.sum()),
-        "mass_difference_msun": float(downsampled.sum() - direct.sum()),
-        "relative_l1": relative_l1(direct, downsampled),
-        "peak_voxel_direct_msun": float(direct.max()),
+        "mass_difference_msun": float(downsampled.sum() - direct_grid.sum()),
+        "relative_l1": relative_l1(direct_grid, downsampled),
+        "peak_voxel_direct_msun": float(direct_grid.max()),
         "peak_voxel_downsampled_msun": float(downsampled.max()),
-        "peak_ratio": float(downsampled.max() / direct.max()) if direct.max() > 0 else float("nan"),
-        "smoothed_sigma_vox": sigma_vox,
+        "peak_ratio": float(downsampled.max() / direct_grid.max())
+        if direct_grid.max() > 0 else float("nan"),
     }
 
 
@@ -219,18 +238,15 @@ def common_scale_difference(first: np.ndarray, second: np.ndarray,
     """Compare two resolutions after smoothing both to one physical scale."""
     factor_a = sigma_kpc / (EXTENT_KPC / first_resolution)
     factor_b = sigma_kpc / (EXTENT_KPC / second_resolution)
-    smooth_a = gaussian_smooth(first, factor_a)
-    smooth_b = gaussian_smooth(second, factor_b)
-    fine = max(first_resolution, second_resolution)
-    if first_resolution >= second_resolution:
-        coarse = conservative_downsample(smooth_a, first_resolution // second_resolution)
-        reference = smooth_b
-    else:
-        coarse = conservative_downsample(smooth_b, second_resolution // first_resolution)
-        reference = smooth_a
-    return {"sigma_kpc": sigma_kpc, "relative_l1_after_smoothing": relative_l1(coarse, reference),
-            "reference_resolution": fine, "comparison_resolution": min(first_resolution,
-                                                                        second_resolution)}
+    common = comparison_resolution(first_resolution, second_resolution)
+    smooth_a = conservative_downsample(gaussian_smooth(first, factor_a),
+                                       first_resolution // common)
+    smooth_b = conservative_downsample(gaussian_smooth(second, factor_b),
+                                       second_resolution // common)
+    return {"sigma_kpc": sigma_kpc,
+            "relative_l1_after_smoothing": relative_l1(smooth_a, smooth_b),
+            "comparison_resolution": common,
+            "voxel_kpc_at_comparison": EXTENT_KPC / common}
 
 
 def resolution_study(rel_kpc: np.ndarray, mass: np.ndarray,
