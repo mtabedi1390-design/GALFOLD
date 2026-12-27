@@ -315,7 +315,8 @@ def read_dr2_images(archive: Path, view: str, band: str = "r") -> Dict[str, np.n
 def project_intrinsic(rel: np.ndarray, mass: np.ndarray, view: str,
                       out_pix: int = 800, fov_kpc: float = 80.0) -> np.ndarray:
     """Intrinsic stellar surface density of the same particles along a view axis."""
-    u, v = VG.pixel_coordinates(rel, view).T
+    camera = VG.to_camera(rel, view)
+    u, v = camera[:, 0], camera[:, 1]      # kpc in the image plane, not pixels
     x = (u / fov_kpc + 0.5) * out_pix - 0.5
     y = (v / fov_kpc + 0.5) * out_pix - 0.5
     inside = (x >= -1) & (x <= out_pix) & (y >= -1) & (y <= out_pix)
@@ -413,7 +414,8 @@ def domain_for(rel: np.ndarray, mass: np.ndarray) -> Dict[str, object]:
     prism = {view: SD.retention(rel, mass, SD.PRISM, view=view) for view in VIEWS}
     aperture = {}
     for view in VIEWS:
-        u, v = VG.pixel_coordinates(rel, view).T
+        camera = VG.to_camera(rel, view)
+        u, v = camera[:, 0], camera[:, 1]
         aperture[view] = {
             "aperture_correspondence": SD.aperture_correspondence(rel, mass, view,
                                                                  depth_kpc=SD.HALF_KPC),
@@ -468,6 +470,13 @@ def view_validation_for(rel: np.ndarray, mass: np.ndarray, sid: int, work: Path,
             result["views"][view] = entry
             continue
         reference = np.asarray(reference, float)
+        if not np.isfinite(intrinsic).all() or intrinsic.sum() <= 0:
+            raise RuntimeError(f"intrinsic projection for {view} is empty or non-finite; "
+                               "refusing to report a meaningless correlation")
+        if not np.isfinite(reference).all() or reference.sum() <= 0:
+            entry["status"] = "dr2 image empty or non-finite"
+            result["views"][view] = entry
+            continue
         # the delivered plane is the documented projection composed with the x-mirror; compare
         # both without preference, and record which was pre-declared
         mirrored = intrinsic[:, ::-1]
