@@ -508,3 +508,40 @@ source commit `c8b2777`, CI run `52101094718` (success).
 - **Tests.** `tests/test_full_dr2.py` 31 tests; suites 640 passed / 21 skipped without torch
   and 921 passed / 4 skipped with torch before the verify-stage tests, 31/31 Full-DR2 tests
   with torch.
+
+## Mission 7 — the 128³ target and the first 128³ training run
+
+Verdict recorded in `docs/evidence/full_dr2_128/README.md`:
+**`BLOCKED — DATA, SCIENTIFIC OR COMPUTATIONAL REQUIREMENTS NOT MET`**.
+
+- **A second, separately versioned contract exists.** `full-dr2-target/fov80-n128/v1`: same
+  80 kpc domain, same Msun-per-voxel quantity, same conservative CIC deposition, 128³ grid,
+  0.625 kpc voxels (0.244140625 kpc³). The 64³ contract and its artifacts are untouched.
+  Unknown versions are refused, not guessed.
+- **The 128³ cubes are generated from the raw `PartType4` particles.** Operationally proven:
+  block-summing a genuine 128³ cube to 64³ differs from the 64³ cube by 6.7 % L1 on average
+  (3.6 % in the central 8 voxels); a flat upsampling would differ by zero.
+- **Three genuine 128³ products exist** (Train 1, 2; Val 229933), with deposition residuals
+  ≤ 2.0 × 10⁻¹⁵ and catalogue residuals ≤ 2.2 ppm. Out-of-domain fractions 6.7 %, 7.2 %,
+  27.2 % — reported, never renormalised.
+- **Resolution audit (2 galaxies, both grids):** occupancy 98 % → 73 %, particles per occupied
+  voxel 18.4 → 3.0, r50/r90 stable to ≤ 1 %, mass within 2 kpc +26 % to +41 %. The 128³ grid is
+  1.28× finer in linear scale than the stored 100 × 100 images; the package states explicitly
+  that no 625 pc observable structure is claimed.
+- **Integration is contract-complete.** Contract selection comes from the dataset manifest and
+  refuses substitution; `model_config_for` binds the unchanged V1 architecture (155 619
+  parameters at both grids) to an approved grid; `CORE_CONTRACT_KEYS` are enforced even with
+  `strict_contract=False` because the coordinate-sampled decoder gives both grids identical
+  parameter shapes; 64³ checkpoints are refused by the 128³ model.
+- **The authorised smoke run passed on real data**: 2 Train galaxies, **20/20 optimiser
+  updates**, 40 micro-batches, loss 366.83 → 4.45, checkpoint
+  `7536ee906ad7272f…` (1 942 439 bytes) reloaded to matching parameters with matching
+  provenance, cross-contract load refused, validation exercised on galaxy 229933 at updates
+  10 and 20, Test partition never read. CPU-only, 1 272 s, peak RSS 8 284 MB, 30.85 s per
+  128³ forward+backward, peak RSS 8 130 MB for one micro-batch.
+- **Two blockers, both environmental and both disclosed:** 3 of 1144 members acquired (0.26 %;
+  ≈ 546 GB and 6–8 dispatches remain), and the configured runner has **no GPU**
+  (`torch.cuda.is_available() == False`), so Phase 4's GPU memory/time requirements are unmet.
+  The development sandbox (3 GB RAM, no GPU) cannot run a 128³ forward at all — exit 137.
+- **Tests.** 21 mission-7 tests in `tests/test_full_dr2_128.py`; suites **950 passed / 4
+  skipped** with torch and **654 passed / 33 skipped** without.

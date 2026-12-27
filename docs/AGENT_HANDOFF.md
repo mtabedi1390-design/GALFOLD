@@ -653,3 +653,48 @@ Mission report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; evidence
   match will hit the Cohort-128 loader instead (it did).
 - `gh run view --log` and artifact downloads fail from this sandbox (no egress); read the
   committed `logs/` and JSON evidence instead.
+
+## Mission 7 handover — the 128³ path (read `docs/evidence/full_dr2_128/README.md` first)
+
+The 128³ contract, the model integration and the smoke harness are **done and green**; the
+cohort is **not** acquired and there is **no GPU**. Verdict:
+`BLOCKED — DATA, SCIENTIFIC OR COMPUTATIONAL REQUIREMENTS NOT MET`.
+
+**What exists now**
+
+- `cohort_contract.TARGET_128` (`full-dr2-target/fov80-n128/v1`, 0.625 kpc voxels) alongside the
+  untouched 64³ contract; `target_by_version()` refuses anything unapproved.
+- `scripts/data/acquire_full_dr2.py --target 128 [--galaxy-ids a,b]` builds genuine 128³ cubes
+  from raw particles; `--galaxy-ids` exists so a *specific* member (e.g. the first Val galaxy in
+  split order) can be acquired for a smoke run.
+- `scripts/audit/full_dr2_resolution.py` — 64³ vs 128³ from the same particles.
+- `scripts/audit/full_dr2_smoke.py` — memory/throughput measurement, then (with
+  `--authorize-optimizer-steps`) the 20-update smoke run, checkpoint reload, cross-contract
+  refusal, memory guard.
+- CI job `full_dr2_128_loader`, dispatched as `cohort_count=dr2x[:n]`; `full_dr2_loader` now
+  excludes `dr2x` explicitly.
+
+**How to continue**
+
+1. Acquire the remaining 1141 members. Same resumable job, higher `--limit` per dispatch, or a
+   loop of dispatches. Expect **HTTP 504** flakes; they are retried and recorded per attempt.
+2. For a GPU: the workflow uses `ubuntu-latest` (CPU only). Add a GPU runner label **with owner
+   authorisation** and re-run `full_dr2_smoke.py --device cuda --authorize-optimizer-steps`.
+3. Then Phase 6: 845 Train / 154 Val / 145 Test, early stopping on Val, sealed Test.
+
+**Traps the next agent will hit if they do not read this**
+
+- `np.isfinite(tensor)` raises for a tensor that requires grad — detach first. This silently
+  emptied a whole dispatched measurement pass.
+- The smoke run needs a **validation** galaxy or the epoch-end evaluation dies on
+  `ContractError: galaxy … is in the split but has no tensors`. `TrainConfig.limit_val_galaxies`
+  limits it; absence is recorded as `validation.exercised: false` with a reason, never skipped
+  silently.
+- With 2 galaxies, `batch_size 1`, `grad_accum 2` there is **one update per epoch**: derive
+  `epochs` from `ceil(max_updates / steps_per_epoch)` or the run stops after one step.
+- The GCBPU decoder is coordinate-sampled, so 64³ and 128³ checkpoints have **identical shapes**.
+  Never rely on shapes for cross-contract safety; the provenance keys are the guard.
+- Inline `python -c "..."` in `run:` blocks must stay single-line; newlines inside the quotes are
+  an `IndentationError`. There is a test for this now.
+- The runner has 16 GB and a 128³ micro-batch costs ≈ 8.1 GB RSS: keep `--memory-limit-mb` at
+  16000 and micro-batch 1 × accumulation 2.
