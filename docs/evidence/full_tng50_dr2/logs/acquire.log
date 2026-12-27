@@ -1,0 +1,6 @@
+acquire: 845 pending, limit 2
+[train] 1: attempt 1
+[1] ok (47.3s, 1.87 MB)
+[train] 2: attempt 1
+[2] ok (42.3s, 1.86 MB)
+acquired 2 new galaxies; 0 failed

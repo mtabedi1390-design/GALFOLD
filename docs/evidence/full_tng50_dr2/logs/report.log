@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 505, in main
+    stage_report(args.evidence, args.data)
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 408, in stage_report
+    reconciliation = FD.reconcile_masses(ok_records, inventory)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/full_dr2.py", line 381, in reconcile_masses
+    in_domain = float(record.get("in_domain_mass_msun", float("nan")))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+FAILED: float() argument must be a string or a real number, not 'NoneType'

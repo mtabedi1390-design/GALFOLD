@@ -1,0 +1,1645 @@
+{
+  "schema": "galfold.full_dr2.inventory/v1",
+  "n_members": 1154,
+  "n_expected": 1154,
+  "n_unique": 1154,
+  "n_complete_products": 2,
+  "n_complete": 2,
+  "n_with_gaps": 1152,
+  "reserved": [
+    63871,
+    63891,
+    184935,
+    208816,
+    208818,
+    418335,
+    544697,
+    582137,
+    601997,
+    610988
+  ],
+  "reserved_count": 10,
+  "host_verified": 1154,
+  "host_fields_used": [
+    "grnr"
+  ],
+  "gaps": [
+    {
+      "subhalo_id": 3,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 4,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 5,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 6,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 7,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 8,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 9,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 10,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 11,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 12,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 13,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 14,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 15,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 16,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 17,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 18,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 20,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 21,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 22,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 23,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 24,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 25,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 26,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 27,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 28,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 30,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 31,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 32,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 33,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 34,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 35,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 36,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 38,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 39,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 40,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 41,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 42,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 46,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 47,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 50,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 52,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 54,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 55,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 58,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 59,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 61,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 64,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 71,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 72,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 74,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63865,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63866,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63867,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63868,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63869,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63870,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63871,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing",
+        "reserved camera-audit galaxy: inventoried, excluded from training and ordinary evaluation"
+      ]
+    },
+    {
+      "subhalo_id": 63872,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63873,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63874,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63875,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63876,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63877,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63878,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63879,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63880,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63882,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63883,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63884,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63885,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63886,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63887,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63888,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63891,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing",
+        "reserved camera-audit galaxy: inventoried, excluded from training and ordinary evaluation"
+      ]
+    },
+    {
+      "subhalo_id": 63893,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63900,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63901,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 63907,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96763,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96764,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96765,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96766,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96767,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96768,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96769,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96770,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96771,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96772,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96773,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96775,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96776,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96777,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96778,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96779,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96780,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96781,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96782,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96783,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96785,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96791,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 96794,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117251,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117252,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117253,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117254,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117255,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117256,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117257,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117258,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117259,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117260,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117261,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117262,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117263,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117264,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117265,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117266,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117267,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117268,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117269,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117270,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117271,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117272,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117273,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117274,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117275,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117278,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117281,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117284,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 117296,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143880,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143881,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143882,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143883,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143884,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143885,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143886,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143887,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143888,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143889,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143890,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143891,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143892,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 143899,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167392,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167393,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167394,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167395,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167396,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167397,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167398,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167399,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167400,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167401,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167405,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167407,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167409,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167415,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 167418,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184931,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184932,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184933,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184934,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184935,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing",
+        "reserved camera-audit galaxy: inventoried, excluded from training and ordinary evaluation"
+      ]
+    },
+    {
+      "subhalo_id": 184936,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184937,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184938,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184939,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184940,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184941,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184942,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184943,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184944,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184945,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184946,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184947,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184948,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184949,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184951,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184952,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 184954,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198183,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198184,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198185,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198186,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198187,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 198188,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208811,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208812,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208813,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208814,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208816,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing",
+        "reserved camera-audit galaxy: inventoried, excluded from training and ordinary evaluation"
+      ]
+    },
+    {
+      "subhalo_id": 208817,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208818,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing",
+        "reserved camera-audit galaxy: inventoried, excluded from training and ordinary evaluation"
+      ]
+    },
+    {
+      "subhalo_id": 208819,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208820,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208821,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 208824,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 220595,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 220596,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    }
+  ],
+  "gaps_truncated": 952,
+  "complete": false,
+  "split": {
+    "membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+    "counts": {
+      "train": 845,
+      "val": 154,
+      "test": 145
+    },
+    "n_total": 1144,
+    "host_leakage": []
+  }
+}

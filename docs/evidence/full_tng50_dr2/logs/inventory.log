@@ -1,0 +1,15 @@
+catalogue: 1154 rows, 90024 B, sha256 fcf0b5967ed95827455bacd677e4031a0ee657665817f157832b476ce467edd3
+  metadata 100/1154 (7s)
+  metadata 200/1154 (14s)
+  metadata 300/1154 (21s)
+  metadata 400/1154 (28s)
+  metadata 500/1154 (34s)
+  metadata 600/1154 (41s)
+  metadata 700/1154 (48s)
+  metadata 800/1154 (54s)
+  metadata 900/1154 (61s)
+  metadata 1000/1154 (67s)
+  metadata 1100/1154 (74s)
+metadata complete: 1154/1154
+split sha256 bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8 counts {'train': 845, 'val': 154, 'test': 145}
+inventory gaps: 1154 (expected until products exist)
