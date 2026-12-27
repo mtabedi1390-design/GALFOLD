@@ -147,10 +147,10 @@
         ]
       ],
       "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
-      "determinant": 1.0000000000000004,
-      "orthonormality_deviation": 4.440892098500626e-16,
-      "inverse_deviation": 4.440892098500626e-16,
-      "round_trip_deviation_kpc": 4.440892098500626e-16,
+      "determinant": 1.0,
+      "orthonormality_deviation": 2.220446049250313e-16,
+      "inverse_deviation": 2.220446049250313e-16,
+      "round_trip_deviation_kpc": 6.661338147750939e-16,
       "right_handed": true,
       "signed_los_check": 1.0000000000000002,
       "camera_forward_is_minus_observer": 1.0000000000000002,
@@ -281,7 +281,7 @@
     },
     "O4.O5": {
       "dot": -1.0,
-      "angle_deg": 180.0
+      "angle_deg": 179.999999146
     },
     "O1.O4": {
       "dot": -4.968e-09,

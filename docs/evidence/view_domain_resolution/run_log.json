@@ -1,102 +1,102 @@
 [
  {
   "galaxy_id": 117251,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 42.2
  },
  {
   "galaxy_id": 167394,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 23.7
  },
  {
   "galaxy_id": 184934,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 51.7
  },
  {
   "galaxy_id": 184947,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 66.8
  },
  {
   "galaxy_id": 208812,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 57.4
  },
  {
   "galaxy_id": 229933,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 109.3
  },
  {
   "galaxy_id": 242790,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 98.4
  },
  {
   "galaxy_id": 282779,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 71.3
  },
  {
   "galaxy_id": 368843,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 36.0
  },
  {
   "galaxy_id": 382215,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 29.9
  },
  {
   "galaxy_id": 402556,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 82.5
  },
  {
   "galaxy_id": 421556,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 6.4
  },
  {
   "galaxy_id": 459558,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 61.8
  },
  {
   "galaxy_id": 490814,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 65.3
  },
  {
   "galaxy_id": 555815,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 43.9
  },
  {
   "galaxy_id": 563471,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 52.8
  },
  {
   "galaxy_id": 564825,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 56.2
  },
  {
   "galaxy_id": 586066,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 57.2
  },
  {
   "galaxy_id": 595661,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 75.0
  },
  {
   "galaxy_id": 657139,
-  "ok": false,
-  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
+  "ok": true,
+  "seconds": 79.9
  }
 ]
