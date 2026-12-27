@@ -334,3 +334,37 @@ confirms the cohort's integrity and refuses the training step:
 - **Next action.** One bounded loader mission (SFT>0 target, frozen-transform views,
   consume `split.json`, runnable leak test, versioned tensors with train-only
   normalisation), then re-run `scripts/audit/cohort128_readiness.py`.
+
+## 2026-12-27 — Cohort-128 loader repaired and canonical tensors delivered; still NOT READY
+
+Evidence `docs/evidence/cohort128_loader/`, report `docs/COHORT128_LOADER_RESULT.md`,
+source commit `c8b2777`, CI run `52101094718` (success).
+
+- **Repaired.** `src/galfold/cohort_contract.py` is now the single data authority: it
+  consumes the committed `split.json` (seed 2027, `cb7cd759…ffdbe`) and fails closed; the
+  target is genuine-star mass only (`SFT > 0`) on one fixed 80 kpc, 64³ cube with
+  exactly conservative CIC deposition; the five views use published O1–O5 lines of sight
+  plus the documented Phase-1 in-plane calibration with no particle-derived orientation;
+  normalization is train-only, per band, `asinh` + robust centring and invertible; every
+  archive member is classified.
+- **Delivered.** 128 tensor records (150 MB, median 1.15 MB) with 640 image tensors
+  `(5,100,100)` attenuated `MJy/sr` and 128 mass cubes `(64,64,64)` `Msun`, plus
+  per-galaxy provenance (member name + sha256 + BUNIT), a train-only `normalization.json`,
+  a dataset manifest and per-galaxy checksums. Binaries are a CI artifact, not Git.
+- **Numbers.** 110,263,350 genuine stars, 2,185 wind particles excluded (1.96 × 10⁸
+  `Msun`), 6.419 × 10¹² `Msun` genuine mass, catalogue reconciliation median 0.58 ppm,
+  deposition residual ≤ 7.8 × 10⁻¹⁵, out-of-domain mass median 0.32 % / max 27.25 %.
+- **Fixed during the mission.** The first build lost up to 1.3 × 10⁻³ of in-domain mass
+  at the cube faces; the boundary rule is now exact and the contracts moved to `/v2`.
+- **Scorecard.** E PASS 5/5, F **UNVERIFIED** 6/7, G PASS 4/4, A–D carried PASS →
+  **NOT READY**. The only failing check is independent verification of the 3D camera
+  geometry; `geometry_verified` stays `false`.
+- **Keys.** 22 previously unclassified members per archive were part of a 237-member
+  `unknown` bucket; all 37,632 members of all 128 archives are now explicitly classified
+  (125 other-instrument images, 70 FO/EO images, 42 physical maps). The leakage test
+  runs in ordinary CI. 575 tests, 558 passed, 17 skipped, 0 failed.
+- **Not done.** No training, no architecture change, no GCBP-U/R1/R2 change, no
+  projection losses, no cohort/split/X-mirror change, no `main` push.
+- **Next action.** A separate, explicitly authorised training-preparation mission; Gate F
+  must reach PASS by evidence (independent geometry verification or a written decision to
+  train under the documented view contract) before any training run.

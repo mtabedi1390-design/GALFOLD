@@ -487,3 +487,24 @@ validated. No training was performed.**
 - Next action: one bounded mission to make the loader speak the audited semantics
   (SFT>0 target filter, frozen-transform views, consume `split.json`, runnable leak
   test, versioned tensors with train-only normalisation), then re-run the scorecard.
+
+## 2026-12-27 — Cohort-128 loader contract repair and canonical tensorization
+
+Mission report: `docs/COHORT128_LOADER_RESULT.md`; evidence
+`docs/evidence/cohort128_loader/`; source `c8b2777`; CI run `52101094718` (success).
+
+- `src/galfold/cohort_contract.py` is the single data authority: committed split
+  consumed and verified (seed 2027, `cb7cd759…ffdbe`), genuine-star-only target on a
+  fixed 80 kpc / 64³ cube with exactly conservative CIC, published O1–O5 lines of sight
+  with no oracle, train-only invertible normalization, exhaustive member classification.
+  The legacy `dr2.py` oracle path is untouched but is not used by the canonical interface.
+- `scripts/data/build_canonical_tensors.py` materialises 128 records (150 MB) and
+  `scripts/data/validate_canonical_tensors.py` validates them on CPU and writes the
+  E/F/G evidence; `scripts/audit/cohort128_readiness.py --loader` re-scores the gates.
+- Verdict: **NOT READY** — E PASS, F **UNVERIFIED** 6/7 (3D camera geometry not
+  independently verified; `geometry_verified=false`), G PASS, A–D carried PASS.
+- Tests: 40 new contract tests; full suite 575 cases, 558 passed, 17 skipped, 0 failed;
+  the leakage test no longer skips. CI still has 25 inputs; the `cohort_count` sentinel
+  now separates `128`, `forensic`, `loader`, and the loader job resumes from its artifact.
+- Do not start training: the next mission must be authorised separately and must move
+  Gate F to PASS by evidence.
