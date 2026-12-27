@@ -1,0 +1,2608 @@
+{
+  "schema": "galfold.cohort128_loader.particles/v1",
+  "mask": "GFM_StellarFormationTime > 0 (genuine stars only)",
+  "wind_policy": "SFT <= 0 excluded from the target and reported per galaxy",
+  "mass_field": "Masses (current)",
+  "unit_conversion": "1e10 Msun/h -> Msun via /h; ckpc/h comoving -> kpc via a/h",
+  "domain": {
+    "version": "cohort128-target/fov80-n64/v1",
+    "extent_kpc": 80.0,
+    "n_vox": 64,
+    "voxel_kpc": 1.25,
+    "voxel_volume_kpc3": 1.953125,
+    "axis_order": [
+      "x",
+      "y",
+      "z"
+    ],
+    "quantity": "stellar_mass_per_voxel",
+    "unit": "Msun",
+    "density_unit": "Msun/kpc^3",
+    "centering": "SubhaloPos",
+    "boundary": "particles outside the cube are excluded and reported",
+    "note": "voxel values are masses in Msun; density is mass divided by 1.953125 kpc^3 and is a derived view of the same array, never an independent target"
+  },
+  "centering_provenance": "SubhaloPos from the TNG API subhalo metadata (absent from headers)",
+  "n_galaxies": 128,
+  "totals": {
+    "n_genuine": 110263350,
+    "n_wind": 2185,
+    "genuine_mass_msun": 6419229476476.456,
+    "wind_mass_msun": 196203493.18023977
+  },
+  "conservation": {
+    "max_abs_relative_residual": 0.0012706024811761577,
+    "median_abs_relative_residual": 3.364978403527068e-05
+  },
+  "out_of_domain": {
+    "median_fraction": 0.003194144928064726,
+    "max_fraction": 0.2724915903906654
+  },
+  "catalogue_residual_ppm": {
+    "median": 0.5813795384433116,
+    "max": 4.791400202249359
+  },
+  "renormalised": false,
+  "per_galaxy": [
+    {
+      "galaxy_id": 8,
+      "partition": "train",
+      "n_genuine": 624045,
+      "n_wind": 0,
+      "genuine_mass_msun": 37324027205.42425,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 36936417532.97833,
+      "relative_conservation_residual": -0.00010514172842805252,
+      "out_of_domain_fraction": 0.010280929232474667,
+      "catalogue_residual_ppm": 0.15706199808214236,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 10,
+      "partition": "train",
+      "n_genuine": 1064902,
+      "n_wind": 0,
+      "genuine_mass_msun": 61181686762.80979,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 60933450856.17907,
+      "relative_conservation_residual": -6.311404398984281e-05,
+      "out_of_domain_fraction": 0.003994492698569013,
+      "catalogue_residual_ppm": 0.6125510657815264,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 22,
+      "partition": "train",
+      "n_genuine": 346006,
+      "n_wind": 0,
+      "genuine_mass_msun": 20327008000.69195,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 20311577494.802795,
+      "relative_conservation_residual": -1.3589533366933868e-05,
+      "out_of_domain_fraction": 0.0007455365773912275,
+      "catalogue_residual_ppm": 1.1053174573593225,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 36,
+      "partition": "train",
+      "n_genuine": 300320,
+      "n_wind": 0,
+      "genuine_mass_msun": 16704365509.801123,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 16704365579.782986,
+      "relative_conservation_residual": -7.764419843133219e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 3.287202446215017,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 40,
+      "partition": "train",
+      "n_genuine": 212101,
+      "n_wind": 0,
+      "genuine_mass_msun": 11788920929.837257,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 11788865378.69344,
+      "relative_conservation_residual": 3.2358476859557486e-16,
+      "out_of_domain_fraction": 4.714755030140622e-06,
+      "catalogue_residual_ppm": 0.630852945144593,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 55,
+      "partition": "train",
+      "n_genuine": 156908,
+      "n_wind": 0,
+      "genuine_mass_msun": 8689036806.546793,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8689036778.700672,
+      "relative_conservation_residual": 8.780483615285873e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.6002012924907119,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 74,
+      "partition": "train",
+      "n_genuine": 119996,
+      "n_wind": 0,
+      "genuine_mass_msun": 6580647106.57228,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 6579156075.496966,
+      "relative_conservation_residual": -2.5095787436985046e-06,
+      "out_of_domain_fraction": 0.00022406729695915423,
+      "catalogue_residual_ppm": 0.07851351748713582,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 63883,
+      "partition": "train",
+      "n_genuine": 189201,
+      "n_wind": 0,
+      "genuine_mass_msun": 10803840993.632223,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 10800567627.78005,
+      "relative_conservation_residual": -9.153853943363828e-06,
+      "out_of_domain_fraction": 0.0002938284864693333,
+      "catalogue_residual_ppm": 0.2581241110443726,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 96769,
+      "partition": "train",
+      "n_genuine": 725495,
+      "n_wind": 0,
+      "genuine_mass_msun": 40981839729.39424,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 40981839570.38034,
+      "relative_conservation_residual": -2.2339830271049e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.06366132251768317,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 117251,
+      "partition": "train",
+      "n_genuine": 6243676,
+      "n_wind": 100,
+      "genuine_mass_msun": 361946117646.98334,
+      "wind_mass_msun": 8038619.827276386,
+      "target_sum_msun": 295294354763.40765,
+      "relative_conservation_residual": -0.0010687284359810582,
+      "out_of_domain_fraction": 0.18327544771322388,
+      "catalogue_residual_ppm": 1.2239645100940502,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 117268,
+      "partition": "train",
+      "n_genuine": 220294,
+      "n_wind": 0,
+      "genuine_mass_msun": 12975321406.472378,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 12926980157.342785,
+      "relative_conservation_residual": -3.829763004239684e-05,
+      "out_of_domain_fraction": 0.003687470842964247,
+      "catalogue_residual_ppm": 0.30954554628747444,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 117272,
+      "partition": "train",
+      "n_genuine": 203411,
+      "n_wind": 0,
+      "genuine_mass_msun": 12062500479.15677,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 12061870916.590647,
+      "relative_conservation_residual": -1.8868264260225546e-06,
+      "out_of_domain_fraction": 5.0304341110565675e-05,
+      "catalogue_residual_ppm": 0.266232031765522,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 143899,
+      "partition": "train",
+      "n_genuine": 137955,
+      "n_wind": 0,
+      "genuine_mass_msun": 7986640557.290201,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7986281159.544746,
+      "relative_conservation_residual": -3.5824220288361677e-16,
+      "out_of_domain_fraction": 4.5002040338804725e-05,
+      "catalogue_residual_ppm": 0.057948186752742256,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 167394,
+      "partition": "train",
+      "n_genuine": 3130463,
+      "n_wind": 3,
+      "genuine_mass_msun": 183873776831.69604,
+      "wind_mass_msun": 236328.19051774914,
+      "target_sum_msun": 164065644884.94934,
+      "relative_conservation_residual": -0.000540574860856551,
+      "out_of_domain_fraction": 0.1072441921452387,
+      "catalogue_residual_ppm": 0.7741561298005908,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 167397,
+      "partition": "train",
+      "n_genuine": 511964,
+      "n_wind": 0,
+      "genuine_mass_msun": 30230814673.50131,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 30214619248.116024,
+      "relative_conservation_residual": -2.3562175204309864e-05,
+      "out_of_domain_fraction": 0.0005121756767033965,
+      "catalogue_residual_ppm": 2.2531140232277305,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 167398,
+      "partition": "train",
+      "n_genuine": 408648,
+      "n_wind": 0,
+      "genuine_mass_msun": 23309684833.578114,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 23268972713.191063,
+      "relative_conservation_residual": -1.617606276570916e-05,
+      "out_of_domain_fraction": 0.0017304275959202913,
+      "catalogue_residual_ppm": 1.2345620131166346,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 184947,
+      "partition": "train",
+      "n_genuine": 136136,
+      "n_wind": 0,
+      "genuine_mass_msun": 7760859811.338591,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7759601651.638677,
+      "relative_conservation_residual": -8.09976423907398e-06,
+      "out_of_domain_fraction": 0.00015401608691296287,
+      "catalogue_residual_ppm": 0.6778879364568824,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 198183,
+      "partition": "train",
+      "n_genuine": 338849,
+      "n_wind": 0,
+      "genuine_mass_msun": 19732566004.626762,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 19702702881.981613,
+      "relative_conservation_residual": -2.278010888045892e-05,
+      "out_of_domain_fraction": 0.001490645435786961,
+      "catalogue_residual_ppm": 3.0083141940632547,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 198186,
+      "partition": "train",
+      "n_genuine": 288365,
+      "n_wind": 0,
+      "genuine_mass_msun": 16301796481.076662,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 16270646304.855019,
+      "relative_conservation_residual": -5.703672453619938e-05,
+      "out_of_domain_fraction": 0.0018539135279893033,
+      "catalogue_residual_ppm": 3.344829330523443,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 198188,
+      "partition": "train",
+      "n_genuine": 259030,
+      "n_wind": 0,
+      "genuine_mass_msun": 14341887151.119175,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 14341887138.784573,
+      "relative_conservation_residual": 5.452650207138886e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.4483873325466517,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 208812,
+      "partition": "train",
+      "n_genuine": 1215337,
+      "n_wind": 3,
+      "genuine_mass_msun": 71317746182.15788,
+      "wind_mass_msun": 333334.02404472,
+      "target_sum_msun": 65749451646.83356,
+      "relative_conservation_residual": -0.000468238915675659,
+      "out_of_domain_fraction": 0.07764538177179202,
+      "catalogue_residual_ppm": 0.854135402033993,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 220609,
+      "partition": "train",
+      "n_genuine": 177259,
+      "n_wind": 0,
+      "genuine_mass_msun": 9956184707.85458,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 9956184678.331238,
+      "relative_conservation_residual": 9.578712573038972e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.07100779721470617,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 229933,
+      "partition": "train",
+      "n_genuine": 14192856,
+      "n_wind": 552,
+      "genuine_mass_msun": 821057441292.2521,
+      "wind_mass_msun": 50830473.60198277,
+      "target_sum_msun": 596632196511.8865,
+      "relative_conservation_residual": -0.0011618375107155488,
+      "out_of_domain_fraction": 0.2724915903906654,
+      "catalogue_residual_ppm": 0.5586844848717092,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 242790,
+      "partition": "train",
+      "n_genuine": 4168167,
+      "n_wind": 0,
+      "genuine_mass_msun": 241796945402.96045,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 222353145983.4467,
+      "relative_conservation_residual": -0.0009315339816755074,
+      "out_of_domain_fraction": 0.07955632506372519,
+      "catalogue_residual_ppm": 1.531298440180631,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 264891,
+      "partition": "train",
+      "n_genuine": 228346,
+      "n_wind": 0,
+      "genuine_mass_msun": 13199482758.754116,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 13196519231.179626,
+      "relative_conservation_residual": -1.3843748583703879e-05,
+      "out_of_domain_fraction": 0.00021067073717449204,
+      "catalogue_residual_ppm": 0.04241203062311679,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 282779,
+      "partition": "train",
+      "n_genuine": 10378393,
+      "n_wind": 803,
+      "genuine_mass_msun": 597873958162.8649,
+      "wind_mass_msun": 72790502.35853776,
+      "target_sum_msun": 440404949078.3232,
+      "relative_conservation_residual": -0.0009675791145133334,
+      "out_of_domain_fraction": 0.26266818890817534,
+      "catalogue_residual_ppm": 0.4462727787087673,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 329509,
+      "partition": "train",
+      "n_genuine": 362151,
+      "n_wind": 0,
+      "genuine_mass_msun": 21002076641.568512,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 20994670089.62339,
+      "relative_conservation_residual": -2.996473611570443e-05,
+      "out_of_domain_fraction": 0.0003227017245870792,
+      "catalogue_residual_ppm": 0.47213698863841047,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 375075,
+      "partition": "train",
+      "n_genuine": 225708,
+      "n_wind": 0,
+      "genuine_mass_msun": 13041448543.689558,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 13041448563.504436,
+      "relative_conservation_residual": 1.3162753844256649e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.31202369564803956,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 377656,
+      "partition": "train",
+      "n_genuine": 1456188,
+      "n_wind": 0,
+      "genuine_mass_msun": 83706572665.56403,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 82208652605.65025,
+      "relative_conservation_residual": -0.00016164199554028714,
+      "out_of_domain_fraction": 0.017736117608304718,
+      "catalogue_residual_ppm": 0.5700539138607081,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 394622,
+      "partition": "train",
+      "n_genuine": 1247855,
+      "n_wind": 0,
+      "genuine_mass_msun": 74355603446.46613,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 73929133379.68254,
+      "relative_conservation_residual": -0.0001426024616079273,
+      "out_of_domain_fraction": 0.0055937396607096835,
+      "catalogue_residual_ppm": 0.28242579873551166,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 402556,
+      "partition": "train",
+      "n_genuine": 518355,
+      "n_wind": 1,
+      "genuine_mass_msun": 30913445315.220604,
+      "wind_mass_msun": 98399.91543753826,
+      "target_sum_msun": 30393696638.59816,
+      "relative_conservation_residual": -0.0003645219964368455,
+      "out_of_domain_fraction": 0.016454502786749262,
+      "catalogue_residual_ppm": 1.5349685572511482,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 406942,
+      "partition": "train",
+      "n_genuine": 1891364,
+      "n_wind": 0,
+      "genuine_mass_msun": 109977236708.31013,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 108356748390.86758,
+      "relative_conservation_residual": -0.0002445039467041802,
+      "out_of_domain_fraction": 0.014493800598234964,
+      "catalogue_residual_ppm": 0.2664988431213084,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 429471,
+      "partition": "train",
+      "n_genuine": 2211154,
+      "n_wind": 127,
+      "genuine_mass_msun": 128174098716.19698,
+      "wind_mass_msun": 10968659.867598703,
+      "target_sum_msun": 126236998470.96791,
+      "relative_conservation_residual": -6.308816602597986e-05,
+      "out_of_domain_fraction": 0.015050901947258579,
+      "catalogue_residual_ppm": 0.39700906567048677,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 441709,
+      "partition": "train",
+      "n_genuine": 2340394,
+      "n_wind": 0,
+      "genuine_mass_msun": 139904099165.3099,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 131194910552.32396,
+      "relative_conservation_residual": -0.0005017158530519537,
+      "out_of_domain_fraction": 0.06178041246835433,
+      "catalogue_residual_ppm": 0.3880362234471728,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 450917,
+      "partition": "train",
+      "n_genuine": 476248,
+      "n_wind": 0,
+      "genuine_mass_msun": 28247871940.376324,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 28166607235.99628,
+      "relative_conservation_residual": -1.816410293329588e-05,
+      "out_of_domain_fraction": 0.002858726944792473,
+      "catalogue_residual_ppm": 0.44172285076736456,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 457431,
+      "partition": "train",
+      "n_genuine": 1626448,
+      "n_wind": 11,
+      "genuine_mass_msun": 93999082092.23973,
+      "wind_mass_msun": 1222590.5017564364,
+      "target_sum_msun": 90767498975.52591,
+      "relative_conservation_residual": -0.00017262968233765056,
+      "out_of_domain_fraction": 0.03421215719417436,
+      "catalogue_residual_ppm": 0.3422177747359888,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 461785,
+      "partition": "train",
+      "n_genuine": 2672802,
+      "n_wind": 21,
+      "genuine_mass_msun": 156493978317.234,
+      "wind_mass_msun": 1905801.6160246911,
+      "target_sum_msun": 145292922716.44907,
+      "relative_conservation_residual": -0.00040253597355372855,
+      "out_of_domain_fraction": 0.07120111930311808,
+      "catalogue_residual_ppm": 0.1972671596563984,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 462710,
+      "partition": "train",
+      "n_genuine": 2059653,
+      "n_wind": 3,
+      "genuine_mass_msun": 121440635518.0483,
+      "wind_mass_msun": 282015.1746024537,
+      "target_sum_msun": 112551698020.65413,
+      "relative_conservation_residual": -0.00039737302447387265,
+      "out_of_domain_fraction": 0.07282731045436047,
+      "catalogue_residual_ppm": 0.16410690575540363,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 475619,
+      "partition": "train",
+      "n_genuine": 2296378,
+      "n_wind": 1,
+      "genuine_mass_msun": 133289769702.2069,
+      "wind_mass_msun": 58630.809566677126,
+      "target_sum_msun": 130077488787.9412,
+      "relative_conservation_residual": -8.514160575190354e-05,
+      "out_of_domain_fraction": 0.02401688778007226,
+      "catalogue_residual_ppm": 0.11079487925875126,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 478217,
+      "partition": "train",
+      "n_genuine": 429740,
+      "n_wind": 0,
+      "genuine_mass_msun": 25827367797.812958,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 25785216954.818893,
+      "relative_conservation_residual": -8.235611494622034e-05,
+      "out_of_domain_fraction": 0.001549793708061603,
+      "catalogue_residual_ppm": 2.3465326227559924,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 482889,
+      "partition": "train",
+      "n_genuine": 1579503,
+      "n_wind": 0,
+      "genuine_mass_msun": 92099708047.63335,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 85983084552.39969,
+      "relative_conservation_residual": -0.0007112039557168679,
+      "out_of_domain_fraction": 0.06574861945603218,
+      "catalogue_residual_ppm": 0.676913248588248,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 482891,
+      "partition": "train",
+      "n_genuine": 118252,
+      "n_wind": 0,
+      "genuine_mass_msun": 6515109506.868547,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 6515109555.051764,
+      "relative_conservation_residual": 1.0246520350587936e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 1.0921540706466595,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 486919,
+      "partition": "train",
+      "n_genuine": 241208,
+      "n_wind": 0,
+      "genuine_mass_msun": 13819427873.533371,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 13819428019.823784,
+      "relative_conservation_residual": -2.0702904457413256e-15,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.04716571939002141,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 500576,
+      "partition": "train",
+      "n_genuine": 587687,
+      "n_wind": 71,
+      "genuine_mass_msun": 35024976568.962234,
+      "wind_mass_msun": 5272704.167844383,
+      "target_sum_msun": 34402378414.88354,
+      "relative_conservation_residual": -0.0003739622698485078,
+      "out_of_domain_fraction": 0.017408379714883265,
+      "catalogue_residual_ppm": 0.8061997653182561,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 502996,
+      "partition": "train",
+      "n_genuine": 158611,
+      "n_wind": 2,
+      "genuine_mass_msun": 9661304672.605165,
+      "wind_mass_msun": 159779.69757890096,
+      "target_sum_msun": 9632132165.57889,
+      "relative_conservation_residual": -6.566422026817593e-05,
+      "out_of_domain_fraction": 0.0029540504446167386,
+      "catalogue_residual_ppm": 0.33841448110719813,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 508539,
+      "partition": "train",
+      "n_genuine": 461387,
+      "n_wind": 0,
+      "genuine_mass_msun": 26415305729.770676,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 26202579251.09927,
+      "relative_conservation_residual": -5.806737429698876e-05,
+      "out_of_domain_fraction": 0.007995545304122442,
+      "catalogue_residual_ppm": 1.570460366210407,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 513106,
+      "partition": "train",
+      "n_genuine": 127682,
+      "n_wind": 1,
+      "genuine_mass_msun": 7605953635.242214,
+      "wind_mass_msun": 91468.60986047487,
+      "target_sum_msun": 7595871920.854434,
+      "relative_conservation_residual": -1.9012190904595477e-05,
+      "out_of_domain_fraction": 0.0013065147931857382,
+      "catalogue_residual_ppm": 0.5808144907072907,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 522530,
+      "partition": "train",
+      "n_genuine": 1185286,
+      "n_wind": 11,
+      "genuine_mass_msun": 69113714819.8419,
+      "wind_mass_msun": 1004986.4494973263,
+      "target_sum_msun": 68070456127.277084,
+      "relative_conservation_residual": -0.00010980246527319313,
+      "out_of_domain_fraction": 0.014986656467844398,
+      "catalogue_residual_ppm": 0.649733452872582,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 525534,
+      "partition": "train",
+      "n_genuine": 147888,
+      "n_wind": 0,
+      "genuine_mass_msun": 8879291834.568789,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8875669847.686127,
+      "relative_conservation_residual": -2.4282293777978343e-05,
+      "out_of_domain_fraction": 0.0003836398402493459,
+      "catalogue_residual_ppm": 0.3805156417586068,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 537488,
+      "partition": "train",
+      "n_genuine": 731228,
+      "n_wind": 2,
+      "genuine_mass_msun": 43955490369.55201,
+      "wind_mass_msun": 122898.29109119998,
+      "target_sum_msun": 43194389142.01064,
+      "relative_conservation_residual": -5.901809265989093e-05,
+      "out_of_domain_fraction": 0.017257271064275628,
+      "catalogue_residual_ppm": 1.706895449876248,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 542662,
+      "partition": "train",
+      "n_genuine": 564467,
+      "n_wind": 30,
+      "genuine_mass_msun": 32949628471.863705,
+      "wind_mass_msun": 2746171.2195661617,
+      "target_sum_msun": 32751669694.30153,
+      "relative_conservation_residual": -3.460231266779788e-05,
+      "out_of_domain_fraction": 0.005973524217724274,
+      "catalogue_residual_ppm": 0.9710153415714164,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 550475,
+      "partition": "train",
+      "n_genuine": 610401,
+      "n_wind": 0,
+      "genuine_mass_msun": 35682377102.76652,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 35503397964.554375,
+      "relative_conservation_residual": -2.2115621258405313e-05,
+      "out_of_domain_fraction": 0.004993887128086763,
+      "catalogue_residual_ppm": 1.7479237290845304,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 552414,
+      "partition": "train",
+      "n_genuine": 997703,
+      "n_wind": 0,
+      "genuine_mass_msun": 58128421056.66147,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 57676641440.43988,
+      "relative_conservation_residual": -6.903158308682875e-05,
+      "out_of_domain_fraction": 0.007703600033610595,
+      "catalogue_residual_ppm": 0.19240600968912716,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 555815,
+      "partition": "train",
+      "n_genuine": 317529,
+      "n_wind": 1,
+      "genuine_mass_msun": 18648317745.739372,
+      "wind_mass_msun": 67103.9328817505,
+      "target_sum_msun": 18257490047.94902,
+      "relative_conservation_residual": -7.133266289786991e-05,
+      "out_of_domain_fraction": 0.020887959108460915,
+      "catalogue_residual_ppm": 2.3399382658654315,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 559386,
+      "partition": "train",
+      "n_genuine": 731778,
+      "n_wind": 0,
+      "genuine_mass_msun": 42769077292.702896,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 42583633163.828865,
+      "relative_conservation_residual": -4.908006617477756e-05,
+      "out_of_domain_fraction": 0.004287066599014844,
+      "catalogue_residual_ppm": 0.9333877445848984,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 561001,
+      "partition": "train",
+      "n_genuine": 450470,
+      "n_wind": 1,
+      "genuine_mass_msun": 27056191073.423004,
+      "wind_mass_msun": 81775.11355794506,
+      "target_sum_msun": 26910345668.735535,
+      "relative_conservation_residual": -7.418621601501193e-05,
+      "out_of_domain_fraction": 0.005316672180603233,
+      "catalogue_residual_ppm": 1.9733228170249315,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 563050,
+      "partition": "train",
+      "n_genuine": 161733,
+      "n_wind": 1,
+      "genuine_mass_msun": 9872974774.160744,
+      "wind_mass_msun": 99319.3657094524,
+      "target_sum_msun": 9808708110.138203,
+      "relative_conservation_residual": -5.9634008679449864e-05,
+      "out_of_domain_fraction": 0.006450100097059402,
+      "catalogue_residual_ppm": 0.46531694881591584,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 565089,
+      "partition": "train",
+      "n_genuine": 685579,
+      "n_wind": 0,
+      "genuine_mass_msun": 39530850082.722595,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 39325319475.426476,
+      "relative_conservation_residual": -4.343990619493737e-05,
+      "out_of_domain_fraction": 0.005156034985073897,
+      "catalogue_residual_ppm": 0.08043721066536519,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 568923,
+      "partition": "train",
+      "n_genuine": 557361,
+      "n_wind": 0,
+      "genuine_mass_msun": 32092131985.285683,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 31785605863.242542,
+      "relative_conservation_residual": -4.332803838549669e-05,
+      "out_of_domain_fraction": 0.009508530729082617,
+      "catalogue_residual_ppm": 0.4695127935768569,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 574037,
+      "partition": "train",
+      "n_genuine": 560890,
+      "n_wind": 2,
+      "genuine_mass_msun": 32000192096.917656,
+      "wind_mass_msun": 154370.63425600957,
+      "target_sum_msun": 31943554213.310894,
+      "relative_conservation_residual": -1.3883005071079862e-05,
+      "out_of_domain_fraction": 0.0017560713502074768,
+      "catalogue_residual_ppm": 1.3897952207250102,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 574286,
+      "partition": "train",
+      "n_genuine": 364697,
+      "n_wind": 0,
+      "genuine_mass_msun": 21843183160.155247,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 21808379358.926113,
+      "relative_conservation_residual": -5.539317244335701e-06,
+      "out_of_domain_fraction": 0.0015878188355579693,
+      "catalogue_residual_ppm": 1.873897438276704,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 576516,
+      "partition": "train",
+      "n_genuine": 597495,
+      "n_wind": 0,
+      "genuine_mass_msun": 34138919757.910122,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 34044968307.108322,
+      "relative_conservation_residual": -1.7926725185103246e-05,
+      "out_of_domain_fraction": 0.002734150615661866,
+      "catalogue_residual_ppm": 0.18351912877445606,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 577719,
+      "partition": "train",
+      "n_genuine": 420665,
+      "n_wind": 5,
+      "genuine_mass_msun": 25037112936.48403,
+      "wind_mass_msun": 379525.09697763924,
+      "target_sum_msun": 24853136046.951347,
+      "relative_conservation_residual": -3.255810575837098e-05,
+      "out_of_domain_fraction": 0.007315844249809399,
+      "catalogue_residual_ppm": 2.376352396642247,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 583257,
+      "partition": "train",
+      "n_genuine": 223303,
+      "n_wind": 0,
+      "genuine_mass_msun": 12700952925.475826,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 12670293201.647842,
+      "relative_conservation_residual": -4.477176975508528e-05,
+      "out_of_domain_fraction": 0.002369303549535416,
+      "catalogue_residual_ppm": 0.5216731397455481,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 585517,
+      "partition": "train",
+      "n_genuine": 239116,
+      "n_wind": 0,
+      "genuine_mass_msun": 14027214890.728188,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 13794457816.898365,
+      "relative_conservation_residual": -0.00011866948972707328,
+      "out_of_domain_fraction": 0.016476539247870854,
+      "catalogue_residual_ppm": 0.48758169040897287,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 586836,
+      "partition": "train",
+      "n_genuine": 331417,
+      "n_wind": 0,
+      "genuine_mass_msun": 18897105628.465572,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 18855810988.46517,
+      "relative_conservation_residual": -2.8195934752366287e-05,
+      "out_of_domain_fraction": 0.002157099928057458,
+      "catalogue_residual_ppm": 0.05056499322252721,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 588178,
+      "partition": "train",
+      "n_genuine": 482140,
+      "n_wind": 6,
+      "genuine_mass_msun": 29020520930.713726,
+      "wind_mass_msun": 511349.3522061948,
+      "target_sum_msun": 28806651050.392097,
+      "relative_conservation_residual": -3.477880691613646e-05,
+      "out_of_domain_fraction": 0.007335086067531582,
+      "catalogue_residual_ppm": 0.04468629232127623,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 595661,
+      "partition": "train",
+      "n_genuine": 192947,
+      "n_wind": 3,
+      "genuine_mass_msun": 11571809447.629057,
+      "wind_mass_msun": 345376.4642846166,
+      "target_sum_msun": 11489988450.765772,
+      "relative_conservation_residual": -0.0001690361706003469,
+      "out_of_domain_fraction": 0.006902846300045717,
+      "catalogue_residual_ppm": 0.47454360314892896,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 595887,
+      "partition": "train",
+      "n_genuine": 350991,
+      "n_wind": 0,
+      "genuine_mass_msun": 20619940857.219936,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 20490339282.42764,
+      "relative_conservation_residual": -4.089064316537143e-05,
+      "out_of_domain_fraction": 0.006244619506604374,
+      "catalogue_residual_ppm": 3.727328122494229,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 596400,
+      "partition": "train",
+      "n_genuine": 110121,
+      "n_wind": 2,
+      "genuine_mass_msun": 6647307997.790181,
+      "wind_mass_msun": 210317.95782030548,
+      "target_sum_msun": 6626653408.584243,
+      "relative_conservation_residual": -3.853479683569472e-05,
+      "out_of_domain_fraction": 0.003068794307383306,
+      "catalogue_residual_ppm": 0.7911134695647206,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 601123,
+      "partition": "train",
+      "n_genuine": 273210,
+      "n_wind": 0,
+      "genuine_mass_msun": 16035364246.023987,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 15850658333.449842,
+      "relative_conservation_residual": -0.00017628579138885504,
+      "out_of_domain_fraction": 0.01134437489247163,
+      "catalogue_residual_ppm": 4.074582352957998,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 604667,
+      "partition": "train",
+      "n_genuine": 315211,
+      "n_wind": 0,
+      "genuine_mass_msun": 18413402925.69963,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 18345580708.64228,
+      "relative_conservation_residual": -2.402667135205832e-05,
+      "out_of_domain_fraction": 0.003659373625285204,
+      "catalogue_residual_ppm": 3.138077552598271,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 608386,
+      "partition": "train",
+      "n_genuine": 391787,
+      "n_wind": 0,
+      "genuine_mass_msun": 22965796065.61731,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 22950592024.414486,
+      "relative_conservation_residual": -4.8107033144237735e-06,
+      "out_of_domain_fraction": 0.0006572208806435661,
+      "catalogue_residual_ppm": 1.944774003098987,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 608745,
+      "partition": "train",
+      "n_genuine": 297497,
+      "n_wind": 0,
+      "genuine_mass_msun": 17603514565.330914,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 17502936298.22443,
+      "relative_conservation_residual": -5.681635838370893e-05,
+      "out_of_domain_fraction": 0.005657038536853105,
+      "catalogue_residual_ppm": 1.7414886169162318,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 615182,
+      "partition": "train",
+      "n_genuine": 204311,
+      "n_wind": 0,
+      "genuine_mass_msun": 12336393306.385408,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 12283605227.972895,
+      "relative_conservation_residual": -3.0586418735806556e-05,
+      "out_of_domain_fraction": 0.004248597266506486,
+      "catalogue_residual_ppm": 0.3381425226673915,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 617149,
+      "partition": "train",
+      "n_genuine": 188215,
+      "n_wind": 0,
+      "genuine_mass_msun": 11399995415.217743,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 11378983994.577774,
+      "relative_conservation_residual": -1.7648925067466938e-05,
+      "out_of_domain_fraction": 0.0018254910235209602,
+      "catalogue_residual_ppm": 0.4021738822000068,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 620832,
+      "partition": "train",
+      "n_genuine": 184104,
+      "n_wind": 0,
+      "genuine_mass_msun": 10986329665.99408,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 10953007842.13742,
+      "relative_conservation_residual": -2.3608883836165623e-05,
+      "out_of_domain_fraction": 0.003009489618861963,
+      "catalogue_residual_ppm": 0.038195412975308485,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 624873,
+      "partition": "train",
+      "n_genuine": 159713,
+      "n_wind": 0,
+      "genuine_mass_msun": 9547095059.431858,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 9495918624.463501,
+      "relative_conservation_residual": -5.820225979338926e-05,
+      "out_of_domain_fraction": 0.005302527310488522,
+      "catalogue_residual_ppm": 0.3391358147220173,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 626583,
+      "partition": "train",
+      "n_genuine": 153852,
+      "n_wind": 4,
+      "genuine_mass_msun": 9087760546.41436,
+      "wind_mass_msun": 305168.65544091177,
+      "target_sum_msun": 9071388207.244854,
+      "relative_conservation_residual": -1.561114442852482e-05,
+      "out_of_domain_fraction": 0.0017859964372738402,
+      "catalogue_residual_ppm": 0.1633935580488803,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 628949,
+      "partition": "train",
+      "n_genuine": 225729,
+      "n_wind": 0,
+      "genuine_mass_msun": 13535595069.1789,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 13514737443.691504,
+      "relative_conservation_residual": -1.1232124068290753e-05,
+      "out_of_domain_fraction": 0.001529730825796821,
+      "catalogue_residual_ppm": 0.22901728610633615,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 629266,
+      "partition": "train",
+      "n_genuine": 171626,
+      "n_wind": 0,
+      "genuine_mass_msun": 10254845596.875185,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 10220588177.95855,
+      "relative_conservation_residual": -2.118245593682297e-05,
+      "out_of_domain_fraction": 0.0033194955487461457,
+      "catalogue_residual_ppm": 0.34654548327548645,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 630975,
+      "partition": "train",
+      "n_genuine": 269689,
+      "n_wind": 0,
+      "genuine_mass_msun": 15765351092.768734,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 15742759788.918955,
+      "relative_conservation_residual": -1.2495838724986018e-05,
+      "out_of_domain_fraction": 0.0014204954929486076,
+      "catalogue_residual_ppm": 4.791400202249359,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 635817,
+      "partition": "train",
+      "n_genuine": 152207,
+      "n_wind": 2,
+      "genuine_mass_msun": 9180528051.980705,
+      "wind_mass_msun": 183553.02174699295,
+      "target_sum_msun": 9171523819.972443,
+      "relative_conservation_residual": -1.1754402376146291e-05,
+      "out_of_domain_fraction": 0.0009690525474046061,
+      "catalogue_residual_ppm": 0.04785231297365582,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 642542,
+      "partition": "train",
+      "n_genuine": 134259,
+      "n_wind": 0,
+      "genuine_mass_msun": 7836030277.177115,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7832366675.74243,
+      "relative_conservation_residual": -7.0914842718489845e-06,
+      "out_of_domain_fraction": 0.00046044512187993597,
+      "catalogue_residual_ppm": 0.5821711642760846,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 656142,
+      "partition": "train",
+      "n_genuine": 116739,
+      "n_wind": 0,
+      "genuine_mass_msun": 6833296669.7160845,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 6784021630.090196,
+      "relative_conservation_residual": -0.00010620639976899641,
+      "out_of_domain_fraction": 0.0071055686490726485,
+      "catalogue_residual_ppm": 1.044730976941445,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 656524,
+      "partition": "train",
+      "n_genuine": 135403,
+      "n_wind": 0,
+      "genuine_mass_msun": 8044558987.425418,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8034703056.959876,
+      "relative_conservation_residual": -5.972220964999638e-06,
+      "out_of_domain_fraction": 0.0012192019224281443,
+      "catalogue_residual_ppm": 0.7813883374014886,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 665976,
+      "partition": "train",
+      "n_genuine": 106017,
+      "n_wind": 1,
+      "genuine_mass_msun": 6341830289.711993,
+      "wind_mass_msun": 100637.80408370761,
+      "target_sum_msun": 6334635053.072623,
+      "relative_conservation_residual": -2.338994246220803e-05,
+      "out_of_domain_fraction": 0.0011112041893569804,
+      "catalogue_residual_ppm": 0.9687588096453721,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 666210,
+      "partition": "train",
+      "n_genuine": 118569,
+      "n_wind": 0,
+      "genuine_mass_msun": 7165154272.294285,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7150858790.213497,
+      "relative_conservation_residual": -3.76255075273612e-05,
+      "out_of_domain_fraction": 0.0019575873958865646,
+      "catalogue_residual_ppm": 0.9262967174161376,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 670683,
+      "partition": "train",
+      "n_genuine": 108971,
+      "n_wind": 0,
+      "genuine_mass_msun": 6417725736.977457,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 6413219428.644946,
+      "relative_conservation_residual": -1.3911996238757257e-06,
+      "out_of_domain_fraction": 0.0007007773745798674,
+      "catalogue_residual_ppm": 0.5947898316560117,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 63887,
+      "partition": "val",
+      "n_genuine": 161439,
+      "n_wind": 0,
+      "genuine_mass_msun": 9360481054.491678,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 9352889442.842447,
+      "relative_conservation_residual": -1.0407035617504653e-05,
+      "out_of_domain_fraction": 0.0008006288611125288,
+      "catalogue_residual_ppm": 0.021083703463807068,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 96777,
+      "partition": "val",
+      "n_genuine": 384098,
+      "n_wind": 0,
+      "genuine_mass_msun": 21377238774.233055,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 21377238685.81792,
+      "relative_conservation_residual": 3.5689335801619296e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 2.868997470385517,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 208813,
+      "partition": "val",
+      "n_genuine": 415569,
+      "n_wind": 0,
+      "genuine_mass_msun": 24109905585.609924,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 23920076304.682896,
+      "relative_conservation_residual": -0.00013876055616646394,
+      "out_of_domain_fraction": 0.007735810909516256,
+      "catalogue_residual_ppm": 3.0587804285399645,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 307490,
+      "partition": "val",
+      "n_genuine": 126139,
+      "n_wind": 0,
+      "genuine_mass_msun": 7313252202.251248,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7312930557.541252,
+      "relative_conservation_residual": -3.2995585801995074e-06,
+      "out_of_domain_fraction": 4.068100676822614e-05,
+      "catalogue_residual_ppm": 0.5971326209884523,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 333426,
+      "partition": "val",
+      "n_genuine": 255526,
+      "n_wind": 0,
+      "genuine_mass_msun": 15183331338.608732,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 15108610778.969196,
+      "relative_conservation_residual": -6.963138650046785e-05,
+      "out_of_domain_fraction": 0.004851930468214293,
+      "catalogue_residual_ppm": 1.1036466424853222,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 362995,
+      "partition": "val",
+      "n_genuine": 828192,
+      "n_wind": 0,
+      "genuine_mass_msun": 49470736513.532455,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 49467830614.350266,
+      "relative_conservation_residual": -1.0335428054213638e-06,
+      "out_of_domain_fraction": 5.7708408866003415e-05,
+      "catalogue_residual_ppm": 0.6888898770296095,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 382215,
+      "partition": "val",
+      "n_genuine": 3459153,
+      "n_wind": 24,
+      "genuine_mass_msun": 203072971655.5145,
+      "wind_mass_msun": 2018822.7026847717,
+      "target_sum_msun": 179069870252.26263,
+      "relative_conservation_residual": -0.0007722741472599985,
+      "out_of_domain_fraction": 0.11751787204463246,
+      "catalogue_residual_ppm": 2.6824308637707452,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 421556,
+      "partition": "val",
+      "n_genuine": 141352,
+      "n_wind": 0,
+      "genuine_mass_msun": 8180000462.238623,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8180000418.071156,
+      "relative_conservation_residual": 1.1658609566206036e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.41744561899125987,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 432107,
+      "partition": "val",
+      "n_genuine": 171908,
+      "n_wind": 1,
+      "genuine_mass_msun": 10115474112.597147,
+      "wind_mass_msun": 85118.40614623159,
+      "target_sum_msun": 10110729620.37222,
+      "relative_conservation_residual": -1.1142588108229341e-05,
+      "out_of_domain_fraction": 0.0004578964668437633,
+      "catalogue_residual_ppm": 0.31579156934660546,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 459558,
+      "partition": "val",
+      "n_genuine": 815061,
+      "n_wind": 0,
+      "genuine_mass_msun": 46412612833.12355,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 45366284233.686424,
+      "relative_conservation_residual": -0.0001663938602199818,
+      "out_of_domain_fraction": 0.022381384517913674,
+      "catalogue_residual_ppm": 0.1251008398518376,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 496186,
+      "partition": "val",
+      "n_genuine": 1527646,
+      "n_wind": 0,
+      "genuine_mass_msun": 87020359812.4928,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 83322100192.77544,
+      "relative_conservation_residual": -0.0002749568832404564,
+      "out_of_domain_fraction": 0.04223543640590542,
+      "catalogue_residual_ppm": 0.1401756369921166,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 541218,
+      "partition": "val",
+      "n_genuine": 838016,
+      "n_wind": 0,
+      "genuine_mass_msun": 47760597906.5228,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 45987774297.83698,
+      "relative_conservation_residual": -0.0001594657182980987,
+      "out_of_domain_fraction": 0.03696539236439349,
+      "catalogue_residual_ppm": 0.89703825123542,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 543114,
+      "partition": "val",
+      "n_genuine": 1141117,
+      "n_wind": 0,
+      "genuine_mass_msun": 65502490288.529686,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 65053049390.571144,
+      "relative_conservation_residual": -4.495957557369357e-05,
+      "out_of_domain_fraction": 0.006816779990822705,
+      "catalogue_residual_ppm": 0.294751799374665,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 564825,
+      "partition": "val",
+      "n_genuine": 254107,
+      "n_wind": 147,
+      "genuine_mass_msun": 15443762187.701878,
+      "wind_mass_msun": 13277228.661314555,
+      "target_sum_msun": 15259009922.291553,
+      "relative_conservation_residual": -8.861913754611098e-05,
+      "out_of_domain_fraction": 0.011875337961505014,
+      "catalogue_residual_ppm": 0.43071320369282456,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 580406,
+      "partition": "val",
+      "n_genuine": 569441,
+      "n_wind": 0,
+      "genuine_mass_msun": 33574959985.570866,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 33382551693.265247,
+      "relative_conservation_residual": -3.8225161502591934e-05,
+      "out_of_domain_fraction": 0.005692699177107648,
+      "catalogue_residual_ppm": 0.9719515422734049,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 589873,
+      "partition": "val",
+      "n_genuine": 432379,
+      "n_wind": 0,
+      "genuine_mass_msun": 25353612671.550545,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 25112935802.371662,
+      "relative_conservation_residual": -0.0002435936162709356,
+      "out_of_domain_fraction": 0.009251464425242814,
+      "catalogue_residual_ppm": 2.1673823598619646,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 596660,
+      "partition": "val",
+      "n_genuine": 281904,
+      "n_wind": 10,
+      "genuine_mass_msun": 16908654915.626856,
+      "wind_mass_msun": 905893.7861504282,
+      "target_sum_msun": 16839707780.140432,
+      "relative_conservation_residual": -3.1193732991874294e-05,
+      "out_of_domain_fraction": 0.004046557901524951,
+      "catalogue_residual_ppm": 1.9940671415631306,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 626697,
+      "partition": "val",
+      "n_genuine": 246058,
+      "n_wind": 0,
+      "genuine_mass_msun": 14711412905.143036,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 14700762902.726292,
+      "relative_conservation_residual": -6.373266574039619e-06,
+      "out_of_domain_fraction": 0.0007175600190855631,
+      "catalogue_residual_ppm": 0.11057576506706561,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 645295,
+      "partition": "val",
+      "n_genuine": 143891,
+      "n_wind": 0,
+      "genuine_mass_msun": 8506034328.418524,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8490380742.243178,
+      "relative_conservation_residual": -1.5292767745819652e-05,
+      "out_of_domain_fraction": 0.001825027724467468,
+      "catalogue_residual_ppm": 0.4071387301924015,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 648822,
+      "partition": "val",
+      "n_genuine": 125219,
+      "n_wind": 0,
+      "genuine_mass_msun": 7455153371.931843,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7446197397.176793,
+      "relative_conservation_residual": -1.0990025190462319e-05,
+      "out_of_domain_fraction": 0.0011903383201390544,
+      "catalogue_residual_ppm": 0.17705453144442046,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 657139,
+      "partition": "val",
+      "n_genuine": 139240,
+      "n_wind": 0,
+      "genuine_mass_msun": 8320918176.940299,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 8306657383.019852,
+      "relative_conservation_residual": -1.8748983209156903e-05,
+      "out_of_domain_fraction": 0.0016951321573180343,
+      "catalogue_residual_ppm": 0.004779599275290684,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 14,
+      "partition": "test",
+      "n_genuine": 484076,
+      "n_wind": 0,
+      "genuine_mass_msun": 27633599189.420128,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 27601642538.133347,
+      "relative_conservation_residual": -1.944224397067253e-05,
+      "out_of_domain_fraction": 0.001137026133847904,
+      "catalogue_residual_ppm": 0.004856733502882644,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 39,
+      "partition": "test",
+      "n_genuine": 220461,
+      "n_wind": 0,
+      "genuine_mass_msun": 12505386965.5036,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 12502846071.004772,
+      "relative_conservation_residual": -8.795533802126689e-06,
+      "out_of_domain_fraction": 0.00019438799937150216,
+      "catalogue_residual_ppm": 0.10265050916861507,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 96794,
+      "partition": "test",
+      "n_genuine": 119662,
+      "n_wind": 0,
+      "genuine_mass_msun": 7056502661.507358,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 7056502647.414068,
+      "relative_conservation_residual": 1.3514829684802147e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 1.0256973399766462,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 184934,
+      "partition": "test",
+      "n_genuine": 1801184,
+      "n_wind": 0,
+      "genuine_mass_msun": 104063078926.6774,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 104063078933.4601,
+      "relative_conservation_residual": -7.33150951321136e-16,
+      "out_of_domain_fraction": 0.0,
+      "catalogue_residual_ppm": 0.42082512939092415,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 368843,
+      "partition": "test",
+      "n_genuine": 5113747,
+      "n_wind": 160,
+      "genuine_mass_msun": 298643070281.111,
+      "wind_mass_msun": 14933766.756804131,
+      "target_sum_msun": 251190626730.94266,
+      "relative_conservation_residual": -0.0012706024811761577,
+      "out_of_domain_fraction": 0.1578234313818342,
+      "catalogue_residual_ppm": 0.9104827726293057,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 392277,
+      "partition": "test",
+      "n_genuine": 888368,
+      "n_wind": 4,
+      "genuine_mass_msun": 51498289688.61758,
+      "wind_mass_msun": 358856.5345021784,
+      "target_sum_msun": 50806418017.01102,
+      "relative_conservation_residual": -5.271333238977372e-05,
+      "out_of_domain_fraction": 0.01338283428814831,
+      "catalogue_residual_ppm": 1.187765180534411,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 429472,
+      "partition": "test",
+      "n_genuine": 287583,
+      "n_wind": 0,
+      "genuine_mass_msun": 17133462792.424242,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 17090153268.027138,
+      "relative_conservation_residual": -3.269725540274349e-05,
+      "out_of_domain_fraction": 0.0024951576805966216,
+      "catalogue_residual_ppm": 0.6630583809833882,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 443049,
+      "partition": "test",
+      "n_genuine": 1405590,
+      "n_wind": 24,
+      "genuine_mass_msun": 80186091709.25293,
+      "wind_mass_msun": 2134574.941918903,
+      "target_sum_msun": 76470525671.47644,
+      "relative_conservation_residual": -0.00031186306718589195,
+      "out_of_domain_fraction": 0.04603928210106129,
+      "catalogue_residual_ppm": 0.763578844969571,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 471997,
+      "partition": "test",
+      "n_genuine": 305443,
+      "n_wind": 0,
+      "genuine_mass_msun": 18028364721.931587,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 18028194581.339245,
+      "relative_conservation_residual": -7.219473522459151e-07,
+      "out_of_domain_fraction": 8.718944178223343e-06,
+      "catalogue_residual_ppm": 1.1678815348822813,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 490814,
+      "partition": "test",
+      "n_genuine": 928448,
+      "n_wind": 2,
+      "genuine_mass_msun": 54952011982.5079,
+      "wind_mass_msun": 238796.7556987747,
+      "target_sum_msun": 52478696023.30909,
+      "relative_conservation_residual": -0.00024461429786172925,
+      "out_of_domain_fraction": 0.044774986522404255,
+      "catalogue_residual_ppm": 0.19027922873298522,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 519720,
+      "partition": "test",
+      "n_genuine": 323551,
+      "n_wind": 16,
+      "genuine_mass_msun": 19307733137.124386,
+      "wind_mass_msun": 1408017.7418183384,
+      "target_sum_msun": 19269349962.173897,
+      "relative_conservation_residual": -2.928507430709279e-05,
+      "out_of_domain_fraction": 0.001958737315493092,
+      "catalogue_residual_ppm": 3.1785758914780824,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 538905,
+      "partition": "test",
+      "n_genuine": 893618,
+      "n_wind": 0,
+      "genuine_mass_msun": 52742032970.18624,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 51706862280.07299,
+      "relative_conservation_residual": -0.00010672901391090803,
+      "out_of_domain_fraction": 0.01952241155371601,
+      "catalogue_residual_ppm": 1.3117625313856773,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 563471,
+      "partition": "test",
+      "n_genuine": 278237,
+      "n_wind": 20,
+      "genuine_mass_msun": 16514374526.670052,
+      "wind_mass_msun": 1652801.9841643984,
+      "target_sum_msun": 16287000899.892931,
+      "relative_conservation_residual": -8.670552352604217e-05,
+      "out_of_domain_fraction": 0.013682708553026493,
+      "catalogue_residual_ppm": 3.334677145852681,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 586066,
+      "partition": "test",
+      "n_genuine": 382272,
+      "n_wind": 5,
+      "genuine_mass_msun": 22442141665.176857,
+      "wind_mass_msun": 350825.6351960505,
+      "target_sum_msun": 22283930741.945835,
+      "relative_conservation_residual": -0.00014691784221734476,
+      "out_of_domain_fraction": 0.006903822022214811,
+      "catalogue_residual_ppm": 0.4449320697607896,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 637631,
+      "partition": "test",
+      "n_genuine": 175166,
+      "n_wind": 0,
+      "genuine_mass_msun": 10450341002.901655,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 10357580510.344788,
+      "relative_conservation_residual": -3.824532542565533e-05,
+      "out_of_domain_fraction": 0.00883840546691635,
+      "catalogue_residual_ppm": 0.14060702713099388,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 641249,
+      "partition": "test",
+      "n_genuine": 115446,
+      "n_wind": 0,
+      "genuine_mass_msun": 6726864308.898557,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 6714942021.506149,
+      "relative_conservation_residual": -2.1461701113485997e-05,
+      "out_of_domain_fraction": 0.00175091372937652,
+      "catalogue_residual_ppm": 0.4646158290710827,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 642220,
+      "partition": "test",
+      "n_genuine": 178094,
+      "n_wind": 0,
+      "genuine_mass_msun": 10651262425.250214,
+      "wind_mass_msun": 0.0,
+      "target_sum_msun": 10639611939.728956,
+      "relative_conservation_residual": -6.643039842339575e-06,
+      "out_of_domain_fraction": 0.001087179864461822,
+      "catalogue_residual_ppm": 0.7161122545698656,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    },
+    {
+      "galaxy_id": 649094,
+      "partition": "test",
+      "n_genuine": 115744,
+      "n_wind": 2,
+      "genuine_mass_msun": 6987441326.413479,
+      "wind_mass_msun": 236927.55209114516,
+      "target_sum_msun": 6973505533.098908,
+      "relative_conservation_residual": -1.609237853142221e-05,
+      "out_of_domain_fraction": 0.001978345958755937,
+      "catalogue_residual_ppm": 0.5819445861793324,
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> Msun via /h"
+      }
+    }
+  ]
+}

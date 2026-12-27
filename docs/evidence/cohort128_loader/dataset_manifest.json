@@ -1,0 +1,433 @@
+{
+  "schema": "cohort128-tensors/v1",
+  "data_contract_version": "cohort128-data/v1",
+  "target_contract": {
+    "version": "cohort128-target/fov80-n64/v1",
+    "extent_kpc": 80.0,
+    "n_vox": 64,
+    "voxel_kpc": 1.25,
+    "voxel_volume_kpc3": 1.953125,
+    "axis_order": [
+      "x",
+      "y",
+      "z"
+    ],
+    "quantity": "stellar_mass_per_voxel",
+    "unit": "Msun",
+    "density_unit": "Msun/kpc^3",
+    "centering": "SubhaloPos",
+    "boundary": "particles outside the cube are excluded and reported",
+    "note": "voxel values are masses in Msun; density is mass divided by 1.953125 kpc^3 and is a derived view of the same array, never an independent target"
+  },
+  "input_contract": {
+    "bands": [
+      "u",
+      "g",
+      "r",
+      "i",
+      "z"
+    ],
+    "channel_order": [
+      "u",
+      "g",
+      "r",
+      "i",
+      "z"
+    ],
+    "views": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ],
+    "dust_treatment": "attenuated",
+    "unit": "MJy/sr",
+    "stored_image_size": 100,
+    "native_image_size": 800,
+    "native_pixel_kpc": 0.1,
+    "field_of_view_kpc": 80.0,
+    "downsampling": "block mean 8",
+    "image_plane_transform": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "transform_applied_at": "ingestion",
+    "normalized_formula": "asinh(x/scale_band) then (f-centre_band)/spread_band",
+    "normalization_artifact": "normalization.json"
+  },
+  "view_contract_version": "cohort128-views/published-los-v1",
+  "view_contract": {
+    "O1": {
+      "view_id": "O1",
+      "published_theta_deg": 60.279459,
+      "published_phi_deg": 99.800435,
+      "los_unit": [
+        -0.147826,
+        0.85578,
+        0.49577
+      ],
+      "image_basis_u": [
+        -0.985407,
+        -0.170217,
+        0.0
+      ],
+      "image_basis_v": [
+        0.084388,
+        -0.488535,
+        0.868454
+      ],
+      "roll_deg": 275.0,
+      "parity_flip": true,
+      "depth_sign": 1.0,
+      "depth_sign_status": "convention, not measured (mass projection is symmetric under LOS reversal)",
+      "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 directions (Baes et al. 2026 section 2.2.3)",
+      "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated on the reserved audit galaxies, 20-40 kpc held out",
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "geometry_verified": false,
+      "unresolved": [
+        "absolute handedness of the published-angle convention (invariant under the x-y exchange that reproduces the same pairwise angles)",
+        "near/far orientation is a convention, not an observable in a scalar map",
+        "the image-plane transform is a 2D operation and is not a 3D camera basis"
+      ]
+    },
+    "O2": {
+      "view_id": "O2",
+      "published_theta_deg": 98.997076,
+      "published_phi_deg": -19.706009,
+      "los_unit": [
+        0.929852,
+        -0.333045,
+        -0.156384
+      ],
+      "image_basis_u": [
+        0.337194,
+        0.941435,
+        -0.0
+      ],
+      "image_basis_v": [
+        0.147225,
+        -0.052732,
+        0.987696
+      ],
+      "roll_deg": 273.0,
+      "parity_flip": true,
+      "depth_sign": 1.0,
+      "depth_sign_status": "convention, not measured (mass projection is symmetric under LOS reversal)",
+      "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 directions (Baes et al. 2026 section 2.2.3)",
+      "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated on the reserved audit galaxies, 20-40 kpc held out",
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "geometry_verified": false,
+      "unresolved": [
+        "absolute handedness of the published-angle convention (invariant under the x-y exchange that reproduces the same pairwise angles)",
+        "near/far orientation is a convention, not an observable in a scalar map",
+        "the image-plane transform is a 2D operation and is not a 3D camera basis"
+      ]
+    },
+    "O3": {
+      "view_id": "O3",
+      "published_theta_deg": 109.83947,
+      "published_phi_deg": -146.239796,
+      "los_unit": [
+        -0.782026,
+        -0.522735,
+        -0.339386
+      ],
+      "image_basis_u": [
+        0.555718,
+        -0.831371,
+        0.0
+      ],
+      "image_basis_v": [
+        -0.282156,
+        -0.188603,
+        0.940647
+      ],
+      "roll_deg": 117.0,
+      "parity_flip": true,
+      "depth_sign": 1.0,
+      "depth_sign_status": "convention, not measured (mass projection is symmetric under LOS reversal)",
+      "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 directions (Baes et al. 2026 section 2.2.3)",
+      "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated on the reserved audit galaxies, 20-40 kpc held out",
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "geometry_verified": false,
+      "unresolved": [
+        "absolute handedness of the published-angle convention (invariant under the x-y exchange that reproduces the same pairwise angles)",
+        "near/far orientation is a convention, not an observable in a scalar map",
+        "the image-plane transform is a 2D operation and is not a 3D camera basis"
+      ]
+    },
+    "O4": {
+      "view_id": "O4",
+      "published_theta_deg": 30.457794,
+      "published_phi_deg": -94.086488,
+      "los_unit": [
+        -0.036123,
+        -0.505615,
+        0.862003
+      ],
+      "image_basis_u": [
+        0.997458,
+        -0.071262,
+        0.0
+      ],
+      "image_basis_v": [
+        0.061428,
+        0.859811,
+        0.506904
+      ],
+      "roll_deg": 183.0,
+      "parity_flip": false,
+      "depth_sign": -1.0,
+      "depth_sign_status": "convention, not measured (mass projection is symmetric under LOS reversal)",
+      "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 directions (Baes et al. 2026 section 2.2.3)",
+      "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated on the reserved audit galaxies, 20-40 kpc held out",
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "geometry_verified": false,
+      "unresolved": [
+        "absolute handedness of the published-angle convention (invariant under the x-y exchange that reproduces the same pairwise angles)",
+        "near/far orientation is a convention, not an observable in a scalar map",
+        "the image-plane transform is a 2D operation and is not a 3D camera basis"
+      ]
+    },
+    "O5": {
+      "view_id": "O5",
+      "published_theta_deg": 149.542206,
+      "published_phi_deg": 85.913512,
+      "los_unit": [
+        0.036123,
+        0.505615,
+        -0.862003
+      ],
+      "image_basis_u": [
+        -0.997458,
+        0.071262,
+        0.0
+      ],
+      "image_basis_v": [
+        0.061428,
+        0.859811,
+        0.506904
+      ],
+      "roll_deg": 93.0,
+      "parity_flip": true,
+      "depth_sign": 1.0,
+      "depth_sign_status": "convention, not measured (mass projection is symmetric under LOS reversal)",
+      "los_provenance": "Baes et al. (2024) A&A 683 A181 Table 1; DR2 keeps the DR1 directions (Baes et al. 2026 section 2.2.3)",
+      "inplane_provenance": "docs/PHASE_1_LOS_REVISED_RESULT.md section 5, calibrated on the reserved audit galaxies, 20-40 kpc held out",
+      "image_plane_transform": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "geometry_verified": false,
+      "unresolved": [
+        "absolute handedness of the published-angle convention (invariant under the x-y exchange that reproduces the same pairwise angles)",
+        "near/far orientation is a convention, not an observable in a scalar map",
+        "the image-plane transform is a 2D operation and is not a 3D camera basis"
+      ]
+    }
+  },
+  "split_membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+  "split_seed": 2027,
+  "split_source": "docs/evidence/cohort128/split.json",
+  "partitions": {
+    "test": [
+      14,
+      39,
+      96794,
+      184934,
+      368843,
+      392277,
+      429472,
+      443049,
+      471997,
+      490814,
+      519720,
+      538905,
+      563471,
+      586066,
+      637631,
+      641249,
+      642220,
+      649094
+    ],
+    "train": [
+      8,
+      10,
+      22,
+      36,
+      40,
+      55,
+      74,
+      63883,
+      96769,
+      117251,
+      117268,
+      117272,
+      143899,
+      167394,
+      167397,
+      167398,
+      184947,
+      198183,
+      198186,
+      198188,
+      208812,
+      220609,
+      229933,
+      242790,
+      264891,
+      282779,
+      329509,
+      375075,
+      377656,
+      394622,
+      402556,
+      406942,
+      429471,
+      441709,
+      450917,
+      457431,
+      461785,
+      462710,
+      475619,
+      478217,
+      482889,
+      482891,
+      486919,
+      500576,
+      502996,
+      508539,
+      513106,
+      522530,
+      525534,
+      537488,
+      542662,
+      550475,
+      552414,
+      555815,
+      559386,
+      561001,
+      563050,
+      565089,
+      568923,
+      574037,
+      574286,
+      576516,
+      577719,
+      583257,
+      585517,
+      586836,
+      588178,
+      595661,
+      595887,
+      596400,
+      601123,
+      604667,
+      608386,
+      608745,
+      615182,
+      617149,
+      620832,
+      624873,
+      626583,
+      628949,
+      629266,
+      630975,
+      635817,
+      642542,
+      656142,
+      656524,
+      665976,
+      666210,
+      670683
+    ],
+    "val": [
+      63887,
+      96777,
+      208813,
+      307490,
+      333426,
+      362995,
+      382215,
+      421556,
+      432107,
+      459558,
+      496186,
+      541218,
+      543114,
+      564825,
+      580406,
+      589873,
+      596660,
+      626697,
+      645295,
+      648822,
+      657139
+    ]
+  },
+  "n_galaxies_expected": 128,
+  "n_galaxies_complete": 128,
+  "complete_by_partition": {
+    "test": 18,
+    "train": 89,
+    "val": 21
+  },
+  "normalization_version": "cohort128-preproc/asinh-robust/v1",
+  "camera_contract": {
+    "operational_camera_frozen": true,
+    "geometry_verified": false,
+    "projection_losses_enabled": false,
+    "note": "the x-mirror is a 2D image operation, never a 3D basis"
+  },
+  "created_by": "scripts/data/build_canonical_tensors.py",
+  "n_failures": 0
+}

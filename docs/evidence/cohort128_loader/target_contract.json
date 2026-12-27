@@ -1,0 +1,24 @@
+{
+  "version": "cohort128-target/fov80-n64/v1",
+  "extent_kpc": 80.0,
+  "n_vox": 64,
+  "voxel_kpc": 1.25,
+  "voxel_volume_kpc3": 1.953125,
+  "axis_order": [
+    "x",
+    "y",
+    "z"
+  ],
+  "quantity": "stellar_mass_per_voxel",
+  "unit": "Msun",
+  "density_unit": "Msun/kpc^3",
+  "centering": "SubhaloPos",
+  "boundary": "particles outside the cube are excluded and reported",
+  "note": "voxel values are masses in Msun; density is mass divided by 1.953125 kpc^3 and is a derived view of the same array, never an independent target",
+  "schema": "galfold.cohort128_loader.target/v1",
+  "genuine_star_mask": "GFM_StellarFormationTime > 0",
+  "wind_policy": "SFT <= 0 excluded from the target, recorded separately",
+  "mass_field": "Masses (current), converted with 1e10 Msun/h -> Msun via /h",
+  "renormalised": false,
+  "outside_domain_policy": "excluded and reported per galaxy"
+}

@@ -1,0 +1,194 @@
+{
+  "schema": "galfold.cohort128_loader.readiness/v1",
+  "mission": "GALFOLD \u2014 Cohort-128 Loader Contract Repair & Canonical Tensorization",
+  "verdict": "NOT READY",
+  "scope": "data-pipeline readiness only; this is not an authorisation to train",
+  "carried_gates": [
+    {
+      "gate": "A \u2014 provenance and identity",
+      "status": "PASS"
+    },
+    {
+      "gate": "B \u2014 physical reference validity",
+      "status": "PASS"
+    },
+    {
+      "gate": "C \u2014 DR2 integrity",
+      "status": "PASS"
+    },
+    {
+      "gate": "D \u2014 geometry and scientific interpretation",
+      "status": "PASS"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "E \u2014 split integration",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "the loader consumes the committed split.json and its checksum matches",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_integration_audit.json"
+        },
+        {
+          "check": "partitions are exactly 89/21/18 with no duplicate or missing galaxy",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_integration_audit.json:counts"
+        },
+        {
+          "check": "no reserved camera-audit galaxy appears in any partition",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_integration_audit.json:reserved_excluded"
+        },
+        {
+          "check": "every view of a galaxy resolves to that galaxy's partition",
+          "pass": true,
+          "evidence": "split_integration_audit.json:view_level_samples"
+        },
+        {
+          "check": "no seeded re-split is reachable and a broken split fails closed",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_integration_audit.json:no_fallback_statement, tests/test_cohort_contract.py"
+        }
+      ],
+      "n_pass": 5,
+      "n_checks": 5,
+      "limitations": [
+        "the split is consumed, never recomputed; changing the membership would invalidate every audit that depends on it"
+      ]
+    },
+    {
+      "gate": "F \u2014 physical target, views and preprocessing",
+      "status": "FAIL",
+      "checks": [
+        {
+          "check": "target contains genuine stars only (GFM_StellarFormationTime > 0)",
+          "pass": true,
+          "blocking": true,
+          "evidence": "particle_target_audit.json:mask, populations"
+        },
+        {
+          "check": "one fixed 80 kpc cube, CIC deposition, no renormalisation, mass conserved",
+          "pass": false,
+          "blocking": true,
+          "evidence": "target_contract.json, particle_target_audit.json:conservation"
+        },
+        {
+          "check": "the model input is attenuated u,g,r,i,z intensity in MJy/sr with the frozen 2D transform applied exactly once",
+          "pass": true,
+          "blocking": true,
+          "evidence": "input_contract.json"
+        },
+        {
+          "check": "views use published lines of sight with provenance and no oracle frame",
+          "pass": true,
+          "blocking": true,
+          "evidence": "camera_contract_audit.json"
+        },
+        {
+          "check": "normalization is fitted on the 89 training galaxies only and reused unchanged for validation and test",
+          "pass": true,
+          "blocking": true,
+          "evidence": "normalization.json"
+        },
+        {
+          "check": "versioned tensors exist for all 128 galaxies with declared units and per-galaxy checksums",
+          "pass": true,
+          "blocking": true,
+          "evidence": "tensor_dataset_manifest.json, tensor_validation.json"
+        },
+        {
+          "check": "the full 3D camera geometry is independently verified",
+          "pass": false,
+          "evidence": "camera_contract_audit.json: geometry_verified=false. The published lines of sight and the calibrated in-plane convention constitute a documented, frozen view contract (Outcome A); they do not verify handedness, near/far, or that the 2D transform is a 3D camera basis"
+        }
+      ],
+      "n_pass": 5,
+      "n_checks": 7,
+      "limitations": [
+        "the view contract is documented and frozen but not geometrically verified; UNVERIFIED is not a pass"
+      ]
+    },
+    {
+      "gate": "G \u2014 leakage prevention and reproducibility",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "a target-leakage test executes in ordinary CI (no skip, no archive)",
+          "pass": true,
+          "blocking": true,
+          "evidence": "test_results.json, tests/test_leakage_control.py"
+        },
+        {
+          "check": "every archive member of all 128 galaxies carries an explicit category",
+          "pass": true,
+          "blocking": true,
+          "evidence": "member_inventory.json"
+        },
+        {
+          "check": "the tensors of all 128 galaxies were validated end to end on CPU",
+          "pass": true,
+          "blocking": true,
+          "evidence": "tensor_validation.json, cpu_smoke_test.json"
+        },
+        {
+          "check": "the full test suite is green at the committed source state",
+          "pass": true,
+          "blocking": true,
+          "evidence": "test_results.json"
+        }
+      ],
+      "n_pass": 4,
+      "n_checks": 4,
+      "limitations": [
+        "archive-level leakage checks still require the raw DR2 archive; the committed-evidence checks run everywhere"
+      ]
+    },
+    {
+      "gate": "A\u2013D \u2014 carried from the forensic audit",
+      "status": "PASS",
+      "checks": [
+        {
+          "gate": "A \u2014 provenance and identity",
+          "status": "PASS"
+        },
+        {
+          "gate": "B \u2014 physical reference validity",
+          "status": "PASS"
+        },
+        {
+          "gate": "C \u2014 DR2 integrity",
+          "status": "PASS"
+        },
+        {
+          "gate": "D \u2014 geometry and scientific interpretation",
+          "status": "PASS"
+        }
+      ],
+      "n_pass": 4,
+      "n_checks": 4,
+      "limitations": [
+        "not reopened: no new evidence about provenance, catalogue validity, archive integrity or interpretation was produced"
+      ]
+    }
+  ],
+  "failing_gates": [
+    "F \u2014 physical target, views and preprocessing"
+  ],
+  "unverified_gates": [],
+  "decision_rule": "READY only if every gate is PASS; FAIL and UNVERIFIED both block, and a 2D image transform can never satisfy the 3D camera requirement",
+  "decisive_reasons": [
+    "Gate FAIL: F \u2014 physical target, views and preprocessing"
+  ],
+  "not_claimed": [
+    "that the 3D camera geometry is verified",
+    "that the 3D stellar distribution is uniquely reconstructible from five views",
+    "that same-simulation agreement is observational validation",
+    "that this dataset is authorised for training"
+  ]
+}

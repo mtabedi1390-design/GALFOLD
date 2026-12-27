@@ -1,0 +1,17 @@
+wrote docs/evidence/cohort128_loader/split_integration_audit.json
+wrote docs/evidence/cohort128_loader/camera_contract_audit.json
+wrote docs/evidence/cohort128_loader/input_contract.json
+wrote docs/evidence/cohort128_loader/target_contract.json
+wrote docs/evidence/cohort128_loader/normalization.json
+wrote docs/evidence/cohort128_loader/tensor_validation.json
+wrote docs/evidence/cohort128_loader/particle_target_audit.json
+wrote docs/evidence/cohort128_loader/cpu_smoke_test.json
+wrote docs/evidence/cohort128_loader/leakage_audit.json
+wrote docs/evidence/cohort128_loader/tensor_dataset_manifest.json
+wrote docs/evidence/cohort128_loader/member_inventory.json
+{
+ "complete": 128,
+ "expected": 128,
+ "failures": 0,
+ "view_tensors": 640
+}
