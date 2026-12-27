@@ -425,6 +425,12 @@ def test_only_the_full_dr2_job_claims_the_dr2_sentinel():
     legacy = [name for name, job in jobs.items()
               if isinstance(job.get("if"), str) and "inputs.cohort_count != ''" in job["if"]]
     assert legacy, "expected the legacy acquisition job to exist"
+    # the acquisition job that runs the verify stage must install torch itself
+    dr2_steps = [step.get("name", "") for step in jobs["full_dr2_loader"]["steps"]]
+    assert any("Confirm torch" in name for name in dr2_steps)
+    install = next(step for step in jobs["full_dr2_loader"]["steps"]
+                   if step.get("name") == "Install dependencies")
+    assert "torch" in install["run"]
     for name in legacy:
         assert "!startsWith(inputs.cohort_count, 'dr2')" in jobs[name]["if"], name
 
