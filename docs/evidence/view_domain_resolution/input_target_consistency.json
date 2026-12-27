@@ -2134,7 +2134,4044 @@
     }
   },
   "materialised": {
-    "checked": false,
-    "reason": "tensor artifact not restored in this environment"
+    "schema": "galfold.view_domain_resolution.tensor_semantics/v1",
+    "n_galaxies": 128,
+    "target_quantity": "stellar_mass_per_voxel",
+    "target_unit": "Msun",
+    "voxel_kpc": 1.25,
+    "voxel_volume_kpc3": 1.953125,
+    "density_relation": "density = mass_per_voxel / voxel_volume_kpc3",
+    "extent_identical_for_all_galaxies": true,
+    "log_transform_present": false,
+    "zero_voxels_preserved": true,
+    "problems": [
+      {
+        "galaxy_id": 10,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 22,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 36,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 40,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 55,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 74,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 63883,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 96769,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 117251,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 117268,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 143899,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 167394,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 184947,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 198183,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 198186,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 220609,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 229933,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 242790,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 264891,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 329509,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 375075,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 394622,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 402556,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 450917,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 457431,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 462710,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 475619,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 482889,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 482891,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 486919,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 500576,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 508539,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 525534,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 542662,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 550475,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 552414,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 555815,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 559386,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 563050,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 565089,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 568923,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 574037,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 576516,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 577719,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 583257,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 585517,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 586836,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 588178,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 595661,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 604667,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 608386,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 620832,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 624873,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 626583,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 630975,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 635817,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 670683,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 96777,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 362995,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 421556,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 459558,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 496186,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 541218,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 580406,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 596660,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 648822,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 14,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 39,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 96794,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 392277,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 443049,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 471997,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 490814,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 519720,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 538905,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 563471,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 641249,
+        "problem": "stored target mass does not match in-domain mass"
+      },
+      {
+        "galaxy_id": 642220,
+        "problem": "stored target mass does not match in-domain mass"
+      }
+    ],
+    "clean": false,
+    "per_galaxy": [
+      {
+        "galaxy_id": 8,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 36940301500.153366,
+        "in_domain_mass_msun": 36940301523.05433,
+        "relative_conservation_residual": 2.0653308762216027e-16,
+        "target_nonzero_voxels": 97595,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 10,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 60937296855.42641,
+        "in_domain_mass_msun": 60937296961.74961,
+        "relative_conservation_residual": 1.2520073767037905e-16,
+        "target_nonzero_voxels": 124161,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 22,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 20311853523.4236,
+        "in_domain_mass_msun": 20311853472.718513,
+        "relative_conservation_residual": -1.6902581262088048e-15,
+        "target_nonzero_voxels": 26454,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 36,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 16704365579.782986,
+        "in_domain_mass_msun": 16704365509.801123,
+        "relative_conservation_residual": -7.764419843133219e-15,
+        "target_nonzero_voxels": 364,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 40,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 11788865378.69344,
+        "in_domain_mass_msun": 11788865347.963005,
+        "relative_conservation_residual": 3.2358476859557486e-16,
+        "target_nonzero_voxels": 25952,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 55,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8689036778.700672,
+        "in_domain_mass_msun": 8689036806.546793,
+        "relative_conservation_residual": 8.780483615285873e-16,
+        "target_nonzero_voxels": 6708,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 74,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6579172586.44765,
+        "in_domain_mass_msun": 6579172598.762868,
+        "relative_conservation_residual": 5.798141344311756e-16,
+        "target_nonzero_voxels": 27314,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 63883,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10800666495.501547,
+        "in_domain_mass_msun": 10800666517.38501,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 33322,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 96769,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 40981839570.38034,
+        "in_domain_mass_msun": 40981839729.39424,
+        "relative_conservation_residual": -2.4201482793636417e-15,
+        "target_nonzero_voxels": 10405,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 117251,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 295610281876.48016,
+        "in_domain_mass_msun": 295610280887.1694,
+        "relative_conservation_residual": 2.684132056803709e-15,
+        "target_nonzero_voxels": 252646,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 117268,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 12927475248.99693,
+        "in_domain_mass_msun": 12927475287.10792,
+        "relative_conservation_residual": 1.4754223778827304e-16,
+        "target_nonzero_voxels": 46879,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 117272,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 12061893675.289942,
+        "in_domain_mass_msun": 12061893683.01802,
+        "relative_conservation_residual": -1.5813011480095057e-16,
+        "target_nonzero_voxels": 33989,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 143899,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7986281159.544746,
+        "in_domain_mass_msun": 7986281142.169671,
+        "relative_conservation_residual": -2.3882813525574453e-16,
+        "target_nonzero_voxels": 30341,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 167394,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 164154382617.3142,
+        "in_domain_mass_msun": 164154382178.68698,
+        "relative_conservation_residual": -1.8590778826593067e-16,
+        "target_nonzero_voxels": 246295,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 167397,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 30215331187.036392,
+        "in_domain_mass_msun": 30215331185.538612,
+        "relative_conservation_residual": 2.5250077466969853e-16,
+        "target_nonzero_voxels": 67479,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 167398,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 23269349119.637733,
+        "in_domain_mass_msun": 23269349111.689884,
+        "relative_conservation_residual": -6.557462776143748e-16,
+        "target_nonzero_voxels": 48990,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 184947,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7759664503.088017,
+        "in_domain_mass_msun": 7759664514.079368,
+        "relative_conservation_residual": 4.916059526418312e-16,
+        "target_nonzero_voxels": 25985,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 198183,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 19703151721.908375,
+        "in_domain_mass_msun": 19703151745.175602,
+        "relative_conservation_residual": -5.80825440766203e-16,
+        "target_nonzero_voxels": 49205,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 198186,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 16271574382.164785,
+        "in_domain_mass_msun": 16271574360.049864,
+        "relative_conservation_residual": 2.3443934687665403e-16,
+        "target_nonzero_voxels": 58311,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 198188,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 14341887138.784573,
+        "in_domain_mass_msun": 14341887151.119175,
+        "relative_conservation_residual": 5.5856416756056885e-15,
+        "target_nonzero_voxels": 7082,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 208812,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 65780252520.89313,
+        "in_domain_mass_msun": 65780252552.74047,
+        "relative_conservation_residual": -1.5077796915834123e-15,
+        "target_nonzero_voxels": 195165,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 220609,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9956184678.331238,
+        "in_domain_mass_msun": 9956184707.85458,
+        "relative_conservation_residual": 9.578712573038972e-16,
+        "target_nonzero_voxels": 6148,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 229933,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 597326192490.9795,
+        "in_domain_mass_msun": 597326193312.436,
+        "relative_conservation_residual": -1.2261673490968127e-15,
+        "target_nonzero_voxels": 262143,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 242790,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 222560468623.6754,
+        "in_domain_mass_msun": 222560469015.06656,
+        "relative_conservation_residual": 2.742407783381699e-16,
+        "target_nonzero_voxels": 249489,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 264891,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 13196701923.007942,
+        "in_domain_mass_msun": 13196702013.991007,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 28644,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 282779,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 440831488418.39624,
+        "in_domain_mass_msun": 440831488376.8619,
+        "relative_conservation_residual": 6.092003284266654e-15,
+        "target_nonzero_voxels": 262109,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 329509,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 20995299208.220345,
+        "in_domain_mass_msun": 20995299235.21637,
+        "relative_conservation_residual": 5.450787659020027e-16,
+        "target_nonzero_voxels": 72109,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 375075,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 13041448563.504436,
+        "in_domain_mass_msun": 13041448543.689558,
+        "relative_conservation_residual": 1.3162753844256649e-15,
+        "target_nonzero_voxels": 19255,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 377656,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 82221943124.59886,
+        "in_domain_mass_msun": 82221943048.17947,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 178850,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 394622,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 73939677359.78275,
+        "in_domain_mass_msun": 73939677558.47162,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 162088,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 402556,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 30404779849.805763,
+        "in_domain_mass_msun": 30404779943.133286,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 102259,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 406942,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 108383248523.10323,
+        "in_domain_mass_msun": 108383248569.11496,
+        "relative_conservation_residual": 5.631419712528589e-16,
+        "target_nonzero_voxels": 188419,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 429471,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 126244963034.18646,
+        "in_domain_mass_msun": 126244962924.24123,
+        "relative_conservation_residual": 1.0877986604892134e-15,
+        "target_nonzero_voxels": 154379,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 441709,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 131260766159.70284,
+        "in_domain_mass_msun": 131260766212.86348,
+        "relative_conservation_residual": 1.6274706680332105e-15,
+        "target_nonzero_voxels": 246144,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 450917,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 28167118866.444477,
+        "in_domain_mass_msun": 28167118987.72732,
+        "relative_conservation_residual": 1.3543086416779435e-16,
+        "target_nonzero_voxels": 47814,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 457431,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 90783170845.52417,
+        "in_domain_mass_msun": 90783170719.59193,
+        "relative_conservation_residual": 1.6807949030146616e-16,
+        "target_nonzero_voxels": 196060,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 461785,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 145351431896.55887,
+        "in_domain_mass_msun": 145351431896.84906,
+        "relative_conservation_residual": 1.6796575156773018e-15,
+        "target_nonzero_voxels": 245653,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 462710,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 112596440808.84436,
+        "in_domain_mass_msun": 112596440653.40056,
+        "relative_conservation_residual": 6.775875406874669e-16,
+        "target_nonzero_voxels": 207280,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 475619,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 130088564737.1701,
+        "in_domain_mass_msun": 130088564261.03732,
+        "relative_conservation_residual": 7.03772348438631e-16,
+        "target_nonzero_voxels": 175609,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 478217,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 25787340700.0218,
+        "in_domain_mass_msun": 25787340705.704113,
+        "relative_conservation_residual": -1.4792906756690876e-16,
+        "target_nonzero_voxels": 89675,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 482889,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 86044279584.27861,
+        "in_domain_mass_msun": 86044279391.19783,
+        "relative_conservation_residual": 8.866823669430919e-16,
+        "target_nonzero_voxels": 235376,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 482891,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6515109555.051764,
+        "in_domain_mass_msun": 6515109506.868547,
+        "relative_conservation_residual": 1.0246520350587936e-15,
+        "target_nonzero_voxels": 2345,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 486919,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 13819428019.823784,
+        "in_domain_mass_msun": 13819427873.533371,
+        "relative_conservation_residual": -2.0702904457413256e-15,
+        "target_nonzero_voxels": 731,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 500576,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 34415248419.20461,
+        "in_domain_mass_msun": 34415248477.34485,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 101336,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 502996,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9632764693.552784,
+        "in_domain_mass_msun": 9632764691.241478,
+        "relative_conservation_residual": 1.980063558021658e-16,
+        "target_nonzero_voxels": 44441,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 508539,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 26204100854.436768,
+        "in_domain_mass_msun": 26204100956.086052,
+        "relative_conservation_residual": -4.367290377965455e-16,
+        "target_nonzero_voxels": 76363,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 513106,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7596016337.7684355,
+        "in_domain_mass_msun": 7596016344.301486,
+        "relative_conservation_residual": -1.2554927124685483e-16,
+        "target_nonzero_voxels": 26268,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 522530,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 68077931251.99457,
+        "in_domain_mass_msun": 68077931318.62039,
+        "relative_conservation_residual": -2.5775764747827246e-15,
+        "target_nonzero_voxels": 154031,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 525534,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8875885374.547035,
+        "in_domain_mass_msun": 8875885384.467846,
+        "relative_conservation_residual": -2.148910841221791e-16,
+        "target_nonzero_voxels": 35611,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 537488,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 43196938542.93773,
+        "in_domain_mass_msun": 43196938557.48148,
+        "relative_conservation_residual": -1.059713227746131e-15,
+        "target_nonzero_voxels": 88454,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 542662,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 32752803017.016624,
+        "in_domain_mass_msun": 32752803068.22201,
+        "relative_conservation_residual": -4.658773489010058e-16,
+        "target_nonzero_voxels": 57606,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 550475,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 35504183161.62651,
+        "in_domain_mass_msun": 35504183339.053474,
+        "relative_conservation_residual": 8.59548798336438e-16,
+        "target_nonzero_voxels": 53838,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 552414,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 57680623225.14685,
+        "in_domain_mass_msun": 57680622950.25563,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 122012,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 555815,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 18258792496.23243,
+        "in_domain_mass_msun": 18258792447.22478,
+        "relative_conservation_residual": 1.2535431168247304e-15,
+        "target_nonzero_voxels": 71798,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 559386,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 42585723273.932724,
+        "in_domain_mass_msun": 42585723409.97066,
+        "relative_conservation_residual": -3.5830761674762197e-16,
+        "target_nonzero_voxels": 83487,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 561001,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 26912342193.56314,
+        "in_domain_mass_msun": 26912342175.029854,
+        "relative_conservation_residual": 1.4174527214373784e-16,
+        "target_nonzero_voxels": 71817,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 563050,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9809293077.600159,
+        "in_domain_mass_msun": 9809293098.611664,
+        "relative_conservation_residual": -3.8888605195871906e-16,
+        "target_nonzero_voxels": 40825,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 565089,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 39327027837.81017,
+        "in_domain_mass_msun": 39327027636.70635,
+        "relative_conservation_residual": 1.163992550120266e-15,
+        "target_nonzero_voxels": 81381,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 568923,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 31786983130.843273,
+        "in_domain_mass_msun": 31786982962.14182,
+        "relative_conservation_residual": -2.280154997194843e-15,
+        "target_nonzero_voxels": 68057,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 574037,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 31943997691.99625,
+        "in_domain_mass_msun": 31943997476.375122,
+        "relative_conservation_residual": -2.3883656192035716e-16,
+        "target_nonzero_voxels": 50717,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 574286,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 21808500163.13516,
+        "in_domain_mass_msun": 21808500142.50501,
+        "relative_conservation_residual": 8.74589550106225e-16,
+        "target_nonzero_voxels": 24655,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 576516,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 34045578632.840523,
+        "in_domain_mass_msun": 34045578809.436,
+        "relative_conservation_residual": 2.12888870101356e-15,
+        "target_nonzero_voxels": 52325,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 577719,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 24853945244.33486,
+        "in_domain_mass_msun": 24853945317.77583,
+        "relative_conservation_residual": -1.5348457626551083e-16,
+        "target_nonzero_voxels": 55888,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 583257,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 12670860498.497961,
+        "in_domain_mass_msun": 12670860512.627016,
+        "relative_conservation_residual": 1.2042425253828665e-15,
+        "target_nonzero_voxels": 49965,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 585517,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 13796094992.456013,
+        "in_domain_mass_msun": 13796094934.042786,
+        "relative_conservation_residual": -1.1060223299020593e-15,
+        "target_nonzero_voxels": 52639,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 586836,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 18856342660.678333,
+        "in_domain_mass_msun": 18856342683.27392,
+        "relative_conservation_residual": -1.416121954712945e-15,
+        "target_nonzero_voxels": 41545,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 588178,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 28807652946.20279,
+        "in_domain_mass_msun": 28807652911.962337,
+        "relative_conservation_residual": -5.296783153119638e-16,
+        "target_nonzero_voxels": 64226,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 595661,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 11491931002.779062,
+        "in_domain_mass_msun": 11491931025.598656,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 67013,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 595887,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 20491177179.856564,
+        "in_domain_mass_msun": 20491177172.317913,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 41446,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 596400,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6626908775.169768,
+        "in_domain_mass_msun": 6626908776.847139,
+        "relative_conservation_residual": -4.317281323102698e-16,
+        "target_nonzero_voxels": 31969,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 601123,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 15853453071.940767,
+        "in_domain_mass_msun": 15853453062.479753,
+        "relative_conservation_residual": -1.0828011807685903e-15,
+        "target_nonzero_voxels": 72414,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 604667,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 18346021502.477066,
+        "in_domain_mass_msun": 18346021404.681576,
+        "relative_conservation_residual": 2.9110268946444052e-15,
+        "target_nonzero_voxels": 28420,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 608386,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 22950702433.437984,
+        "in_domain_mass_msun": 22950702464.902386,
+        "relative_conservation_residual": 1.6621265825996689e-16,
+        "target_nonzero_voxels": 25158,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 608745,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 17503930807.807007,
+        "in_domain_mass_msun": 17503930805.050785,
+        "relative_conservation_residual": 1.307602495043318e-15,
+        "target_nonzero_voxels": 44025,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 615182,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 12283980950.959604,
+        "in_domain_mass_msun": 12283980939.505352,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 50758,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 617149,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 11379184824.95876,
+        "in_domain_mass_msun": 11379184825.919083,
+        "relative_conservation_residual": 1.6761733480837857e-16,
+        "target_nonzero_voxels": 35488,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 620832,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10953266436.528534,
+        "in_domain_mass_msun": 10953266420.914875,
+        "relative_conservation_residual": 5.224054340092975e-16,
+        "target_nonzero_voxels": 33234,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 624873,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9496471340.571838,
+        "in_domain_mass_msun": 9496471327.14339,
+        "relative_conservation_residual": 4.016962863586605e-16,
+        "target_nonzero_voxels": 41454,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 626583,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9071529824.21342,
+        "in_domain_mass_msun": 9071529838.455666,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 36702,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 628949,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 13514889244.604845,
+        "in_domain_mass_msun": 13514889252.156075,
+        "relative_conservation_residual": -2.822588623888597e-16,
+        "target_nonzero_voxels": 30778,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 629266,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10220804679.704826,
+        "in_domain_mass_msun": 10220804682.563278,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 33263,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 630975,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 15742956510.361166,
+        "in_domain_mass_msun": 15742956482.596704,
+        "relative_conservation_residual": -1.2115568222023659e-16,
+        "target_nonzero_voxels": 33638,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 635817,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9171631627.023315,
+        "in_domain_mass_msun": 9171631637.885412,
+        "relative_conservation_residual": -2.0796175730976625e-16,
+        "target_nonzero_voxels": 25741,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 642542,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7832422219.237028,
+        "in_domain_mass_msun": 7832422215.261086,
+        "relative_conservation_residual": -1.095838376911368e-15,
+        "target_nonzero_voxels": 10462,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 656142,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6784742213.14298,
+        "in_domain_mass_msun": 6784742211.129937,
+        "relative_conservation_residual": 5.622464563748984e-16,
+        "target_nonzero_voxels": 36676,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 656524,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8034751042.270392,
+        "in_domain_mass_msun": 8034751045.642862,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 15301,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 665976,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6334783223.289893,
+        "in_domain_mass_msun": 6334783221.325874,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 16827,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 666210,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7151127855.030834,
+        "in_domain_mass_msun": 7151127856.601258,
+        "relative_conservation_residual": -2.6671997355659253e-16,
+        "target_nonzero_voxels": 31586,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 670683,
+        "partition": "train",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6413228350.726489,
+        "in_domain_mass_msun": 6413228339.984725,
+        "relative_conservation_residual": -2.9740850188051203e-16,
+        "target_nonzero_voxels": 8248,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 63887,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 9352986779.707926,
+        "in_domain_mass_msun": 9352986783.205555,
+        "relative_conservation_residual": 4.0785872513738187e-16,
+        "target_nonzero_voxels": 25304,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 96777,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 21377238685.81792,
+        "in_domain_mass_msun": 21377238774.233055,
+        "relative_conservation_residual": 3.5689335801619296e-16,
+        "target_nonzero_voxels": 21149,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 208813,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 23923395928.450924,
+        "in_domain_mass_msun": 23923395914.953354,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 107383,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 307490,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7312954687.063469,
+        "in_domain_mass_msun": 7312954691.788911,
+        "relative_conservation_residual": -6.520444584984568e-16,
+        "target_nonzero_voxels": 12884,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 333426,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 15109662885.729158,
+        "in_domain_mass_msun": 15109662870.677944,
+        "relative_conservation_residual": 2.524673977357803e-16,
+        "target_nonzero_voxels": 67623,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 362995,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 49467881741.53044,
+        "in_domain_mass_msun": 49467881636.04283,
+        "relative_conservation_residual": -4.626877650057572e-16,
+        "target_nonzero_voxels": 55678,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 382215,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 179208268164.65164,
+        "in_domain_mass_msun": 179208268156.77853,
+        "relative_conservation_residual": 1.3623290237167856e-15,
+        "target_nonzero_voxels": 252637,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 421556,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8180000418.071156,
+        "in_domain_mass_msun": 8180000462.238623,
+        "relative_conservation_residual": 1.1658609566206036e-16,
+        "target_nonzero_voxels": 12744,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 432107,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10110842281.327785,
+        "in_domain_mass_msun": 10110842272.74054,
+        "relative_conservation_residual": -1.8864389151384852e-16,
+        "target_nonzero_voxels": 37194,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 459558,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 45373834161.02283,
+        "in_domain_mass_msun": 45373834298.824356,
+        "relative_conservation_residual": -2.3540334443427786e-15,
+        "target_nonzero_voxels": 155937,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 496186,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 83345016478.64574,
+        "in_domain_mass_msun": 83345016939.6133,
+        "relative_conservation_residual": -2.380037404710381e-15,
+        "target_nonzero_voxels": 205782,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 541218,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 45995108940.8725,
+        "in_domain_mass_msun": 45995108665.35014,
+        "relative_conservation_residual": -2.156362530369836e-15,
+        "target_nonzero_voxels": 133111,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 543114,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 65055974279.55467,
+        "in_domain_mass_msun": 65055974223.381775,
+        "relative_conservation_residual": -2.3454862131656215e-16,
+        "target_nonzero_voxels": 107846,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 564825,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 15260362282.430307,
+        "in_domain_mass_msun": 15260362292.32581,
+        "relative_conservation_residual": 4.999484537196539e-16,
+        "target_nonzero_voxels": 64640,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 580406,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 33383827795.45016,
+        "in_domain_mass_msun": 33383827838.48958,
+        "relative_conservation_residual": -3.4280346316909287e-16,
+        "target_nonzero_voxels": 63814,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 589873,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 25119054643.694458,
+        "in_domain_mass_msun": 25119054625.868317,
+        "relative_conservation_residual": -4.555940487142995e-16,
+        "target_nonzero_voxels": 68825,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 596660,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 16840233089.869864,
+        "in_domain_mass_msun": 16840233064.473867,
+        "relative_conservation_residual": 1.5856598158197324e-15,
+        "target_nonzero_voxels": 40682,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 626697,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 14700856595.19897,
+        "in_domain_mass_msun": 14700856583.418047,
+        "relative_conservation_residual": -5.189761894456979e-16,
+        "target_nonzero_voxels": 24151,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 645295,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8490510585.651519,
+        "in_domain_mass_msun": 8490510579.943888,
+        "relative_conservation_residual": -3.3696712609686874e-16,
+        "target_nonzero_voxels": 18635,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 648822,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7446279231.974309,
+        "in_domain_mass_msun": 7446279217.190718,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 16915,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 657139,
+        "partition": "val",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 8306813127.327408,
+        "in_domain_mass_msun": 8306813120.9601555,
+        "relative_conservation_residual": -5.740314020065604e-16,
+        "target_nonzero_voxels": 17425,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 14,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 27602179186.434578,
+        "in_domain_mass_msun": 27602179064.96948,
+        "relative_conservation_residual": 3.0404606696526697e-15,
+        "target_nonzero_voxels": 57260,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 39,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 12502956041.176052,
+        "in_domain_mass_msun": 12502956068.350008,
+        "relative_conservation_residual": 3.0510362867558395e-16,
+        "target_nonzero_voxels": 37301,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 96794,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 7056502647.414068,
+        "in_domain_mass_msun": 7056502661.507358,
+        "relative_conservation_residual": 1.3514829684802147e-16,
+        "target_nonzero_voxels": 9102,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 184934,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 104063078933.4601,
+        "in_domain_mass_msun": 104063078926.6774,
+        "relative_conservation_residual": -7.33150951321136e-16,
+        "target_nonzero_voxels": 10832,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 368843,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 251510196210.9528,
+        "in_domain_mass_msun": 251510196170.93994,
+        "relative_conservation_residual": -3.640120192692936e-16,
+        "target_nonzero_voxels": 261548,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 392277,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 50809096333.82831,
+        "in_domain_mass_msun": 50809096611.59176,
+        "relative_conservation_residual": -9.009482600612983e-16,
+        "target_nonzero_voxels": 99224,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 429472,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 17090712087.407288,
+        "in_domain_mass_msun": 17090712101.142508,
+        "relative_conservation_residual": 2.2320294456133217e-16,
+        "target_nonzero_voxels": 33113,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 443049,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 76494381444.14468,
+        "in_domain_mass_msun": 76494381612.4691,
+        "relative_conservation_residual": -4.3884707909094296e-15,
+        "target_nonzero_voxels": 203072,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 471997,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 18028207596.75416,
+        "in_domain_mass_msun": 18028207533.62595,
+        "relative_conservation_residual": 1.6927682948001934e-15,
+        "target_nonzero_voxels": 24810,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 490814,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 52491536203.47875,
+        "in_domain_mass_msun": 52491536386.61211,
+        "relative_conservation_residual": -3.197595102785162e-15,
+        "target_nonzero_voxels": 151360,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 519720,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 19269914283.04602,
+        "in_domain_mass_msun": 19269914359.75112,
+        "relative_conservation_residual": -1.9796129834353183e-16,
+        "target_nonzero_voxels": 48932,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 538905,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 51712381491.59269,
+        "in_domain_mass_msun": 51712381296.362625,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 126820,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 563471,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 16288413195.274916,
+        "in_domain_mass_msun": 16288413153.086102,
+        "relative_conservation_residual": -1.1709849295240416e-16,
+        "target_nonzero_voxels": 54422,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 586066,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 22287205130.01892,
+        "in_domain_mass_msun": 22287205113.323147,
+        "relative_conservation_residual": 0.0,
+        "target_nonzero_voxels": 75154,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 637631,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10357976654.52739,
+        "in_domain_mass_msun": 10357976651.85047,
+        "relative_conservation_residual": 5.524289241775079e-16,
+        "target_nonzero_voxels": 36057,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 641249,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6715086138.679367,
+        "in_domain_mass_msun": 6715086149.824453,
+        "relative_conservation_residual": 7.100983480540909e-16,
+        "target_nonzero_voxels": 15845,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 642220,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 10639682619.561178,
+        "in_domain_mass_msun": 10639682587.210382,
+        "relative_conservation_residual": 3.5853487492291586e-16,
+        "target_nonzero_voxels": 15820,
+        "images_finite": true,
+        "images_positive": true
+      },
+      {
+        "galaxy_id": 649094,
+        "partition": "test",
+        "views": [
+          "O1",
+          "O2",
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "image_shapes": [
+          [
+            5,
+            100,
+            100
+          ]
+        ],
+        "target_shape": [
+          64,
+          64,
+          64
+        ],
+        "target_sum_msun": 6973617755.188539,
+        "in_domain_mass_msun": 6973617750.103324,
+        "relative_conservation_residual": 1.3675460149677976e-16,
+        "target_nonzero_voxels": 22972,
+        "images_finite": true,
+        "images_positive": true
+      }
+    ]
   }
 }

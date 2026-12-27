@@ -1,0 +1,22 @@
+{
+ "views": [
+  "O1",
+  "O2",
+  "O3",
+  "O4",
+  "O5"
+ ],
+ "determinants": {
+  "O1": 1.0,
+  "O2": 1.0,
+  "O3": 1.0000000000000004,
+  "O4": 0.9999999999999999,
+  "O5": 1.0
+ },
+ "label_space": {
+  "labels": 288,
+  "distinct_matrices": 144,
+  "distinct_matrices_up_to_sign": 144,
+  "roll_step_deg": 5
+ }
+}

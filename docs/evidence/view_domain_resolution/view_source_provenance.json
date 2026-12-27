@@ -1,0 +1,75 @@
+{
+  "schema": "galfold.view_domain_resolution.view_provenance/v1",
+  "angles_deg": {
+    "O1": [
+      60.279459,
+      99.800435
+    ],
+    "O2": [
+      98.997076,
+      -19.706009
+    ],
+    "O3": [
+      109.83947,
+      -146.239796
+    ],
+    "O4": [
+      30.457794,
+      -94.086488
+    ],
+    "O5": [
+      149.542206,
+      85.913512
+    ]
+  },
+  "equations": {
+    "observer_direction": "d = (sin(theta) cos(phi), sin(theta) sin(phi), cos(theta))",
+    "camera_forward": "n = -d",
+    "reference_axis": "ref = +z if |n_z| < 0.9 else +y",
+    "pixel_x": "x = normalise(ref x n)",
+    "pixel_y": "y = n x x",
+    "camera_map": "X_cam = (X_sim - c) @ B.T with B rows (x, y, n)",
+    "pixel_map": "col = x/pixel + npix/2 - 0.5 ; row = y/pixel + npix/2 - 0.5",
+    "image_plane": "delivered FITS = documented projection composed with the effective operator"
+  },
+  "sources": {
+    "angles": "Baes et al. (2024) A&A 683 A181, Table 1 (TSA DR1); TSA DR2 keeps the DR1 directions (Baes et al. 2026, section 2.2.3)",
+    "forward": "docs/CAMERA_FRAME_CONTRACT.md section 2; r2 camera contract v4: camera_forward = -v_obs",
+    "reference_axis": "repository convention in scripts/audit/r2_stage3_orchestrator.py:basis and scripts/audit/cohort128_reacquire.py: ref = +z unless |n_z| >= 0.9, then +y; x = normalise(ref x n); y = n x x",
+    "effective_operator": "established empirically by the documented projection comparison (corr_xmirror >= 0.9999, mass ratio 1.0000 on 12 cohort galaxies x 5 views) and re-verified held-out in this mission",
+    "fov": "TSA DR2 (Baes et al. 2026): 80 kpc full extent, 100 pc pixels"
+  },
+  "label_space": {
+    "labels": 288,
+    "distinct_matrices": 144,
+    "distinct_matrices_up_to_sign": 144,
+    "roll_step_deg": 5
+  },
+  "phase1_labels": {
+    "O1": {
+      "roll_deg": 275.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O2": {
+      "roll_deg": 273.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O3": {
+      "roll_deg": 117.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O4": {
+      "roll_deg": 183.0,
+      "parity_flip": false,
+      "depth_sign": -1.0
+    },
+    "O5": {
+      "roll_deg": 93.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    }
+  }
+}
