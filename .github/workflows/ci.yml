@@ -1174,6 +1174,7 @@ jobs:
           git config user.name "galfold cinematic render bot"
           rm -f docs/evidence/cinematic_inference/.gif-render-requested
           git add assets/galfold-inference.gif docs/evidence/cinematic_inference/gif_render.json README.md
+          git add -u -- docs/evidence/cinematic_inference/.gif-render-requested
           git diff --cached --check
           git commit -m "docs: embed verified GCBP-U inference as animated GIF"
           for attempt in 1 2 3 4 5; do
