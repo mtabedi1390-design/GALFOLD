@@ -1089,11 +1089,11 @@ jobs:
           mkdir -p assets docs/evidence/cinematic_inference
           echo "Source video:"
           sha256sum "$SRC"
-          ffprobe -v error -select_streams v:0 -count_frames \\
-            -show_entries stream=width,height,avg_frame_rate,nb_read_frames \\
+          ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=width,height,avg_frame_rate,nb_read_frames \
             -of json "$SRC" | tee /tmp/source_video_probe.json
-          ffmpeg -hide_banner -loglevel error -y -i "$SRC" \\
-            -filter_complex "[0:v]fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \\
+          ffmpeg -hide_banner -loglevel error -y -i "$SRC" \
+            -filter_complex "[0:v]fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \
             -loop 0 "$OUT"
           sudo apt-get update -qq
           sudo apt-get install -y -qq gifsicle
@@ -1137,7 +1137,7 @@ jobs:
               "renderer":version,
               "derivation":"Direct frame-rate reduction and palette quantization of the verified model-inference MP4; no generated or interpolated scientific frames."
           }
-          Path("docs/evidence/cinematic_inference/gif_render.json").write_text(json.dumps(report,indent=2)+"\\n")
+          Path("docs/evidence/cinematic_inference/gif_render.json").write_text(json.dumps(report,indent=2) + chr(10))
           print(json.dumps(report,indent=2))
           PY
       - name: Embed the actual animated GIF in README
@@ -1148,7 +1148,7 @@ jobs:
           import re
           path = Path("README.md")
           text = path.read_text()
-          pattern = r'<p align="center">\\s*<video controls.*?</p>'
+          pattern = r'<p align="center">\s*<video controls.*?</p>'
           replacement = '''<p align="center">
             <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">
               <img src="assets/galfold-inference.gif" alt="Animated render of the actual GCBP-U predicted intrinsic stellar-mass volume for held-out TNG50 subhalo 208816" width="92%" />
