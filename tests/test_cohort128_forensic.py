@@ -345,3 +345,16 @@ def test_selection_positions_include_tercile_endpoints():
     # no seed is accepted by the selection at all
     import inspect
     assert "seed" not in inspect.signature(producer.select_cohort).parameters
+
+
+def test_cic_map_refuses_mismatched_arrays():
+    """Real data found this: u,v over all particles while mass was genuine-only."""
+    with pytest.raises(ValueError):
+        R.cic_map(np.zeros(10), np.zeros(10), np.zeros(9), 80, 80.0)
+
+
+def test_cic_map_places_mass_at_the_expected_pixel():
+    grid, inside, deposited = R.cic_map(np.array([0.0]), np.array([0.0]),
+                                        np.array([2.0]), 80, 80.0)
+    assert deposited == pytest.approx(2.0)
+    assert grid[40, 40] == pytest.approx(1.0) or grid[39:41, 39:41].sum() == pytest.approx(2.0)

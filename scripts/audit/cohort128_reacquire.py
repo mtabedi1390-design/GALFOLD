@@ -130,6 +130,11 @@ def cic_map(u, v, mass, out_pix: int, fov_kpc: float):
     """Cloud-in-cell deposition, written here rather than imported."""
     import numpy as np
 
+    u = np.asarray(u, float)
+    v = np.asarray(v, float)
+    mass = np.asarray(mass, float)
+    if not (u.shape == v.shape == mass.shape):
+        raise ValueError(f"projection arrays disagree: u{u.shape} v{v.shape} mass{mass.shape}")
     grid = np.zeros((out_pix, out_pix), dtype=float)
     x = (u / fov_kpc + 0.5) * out_pix - 0.5
     y = (v / fov_kpc + 0.5) * out_pix - 0.5
@@ -145,6 +150,31 @@ def cic_map(u, v, mass, out_pix: int, fov_kpc: float):
         good = (xi >= 0) & (xi < out_pix) & (yi >= 0) & (yi < out_pix)
         np.add.at(grid, (yi[good], xi[good]), (mass * weight)[good])
     return grid, float(mass.sum()), float(grid.sum())
+
+
+def fetch_subhalo(sid: int) -> Dict[str, object]:
+    """Independent subhalo metadata: position and catalogue masses from the API."""
+    import urllib.error
+    import urllib.request
+
+    from galfold.cohort import API, RUN, SNAPSHOT
+
+    url = f"{API}/{RUN}/snapshots/{SNAPSHOT}/subhalos/{sid}/"
+    key = os.environ.get("TNG_API_KEY", "")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"api-key": key}),
+                                    timeout=300) as handle:
+            meta = json.loads(handle.read().decode())
+        return {"ok": True, "id": meta.get("id"), "snap": meta.get("snap"),
+                "pos": [meta.get("pos_x"), meta.get("pos_y"), meta.get("pos_z")],
+                "mass_stars": meta.get("mass_stars"), "windmass": meta.get("windmass"),
+                "mass_gas": meta.get("mass_gas"), "url": url}
+    except Exception as exc:  # noqa: BLE001
+        text = str(exc)
+        secret = os.environ.get("TNG_API_KEY", "")
+        if secret and len(secret) > 6:
+            text = text.replace(secret, "<redacted>")
+        return {"ok": False, "error": f"{type(exc).__name__}: {text[:200]}", "url": url}
 
 
 # ------------------------------------------------------- sample construction
@@ -298,6 +328,8 @@ def audit_one(sid: int, record: Dict, work: Path, fov_kpc: float) -> Dict:
                 if key in header.attrs:
                     sub_pos = np.asarray(header.attrs[key], dtype=float)
                     break
+        meta = fetch_subhalo(sid)
+        out["subhalo_metadata"] = {k: meta.get(k) for k in ("ok", "id", "snap", "error")}
         h = attrs["HubbleParam"]
         a = attrs["Time"]
         box_ckpch = attrs["BoxSize"]
@@ -321,6 +353,9 @@ def audit_one(sid: int, record: Dict, work: Path, fov_kpc: float) -> Dict:
         }
         # frozen unit conventions, applied independently
         coords_kpc = pos / h * a
+        if not sub_pos and meta.get("ok") and all(meta.get("pos") or []):
+            sub_pos = np.asarray(meta["pos"], dtype=float)
+            out["particles"]["origin_source"] = "API subhalo metadata (pos_x, pos_y, pos_z)"
         if sub_pos is not None:
             centre = sub_pos / h * a
             rel = coords_kpc - centre
@@ -328,6 +363,7 @@ def audit_one(sid: int, record: Dict, work: Path, fov_kpc: float) -> Dict:
             out["particles"]["periodic_wrap_max_kpc"] = float(np.abs(rel).max())
             out["particles"]["half_box_kpc"] = box_kpc / 2.0
             out["particles"]["wrap_within_half_box"] = bool(np.abs(rel).max() <= box_kpc / 2.0 + 1e-6)
+            out["particles"]["wrap_checked"] = bool(sub_pos is not None)
             out["particles"]["centroid_offset_kpc"] = float(
                 np.linalg.norm(rel[genuine].mean(axis=0))) if genuine.any() else None
         else:
@@ -348,11 +384,23 @@ def audit_one(sid: int, record: Dict, work: Path, fov_kpc: float) -> Dict:
                 float(mass_msun[wind].sum()) - float(rec_c["mass_msun"])) / max(
                     1.0, float(rec_c["mass_msun"]))
 
-        # catalogue reconciliation from the record's own cutout metadata
+        # catalogue reconciliation: independently from the API, and against the record
         cat = ((record.get("particle") or {}).get("catalogue") or {}).get("mass_stars_msun")
         if cat:
             out["checks"]["catalogue_stellar_ppm"] = abs(
                 float(mass_msun[genuine].sum()) - float(cat)) / float(cat) * 1e6
+        if meta.get("ok") and meta.get("mass_stars"):
+            api_star = float(meta["mass_stars"]) * attrs["Mass_Unit"] / h
+            out["checks"]["api_mass_stars_msun"] = api_star
+            out["checks"]["api_stellar_ppm"] = abs(
+                float(mass_msun[genuine].sum()) - api_star) / api_star * 1e6
+            out["checks"]["api_id_matches"] = (meta.get("id") == sid)
+            out["checks"]["api_snapshot"] = meta.get("snap")
+            if meta.get("windmass") is not None:
+                api_wind = float(meta["windmass"]) * attrs["Mass_Unit"] / h
+                out["checks"]["api_wind_msun"] = api_wind
+                out["checks"]["api_wind_ratio"] = (float(mass_msun[wind].sum()) / api_wind
+                                                   if api_wind else None)
 
         # ---------------- DR2 archive ----------------
         dl = download(product_url(sid, "atlas"), atlas, retries=3, timeout=3600)
@@ -439,8 +487,9 @@ def audit_one(sid: int, record: Dict, work: Path, fov_kpc: float) -> Dict:
             matrix = np.asarray(matrix, dtype=float)
             if matrix.shape != (3, 3):
                 continue
-            u = rel @ matrix[0]
-            v = rel @ matrix[1]
+            # genuine particles only: the reference is the stellar mass, not the wind
+            u = rel[genuine] @ matrix[0]
+            v = rel[genuine] @ matrix[1]
             grid, mass_in, mass_deposited = cic_map(u, v, mass_msun[genuine], OUT_PIX, fov_kpc)
             if grid.sum() == 0:
                 continue
