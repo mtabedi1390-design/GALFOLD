@@ -349,3 +349,29 @@ def test_every_smoke_call_site_matches_the_helper_signatures():
                 assert keyword.arg in accepted, (
                     f"{node.func.id}() is called with unknown keyword {keyword.arg!r}; "
                     f"accepted: {sorted(accepted)}")
+
+
+def test_validation_can_be_limited_and_is_never_silently_skipped():
+    pytest.importorskip("torch")
+    from galfold.canonical_training import PipelineError, TrainConfig
+    config = TrainConfig(limit_val_galaxies=2)
+    assert config.validate().limit_val_galaxies == 2
+    assert config.as_dict()["limit_val_galaxies"] == 2
+    with pytest.raises(PipelineError):
+        TrainConfig(limit_val_galaxies=0).validate()
+    source = (REPO / "src" / "galfold" / "canonical_training.py").read_text()
+    assert 'self.evaluate("val", limit=cfg.limit_val_galaxies)' in source
+
+    smoke = (REPO / "scripts" / "audit" / "full_dr2_smoke.py").read_text()
+    assert '"validation": validation' in smoke
+    assert 'validation["exercised"]' in smoke
+    assert "--val-galaxies" in smoke
+    workflow = (REPO / ".github" / "workflows" / "ci.yml").read_text()
+    assert "--galaxy-ids" in workflow and "--val-galaxies 1" in workflow
+
+
+def test_acquisition_can_be_restricted_to_named_galaxies():
+    source = (REPO / "scripts" / "data" / "acquire_full_dr2.py").read_text()
+    assert "galaxy_ids: Optional[Sequence[int]] = None" in source
+    assert "if wanted is not None and sid not in wanted:" in source
+    assert '"--galaxy-ids"' in source

@@ -291,7 +291,8 @@ def summarise_record(record: Dict[str, Any], split_sha: str,
 def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
                   partitions: Sequence[str], minute_budget: float,
                   max_attempts: int = 2,
-                  target: CC.TargetContract = CC.TARGET_CONTRACT) -> Dict[str, Any]:
+                  target: CC.TargetContract = CC.TARGET_CONTRACT,
+                  galaxy_ids: Optional[Sequence[int]] = None) -> Dict[str, Any]:
     inventory, split = load_evidence_inventory(evidence)
     split_sha = split["membership_sha256"]
     data.mkdir(parents=True, exist_ok=True)
@@ -306,10 +307,13 @@ def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
                 continue
             row = json.loads(line)
             done[int(row["subhalo_id"])] = row
+    wanted = {int(value) for value in galaxy_ids} if galaxy_ids else None
     pending: List[Dict[str, Any]] = []
     for record in inventory:
         sid = int(record["subhalo_id"])
         if record.get("partition") not in partitions or record.get("reserved_camera_audit"):
+            continue
+        if wanted is not None and sid not in wanted:
             continue
         previous = done.get(sid)
         if (previous and previous.get("ok")
@@ -682,6 +686,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="target grid: 64 (mission-6 baseline) or 128 (mission-7 contract)")
     ap.add_argument("--partitions", default="train",
                     help="acquire: comma-separated partitions to draw from")
+    ap.add_argument("--galaxy-ids", default=None,
+                    help="acquire: comma-separated subhalo ids to restrict to (e.g. the first "
+                         "validation galaxy needed by a smoke run); ignored when absent")
     ap.add_argument("--minute-budget", type=float, default=60.0)
     ap.add_argument("--seed", type=int, default=FD.SEED)
     ap.add_argument("--no-reuse", action="store_true",
@@ -695,7 +702,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         elif args.stage == "acquire":
             stage_acquire(args.evidence, args.data, args.work, args.limit or 1,
                           [p.strip() for p in args.partitions.split(",") if p.strip()],
-                          args.minute_budget, target=TARGETS[args.target])
+                          args.minute_budget, target=TARGETS[args.target],
+                          galaxy_ids=([int(v) for v in str(args.galaxy_ids).split(",") if v.strip()]
+                                      if args.galaxy_ids else None))
         elif args.stage == "verify":
             stage_verify(args.evidence, args.data, target=TARGETS[args.target])
         else:

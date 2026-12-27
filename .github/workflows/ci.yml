@@ -1131,6 +1131,17 @@ jobs:
           set -o pipefail
           python scripts/data/acquire_full_dr2.py verify --target 128 \
             --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_128_verify.log
+      - name: Acquire the first validation galaxy so the smoke run evaluates on real data
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          VAL="$(python -c "import json;print(json.load(open('$EVIDENCE/split.json'))['partitions']['val'][0])")"
+          echo "first validation galaxy in split order: $VAL"
+          python scripts/data/acquire_full_dr2.py acquire --target 128 --partitions val \
+            --galaxy-ids "$VAL" --limit 1 --minute-budget 25 \
+            --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work_val \
+            2>&1 | tee /tmp/full_dr2_128_acquire_val.log
       - name: Resolution audit — 64^3 versus 128^3 from the same particles
         if: always()
         env:
@@ -1148,7 +1159,7 @@ jobs:
           set -o pipefail
           python scripts/audit/full_dr2_smoke.py --dataset "$DATA" --out "$EVIDENCE" \
             --checkpoints "$CKPT" --max-updates 20 --train-galaxies 2 \
-            --batch-size 1 --grad-accum 2 --memory-limit-mb 12000 \
+            --batch-size 1 --grad-accum 2 --val-galaxies 1 --memory-limit-mb 12000 \
             --authorize-optimizer-steps 2>&1 | tee /tmp/full_dr2_128_smoke.log
       - name: Mass accounting and readiness for the 128^3 subset
         if: always()

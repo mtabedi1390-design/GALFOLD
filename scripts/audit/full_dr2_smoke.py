@@ -202,6 +202,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--checkpoints", type=Path, default=Path("/tmp/full_dr2_128_checkpoints"))
     ap.add_argument("--max-updates", type=int, default=20)
     ap.add_argument("--train-galaxies", type=int, default=2)
+    ap.add_argument("--val-galaxies", type=int, default=1,
+                    help="validation galaxies to read; 0 disables validation explicitly")
     ap.add_argument("--batch-size", type=int, default=1)
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--eval-every", type=int, default=10)
@@ -310,12 +312,34 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           "smoke": "not authorised"}, indent=1))
         return 0
 
+    # Validation is genuine or it is absent, never silent: the batcher reads the first
+    # ``limit_val_galaxies`` validation galaxies in split order, so those are the ones that
+    # must exist on disk for an evaluation to happen at all.
+    validation = {"requested": args.val_galaxies, "exercised": False, "available": []}
+    if args.val_galaxies > 0:
+        for galaxy_id in dataset.split.partitions.get("val", [])[:args.val_galaxies]:
+            try:
+                dataset.load(int(galaxy_id), partition="val")
+            except Exception as exc:  # noqa: BLE001 - absence is recorded, not hidden
+                validation["reason"] = f"{type(exc).__name__}: {exc}"[:300]
+                break
+            validation["available"].append(int(galaxy_id))
+        validation["exercised"] = len(validation["available"]) == args.val_galaxies
+        if not validation["exercised"]:
+            validation.setdefault(
+                "reason",
+                "the first validation galaxies in split order have no 128^3 tensors; acquire "
+                "them (--galaxies-ids) before claiming a validation signal from this run")
+
     steps_per_epoch = max(1, math.ceil(args.train_galaxies / args.batch_size / args.grad_accum))
     epochs = math.ceil(args.max_updates / steps_per_epoch)
     smoke_cfg = TrainConfig(batch_size=args.batch_size, grad_accum=args.grad_accum,
                             epochs=epochs, max_updates=args.max_updates,
+                            limit_val_galaxies=(args.val_galaxies if validation["exercised"]
+                                                else None),
                             limit_train_galaxies=args.train_galaxies,
-                            eval_every_updates=args.eval_every,
+                            eval_every_updates=(args.eval_every if validation["exercised"]
+                                                else args.max_updates + 1),
                             checkpoint_every_updates=args.checkpoint_every,
                             warmup_updates=5, patience=10, seed=args.seed,
                             device=args.device, authorize_run=True).validate()
@@ -365,6 +389,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                    if trainer.device.type == "cuda" else 0.0),
         "partition_counts": {k: len(v) for k, v in dataset.split.partitions.items()},
         "galaxies_seen": sorted(int(g) for g in trainer.train_batcher(0).galaxy_ids),
+        "validation": validation,
         "checkpoint": {
             "path": str(checkpoint),
             "bytes": checkpoint.stat().st_size,

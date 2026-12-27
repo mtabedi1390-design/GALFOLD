@@ -220,6 +220,7 @@ class TrainConfig:
     dtype: str = "float32"
     max_updates: Optional[int] = None
     limit_train_galaxies: Optional[int] = None
+    limit_val_galaxies: Optional[int] = None
     authorize_run: bool = False
 
     def validate(self) -> "TrainConfig":
@@ -242,6 +243,8 @@ class TrainConfig:
             raise PipelineError("max_updates must be non-negative or None")
         if self.limit_train_galaxies is not None and self.limit_train_galaxies < 1:
             raise PipelineError("limit_train_galaxies must be >= 1 or None")
+        if self.limit_val_galaxies is not None and self.limit_val_galaxies < 1:
+            raise PipelineError("limit_val_galaxies must be >= 1 or None")
         if self.dtype not in ("float32", "float64"):
             raise PipelineError(f"unsupported dtype {self.dtype!r}")
         return self
@@ -258,6 +261,7 @@ class TrainConfig:
             "seed": self.seed, "device": self.device, "dtype": self.dtype,
             "max_updates": self.max_updates,
             "limit_train_galaxies": self.limit_train_galaxies,
+            "limit_val_galaxies": self.limit_val_galaxies,
             "authorize_run": self.authorize_run,
         }
 
@@ -1011,7 +1015,7 @@ class Trainer:
                           "train_loss": window_loss,
                           "lr": lr_used}
                 if self.counters["update"] % cfg.eval_every_updates == 0:
-                    evaluation = self.evaluate("val", limit=None)
+                    evaluation = self.evaluate("val", limit=cfg.limit_val_galaxies)
                     record["val"] = evaluation["aggregate"]
                     record["val_metric"] = evaluation["aggregate"].get("median_abs_log_mass_error")
                     if record["val_metric"] is not None:
