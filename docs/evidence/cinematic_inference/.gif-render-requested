@@ -1,1 +1,1 @@
-One-time request to render the checked-in GCBP-U inference MP4 as an animated GIF. This marker is removed by the rendering job before commit.
+Retry after adding ffmpeg/ffprobe to the one-time rendering runner.
