@@ -1064,3 +1064,124 @@ jobs:
             test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
             python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
           done
+
+
+  render_actual_inference_gif:
+    name: Render verified GCBP-U inference as an embeddable GIF (one-time)
+    if: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(render-gif):') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          token: ${{ github.token }}
+      - name: Verify source video and render an optimized GIF
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4"
+          OUT="assets/galfold-inference.gif"
+          test -s "$SRC"
+          mkdir -p assets docs/evidence/cinematic_inference
+          echo "Source video:"
+          sha256sum "$SRC"
+          ffprobe -v error -select_streams v:0 -count_frames \\
+            -show_entries stream=width,height,avg_frame_rate,nb_read_frames \\
+            -of json "$SRC" | tee /tmp/source_video_probe.json
+          ffmpeg -hide_banner -loglevel error -y -i "$SRC" \\
+            -filter_complex "[0:v]fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \\
+            -loop 0 "$OUT"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gifsicle
+          gifsicle -O3 "$OUT" -o /tmp/galfold-inference-optimized.gif
+          mv /tmp/galfold-inference-optimized.gif "$OUT"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          import hashlib, subprocess
+          src = Path("docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4")
+          out = Path("assets/galfold-inference.gif")
+          im = Image.open(out)
+          frames = getattr(im, "n_frames", 1)
+          width, height = im.size
+          if frames < 70 or width != 960 or height < 500:
+              raise SystemExit(f"Unexpected GIF: frames={frames}, size={width}x{height}")
+          if out.stat().st_size > 8 * 1024 * 1024:
+              raise SystemExit(f"GIF exceeds 8 MiB: {out.stat().st_size} bytes")
+          def sha(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for chunk in iter(lambda:f.read(1024*1024),b""): h.update(chunk)
+              return h.hexdigest()
+          version = subprocess.run(["ffmpeg","-version"],capture_output=True,text=True,check=True).stdout.splitlines()[0]
+          report = {
+              "schema":"galfold.cinematic_gif_render/v1",
+              "source_video":str(src),
+              "source_video_sha256":sha(src),
+              "source_inference_report":"docs/evidence/cinematic_inference/inference_validation_report.md",
+              "source_checkpoint_sha256":"e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
+              "source_inference_run_id":"51101501877",
+              "gif_path":str(out),
+              "gif_sha256":sha(out),
+              "frames":frames,
+              "fps":12,
+              "width":width,
+              "height":height,
+              "size_bytes":out.stat().st_size,
+              "loop":"infinite",
+              "renderer":version,
+              "derivation":"Direct frame-rate reduction and palette quantization of the verified model-inference MP4; no generated or interpolated scientific frames."
+          }
+          Path("docs/evidence/cinematic_inference/gif_render.json").write_text(json.dumps(report,indent=2)+"\\n")
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Embed the actual animated GIF in README
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("README.md")
+          text = path.read_text()
+          pattern = r'<p align="center">\\s*<video controls.*?</p>'
+          replacement = '''<p align="center">
+            <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">
+              <img src="assets/galfold-inference.gif" alt="Animated render of the actual GCBP-U predicted intrinsic stellar-mass volume for held-out TNG50 subhalo 208816" width="92%" />
+            </a>
+            <br />
+            <sub>Actual checkpoint inference output · 84 frames · 12 fps · 960 px wide. The animation is derived directly from the original model-inference video.</sub>
+            <br />
+            <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">Original MP4</a> · <a href="docs/evidence/cinematic_inference/inference_validation_report.md">Inference validation report</a>
+          </p>'''
+          updated, n = re.subn(pattern, replacement, text, count=1, flags=re.S)
+          if n != 1 or "assets/galfold-inference.gif" not in updated:
+              raise SystemExit("Could not identify exactly one README video block; refusing commit")
+          path.write_text(updated)
+          PY
+      - name: Commit the GIF, provenance, and README replacement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.email "actions@github.com"
+          git config user.name "galfold cinematic render bot"
+          git add assets/galfold-inference.gif docs/evidence/cinematic_inference/gif_render.json README.md
+          git diff --cached --check
+          git commit -m "docs: embed verified GCBP-U inference as animated GIF"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "GIF and README pushed on attempt ${attempt}"
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push GIF after 5 attempts"
+          exit 4
