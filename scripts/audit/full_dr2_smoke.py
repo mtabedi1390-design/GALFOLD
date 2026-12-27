@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 import resource
@@ -93,7 +94,8 @@ def measure_batch(trainer: Trainer, batch_size: int, partition: str = "train"
     model = trainer.model
     before = model_parameter_checksum(model)
     batcher = CanonicalBatcher(trainer.dataset, trainer.model_config, batch_size,
-                               partition=partition, seed=trainer.train_config.seed, epoch=0)
+                               partition=partition, seed=trainer.train_config.seed, epoch=0,
+                               limit=limit)
     started = time.perf_counter()
     batch = trainer.to_device(next(iter(batcher.batches())))
     load_seconds = time.perf_counter() - started
@@ -145,9 +147,11 @@ def _refuse_cross_contract(dataset, model_config, out_dir: Path,
                            provenance: Dict[str, Any]) -> Dict[str, Any]:
     """A genuine 64^3 checkpoint must not load into the 128^3 model.
 
-    Two independent guards are exercised: the provenance contract (which pins the target
-    contract and the model out_vox) and, with the contract check bypassed, the state-dict
-    shapes. Either one alone is enough to refuse; both are required to pass here.
+    The provenance contract pins the target contract and the model out_vox, and it is the
+    guard that actually refuses the load. The state-dict shapes cannot refuse it: the GCBPU
+    decoder samples its output coordinates, so a 64^3 and a 128^3 model have exactly the
+    same parameter shapes. That is recorded honestly instead of being faked, and it is why
+    the contract keys are enforced even when ``strict_contract`` is relaxed.
     """
     config64 = model_config_for(CC.TARGET_CONTRACT)
     model64 = GCBPUModel(config64)
@@ -184,7 +188,10 @@ def _refuse_cross_contract(dataset, model_config, out_dir: Path,
     return {"checkpoint": str(path64), "sha256": _sha256(path64),
             "refused_by_contract": contract_refused, "contract_message": contract_message,
             "refused_by_shapes": shape_refused, "shape_message": shape_message,
-            "refused_by_128_model": contract_refused and shape_refused}
+            "shapes_identical_by_construction": not shape_refused,
+            "refused_by_128_model": contract_refused,
+            "note": ("shapes cannot differ between grids because the decoder is coordinate-"
+                     "sampled; the provenance keys are the only guard and they do refuse")}
 
 
 # -------------------------------------------------------------------------- main
@@ -266,7 +273,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                       f"{args.memory_limit_mb:.0f} MB limit"})
             continue
         try:
-            measurements[f"batch_{size}"] = measure_batch(measurement_trainer, batch_size=size)
+            measurements[f"batch_{size}"] = measure_batch(
+                measurement_trainer, batch_size=size,
+                limit=measurement_cfg.limit_train_galaxies)
         except (RuntimeError, MemoryError) as exc:      # CUDA OOM or a caught allocation error
             skipped.append({"batch_size": size,
                             "reason": f"{type(exc).__name__}: {exc}"[:300]})
@@ -301,8 +310,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                           "smoke": "not authorised"}, indent=1))
         return 0
 
+    steps_per_epoch = max(1, math.ceil(args.train_galaxies / args.batch_size / args.grad_accum))
+    epochs = math.ceil(args.max_updates / steps_per_epoch)
     smoke_cfg = TrainConfig(batch_size=args.batch_size, grad_accum=args.grad_accum,
-                            epochs=1, max_updates=args.max_updates,
+                            epochs=epochs, max_updates=args.max_updates,
                             limit_train_galaxies=args.train_galaxies,
                             eval_every_updates=args.eval_every,
                             checkpoint_every_updates=args.checkpoint_every,
@@ -343,6 +354,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "early_stopping": result["early_stopping"],
         "optimizer_steps": result["counters"]["optimizer_steps"],
         "optimizer_steps_expected": args.max_updates,
+        "steps_per_epoch": steps_per_epoch,
+        "epochs_configured": epochs,
+        "grad_accum": args.grad_accum,
+        "effective_batch_galaxies": args.batch_size * args.grad_accum,
         "optimizer_steps_match": result["counters"]["optimizer_steps"] == args.max_updates,
         "wall_seconds": round(wall_seconds, 2),
         "peak_rss_mb": _peak_rss_mb(),
@@ -378,13 +393,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                          for record in result["history"])
     report["passed"] = bool(report["smoke"]["optimizer_steps_match"] and reload_matches
                             and provenance_matches and finite_history
-                            and report["smoke"]["cross_contract"]["refused_by_128_model"])
+                            and report["smoke"]["cross_contract"]["refused_by_contract"])
     (args.out / "smoke_report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"optimizer_steps": report["smoke"]["optimizer_steps"],
                       "checkpoint_sha256": report["smoke"]["checkpoint"]["sha256"][:16],
                       "reload_matches": reload_matches,
                       "cross_contract_refused":
-                          report["smoke"]["cross_contract"]["refused_by_128_model"],
+                          report["smoke"]["cross_contract"]["refused_by_contract"],
                       "passed": report["passed"]}, indent=1))
     return 0 if report["passed"] else 1
 

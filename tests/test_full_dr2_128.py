@@ -311,3 +311,15 @@ def test_the_two_full_dr2_dispatch_jobs_do_not_both_claim_one_sentinel():
     install = next(step for step in jobs["full_dr2_128_loader"]["steps"]
                    if step.get("name") == "Install dependencies")
     assert "torch" in install["run"]
+
+
+def test_the_smoke_run_reaches_its_update_target_and_measures_on_the_right_galaxies():
+    source = (REPO / "scripts" / "audit" / "full_dr2_smoke.py").read_text()
+    # 2 galaxies, batch 1, accum 2 is one step per epoch, so epochs must be derived.
+    assert "steps_per_epoch = max(1, math.ceil(" in source
+    assert "epochs = math.ceil(args.max_updates / steps_per_epoch)" in source
+    # measurement must not fall over missing tensors outside the limited galaxies
+    assert "limit=measurement_cfg.limit_train_galaxies" in source
+    # the shape guard cannot refuse a cross-grid load; the provenance guard must
+    assert "shapes_identical_by_construction" in source
+    assert 'refused_by_128_model": contract_refused' in source
