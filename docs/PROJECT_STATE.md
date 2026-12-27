@@ -303,3 +303,34 @@ sha256 `cb7cd759…ffdbe`, audit galaxies in no partition, `training_performed=f
 Next action: decide whether to train on this frozen cohort. The split, seeds,
 provenance and checksums are now in place; the decision is scientific, not
 engineering, and this mission intentionally stopped short of it.
+
+## 2026-12-27 — Cohort-128 forensic audit: NOT READY for training
+
+An independent audit of `ea65187` (evidence in `docs/evidence/cohort128_forensic/`)
+confirms the cohort's integrity and refuses the training step:
+
+- **Data verified.** All reported counts, checksums, populations and correlations
+  reproduce from the committed evidence, and a bounded re-acquisition of twelve
+  galaxies (run `52086072852`, 4 per partition) re-derived the raw physics: 12/12
+  archive checksums matched, 12/12 complete 50-cell DR2 coverage, genuine/wind
+  populations reproduced exactly, API catalogue reconciliation median 0.582 ppm,
+  periodic wrapping confirmed, and the frozen x-mirror dominated in 60/60
+  independent view comparisons. Gates A–D pass.
+- **Pipeline does not.** Gate E fails because the training loader re-splits with
+  `assign_splits(seed=2026)` instead of consuming the audited `split.json`
+  (seed 2027, `cb7cd759…`). Gate F fails because `build_example` builds the mass
+  target from all PartType4 particles — wind included — and derives the camera from
+  the particles' angular momentum rather than the frozen transform; the evidence
+  package also carries no tensors. Gate G fails because the repository's only
+  end-to-end target-leakage test skips unconditionally.
+- **Consequence.** The cohort is fit to train *once a loader with these semantics
+  exists and is tested*. Until then, no leakage guarantee proven here transfers to a
+  training run, so the honest verdict is `NOT READY` rather than "ready modulo".
+- **Recorded discrepancies.** The selection policy text overstated what the algorithm
+  does (endpoints are included; no seed). 22 members per archive remain unclassified.
+  The contract's `schema` string still says `v4` while `version` says `v6`.
+- **Untouched.** `main`, the revert PR, the R2 transform, `geometry_verified=false`,
+  projection losses disabled, no training, no architectural change.
+- **Next action.** One bounded loader mission (SFT>0 target, frozen-transform views,
+  consume `split.json`, runnable leak test, versioned tensors with train-only
+  normalisation), then re-run `scripts/audit/cohort128_readiness.py`.

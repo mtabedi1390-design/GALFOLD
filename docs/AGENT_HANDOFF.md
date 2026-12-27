@@ -444,3 +444,46 @@ validated. No training was performed.**
   (`[[-1,0],[0,1]]`), projection losses, R1/R2 training paths. Unresolved: none
   blocking acquisition; the open scientific question is the training decision,
   which this mission deliberately did not take.
+
+## Cohort-128 forensic audit — training readiness (2026-12-27, `arena/25e818cd-galfold`)
+
+**Verdict: `NOT READY`.** Three gates fail; the dataset itself passes.
+
+- Audited commit: `ea65187` (the acquisition mission's HEAD). Working state at audit
+  start was a partial snapshot on base `62d3a29`; the worktree was backed up to
+  `/tmp/pre_audit_backup`, then materialised to `ea65187` exactly, with the previous
+  worktree state preserved in `stash@{0}`.
+- Verified, not assumed: run `52024698889` really tested `ea65187`; run
+  `52021148278` tested `7b1cf17`, which differs from `ea65187` by two evidence files.
+- Evidence: `docs/evidence/cohort128_forensic/` — `README.md` (verdict),
+  `provenance_audit.json`, `identity_audit.json`, `selection_bias_report.json`,
+  `particle_reference_audit.json`, `dr2_integrity_audit.json`,
+  `cross_pipeline_reproduction.json`, `split_leakage_audit.json`,
+  `training_interface_audit.json`, `reacquisition_audit.json` (+
+  `reacquisition/<id>.json`, 12), `selection_reproduction.json`, `test_audit.json`,
+  `readiness_scorecard.json`, plus logs.
+- Independent routes: (1) recomputation of every statistic from the committed
+  evidence, including a re-derivation of the split hash `cb7cd759…`; (2)
+  re-acquisition of 12 galaxies (4 per partition, seed 20261227) in run
+  `52086072852` — 12/12 archive sha256 matched, 12/12 with 50/50 cells, particle
+  counts and masses reproduced exactly, API catalogue reconciliation median 0.582 ppm,
+  wrap verified, and the **x-mirror dominant in 60/60 independent view comparisons**.
+- Gates A–D PASS (provenance/identity, physical reference, DR2 integrity, geometry).
+  Gate E FAIL: the training loader re-splits with `assign_splits(seed=2026)` and never
+  reads `split.json`. Gate F FAIL: the mass target includes wind particles and the
+  camera is an oracle from particle angular momentum, not the frozen transform; the
+  evidence package contains no tensors. Gate G FAIL: `test_leakage_control`'s only
+  end-to-end leak test skips unconditionally.
+- Discrepancies recorded, not hidden: the selection policy text claimed "interior
+  quantiles" and a tie-breaking seed, but the formula anchors at both tercile
+  endpoints (6 galaxies at fraction 0.0/1.0) and uses no seed — behaviour kept, text
+  and docstring corrected, behaviour pinned by a test. 22 members per archive remain
+  unclassified (not intensity, not mass). Two forensic dispatches failed on defects in
+  the audit's own tooling and are listed with their causes.
+- Untouched: `main`, the revert PR, the R2 transform `[[-1,0],[0,1]]`,
+  `geometry_verified=false`, projection losses disabled, no training, no architecture
+  change. Local final state: 516 passed / 17 skipped / 0 failed (new audit module:
+  29 contract tests).
+- Next action: one bounded mission to make the loader speak the audited semantics
+  (SFT>0 target filter, frozen-transform views, consume `split.json`, runnable leak
+  test, versioned tensors with train-only normalisation), then re-run the scorecard.

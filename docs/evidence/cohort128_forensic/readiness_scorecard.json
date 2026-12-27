@@ -1,0 +1,278 @@
+{
+  "schema": "galfold.cohort128_forensic.readiness/v1",
+  "verdict": "NOT READY",
+  "gates": [
+    {
+      "gate": "A \u2014 provenance and identity",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "128 unique validated galaxies reconcile with the report",
+          "pass": true,
+          "blocking": true,
+          "evidence": "provenance_audit.json:counts_reconciliation"
+        },
+        {
+          "check": "all records and selection rows are snapshot 99",
+          "pass": true,
+          "blocking": true,
+          "evidence": "identity_audit.json:snapshot_values_*"
+        },
+        {
+          "check": "128 distinct DR2 archive checksums, none missing",
+          "pass": true,
+          "blocking": true,
+          "evidence": "identity_audit.json:archive_sha256"
+        },
+        {
+          "check": "selection reproduces from the re-fetched catalogue",
+          "pass": true,
+          "blocking": true,
+          "evidence": "selection_reproduction.json (CI run 52086072852)"
+        },
+        {
+          "check": "archive identity re-verified from raw bytes for the sample",
+          "pass": true,
+          "evidence": "reacquisition_audit.json (12/12 sha256 matched)"
+        }
+      ],
+      "n_pass": 5,
+      "n_checks": 5,
+      "limitations": [
+        "raw archives and cutouts were deleted after ingestion, so 116 of 128 galaxies are attested only by their recorded digests; 12 were re-derived from raw bytes"
+      ]
+    },
+    {
+      "gate": "B \u2014 physical reference validity",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "genuine-star and wind populations reproduce exactly from raw bytes",
+          "pass": true,
+          "blocking": true,
+          "evidence": "reacquisition_audit.json:checks"
+        },
+        {
+          "check": "units come from the snapshot header and are self-consistent",
+          "pass": true,
+          "blocking": true,
+          "evidence": "particle_reference_audit.json:units"
+        },
+        {
+          "check": "catalogue reconciliation is ppm-level and independently sourced",
+          "pass": true,
+          "blocking": true,
+          "evidence": "particle_reference_audit.json"
+        },
+        {
+          "check": "periodic wrapping and centring verified from raw coordinates",
+          "pass": true,
+          "evidence": "reacquisition/<id>.json:particles.wrap_* (n=12)"
+        },
+        {
+          "check": "retention and conservation reported without renormalisation",
+          "pass": true,
+          "evidence": "particle_reference_audit.json:projection"
+        }
+      ],
+      "n_pass": 5,
+      "n_checks": 5,
+      "limitations": []
+    },
+    {
+      "gate": "C \u2014 DR2 integrity",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "50/50 band-view-dust cells present for every galaxy",
+          "pass": true,
+          "blocking": true,
+          "evidence": "dr2_integrity_audit.json:coverage"
+        },
+        {
+          "check": "products are readable, 800x800, with units and no CTYPE",
+          "pass": true,
+          "blocking": true,
+          "evidence": "dr2_integrity_audit.json"
+        },
+        {
+          "check": "no malformed members and no zero-filling",
+          "pass": true,
+          "evidence": "dr2_integrity_audit.json"
+        },
+        {
+          "check": "independent raw re-classification of the sample archives",
+          "pass": true,
+          "evidence": "reacquisition_audit.json"
+        }
+      ],
+      "n_pass": 4,
+      "n_checks": 4,
+      "limitations": []
+    },
+    {
+      "gate": "D \u2014 geometry and scientific interpretation",
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "frozen matrix is the x-mirror and geometry stays unverified",
+          "pass": true,
+          "blocking": true,
+          "evidence": "r2_camera_contract.json"
+        },
+        {
+          "check": "projection losses remain disabled",
+          "pass": true,
+          "blocking": true,
+          "evidence": "r2_camera_contract.json"
+        },
+        {
+          "check": "x-mirror dominates the direct orientation in every view and galaxy",
+          "pass": true,
+          "evidence": "cross_pipeline_reproduction.json"
+        },
+        {
+          "check": "independent projector recovers the x-mirror from raw bytes",
+          "pass": true,
+          "evidence": "reacquisition_audit.json"
+        },
+        {
+          "check": "no observational-validation claim is made",
+          "pass": true,
+          "evidence": "cross_pipeline_reproduction.json:caveat"
+        }
+      ],
+      "n_pass": 5,
+      "n_checks": 5,
+      "limitations": []
+    },
+    {
+      "gate": "E \u2014 split integrity and leakage prevention",
+      "status": "FAIL",
+      "checks": [
+        {
+          "check": "128 galaxies, each in exactly one partition, none missing",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_leakage_audit.json:integrity"
+        },
+        {
+          "check": "split reproduces deterministically from seed and selection",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_leakage_audit.json"
+        },
+        {
+          "check": "no camera-audit galaxy appears in any partition",
+          "pass": true,
+          "blocking": true,
+          "evidence": "split_leakage_audit.json"
+        },
+        {
+          "check": "intensity inputs are disjoint from target products",
+          "pass": true,
+          "evidence": "split_leakage_audit.json:leakage"
+        },
+        {
+          "check": "the training path consumes the audited split",
+          "pass": false,
+          "blocking": true,
+          "evidence": "training_interface_audit.json: the loader re-splits with assign_splits(seed=2026) and never reads split.json"
+        }
+      ],
+      "n_pass": 4,
+      "n_checks": 5,
+      "limitations": []
+    },
+    {
+      "gate": "F \u2014 training-interface validity",
+      "status": "FAIL",
+      "checks": [
+        {
+          "check": "inputs and targets are unambiguously separated",
+          "pass": false,
+          "evidence": "training_interface_audit.json:static_findings"
+        },
+        {
+          "check": "target excludes wind-phase particles, matching the audited reference",
+          "pass": false,
+          "blocking": true,
+          "evidence": "training_interface_audit.json incompatibility F2"
+        },
+        {
+          "check": "camera used for training is the frozen transform, not an oracle frame",
+          "pass": false,
+          "blocking": true,
+          "evidence": "training_interface_audit.json incompatibility F3"
+        },
+        {
+          "check": "the existing loader can consume the cohort without semantic change",
+          "pass": false,
+          "blocking": true,
+          "evidence": "training_interface_audit.json:verdict"
+        },
+        {
+          "check": "the delivered evidence contains model-consumable tensors",
+          "pass": false,
+          "evidence": "evidence package is JSON/JSONL only"
+        }
+      ],
+      "n_pass": 0,
+      "n_checks": 5,
+      "limitations": []
+    },
+    {
+      "gate": "G \u2014 reproducibility and test coverage",
+      "status": "FAIL",
+      "checks": [
+        {
+          "check": "every headline statistic recomputes from the evidence",
+          "pass": true,
+          "blocking": true,
+          "evidence": "the eight audit files in this directory"
+        },
+        {
+          "check": "known defects carry regression tests",
+          "pass": true,
+          "evidence": "tests/test_cohort128.py covers the 800->80 downsample, classification precedence, the validated flag and retry accounting"
+        },
+        {
+          "check": "no test covering a mandatory contract is silently skipped anywhere",
+          "pass": false,
+          "blocking": true,
+          "evidence": "test_audit.json: test_leakage_control's only end-to-end leak test skips unconditionally; test_pilot_dr2 skips locally but runs in CI"
+        },
+        {
+          "check": "the final source commit is green in CI",
+          "pass": true,
+          "evidence": "see README.md run table; verified at the final commit"
+        },
+        {
+          "check": "the audited commit is the one that was tested",
+          "pass": true,
+          "evidence": "run 52024698889 tested ea65187; run 52021148278 tested 7b1cf17, which differs from ea65187 by evidence JSON only"
+        }
+      ],
+      "n_pass": 4,
+      "n_checks": 5,
+      "limitations": []
+    }
+  ],
+  "failing_gates": [
+    "E \u2014 split integrity and leakage prevention",
+    "F \u2014 training-interface validity",
+    "G \u2014 reproducibility and test coverage"
+  ],
+  "unverified_gates": [],
+  "decision_rule": "READY only if every gate is PASS; FAIL and UNVERIFIED both block, and a partially verified dataset may not be called ready",
+  "decisive_reasons": [
+    "Gate F: the existing training loader builds its mass target from all PartType4 particles (wind included) and derives camera frames from particle angular momentum, so it cannot consume this cohort without changing the scientific semantics.",
+    "Gate E: the loader re-splits with assign_splits(seed=2026) and never reads the audited split.json (seed 2027), so the audited leakage guarantees do not carry into the pipeline that would train.",
+    "Gate G: the repository's only end-to-end target-leakage test skips unconditionally, so no executing test enforces that contract."
+  ],
+  "not_claimed": [
+    "that the 3D structure is uniquely reconstructible",
+    "that the camera geometry is verified",
+    "that same-simulation agreement is observational validation"
+  ]
+}

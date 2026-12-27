@@ -1,0 +1,184 @@
+{
+  "schema": "galfold.cohort128_forensic.tests/v1",
+  "command": "python -m pytest tests/ -q -rs",
+  "python": "3.11.2",
+  "summary": {
+    "passed": 516,
+    "skipped": 17,
+    "failed": 0,
+    "errors": 0
+  },
+  "tail": "516 passed, 17 skipped in 29.08s",
+  "skips": [
+    {
+      "module": "test_cinematic_inference.py",
+      "line": 18,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_cvae3d_torch_reference.py",
+      "line": 19,
+      "reason": "torch not installed (extra: torch)",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_forward_operator.py",
+      "line": 14,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_gcbpu.py",
+      "line": 19,
+      "reason": "torch not installed (extra: torch)",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_gpu_smoke.py",
+      "line": 14,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_iprr.py",
+      "line": 16,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_job_runner_end_to_end.py",
+      "line": 26,
+      "reason": "torch not installed (extra: torch)",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_multiview_cvae3d.py",
+      "line": 14,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_pilot_dr2.py",
+      "line": 8,
+      "reason": "torch not installed (extra: torch)",
+      "covers_mandatory_contract": true,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_r1_experiment.py",
+      "line": 18,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_r2_om3d.py",
+      "line": 9,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_refine_operator.py",
+      "line": 14,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_sensenova_international.py",
+      "line": 10,
+      "reason": "keyring not installed (extra: model-mesh)",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_training_evaluation.py",
+      "line": 16,
+      "reason": "could not import 'torch': No module named 'torch'",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_leakage_control.py",
+      "line": 35,
+      "reason": "DR2 atlas not present in this environment",
+      "covers_mandatory_contract": true,
+      "optional_extra_covered_in_ci": false
+    },
+    {
+      "module": "test_spatial_bottleneck_probe.py",
+      "line": 22,
+      "reason": "torch not installed",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    },
+    {
+      "module": "test_spatial_bottleneck_probe.py",
+      "line": 31,
+      "reason": "torch not installed",
+      "covers_mandatory_contract": false,
+      "optional_extra_covered_in_ci": true
+    }
+  ],
+  "n_skips_covering_mandatory_contracts": 2,
+  "n_mandatory_skips_not_covered_anywhere": 1,
+  "ci_runs": [
+    {
+      "run": 52024698889,
+      "sha": "ea651870a1272eef82304dd07587f6787a2dff91",
+      "event": "workflow_dispatch",
+      "workflow": "GALFOLD CI",
+      "conclusion": "success",
+      "matrix": "3.10 / 3.11 / 3.12 package-regression + torch extra",
+      "note": "tested the previously reported final commit"
+    },
+    {
+      "run": 52021148278,
+      "sha": "7b1cf17421877543a4cb9939759d58b9eaff526d",
+      "event": "workflow_dispatch",
+      "workflow": "GALFOLD CI",
+      "conclusion": "success",
+      "matrix": "3.10 / 3.11 / 3.12 + Cohort-128 acquisition job",
+      "note": "one commit before ea65187; the difference is evidence JSON only"
+    },
+    {
+      "run": 52085250626,
+      "sha": "18da577f2d10573aee715b27f93a0187cc701d95",
+      "event": "workflow_dispatch",
+      "workflow": "GALFOLD CI",
+      "conclusion": "failure",
+      "note": "forensic job aborted: audit script demanded the credential before the public step"
+    },
+    {
+      "run": 52085492559,
+      "sha": "fade9845b370a103124485ec39e5b9e3671b99fa",
+      "event": "workflow_dispatch",
+      "workflow": "GALFOLD CI",
+      "conclusion": "failure",
+      "note": "re-acquisition ran but two defects in the audit code were exposed"
+    },
+    {
+      "run": 52086072852,
+      "sha": "8b73b7a",
+      "event": "workflow_dispatch",
+      "workflow": "GALFOLD CI",
+      "conclusion": "success",
+      "note": "12/12 re-acquired, checksums matched, x-mirror dominant"
+    }
+  ],
+  "interpretation": {
+    "torch_and_keyring_skips": "optional extras are absent in this environment; the torch matrix runs in CI (job 'PyTorch GCBP-U tests')",
+    "leakage_control_skip": "tests/test_leakage_control.py::test_model_input_manifest_excludes_every_target_map skips unconditionally because it needs a local DR2 atlas path, so the repository's only end-to-end leak test never runs in CI",
+    "compensating_evidence": "split_leakage_audit.json measures intensity-versus-target member separation over all 128 archives and the re-acquisition audit repeats it from raw tarballs"
+  }
+}
