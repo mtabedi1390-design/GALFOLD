@@ -1099,6 +1099,7 @@ jobs:
           sudo apt-get install -y -qq gifsicle
           gifsicle -O3 "$OUT" -o /tmp/galfold-inference-optimized.gif
           mv /tmp/galfold-inference-optimized.gif "$OUT"
+          python -m pip install --quiet Pillow
           python - <<'PY'
           import json
           from pathlib import Path
