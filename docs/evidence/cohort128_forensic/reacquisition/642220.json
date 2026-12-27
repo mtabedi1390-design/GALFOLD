@@ -1,0 +1,190 @@
+{
+  "subhalo_id": 642220,
+  "checks": {
+    "genuine_count_matches_record": true,
+    "wind_count_matches_record": true,
+    "genuine_mass_rel_diff": 0.0,
+    "catalogue_stellar_ppm": 0.7161122545698656,
+    "dr2_all_50_cells_present": true,
+    "dr2_shapes_800": true,
+    "dr2_no_ctype": true,
+    "independent_projection_mirror_x_min_corr": 0.992741,
+    "best_transform_is_mirror_x_everywhere": false
+  },
+  "duration_s": 18.9,
+  "errors": [
+    "SubhaloPos not found in Header attrs; centroid used instead"
+  ],
+  "cutout_download": {
+    "status": "downloaded",
+    "bytes": 9306112,
+    "sha256": "1a12104c162d5733f0e8493817b4795eb3d09a0f1ba62e2ba2f83ca1c9983f86",
+    "attempts": null
+  },
+  "particles": {
+    "header": {
+      "hubble": 0.6774,
+      "scale_factor": 0.9999999999999998,
+      "box_ckpch": 35000.0,
+      "box_kpc": 51668.14289932092,
+      "mass_unit": 10000000000.0,
+      "redshift": 2.220446049250313e-16,
+      "mass_in_msun_attr": "",
+      "attrs_present_in_source": {
+        "HubbleParam": true,
+        "Time": true,
+        "BoxSize": true,
+        "Mass_Unit": false,
+        "Redshift": true
+      }
+    },
+    "n_total": 178094,
+    "n_genuine": 178094,
+    "n_wind": 0,
+    "genuine_mass_msun": 10651262425.250214,
+    "wind_mass_msun": 0.0,
+    "sft_min": 0.06122288480401039,
+    "sft_max": 1.0,
+    "particle_ids_unique": true,
+    "box_kpc_from_header": 51668.14289932092
+  },
+  "atlas_download": {
+    "status": "downloaded",
+    "bytes": 504618712,
+    "sha256": "0b81603397a2d9538e5a696184b3a2d4bda7b2273c703b3524db950cd91fd9e8",
+    "attempts": null
+  },
+  "archive": {
+    "bytes": 504618712,
+    "sha256": "0b81603397a2d9538e5a696184b3a2d4bda7b2273c703b3524db950cd91fd9e8",
+    "recorded_sha256": "0b81603397a2d9538e5a696184b3a2d4bda7b2273c703b3524db950cd91fd9e8",
+    "sha256_matches_record": true,
+    "bytes_match_record": true
+  },
+  "dr2": {
+    "member_classes": 90,
+    "duplicated_classes": 25,
+    "shapes": [
+      [
+        800,
+        800
+      ]
+    ],
+    "units": [
+      "(dimensionless)",
+      "Gyr",
+      "MJy/sr",
+      "Msun/pc2",
+      "Msun/yr/pc2"
+    ],
+    "ctype_present": false,
+    "missing_band_view_dust_cells": [],
+    "n_missing_cells": 0,
+    "stellar_mass_views": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ],
+    "intensity_unit_is_MJy_sr": true,
+    "stellar_mass_unit": [
+      "Msun/pc2"
+    ]
+  },
+  "projection": {
+    "O1": {
+      "corr_by_transform": {
+        "identity": 0.828418,
+        "mirror_x": 0.997848,
+        "mirror_y": 0.992961,
+        "rotate_180": 0.826985,
+        "transpose": 0.794836,
+        "transpose_mirror_x": 0.919668,
+        "transpose_mirror_y": 0.920998,
+        "anti_transpose": 0.79576
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.997848,
+      "mass_in_aperture_msun": 10642614523.397455,
+      "mass_deposited_msun": 10642403140.853962,
+      "recorded_corr_xmirror": 0.999992,
+      "published_bunit": "Msun/pc2"
+    },
+    "O2": {
+      "corr_by_transform": {
+        "identity": 0.980642,
+        "mirror_x": 0.992741,
+        "mirror_y": 0.993321,
+        "rotate_180": 0.985069,
+        "transpose": 0.833174,
+        "transpose_mirror_x": 0.837086,
+        "transpose_mirror_y": 0.832295,
+        "anti_transpose": 0.830648
+      },
+      "best_transform": "mirror_y",
+      "best_corr": 0.993321,
+      "mass_in_aperture_msun": 10643108800.964165,
+      "mass_deposited_msun": 10642945246.01011,
+      "recorded_corr_xmirror": 0.999993,
+      "published_bunit": "Msun/pc2"
+    },
+    "O3": {
+      "corr_by_transform": {
+        "identity": 0.964535,
+        "mirror_x": 0.993255,
+        "mirror_y": 0.992533,
+        "rotate_180": 0.964555,
+        "transpose": 0.94298,
+        "transpose_mirror_x": 0.963964,
+        "transpose_mirror_y": 0.96687,
+        "anti_transpose": 0.940597
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.993255,
+      "mass_in_aperture_msun": 10644664372.506935,
+      "mass_deposited_msun": 10644472266.423426,
+      "recorded_corr_xmirror": 0.999989,
+      "published_bunit": "Msun/pc2"
+    },
+    "O4": {
+      "corr_by_transform": {
+        "identity": 0.968716,
+        "mirror_x": 0.993447,
+        "mirror_y": 0.989961,
+        "rotate_180": 0.970659,
+        "transpose": 0.964469,
+        "transpose_mirror_x": 0.98773,
+        "transpose_mirror_y": 0.984738,
+        "anti_transpose": 0.966258
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.993447,
+      "mass_in_aperture_msun": 10642456051.825207,
+      "mass_deposited_msun": 10642281238.076914,
+      "recorded_corr_xmirror": 0.999987,
+      "published_bunit": "Msun/pc2"
+    },
+    "O5": {
+      "corr_by_transform": {
+        "identity": 0.968716,
+        "mirror_x": 0.993447,
+        "mirror_y": 0.989961,
+        "rotate_180": 0.970659,
+        "transpose": 0.966258,
+        "transpose_mirror_x": 0.984738,
+        "transpose_mirror_y": 0.98773,
+        "anti_transpose": 0.964469
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.993447,
+      "mass_in_aperture_msun": 10642456051.825207,
+      "mass_deposited_msun": 10642281238.076916,
+      "recorded_corr_xmirror": 0.999987,
+      "published_bunit": "Msun/pc2"
+    }
+  },
+  "validated": true,
+  "partition": "test",
+  "mass_tercile": 1
+}

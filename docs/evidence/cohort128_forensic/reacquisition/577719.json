@@ -1,0 +1,98 @@
+{
+  "subhalo_id": 577719,
+  "checks": {
+    "genuine_count_matches_record": true,
+    "wind_count_matches_record": true,
+    "genuine_mass_rel_diff": 0.0,
+    "wind_mass_rel_diff": 0.0,
+    "catalogue_stellar_ppm": 2.376352396642247,
+    "dr2_all_50_cells_present": true,
+    "dr2_shapes_800": true,
+    "dr2_no_ctype": true
+  },
+  "duration_s": 21.0,
+  "errors": [
+    "SubhaloPos not found in Header attrs; centroid used instead",
+    "IndexError: boolean index did not match indexed array along dimension 0; dimension is 420665 but corresponding boolean dimension is 420670"
+  ],
+  "cutout_download": {
+    "status": "downloaded",
+    "bytes": 21889024,
+    "sha256": "a9317654bdfacaf0b788a1f25d9ac7829d4d98738a5a428b089da450c74b9d80",
+    "attempts": null
+  },
+  "particles": {
+    "header": {
+      "hubble": 0.6774,
+      "scale_factor": 0.9999999999999998,
+      "box_ckpch": 35000.0,
+      "box_kpc": 51668.14289932092,
+      "mass_unit": 10000000000.0,
+      "redshift": 2.220446049250313e-16,
+      "mass_in_msun_attr": "",
+      "attrs_present_in_source": {
+        "HubbleParam": true,
+        "Time": true,
+        "BoxSize": true,
+        "Mass_Unit": false,
+        "Redshift": true
+      }
+    },
+    "n_total": 420670,
+    "n_genuine": 420665,
+    "n_wind": 5,
+    "genuine_mass_msun": 25037112936.48403,
+    "wind_mass_msun": 379525.09697763924,
+    "sft_min": -0.25,
+    "sft_max": 1.0,
+    "particle_ids_unique": true,
+    "box_kpc_from_header": 51668.14289932092
+  },
+  "atlas_download": {
+    "status": "downloaded",
+    "bytes": 594486379,
+    "sha256": "e2cfd30096fe97304b82d41dd621024ece9f1623ed76277046463c64ce30c143",
+    "attempts": null
+  },
+  "archive": {
+    "bytes": 594486379,
+    "sha256": "e2cfd30096fe97304b82d41dd621024ece9f1623ed76277046463c64ce30c143",
+    "recorded_sha256": "e2cfd30096fe97304b82d41dd621024ece9f1623ed76277046463c64ce30c143",
+    "sha256_matches_record": true,
+    "bytes_match_record": true
+  },
+  "dr2": {
+    "member_classes": 90,
+    "duplicated_classes": 25,
+    "shapes": [
+      [
+        800,
+        800
+      ]
+    ],
+    "units": [
+      "(dimensionless)",
+      "Gyr",
+      "MJy/sr",
+      "Msun/pc2",
+      "Msun/yr/pc2"
+    ],
+    "ctype_present": false,
+    "missing_band_view_dust_cells": [],
+    "n_missing_cells": 0,
+    "stellar_mass_views": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ],
+    "intensity_unit_is_MJy_sr": true,
+    "stellar_mass_unit": [
+      "Msun/pc2"
+    ]
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/cohort128_reacquire.py\", line 444, in audit_one\n    grid, mass_in, mass_deposited = cic_map(u, v, mass_msun[genuine], OUT_PIX, fov_kpc)\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/cohort128_reacquire.py\", line 137, in cic_map\n    x, y, mass = x[inside], y[inside], mass[inside]\n                                       ~~~~^^^^^^^^\nIndexError: boolean index did not match indexed array along dimension 0; dimension is 420665 but corresponding boolean dimension is 420670\n",
+  "partition": "train",
+  "mass_tercile": 2
+}

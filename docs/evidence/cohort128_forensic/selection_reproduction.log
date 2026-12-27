@@ -1,1 +1,7 @@
-::error::TNG_API_KEY is not set
+{
+ "verified": true,
+ "ids_identical": true,
+ "n_rows_parsed": 1154,
+ "endpoint_positions_selected": 6,
+ "policy_discrepancy": "the recorded policy says 'interior quantiles' and that the seed breaks rounding ties, but the position formula anchors at positions 0 and n-1 and uses no seed"
+}
