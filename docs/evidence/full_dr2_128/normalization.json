@@ -1,0 +1,42 @@
+{
+  "version": "cohort128-preproc/asinh-robust/v1",
+  "transform": "asinh(x/scale); then (f - centre)/spread",
+  "bands": [
+    "u",
+    "g",
+    "r",
+    "i",
+    "z"
+  ],
+  "scale_mjy_sr": {
+    "u": 0.009554803650826227,
+    "g": 0.04898439347743989,
+    "r": 0.10106251388788245,
+    "i": 0.13585594296455392,
+    "z": 0.16583213359117543
+  },
+  "centre": {
+    "u": 0.06043666947215272,
+    "g": 0.07627580868719891,
+    "r": 0.07296057063700526,
+    "i": 0.07275244976773657,
+    "z": 0.0758870814315092
+  },
+  "spread": {
+    "u": 2.7249758511169504,
+    "g": 2.726405792887504,
+    "r": 2.738140371182022,
+    "i": 2.745103719947624,
+    "z": 2.754634814770362
+  },
+  "source_split_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+  "fit_partitions": [
+    "train"
+  ],
+  "unit_in": "MJy/sr",
+  "unit_out": "dimensionless",
+  "n_images_fitted": 50,
+  "nan_policy": "non-finite values are replaced by 0 MJy/sr before the transform",
+  "clip_policy": "no clipping; the transform is monotonic and unbounded negative values stay finite",
+  "note": "statistics come from training galaxies only; validation and test input is transformed with these exact numbers"
+}

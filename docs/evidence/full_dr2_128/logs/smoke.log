@@ -1,0 +1,7 @@
+{
+ "optimizer_steps": 1,
+ "checkpoint_sha256": "b9ec54e12ae21a07",
+ "reload_matches": true,
+ "cross_contract_refused": false,
+ "passed": false
+}

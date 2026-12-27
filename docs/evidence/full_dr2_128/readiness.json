@@ -1,0 +1,82 @@
+{
+  "schema": "galfold.full_dr2.readiness/v1",
+  "contract_version": "full-dr2/v1",
+  "checks": {
+    "catalogue_identity_verified": false,
+    "inventory_covers_1154": true,
+    "inventory_ids_unique": true,
+    "reserved_galaxies_protected": true,
+    "split_by_fof_host_no_leakage": true,
+    "split_deterministic_seed_recorded": true,
+    "all_hosts_verified": true,
+    "products_complete": false,
+    "target_domain_unchanged": true,
+    "target_contract_is_approved": true,
+    "target_grid_matches_contract": true,
+    "mass_conservation": true,
+    "no_renormalisation": true,
+    "real_data_galaxies_verified": true,
+    "real_data_forward_backward_verified": true,
+    "no_training_performed": true
+  },
+  "passed": 14,
+  "total": 16,
+  "cohort": {
+    "n_members": 1154,
+    "n_complete": 30,
+    "n_with_gaps": 1124,
+    "completeness_fraction": 0.025996533795493933
+  },
+  "partitions": {
+    "train": 845,
+    "val": 154,
+    "test": 145
+  },
+  "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+  "acquired_galaxies": [
+    1,
+    2
+  ],
+  "mass_accounting": {
+    "n_galaxies": 2,
+    "mass_weighted_out_of_domain_fraction": 0.06869080187277224,
+    "median_out_of_domain_fraction": 0.06958744421899393,
+    "max_out_of_domain_fraction": 0.07218831906119713,
+    "count_gt_5pct": 2,
+    "count_gt_10pct": 0,
+    "count_gt_20pct": 0,
+    "max_abs_conservation_residual": 8.552937959264935e-16,
+    "max_catalogue_relative_residual": 2.2220167323504736e-06,
+    "domain": {
+      "extent_kpc": 80.0,
+      "n_vox": 128,
+      "voxel_kpc": 0.625,
+      "unit": "Msun",
+      "version": "full-dr2-target/fov80-n128/v1"
+    }
+  },
+  "domain": {
+    "extent_kpc": 80.0,
+    "n_vox": 128,
+    "voxel_kpc": 0.625,
+    "version": "full-dr2-target/fov80-n128/v1",
+    "changed_for_this_cohort": false
+  },
+  "training_performed": false,
+  "verdict": "CONDITIONALLY READY",
+  "blockers": [
+    "products complete for 30/1154 members"
+  ],
+  "dataset_manifest_present": true,
+  "real_data_verification": {
+    "galaxies": [
+      1,
+      2
+    ],
+    "model_parameter_checksum": "de5cadf188182e9caa64d382e82fa6306410f39480b4c949057f07e64029d9a3",
+    "gradient_norm": 24295.18359375,
+    "optimizer_steps": 0,
+    "passed": 14,
+    "total": 14
+  }
+}

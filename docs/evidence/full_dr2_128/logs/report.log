@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "catalogue_identity_verified": false,
+    "inventory_covers_1154": true,
+    "inventory_ids_unique": true,
+    "reserved_galaxies_protected": true,
+    "split_by_fof_host_no_leakage": true,
+    "split_deterministic_seed_recorded": true,
+    "all_hosts_verified": true,
+    "products_complete": false,
+    "target_domain_unchanged": true,
+    "target_contract_is_approved": true,
+    "target_grid_matches_contract": true,
+    "mass_conservation": true,
+    "no_renormalisation": true,
+    "real_data_galaxies_verified": true,
+    "real_data_forward_backward_verified": true,
+    "no_training_performed": true
+  },
+  "passed": 14,
+  "total": 16,
+  "cohort": {
+    "n_members": 1154,
+    "n_complete": 30,
+    "n_with_gaps": 1124,
+    "completeness_fraction": 0.025996533795493933
+  },
+  "partitions": {
+    "train": 845,
+    "val": 154,
+    "test": 145
+  },
+  "verdict": "CONDITIONALLY READY"
+}

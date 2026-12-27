@@ -1,0 +1,171 @@
+{
+  "schema": "galfold.full_dr2.verification/v1",
+  "contract_version": "full-dr2/v1",
+  "dataset": {
+    "root": "/tmp/full_dr2_128_tensors",
+    "synthetic": false,
+    "galaxies_verified": [
+      1,
+      2
+    ],
+    "partitions": {
+      "train": 2
+    },
+    "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+    "normalization_version": "cohort128-preproc/asinh-robust/v1"
+  },
+  "model": {
+    "config": {
+      "out_vox": 128,
+      "image_size": 100,
+      "image_channels": 10,
+      "width": 24,
+      "fusion_channels": 32,
+      "decoder_blocks": 2,
+      "radial_bins": 8,
+      "uncertainty": true,
+      "uncertainty_outputs": "total_mass",
+      "lambda_mass": 1.0,
+      "lambda_proj": 0.0
+    },
+    "parameters": 155619,
+    "checksum_before": "de5cadf188182e9caa64d382e82fa6306410f39480b4c949057f07e64029d9a3",
+    "checksum_after_backward": "de5cadf188182e9caa64d382e82fa6306410f39480b4c949057f07e64029d9a3",
+    "gradient_norm": 24295.18359375,
+    "parameters_with_gradients": 48
+  },
+  "batch": {
+    "size": 2,
+    "galaxy_ids": [
+      1,
+      2
+    ],
+    "image_shape": [
+      2,
+      5,
+      10,
+      100,
+      100
+    ],
+    "target_shape": [
+      2,
+      1,
+      128,
+      128,
+      128
+    ]
+  },
+  "loss": {
+    "shape": 0.7838881611824036,
+    "mass": 430.490234375,
+    "total": 431.27410888671875
+  },
+  "mass_conservation": [
+    {
+      "subhalo_id": 1,
+      "target_integral_msun": 368183076745.2254,
+      "genuine_mass_msun": 394617124021.25525,
+      "in_domain_mass_msun": 368183076665.73566,
+      "out_of_domain_mass_msun": 26434047355.519436,
+      "relative_residual": 2.1589733785053022e-10,
+      "target_shape": [
+        128,
+        128,
+        128
+      ],
+      "image_shapes": {
+        "O1": [
+          5,
+          100,
+          100
+        ],
+        "O2": [
+          5,
+          100,
+          100
+        ],
+        "O3": [
+          5,
+          100,
+          100
+        ],
+        "O4": [
+          5,
+          100,
+          100
+        ],
+        "O5": [
+          5,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "subhalo_id": 2,
+      "target_integral_msun": 178404065827.93524,
+      "genuine_mass_msun": 192284780887.85437,
+      "in_domain_mass_msun": 178404065774.50943,
+      "out_of_domain_mass_msun": 13880715113.344803,
+      "relative_residual": 2.994652141790575e-10,
+      "target_shape": [
+        128,
+        128,
+        128
+      ],
+      "image_shapes": {
+        "O1": [
+          5,
+          100,
+          100
+        ],
+        "O2": [
+          5,
+          100,
+          100
+        ],
+        "O3": [
+          5,
+          100,
+          100
+        ],
+        "O4": [
+          5,
+          100,
+          100
+        ],
+        "O5": [
+          5,
+          100,
+          100
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "all_acquired_galaxies_in_contract": true,
+    "batch_view_axis": true,
+    "batch_channel_axis_is_bands_plus_availability": true,
+    "batch_image_size": true,
+    "batch_target_voxels": true,
+    "forward_produced_finite_loss": true,
+    "backward_produced_all_gradients": true,
+    "weights_unchanged": true,
+    "lambda_proj_zero": true,
+    "normalization_fit_on_train_only": true,
+    "normalization_owned_by_this_split": true,
+    "target_mass_conserved": true,
+    "target_contract_is_the_requested_one": true,
+    "test_partition_untouched": true
+  },
+  "passed": 14,
+  "total": 14,
+  "invariants": {
+    "optimizer_constructed": false,
+    "optimizer_steps": 0,
+    "training_performed": false,
+    "partition_read": "train_only"
+  },
+  "optimizer_steps": 0,
+  "training_performed": false
+}

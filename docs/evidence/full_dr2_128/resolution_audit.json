@@ -1,0 +1,152 @@
+{
+  "schema": "galfold.full_dr2.resolution_audit/v1",
+  "generated_utc": "2026-12-27T20:14:47Z",
+  "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+  "partition": "train",
+  "pixel_scales": {
+    "native_image_kpc_per_pixel": 0.1,
+    "stored_image_kpc_per_pixel": 0.8,
+    "stored_image_side_px": 100,
+    "target_voxel_kpc_64": 1.25,
+    "target_voxel_kpc_128": 0.625,
+    "target_voxels_per_stored_pixel": 209.7152,
+    "128_is_finer_than_images": true,
+    "interpretation": "the 128^3 grid is numerically finer than the stored 100x100 input by a factor 1.28 in linear scale; it therefore represents the intrinsic mass distribution more finely than the images can constrain it, and no 625 pc structure is claimed to be independently recoverable from the images"
+  },
+  "aggregate": {
+    "n_requested": 2,
+    "n_audited": 1,
+    "n_failed": 1,
+    "mean_l1_relative_difference": 0.07222347721942526,
+    "max_l1_relative_difference": 0.07222347721942526,
+    "median_occupied_fraction_64": 0.9690933227539062,
+    "median_occupied_fraction_128": 0.6410536766052246,
+    "median_particles_per_occupied_voxel_64": 12.169357822722228,
+    "median_particles_per_occupied_voxel_128": 2.2995818912262616,
+    "max_abs_conservation_residual_64": 2.7369401469647794e-15,
+    "max_abs_conservation_residual_128": 8.552937959264935e-16,
+    "upsampling_used": false
+  },
+  "galaxies": [
+    {
+      "subhalo_id": 1,
+      "partition": "train",
+      "ok": false,
+      "error": "AcquisitionError: HTTP 504",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_resolution.py\", line 166, in run_galaxy\n    dl = download(product_url(sid, \"cutout\"), cutout, retries=3, timeout=3600)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GALFOLD/GALFOLD/src/galfold/cohort.py\", line 197, in download\n    raise AcquisitionError(f\"HTTP {exc.code}\") from None\ngalfold.cohort.AcquisitionError: HTTP 504\n",
+      "duration_s": 155.9
+    },
+    {
+      "subhalo_id": 2,
+      "partition": "train",
+      "ok": true,
+      "cutout": {
+        "status": "downloaded",
+        "bytes": 173211648,
+        "sha256": "c1a8ea9b4d9dedbe7e5396930b8a1e42c473bf159fa452d765bc7e7105b42e2f"
+      },
+      "n_particles_total": 3329764,
+      "n_particles_genuine": 3329764,
+      "grids": {
+        "64": {
+          "target_contract": "cohort128-target/fov80-n64/v2",
+          "n_vox": 64,
+          "voxel_kpc": 1.25,
+          "in_domain_mass_msun": 178404065774.50943,
+          "out_of_domain_mass_msun": 13880715113.344803,
+          "out_of_domain_fraction": 0.07218831906119709,
+          "deposited_mass_msun": 178404065774.50894,
+          "relative_conservation_residual": -2.7369401469647794e-15,
+          "n_particles_in_domain": 3091528,
+          "n_occupied_voxels": 254042,
+          "occupied_fraction": 0.9690933227539062,
+          "median_occupied_voxel_mass_msun": 66113.40652104482,
+          "max_occupied_voxel_mass_msun": 5431691369.264572,
+          "percent_occupied_voxels_below_one_particle": 0.0,
+          "particles_per_occupied_voxel": 12.169357822722228,
+          "r50_kpc": 6.931585316505886,
+          "r90_kpc": 26.53859218195268,
+          "concentration_r90_r50": 3.8286468347662796,
+          "mass_within_2kpc": 32772675980.411953,
+          "mass_within_5kpc": 73445108638.51859,
+          "mass_within_2kpc_fraction": 0.18369915415400045,
+          "mass_within_5kpc_fraction": 0.41167844645058926,
+          "genuine_mass_msun": 192284780887.85437
+        },
+        "128": {
+          "target_contract": "full-dr2-target/fov80-n128/v1",
+          "n_vox": 128,
+          "voxel_kpc": 0.625,
+          "in_domain_mass_msun": 178404065774.50943,
+          "out_of_domain_mass_msun": 13880715113.344803,
+          "out_of_domain_fraction": 0.07218831906119709,
+          "deposited_mass_msun": 178404065774.50958,
+          "relative_conservation_residual": 8.552937959264935e-16,
+          "n_particles_in_domain": 3091528,
+          "n_occupied_voxels": 1344387,
+          "occupied_fraction": 0.6410536766052246,
+          "median_occupied_voxel_mass_msun": 16627.267517329543,
+          "max_occupied_voxel_mass_msun": 2585788590.783095,
+          "percent_occupied_voxels_below_one_particle": 0.0,
+          "particles_per_occupied_voxel": 2.2995818912262616,
+          "r50_kpc": 6.810779599282302,
+          "r90_kpc": 26.507295575935316,
+          "concentration_r90_r50": 3.8919620271853415,
+          "mass_within_2kpc": 41272117281.679214,
+          "mass_within_5kpc": 73384606948.19044,
+          "mass_within_2kpc_fraction": 0.23134067658437965,
+          "mass_within_5kpc_fraction": 0.41133931914390065,
+          "genuine_mass_msun": 192284780887.85437
+        }
+      },
+      "grid_comparison": {
+        "comparable": true,
+        "l1_relative_difference": 0.07222347721942526,
+        "max_abs_voxel_difference_msun": 1275267236.7772017,
+        "central_8_voxel_l1_relative": 0.037108944894999496,
+        "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
+        "flat_upsampling_used": false
+      },
+      "duration_s": 105.3
+    }
+  ],
+  "targets": {
+    "cohort128-target/fov80-n64/v2": {
+      "version": "cohort128-target/fov80-n64/v2",
+      "extent_kpc": 80.0,
+      "n_vox": 64,
+      "voxel_kpc": 1.25,
+      "voxel_volume_kpc3": 1.953125,
+      "axis_order": [
+        "x",
+        "y",
+        "z"
+      ],
+      "quantity": "stellar_mass_per_voxel",
+      "unit": "Msun",
+      "density_unit": "Msun/kpc^3",
+      "centering": "SubhaloPos",
+      "boundary": "particles outside the cube are excluded and reported; CIC weights of particles whose stencil crosses a face are renormalised over the in-grid corners, so deposition is exactly conservative",
+      "note": "voxel values are masses in Msun; density is mass divided by 1.953125 kpc^3 and is a derived view of the same array, never an independent target"
+    },
+    "full-dr2-target/fov80-n128/v1": {
+      "version": "full-dr2-target/fov80-n128/v1",
+      "extent_kpc": 80.0,
+      "n_vox": 128,
+      "voxel_kpc": 0.625,
+      "voxel_volume_kpc3": 0.244140625,
+      "axis_order": [
+        "x",
+        "y",
+        "z"
+      ],
+      "quantity": "stellar_mass_per_voxel",
+      "unit": "Msun",
+      "density_unit": "Msun/kpc^3",
+      "centering": "SubhaloPos",
+      "boundary": "particles outside the cube are excluded and reported; CIC weights of particles whose stencil crosses a face are renormalised over the in-grid corners, so deposition is exactly conservative",
+      "note": "voxel values are masses in Msun; density is mass divided by 0.244140625 kpc^3 and is a derived view of the same array, never an independent target"
+    }
+  },
+  "baseline_64_immutable": true
+}
