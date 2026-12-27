@@ -194,6 +194,22 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def fetch_subhalo_position(sid: int) -> Optional[List[float]]:
+    """SubhaloPos from the API metadata when the cutout header does not carry it."""
+    from galfold.cohort import API, RUN, SNAPSHOT
+
+    url = f"{API}/{RUN}/snapshots/{SNAPSHOT}/subhalos/{sid}/"
+    key = __import__("os").environ.get("TNG_API_KEY", "")
+    try:
+        with urllib.request.urlopen(
+                urllib.request.Request(url, headers={"api-key": key}), timeout=300) as handle:
+            meta = json.loads(handle.read().decode())
+    except Exception:  # noqa: BLE001
+        return None
+    pos = [meta.get("pos_x"), meta.get("pos_y"), meta.get("pos_z")]
+    return pos if all(value is not None for value in pos) else None
+
+
 def load_galaxy(sid: int, record: Dict, work: Path) -> Dict[str, object]:
     """Acquire the cutout and return in-memory physical coordinates and masses."""
     from galfold.cohort import download, product_url
@@ -202,7 +218,18 @@ def load_galaxy(sid: int, record: Dict, work: Path) -> Dict[str, object]:
     t0 = time.time()
     cutout = work / f"cutout_{sid}.hdf5"
     out: Dict[str, object] = {"subhalo_id": sid, "errors": []}
-    download(product_url(sid, "cutout"), cutout, retries=3, timeout=3600)
+    last: Optional[Exception] = None
+    for attempt in range(3):
+        try:
+            download(product_url(sid, "cutout"), cutout, retries=3, timeout=3600)
+            last = None
+            break
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            cutout.unlink(missing_ok=True)
+            time.sleep(15 * (attempt + 1))
+    if last is not None:
+        raise last
     with h5py.File(cutout, "r") as handle:
         group = handle["PartType4"]
         header = handle["Header"] if "Header" in handle else handle
@@ -218,7 +245,15 @@ def load_galaxy(sid: int, record: Dict, work: Path) -> Dict[str, object]:
             if key in header.attrs:
                 sub_pos = np.asarray(header.attrs[key], dtype=float)
                 break
-    centre = sub_pos / h * a
+    if sub_pos is None:
+        sub_pos = fetch_subhalo_position(sid)
+        out["centering_source"] = "TNG API subhalo metadata (pos_x, pos_y, pos_z)"
+    else:
+        out["centering_source"] = "cutout header attribute SubhaloPos"
+    if sub_pos is None:
+        raise RuntimeError("no SubhaloPos in header or API metadata; the centring convention "
+                           "is fixed and a centroid fallback is not permitted")
+    centre = np.asarray(sub_pos, dtype=float) / h * a
     rel = pos / h * a - centre
     rel = (rel + box / 2.0) % box - box / 2.0
     mass = mass_code * mass_unit / h
@@ -412,10 +447,11 @@ def view_validation_for(rel: np.ndarray, mass: np.ndarray, sid: int, work: Path,
 
     atlas = work / f"atlas_{sid}.tar.gz"
     download(product_url(sid, "atlas"), atlas, retries=3, timeout=3600)
+    digest = sha256_file(atlas)
     result = {"subhalo_id": sid, "atlas_bytes": atlas.stat().st_size,
-              "atlas_sha256": sha256_file(atlas),
+              "atlas_sha256": digest,
               "atlas_sha256_matches_record":
-                  sha256_file(atlas) == (record.get("dr2") or {}).get("archive_sha256"),
+                  digest == (record.get("dr2") or {}).get("archive_sha256"),
               "views": {}}
     for view in VIEWS:
         images = read_dr2_images(atlas, view)
@@ -637,6 +673,10 @@ def aggregate(rows: List[Dict], retention: Dict, selection: Dict) -> Dict[str, o
         "resolution": resolution_summary,
         "comparisons": comparison_summary,
         "view_validation": view_validation,
+        "centering_sources": {src: sum(1 for r in rows
+                                       if r["acquisition"].get("centering_source") == src)
+                              for src in {r["acquisition"].get("centering_source")
+                                          for r in rows}},
         "per_galaxy": [{k: r[k] for k in ("subhalo_id", "partition", "silhouette")} |
                        {"cube_out_of_domain": r["domain"]["cube"]["out_of_domain_mass_msun"],
                         "half_mass_radius_kpc": r["domain"]["half_mass_radius_3d_kpc"],
