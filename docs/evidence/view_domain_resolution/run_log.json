@@ -2,101 +2,101 @@
  {
   "galaxy_id": 117251,
   "ok": false,
-  "error": "AcquisitionError: truncated: 324730880 of 649461760"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 167394,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 184934,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 184947,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 208812,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 229933,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 242790,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 282779,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 368843,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 382215,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 402556,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 421556,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 459558,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 490814,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 555815,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 563471,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 564825,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 586066,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 595661,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  },
  {
   "galaxy_id": 657139,
   "ok": false,
-  "error": "TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'"
+  "error": "ValueError: operands could not be broadcast together with shapes (96,96,96) (128,128,128) "
  }
 ]
