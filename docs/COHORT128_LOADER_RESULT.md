@@ -37,6 +37,7 @@ still `NOT READY` for training, and this report does not authorise training.**
 | Evidence commit written by CI | `e16e68f` |
 | CI run that built and validated the dataset | `52101094718` (workflow_dispatch, **success**) |
 | Earlier run that built contract v1 and exposed a real defect | `52091816517` (success; §D.4) |
+| Final verification run | `52111256381` on `ae305d5` (ordinary CI, **success**: 3.10, 3.11, 3.12 + torch job) |
 | Working tree | clean; `stash@{0}` preserved; no force-push, no reset, no `git add -A` |
 | New code | `src/galfold/cohort_contract.py`, `scripts/data/build_canonical_tensors.py`, `scripts/data/validate_canonical_tensors.py`, `scripts/ci/junit_to_test_results.py` |
 | Changed code | `scripts/audit/cohort128_readiness.py` (`--loader`), `tests/test_leakage_control.py`, `.github/workflows/ci.yml` |

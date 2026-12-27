@@ -59,6 +59,7 @@ Runs:
 | --- | --- | --- |
 | `52101094718` | `c8b2777` (workflow_dispatch, `cohort_count=loader:128`) | success — built and validated the delivered dataset, committed `e16e68f` |
 | `52091816517` | `e3dbc70` | success — built contract v1 and exposed the CIC boundary mass leak that v2 repairs |
+| `52111256381` | `ae305d5` | success — ordinary CI (3.10 / 3.11 / 3.12 + torch job) on the report commit |
 
 The tensor binaries are not in Git; they are the CI artifact
 `cohort128-canonical-tensors` (14-day retention). A re-dispatch restores that artifact
