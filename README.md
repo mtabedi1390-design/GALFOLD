@@ -18,7 +18,7 @@
 <p align="center">
   <a href="#research-problem">Research problem</a> ·
   <a href="#visual-atlas">Visual atlas</a> ·
-  <a href="#established-computational-foundation">Established foundation</a> ·
+  <a href="#completed-computational-foundation">Completed foundation</a> ·
   <a href="#methodology">Methodology</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
@@ -26,6 +26,8 @@
 > **Current research stage — 27 December 2026.** **COMPUTATIONAL FOUNDATION ESTABLISHED — SCIENTIFIC VALIDATION & 3D RECONSTRUCTION READINESS.** GALFOLD has completed its initial computational foundation, Cohort-128 acquisition and forensic validation, and canonical tensor/data-pipeline implementation. The repository now contains a 128-galaxy simulation cohort, a fixed galaxy-level split, a versioned five-band/multi-view tensor pipeline, genuine-star-only 3D mass targets, train-only preprocessing, and automated leakage controls. The active research stage is no longer infrastructure construction: it is validation of the O1–O5 simulation-view contract, 3D target-domain compatibility, out-of-domain mass, and spatial-resolution adequacy.
 
 > **Current readiness.** The cohort and loader contracts are established, but GALFOLD is **NOT READY for training**. Gates E and G passed the loader-readiness audit; Gate F remains **UNVERIFIED** because independent verification of the complete physical 3D camera geometry has not been established. The current contract keeps `geometry_verified=false`. The committed view-basis audit reports numerically orthonormal, right-handed O1–O5 basis constructions; that is a mathematical consistency result, not independent physical camera verification. The 80 kpc / 64³ target is also still under domain and resolution assessment. No Cohort-128 reconstruction training, end-to-end reconstruction-performance claim, or validation on real telescope observations is claimed.
+
+> **Latest validation execution.** The O1–O5 basis artifacts establish a mathematically consistent, right-handed simulation-view construction, while retaining unresolved physical sky parity, roll relative to north, and near/far depth ambiguity. The first committed 20-galaxy raw domain/resolution comparison produced **0 successful per-galaxy diagnostics**: all 20 records failed at the 96³-versus-128³ grid-comparison step. A later source commit added API-based `SubhaloPos` retrieval and bounded retries for truncated downloads, but that code change is not itself a successful post-fix validation. Until a new run produces inspectable per-galaxy results, raw domain/resolution convergence remains **UNVERIFIED**. The failed run is preserved in `docs/evidence/view_domain_resolution/`; it is not treated as a successful resolution study.
 
 > **Cohort-128 at a glance.** The committed dataset contains 128 galaxies in an 89/21/18 galaxy-level train/validation/test split, 640 attenuated five-band view tensors of shape `(5, 100, 100)`, and 128 genuine-stellar mass targets of shape `(64, 64, 64)`. The 12-galaxy bounded raw-data re-acquisition audit matched 12/12 source archives; the remaining 116 records are supported by committed provenance records and checksums rather than a new raw-byte re-acquisition in that audit. The target-domain audit reports a median out-of-domain stellar-mass fraction of approximately 0.32%, with a maximum of approximately 27.25%; this is an active scientific issue, not a discarded failure.
 
@@ -168,7 +170,7 @@ These NASA Scientific Visualization Studio GIFs illustrate how a galaxy’s appa
 
 More official material: [TNG simulation media library](https://www.tng-project.org/media/) · [NASA Milky Way Anatomy](https://science.nasa.gov/svs/milky-way-anatomy/) · [TNG50 galaxy-formation movie](https://www.tng-project.org/movies/tng/tng50_single_galaxy_formation_g1_2160p.mp4).
 
-## Established computational foundation
+## Completed computational foundation
 
 The computational-foundation milestone is complete. GALFOLD has moved from building its initial scientific software and acquisition infrastructure to testing whether the simulation-view geometry, target domain, and spatial resolution support a defensible 2D-to-3D reconstruction problem.
 
