@@ -2,8 +2,8 @@
   "schema": "galfold.cohort128_loader.test_results/v1",
   "source": "/tmp/junit.xml",
   "summary": {
-    "total": 948,
-    "passed": 944,
+    "total": 949,
+    "passed": 945,
     "failed": 0,
     "skipped": 4
   },
@@ -107,14 +107,14 @@
       "name": "tests.test_audit_wcs_units::test_missing_cunit_is_unresolved",
       "module": "tests.test_audit_wcs_units",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.0,
       "detail": ""
     },
     {
       "name": "tests.test_audit_wcs_units::test_one_axis_only_is_rejected",
       "module": "tests.test_audit_wcs_units",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.0,
       "detail": ""
     },
     {
@@ -142,7 +142,7 @@
       "name": "tests.test_audit_wcs_units::test_zero_cdelt_rejected",
       "module": "tests.test_audit_wcs_units",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.0,
       "detail": ""
     },
     {
@@ -205,7 +205,7 @@
       "name": "tests.test_camera_contract.TestCameraBasis::test_basis_is_orthonormal_with_positive_determinant",
       "module": "tests.test_camera_contract.TestCameraBasis",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -289,7 +289,7 @@
       "name": "tests.test_camera_contract.TestVerdictHonesty::test_assumed_roll_and_parity_are_flagged_in_every_view",
       "module": "tests.test_camera_contract.TestVerdictHonesty",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -338,7 +338,7 @@
       "name": "tests.test_camera_gauge::test_projection_changes_when_only_the_line_of_sight_is_rotated",
       "module": "tests.test_camera_gauge",
       "outcome": "passed",
-      "time_s": 0.021,
+      "time_s": 0.025,
       "detail": ""
     },
     {
@@ -359,7 +359,7 @@
       "name": "tests.test_camera_gauge::test_line_of_sight_sign_is_not_identifiable_from_a_mass_map",
       "module": "tests.test_camera_gauge",
       "outcome": "passed",
-      "time_s": 0.027,
+      "time_s": 0.029,
       "detail": ""
     },
     {
@@ -380,7 +380,7 @@
       "name": "tests.test_camera_gauge::test_fit_gauge_is_deterministic_and_never_optimizes_the_axis",
       "module": "tests.test_camera_gauge",
       "outcome": "passed",
-      "time_s": 3.729,
+      "time_s": 3.69,
       "detail": ""
     },
     {
@@ -422,7 +422,7 @@
       "name": "tests.test_canonical_adapter::test_adapter_outputs_match_the_model_contract",
       "module": "tests.test_canonical_adapter",
       "outcome": "passed",
-      "time_s": 0.006,
+      "time_s": 0.007,
       "detail": ""
     },
     {
@@ -443,35 +443,35 @@
       "name": "tests.test_canonical_adapter::test_a_positive_projection_weight_is_refused_by_default",
       "module": "tests.test_canonical_adapter",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_adapter::test_model_forward_accepts_the_adapter_and_output_is_nonnegative_mass",
       "module": "tests.test_canonical_adapter",
       "outcome": "passed",
-      "time_s": 1.799,
+      "time_s": 1.778,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_adapter::test_objective_without_observed_images_has_no_projection_term",
       "module": "tests.test_canonical_adapter",
       "outcome": "passed",
-      "time_s": 1.753,
+      "time_s": 1.773,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_adapter::test_objective_backpropagates_finite_gradients_through_the_adapter",
       "module": "tests.test_canonical_adapter",
       "outcome": "passed",
-      "time_s": 5.375,
+      "time_s": 5.638,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_v1_model_config_pins_the_contract",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.0,
       "detail": ""
     },
     {
@@ -520,7 +520,7 @@
       "name": "tests.test_canonical_training::test_total_mass_uncertainty_head_emits_one_value",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.048,
+      "time_s": 0.029,
       "detail": ""
     },
     {
@@ -534,7 +534,7 @@
       "name": "tests.test_canonical_training::test_objective_supervises_only_the_total_mass_sigma",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.197,
+      "time_s": 0.079,
       "detail": ""
     },
     {
@@ -548,7 +548,7 @@
       "name": "tests.test_canonical_training::test_objective_refuses_a_projection_term",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.024,
+      "time_s": 0.025,
       "detail": ""
     },
     {
@@ -569,14 +569,14 @@
       "name": "tests.test_canonical_training::test_accumulation_windows_cover_every_micro_batch_exactly_once",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.044,
+      "time_s": 0.049,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_every_batch_is_short_when_accumulation_is_one",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.019,
+      "time_s": 0.02,
       "detail": ""
     },
     {
@@ -597,7 +597,7 @@
       "name": "tests.test_canonical_training::test_verification_leaves_weights_untouched",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 1.318,
+      "time_s": 1.302,
       "detail": ""
     },
     {
@@ -611,7 +611,7 @@
       "name": "tests.test_canonical_training::test_loop_mechanics_run_without_any_optimizer_step",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.236,
+      "time_s": 0.22,
       "detail": ""
     },
     {
@@ -632,7 +632,7 @@
       "name": "tests.test_canonical_training::test_evaluation_reports_per_galaxy_rows_and_retention_strata",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.045,
+      "time_s": 0.046,
       "detail": ""
     },
     {
@@ -653,14 +653,14 @@
       "name": "tests.test_canonical_training::test_constant_mass_baseline_predicts_the_training_median",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.032,
+      "time_s": 0.033,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_band_sum_baseline_fits_and_predicts",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.036,
+      "time_s": 0.033,
       "detail": ""
     },
     {
@@ -674,28 +674,28 @@
       "name": "tests.test_canonical_training::test_checkpoint_roundtrip_restores_weights_counters_and_rng",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.101,
+      "time_s": 0.089,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_checkpoint_rejects_a_different_scientific_contract",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.018,
+      "time_s": 0.019,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_checkpoint_rejects_a_different_model_configuration",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.014,
+      "time_s": 0.015,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_checkpoint_rejects_tampered_or_mismatched_weights",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.019,
+      "time_s": 0.02,
       "detail": ""
     },
     {
@@ -716,35 +716,35 @@
       "name": "tests.test_canonical_training::test_pipeline_never_reads_the_test_partition",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.086,
+      "time_s": 0.088,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_trainer_rejects_an_empty_partition",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.007,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_cli_check_only_prints_and_exits",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.238,
+      "time_s": 0.239,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_cli_refuses_to_train_without_authorization",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 0.237,
+      "time_s": 0.24,
       "detail": ""
     },
     {
       "name": "tests.test_canonical_training::test_cli_dry_run_uses_the_real_contract_and_never_steps",
       "module": "tests.test_canonical_training",
       "outcome": "passed",
-      "time_s": 6.159,
+      "time_s": 5.904,
       "detail": ""
     },
     {
@@ -793,21 +793,21 @@
       "name": "tests.test_checkpoint_dataset.TestPublish::test_dry_run_issues_no_command",
       "module": "tests.test_checkpoint_dataset.TestPublish",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
       "name": "tests.test_checkpoint_dataset.TestPublish::test_confirmed_version_uses_private_version_command",
       "module": "tests.test_checkpoint_dataset.TestPublish",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
       "name": "tests.test_checkpoint_dataset.TestPublish::test_first_publication_uses_create",
       "module": "tests.test_checkpoint_dataset.TestPublish",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -842,7 +842,7 @@
       "name": "tests.test_checkpoint_dataset.TestVerifyPublished::test_dry_run_verification_is_explicit",
       "module": "tests.test_checkpoint_dataset.TestVerifyPublished",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -975,7 +975,7 @@
       "name": "tests.test_cohort128::test_inventory_reports_units_and_absence_honestly",
       "module": "tests.test_cohort128",
       "outcome": "passed",
-      "time_s": 0.012,
+      "time_s": 0.011,
       "detail": ""
     },
     {
@@ -1472,7 +1472,7 @@
       "name": "tests.test_cohort_contract::test_target_uses_genuine_stars_only_and_conserves_mass",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -1514,7 +1514,7 @@
       "name": "tests.test_cohort_contract::test_archive_ingestion_applies_the_frozen_transform_exactly_once",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 2.008,
+      "time_s": 1.975,
       "detail": ""
     },
     {
@@ -1528,28 +1528,28 @@
       "name": "tests.test_cohort_contract::test_a_wrong_unit_in_a_member_is_refused",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 1.314,
+      "time_s": 1.31,
       "detail": ""
     },
     {
       "name": "tests.test_cohort_contract::test_a_missing_member_is_never_substituted",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 1.146,
+      "time_s": 1.142,
       "detail": ""
     },
     {
       "name": "tests.test_cohort_contract::test_archive_mixing_two_galaxies_is_refused",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 1.203,
+      "time_s": 1.182,
       "detail": ""
     },
     {
       "name": "tests.test_cohort_contract::test_an_unrecognised_member_blocks_the_build",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 1.199,
+      "time_s": 1.184,
       "detail": ""
     },
     {
@@ -1605,7 +1605,7 @@
       "name": "tests.test_cohort_contract::test_normalization_artifact_fails_closed[missing]",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.003,
+      "time_s": 0.004,
       "detail": ""
     },
     {
@@ -1633,21 +1633,21 @@
       "name": "tests.test_cohort_contract::test_dataset_refuses_a_wrong_partition_or_missing_galaxy",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.279,
+      "time_s": 0.281,
       "detail": ""
     },
     {
       "name": "tests.test_cohort_contract::test_dataset_refuses_a_manifest_that_breaks_the_contract[wrong_contract]",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.267,
+      "time_s": 0.272,
       "detail": ""
     },
     {
       "name": "tests.test_cohort_contract::test_dataset_refuses_a_manifest_that_breaks_the_contract[wrong_split]",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.267,
+      "time_s": 0.271,
       "detail": ""
     },
     {
@@ -1668,7 +1668,7 @@
       "name": "tests.test_cohort_contract::test_dataset_refuses_a_manifest_that_breaks_the_contract[no_manifest]",
       "module": "tests.test_cohort_contract",
       "outcome": "passed",
-      "time_s": 0.269,
+      "time_s": 0.273,
       "detail": ""
     },
     {
@@ -1766,42 +1766,42 @@
       "name": "tests.test_cvae3d_gradients::test_every_parameter_matches_finite_differences[combined]",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.074,
+      "time_s": 0.075,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_gradients::test_every_parameter_matches_finite_differences[kl_only]",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.062,
+      "time_s": 0.063,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_gradients::test_every_parameter_matches_finite_differences[mass_only]",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.062,
+      "time_s": 0.064,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_gradients::test_every_parameter_matches_finite_differences[projection_only]",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.074,
+      "time_s": 0.075,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_gradients::test_every_parameter_matches_finite_differences[spatial_only]",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.062,
+      "time_s": 0.063,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_gradients::test_reported_loss_is_the_exact_weighted_sum",
       "module": "tests.test_cvae3d_gradients",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -1836,35 +1836,35 @@
       "name": "tests.test_cvae3d_torch_reference::test_sampling_equivalence_posterior_path",
       "module": "tests.test_cvae3d_torch_reference",
       "outcome": "passed",
-      "time_s": 0.003,
+      "time_s": 0.002,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_torch_reference::test_loss_components_equivalence_with_and_without_projection",
       "module": "tests.test_cvae3d_torch_reference",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.004,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_torch_reference::test_parameter_gradient_equivalence_vs_numpy[0.0]",
       "module": "tests.test_cvae3d_torch_reference",
       "outcome": "passed",
-      "time_s": 0.007,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_torch_reference::test_parameter_gradient_equivalence_vs_numpy[0.3]",
       "module": "tests.test_cvae3d_torch_reference",
       "outcome": "passed",
-      "time_s": 0.007,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_cvae3d_torch_reference::test_gradcheck_inputs_x_summary_eps",
       "module": "tests.test_cvae3d_torch_reference",
       "outcome": "passed",
-      "time_s": 0.04,
+      "time_s": 0.035,
       "detail": ""
     },
     {
@@ -1906,7 +1906,7 @@
       "name": "tests.test_cvae3d_training::test_corrected_gradients_reduce_loss_on_synthetic_projection_closure",
       "module": "tests.test_cvae3d_training",
       "outcome": "passed",
-      "time_s": 0.309,
+      "time_s": 0.323,
       "detail": ""
     },
     {
@@ -2046,28 +2046,28 @@
       "name": "tests.test_dr2.TestFixedBandChannels::test_channel_order_cannot_be_shuffled_by_member_order",
       "module": "tests.test_dr2.TestFixedBandChannels",
       "outcome": "passed",
-      "time_s": 0.027,
+      "time_s": 0.029,
       "detail": ""
     },
     {
       "name": "tests.test_dr2.TestFixedBandChannels::test_missing_bands_are_zeroed_and_flagged_not_blended",
       "module": "tests.test_dr2.TestFixedBandChannels",
       "outcome": "passed",
-      "time_s": 0.014,
+      "time_s": 0.015,
       "detail": ""
     },
     {
       "name": "tests.test_dr2.TestFixedBandChannels::test_band_normalisation_is_independent_per_band",
       "module": "tests.test_dr2.TestFixedBandChannels",
       "outcome": "passed",
-      "time_s": 0.036,
+      "time_s": 0.039,
       "detail": ""
     },
     {
       "name": "tests.test_dr2.TestFixedBandChannels::test_missing_band_does_not_enter_the_mass_target",
       "module": "tests.test_dr2.TestFixedBandChannels",
       "outcome": "passed",
-      "time_s": 0.009,
+      "time_s": 0.01,
       "detail": ""
     },
     {
@@ -2193,7 +2193,7 @@
       "name": "tests.test_dr2_r2.TestTrainOnlyNormalisation::test_channel_count_must_match_the_normalizer",
       "module": "tests.test_dr2_r2.TestTrainOnlyNormalisation",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -2424,7 +2424,7 @@
       "name": "tests.test_ellipsoidal_estimators::test_summary_csv_writes_text_columns_without_crashing",
       "module": "tests.test_ellipsoidal_estimators",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.003,
       "detail": ""
     },
     {
@@ -2438,7 +2438,7 @@
       "name": "tests.test_ellipsoidal_estimators::test_input_contract_rejects_wrong_particle_count",
       "module": "tests.test_ellipsoidal_estimators",
       "outcome": "passed",
-      "time_s": 0.046,
+      "time_s": 0.091,
       "detail": ""
     },
     {
@@ -2662,7 +2662,7 @@
       "name": "tests.test_full_dr2::test_full_dr2_dataset_reads_its_own_contract",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.465,
+      "time_s": 0.47,
       "detail": ""
     },
     {
@@ -2676,21 +2676,21 @@
       "name": "tests.test_full_dr2::test_cohort128_loader_cannot_open_a_full_dr2_split",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.453,
+      "time_s": 0.457,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_contract_derived_from_split_matches_the_split",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.452,
+      "time_s": 0.455,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_provenance_records_the_dataset_contract",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.455,
+      "time_s": 0.458,
       "detail": ""
     },
     {
@@ -2704,42 +2704,42 @@
       "name": "tests.test_full_dr2::test_cli_inventory_then_report_runs_offline",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.104,
+      "time_s": 0.111,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_cli_reports_a_duplicate_catalogue_as_a_refusal",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.012,
+      "time_s": 0.013,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_report_requires_inventory_and_split_to_agree",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.089,
+      "time_s": 0.094,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_only_the_full_dr2_job_claims_the_dr2_sentinel",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.074,
+      "time_s": 0.073,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_verify_stage_runs_forward_and_backward_without_an_optimizer",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 12.099,
+      "time_s": 12.223,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2::test_verify_stage_refuses_when_no_products_exist",
       "module": "tests.test_full_dr2",
       "outcome": "passed",
-      "time_s": 0.314,
+      "time_s": 0.32,
       "detail": ""
     },
     {
@@ -2774,7 +2774,7 @@
       "name": "tests.test_full_dr2_128::test_the_128_cube_is_not_an_upsampled_64_cube",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.013,
+      "time_s": 0.014,
       "detail": ""
     },
     {
@@ -2795,84 +2795,91 @@
       "name": "tests.test_full_dr2_128::test_a_128_dataset_resolves_its_own_target",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.44,
+      "time_s": 1.439,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_a_64_dataset_still_resolves_the_64_target",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.317,
+      "time_s": 0.315,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_a_dataset_cannot_lie_about_its_grid",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.325,
+      "time_s": 0.326,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_an_unknown_target_version_is_refused",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.313,
+      "time_s": 0.315,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_cli_selects_the_contract_from_the_manifest",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.722,
+      "time_s": 1.714,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_cli_refuses_to_substitute_a_contract",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.404,
+      "time_s": 1.4,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_cli_refuses_an_unknown_manifest_version",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.361,
+      "time_s": 0.316,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_cli_check_only_reports_the_128_grid",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.413,
+      "time_s": 1.414,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_provenance_pins_the_128_contract",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.407,
+      "time_s": 1.397,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_a_64_checkpoint_cannot_load_into_a_128_model",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.418,
+      "time_s": 1.419,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_the_trainer_moves_the_model_to_the_configured_device",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 1.403,
+      "time_s": 1.411,
       "detail": ""
     },
     {
       "name": "tests.test_full_dr2_128::test_the_two_full_dr2_dispatch_jobs_do_not_both_claim_one_sentinel",
       "module": "tests.test_full_dr2_128",
       "outcome": "passed",
-      "time_s": 0.074,
+      "time_s": 0.079,
+      "detail": ""
+    },
+    {
+      "name": "tests.test_full_dr2_128::test_the_smoke_run_reaches_its_update_target_and_measures_on_the_right_galaxies",
+      "module": "tests.test_full_dr2_128",
+      "outcome": "passed",
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -2991,7 +2998,7 @@
       "name": "tests.test_gcbpu.TestImageProjection::test_rotation_moves_sampling_coordinate",
       "module": "tests.test_gcbpu.TestImageProjection",
       "outcome": "passed",
-      "time_s": 0.126,
+      "time_s": 0.047,
       "detail": ""
     },
     {
@@ -3089,7 +3096,7 @@
       "name": "tests.test_gcbpu.TestModelContracts::test_output_shapes_and_normalisation",
       "module": "tests.test_gcbpu.TestModelContracts",
       "outcome": "passed",
-      "time_s": 0.008,
+      "time_s": 0.009,
       "detail": ""
     },
     {
@@ -3117,7 +3124,7 @@
       "name": "tests.test_gcbpu.TestModelContracts::test_geometry_changes_the_prediction",
       "module": "tests.test_gcbpu.TestModelContracts",
       "outcome": "passed",
-      "time_s": 0.008,
+      "time_s": 0.01,
       "detail": ""
     },
     {
@@ -3159,7 +3166,7 @@
       "name": "tests.test_gcbpu.TestModelContracts::test_volumes_are_mass_units",
       "module": "tests.test_gcbpu.TestModelContracts",
       "outcome": "passed",
-      "time_s": 0.006,
+      "time_s": 0.007,
       "detail": ""
     },
     {
@@ -3215,7 +3222,7 @@
       "name": "tests.test_gcbpu.TestObjective::test_projection_loss_zero_when_consistent",
       "module": "tests.test_gcbpu.TestObjective",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -3236,21 +3243,21 @@
       "name": "tests.test_gcbpu.TestObjective::test_objective_requires_cameras_for_projection",
       "module": "tests.test_gcbpu.TestObjective",
       "outcome": "passed",
-      "time_s": 0.006,
+      "time_s": 0.007,
       "detail": ""
     },
     {
       "name": "tests.test_gpu_smoke::test_cpu_smoke_passes_and_reports_metadata",
       "module": "tests.test_gpu_smoke",
       "outcome": "passed",
-      "time_s": 0.036,
+      "time_s": 0.038,
       "detail": ""
     },
     {
       "name": "tests.test_gpu_smoke::test_cpu_smoke_is_deterministic_for_seed",
       "module": "tests.test_gpu_smoke",
       "outcome": "passed",
-      "time_s": 0.068,
+      "time_s": 0.064,
       "detail": ""
     },
     {
@@ -3264,7 +3271,7 @@
       "name": "tests.test_gpu_smoke::test_auto_device_resolves",
       "module": "tests.test_gpu_smoke",
       "outcome": "passed",
-      "time_s": 0.041,
+      "time_s": 0.031,
       "detail": ""
     },
     {
@@ -3278,7 +3285,7 @@
       "name": "tests.test_gpu_smoke::test_cli_writes_json_and_exit_codes",
       "module": "tests.test_gpu_smoke",
       "outcome": "passed",
-      "time_s": 0.031,
+      "time_s": 0.033,
       "detail": ""
     },
     {
@@ -3299,14 +3306,14 @@
       "name": "tests.test_hdf5_adapter::test_adapter_rejects_missing_attributes_unaligned_ids_and_nonpositive_masses",
       "module": "tests.test_hdf5_adapter",
       "outcome": "passed",
-      "time_s": 0.012,
+      "time_s": 0.013,
       "detail": ""
     },
     {
       "name": "tests.test_hdf5_adapter::test_adapter_does_not_modify_input_file",
       "module": "tests.test_hdf5_adapter",
       "outcome": "passed",
-      "time_s": 0.008,
+      "time_s": 0.009,
       "detail": ""
     },
     {
@@ -3397,14 +3404,14 @@
       "name": "tests.test_iprr.TestInitialiserIsPreserved::test_initialiser_parameters_are_frozen",
       "module": "tests.test_iprr.TestInitialiserIsPreserved",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.004,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestInitialiserIsPreserved::test_training_the_refiner_never_moves_the_initialiser",
       "module": "tests.test_iprr.TestInitialiserIsPreserved",
       "outcome": "passed",
-      "time_s": 0.049,
+      "time_s": 0.054,
       "detail": ""
     },
     {
@@ -3418,7 +3425,7 @@
       "name": "tests.test_iprr.TestInitialiserIsPreserved::test_posterior_path_is_never_used",
       "module": "tests.test_iprr.TestInitialiserIsPreserved",
       "outcome": "passed",
-      "time_s": 0.029,
+      "time_s": 0.032,
       "detail": ""
     },
     {
@@ -3432,7 +3439,7 @@
       "name": "tests.test_iprr.TestLoopContracts::test_first_update_is_zero_at_initialisation",
       "module": "tests.test_iprr.TestLoopContracts",
       "outcome": "passed",
-      "time_s": 0.023,
+      "time_s": 0.024,
       "detail": ""
     },
     {
@@ -3446,21 +3453,21 @@
       "name": "tests.test_iprr.TestLoopContracts::test_update_is_bounded_by_gamma",
       "module": "tests.test_iprr.TestLoopContracts",
       "outcome": "passed",
-      "time_s": 0.018,
+      "time_s": 0.019,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestLoopContracts::test_mass_is_non_negative_and_conserved",
       "module": "tests.test_iprr.TestLoopContracts",
       "outcome": "passed",
-      "time_s": 0.018,
+      "time_s": 0.021,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestLoopContracts::test_spatial_refinement_cannot_change_total_mass",
       "module": "tests.test_iprr.TestLoopContracts",
       "outcome": "passed",
-      "time_s": 0.017,
+      "time_s": 0.022,
       "detail": ""
     },
     {
@@ -3481,7 +3488,7 @@
       "name": "tests.test_iprr.TestLoopContracts::test_iterations_can_be_one",
       "module": "tests.test_iprr.TestLoopContracts",
       "outcome": "passed",
-      "time_s": 0.011,
+      "time_s": 0.012,
       "detail": ""
     },
     {
@@ -3495,42 +3502,42 @@
       "name": "tests.test_iprr.TestDeterminism::test_sampling_is_reproducible_with_a_seed",
       "module": "tests.test_iprr.TestDeterminism",
       "outcome": "passed",
-      "time_s": 0.031,
+      "time_s": 0.033,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestMultiViewEvidence::test_consistent_view_permutation_is_a_no_op",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.031,
+      "time_s": 0.033,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestMultiViewEvidence::test_view_order_carries_no_information",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.032,
+      "time_s": 0.033,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestMultiViewEvidence::test_observation_camera_mismatch_changes_the_output",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.031,
+      "time_s": 0.033,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestMultiViewEvidence::test_mismatched_camera_metadata_changes_the_result",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.034,
+      "time_s": 0.036,
       "detail": ""
     },
     {
       "name": "tests.test_iprr.TestMultiViewEvidence::test_view_count_changes_the_reconstruction",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.045,
+      "time_s": 0.047,
       "detail": ""
     },
     {
@@ -3544,7 +3551,7 @@
       "name": "tests.test_iprr.TestMultiViewEvidence::test_all_views_missing_does_not_crash",
       "module": "tests.test_iprr.TestMultiViewEvidence",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.006,
       "detail": ""
     },
     {
@@ -3558,7 +3565,7 @@
       "name": "tests.test_iprr.TestGradientsAndPrecision::test_gradients_are_finite_through_the_whole_loop",
       "module": "tests.test_iprr.TestGradientsAndPrecision",
       "outcome": "passed",
-      "time_s": 0.026,
+      "time_s": 0.027,
       "detail": ""
     },
     {
@@ -3572,7 +3579,7 @@
       "name": "tests.test_iprr.TestGradientsAndPrecision::test_training_reduces_the_objective_it_optimises",
       "module": "tests.test_iprr.TestGradientsAndPrecision",
       "outcome": "passed",
-      "time_s": 0.134,
+      "time_s": 0.139,
       "detail": ""
     },
     {
@@ -3607,14 +3614,14 @@
       "name": "tests.test_job_lifecycle.TestRegistry::test_resume_plan_uses_verified_partial_checkpoint",
       "module": "tests.test_job_lifecycle.TestRegistry",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
       "name": "tests.test_job_lifecycle.TestRegistry::test_resume_plan_refuses_unverified_checkpoint",
       "module": "tests.test_job_lifecycle.TestRegistry",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -3824,7 +3831,7 @@
       "name": "tests.test_job_runner_end_to_end.TestFirstSession::test_completes_four_steps_and_writes_a_verified_checkpoint",
       "module": "tests.test_job_runner_end_to_end.TestFirstSession",
       "outcome": "passed",
-      "time_s": 3.016,
+      "time_s": 3.411,
       "detail": ""
     },
     {
@@ -3838,7 +3845,7 @@
       "name": "tests.test_job_runner_end_to_end.TestSecondSessionContinuation::test_completes_and_continues_from_step_four",
       "module": "tests.test_job_runner_end_to_end.TestSecondSessionContinuation",
       "outcome": "passed",
-      "time_s": 3.155,
+      "time_s": 3.323,
       "detail": ""
     },
     {
@@ -3866,42 +3873,42 @@
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_refuses_and_does_not_train[overrides0-sha256]",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.078,
+      "time_s": 3.258,
       "detail": ""
     },
     {
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_refuses_and_does_not_train[overrides1-compatibility fingerprint]",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.184,
+      "time_s": 3.343,
       "detail": ""
     },
     {
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_refuses_and_does_not_train[overrides2-provenance]",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.186,
+      "time_s": 3.265,
       "detail": ""
     },
     {
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_missing_checkpoint_refuses_rather_than_restarting",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.155,
+      "time_s": 3.27,
       "detail": ""
     },
     {
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_recovery_on_a_completed_source_is_refused",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.189,
+      "time_s": 3.359,
       "detail": ""
     },
     {
       "name": "tests.test_job_runner_end_to_end.TestRefusals::test_continuation_at_the_completed_target_is_refused",
       "module": "tests.test_job_runner_end_to_end.TestRefusals",
       "outcome": "passed",
-      "time_s": 3.096,
+      "time_s": 3.296,
       "detail": ""
     },
     {
@@ -4069,35 +4076,35 @@
       "name": "tests.test_job_runtime.TestJobRuntime::test_report_implies_verified_checkpoint",
       "module": "tests.test_job_runtime.TestJobRuntime",
       "outcome": "passed",
-      "time_s": 0.007,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_job_runtime.TestJobRuntime::test_periodic_checkpoints_respect_cadence",
       "module": "tests.test_job_runtime.TestJobRuntime",
       "outcome": "passed",
-      "time_s": 0.009,
+      "time_s": 0.01,
       "detail": ""
     },
     {
       "name": "tests.test_job_runtime.TestJobRuntime::test_failure_records_failure_file_and_keeps_checkpoint",
       "module": "tests.test_job_runtime.TestJobRuntime",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_job_runtime.TestJobRuntime::test_cooperative_stop_reports_cancelled",
       "module": "tests.test_job_runtime.TestJobRuntime",
       "outcome": "passed",
-      "time_s": 0.003,
+      "time_s": 0.005,
       "detail": ""
     },
     {
       "name": "tests.test_job_runtime.TestJobRuntime::test_resume_continues_from_supplied_progress",
       "module": "tests.test_job_runtime.TestJobRuntime",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.004,
       "detail": ""
     },
     {
@@ -4615,7 +4622,7 @@
       "name": "tests.test_kaggle_runner_tools::test_summarize_script_kernel",
       "module": "tests.test_kaggle_runner_tools",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.005,
       "detail": ""
     },
     {
@@ -4636,7 +4643,7 @@
       "name": "tests.test_kaggle_runner_tools::test_build_payload_mode_override",
       "module": "tests.test_kaggle_runner_tools",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.005,
       "detail": ""
     },
     {
@@ -4699,21 +4706,21 @@
       "name": "tests.test_multiview_cvae3d::test_prior_is_images_only_and_posterior_requires_summary",
       "module": "tests.test_multiview_cvae3d",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.004,
       "detail": ""
     },
     {
       "name": "tests.test_multiview_cvae3d::test_sample_prior_reproducibility_and_shapes",
       "module": "tests.test_multiview_cvae3d",
       "outcome": "passed",
-      "time_s": 0.007,
+      "time_s": 0.006,
       "detail": ""
     },
     {
       "name": "tests.test_multiview_cvae3d::test_decode_conditioned_on_images",
       "module": "tests.test_multiview_cvae3d",
       "outcome": "passed",
-      "time_s": 0.003,
+      "time_s": 0.004,
       "detail": ""
     },
     {
@@ -4741,14 +4748,14 @@
       "name": "tests.test_multiview_cvae3d::test_gradcheck_training_objective_inputs",
       "module": "tests.test_multiview_cvae3d",
       "outcome": "passed",
-      "time_s": 0.925,
+      "time_s": 0.908,
       "detail": ""
     },
     {
       "name": "tests.test_multiview_cvae3d::test_gradcheck_training_objective_parameters",
       "module": "tests.test_multiview_cvae3d",
       "outcome": "passed",
-      "time_s": 1.934,
+      "time_s": 1.925,
       "detail": ""
     },
     {
@@ -4797,7 +4804,7 @@
       "name": "tests.test_pilot_dr2.TestEvaluation::test_shuffled_control_uses_a_different_galaxy_image",
       "module": "tests.test_pilot_dr2.TestEvaluation",
       "outcome": "passed",
-      "time_s": 0.029,
+      "time_s": 0.028,
       "detail": ""
     },
     {
@@ -4909,7 +4916,7 @@
       "name": "tests.test_r1_experiment.TestExperimentStructure::test_three_variants_are_evaluated_on_both_splits",
       "module": "tests.test_r1_experiment.TestExperimentStructure",
       "outcome": "passed",
-      "time_s": 1.089,
+      "time_s": 1.113,
       "detail": ""
     },
     {
@@ -4986,14 +4993,14 @@
       "name": "tests.test_r2_om3d.TestForwardContract::test_shapes_of_every_output",
       "module": "tests.test_r2_om3d.TestForwardContract",
       "outcome": "passed",
-      "time_s": 0.042,
+      "time_s": 0.043,
       "detail": ""
     },
     {
       "name": "tests.test_r2_om3d.TestForwardContract::test_distribution_is_non_negative_and_conserves_mass",
       "module": "tests.test_r2_om3d.TestForwardContract",
       "outcome": "passed",
-      "time_s": 0.023,
+      "time_s": 0.024,
       "detail": ""
     },
     {
@@ -5014,14 +5021,14 @@
       "name": "tests.test_r2_om3d.TestForwardContract::test_wrong_view_count_is_refused",
       "module": "tests.test_r2_om3d.TestForwardContract",
       "outcome": "passed",
-      "time_s": 0.011,
+      "time_s": 0.01,
       "detail": ""
     },
     {
       "name": "tests.test_r2_om3d.TestForwardContract::test_gradients_reach_the_encoder_and_the_heads",
       "module": "tests.test_r2_om3d.TestForwardContract",
       "outcome": "passed",
-      "time_s": 0.052,
+      "time_s": 0.051,
       "detail": ""
     },
     {
@@ -5063,7 +5070,7 @@
       "name": "tests.test_r2_om3d.TestGeometryAndMasks::test_full_occlusion_still_produces_a_valid_distribution",
       "module": "tests.test_r2_om3d.TestGeometryAndMasks",
       "outcome": "passed",
-      "time_s": 0.022,
+      "time_s": 0.023,
       "detail": ""
     },
     {
@@ -5077,7 +5084,7 @@
       "name": "tests.test_r2_om3d.TestHonestyFlags::test_initial_distribution_is_near_uniform",
       "module": "tests.test_r2_om3d.TestHonestyFlags",
       "outcome": "passed",
-      "time_s": 0.022,
+      "time_s": 0.021,
       "detail": ""
     },
     {
@@ -5252,7 +5259,7 @@
       "name": "tests.test_refine_operator.TestMasksAndWeights::test_all_views_masked_is_well_defined",
       "module": "tests.test_refine_operator.TestMasksAndWeights",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.007,
       "detail": ""
     },
     {
@@ -5336,7 +5343,7 @@
       "name": "tests.test_refine_operator.TestJointMultiViewNullSpace::test_construction_is_deterministic_and_rejects_bad_input",
       "module": "tests.test_refine_operator.TestJointMultiViewNullSpace",
       "outcome": "passed",
-      "time_s": 0.034,
+      "time_s": 0.033,
       "detail": ""
     },
     {
@@ -5357,7 +5364,7 @@
       "name": "tests.test_resolution_study::test_shapes_voxel_size_and_volume[64]",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 0.004,
+      "time_s": 0.003,
       "detail": ""
     },
     {
@@ -5406,35 +5413,35 @@
       "name": "tests.test_resolution_study::test_direct_and_downsampled_targets_agree_to_a_measurable_tolerance",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 0.03,
+      "time_s": 0.032,
       "detail": ""
     },
     {
       "name": "tests.test_resolution_study::test_non_divisible_resolutions_meet_on_the_common_grid",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 1.023,
+      "time_s": 1.026,
       "detail": ""
     },
     {
       "name": "tests.test_resolution_study::test_radial_diagnostics_are_monotone_and_mass_weighted",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 0.009,
+      "time_s": 0.008,
       "detail": ""
     },
     {
       "name": "tests.test_resolution_study::test_occupancy_and_shape_diagnostics_are_finite",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 0.028,
+      "time_s": 0.027,
       "detail": ""
     },
     {
       "name": "tests.test_resolution_study::test_study_reports_every_resolution_and_the_finest_reference",
       "module": "tests.test_resolution_study",
       "outcome": "passed",
-      "time_s": 0.356,
+      "time_s": 0.34,
       "detail": ""
     },
     {
@@ -5728,7 +5735,7 @@
       "name": "tests.test_stage3_semantics::test_antipodal_projection_is_a_mirror_in_x",
       "module": "tests.test_stage3_semantics",
       "outcome": "passed",
-      "time_s": 0.017,
+      "time_s": 0.018,
       "detail": ""
     },
     {
@@ -5959,7 +5966,7 @@
       "name": "tests.test_stage3d_gradient::test_zero_gradient_regions_do_not_claim_direction",
       "module": "tests.test_stage3d_gradient",
       "outcome": "passed",
-      "time_s": 0.002,
+      "time_s": 0.001,
       "detail": ""
     },
     {
@@ -6029,21 +6036,21 @@
       "name": "tests.test_stage3d_integration::test_planted_mirror_is_recovered_up_to_label",
       "module": "tests.test_stage3d_integration",
       "outcome": "passed",
-      "time_s": 8.209,
+      "time_s": 8.44,
       "detail": ""
     },
     {
       "name": "tests.test_stage3d_integration::test_fit_matches_the_planted_relation",
       "module": "tests.test_stage3d_integration",
       "outcome": "passed",
-      "time_s": 8.269,
+      "time_s": 8.466,
       "detail": ""
     },
     {
       "name": "tests.test_stage3d_integration::test_fit_follows_data_without_a_prior",
       "module": "tests.test_stage3d_integration",
       "outcome": "passed",
-      "time_s": 7.624,
+      "time_s": 7.87,
       "detail": ""
     },
     {
@@ -6099,7 +6106,7 @@
       "name": "tests.test_stage3d_integration::test_parity_diagnostic_preserves_a_physical_ambiguity",
       "module": "tests.test_stage3d_integration",
       "outcome": "passed",
-      "time_s": 8.155,
+      "time_s": 8.44,
       "detail": ""
     },
     {
@@ -6134,21 +6141,21 @@
       "name": "tests.test_stage3e_transform_algebra::test_matrix_matches_the_rendered_operation",
       "module": "tests.test_stage3e_transform_algebra",
       "outcome": "passed",
-      "time_s": 0.029,
+      "time_s": 0.03,
       "detail": ""
     },
     {
       "name": "tests.test_stage3e_transform_algebra::test_closed_form_is_R_minus_roll_F_P",
       "module": "tests.test_stage3e_transform_algebra",
       "outcome": "passed",
-      "time_s": 0.024,
+      "time_s": 0.025,
       "detail": ""
     },
     {
       "name": "tests.test_stage3e_transform_algebra::test_all_candidates_orthogonal_unit_determinant",
       "module": "tests.test_stage3e_transform_algebra",
       "outcome": "passed",
-      "time_s": 0.027,
+      "time_s": 0.03,
       "detail": ""
     },
     {
@@ -6211,7 +6218,7 @@
       "name": "tests.test_stage3e_transform_algebra::test_candidate_map_is_two_to_one_with_144_images",
       "module": "tests.test_stage3e_transform_algebra",
       "outcome": "passed",
-      "time_s": 0.011,
+      "time_s": 0.012,
       "detail": ""
     },
     {
@@ -6253,21 +6260,21 @@
       "name": "tests.test_synthetic::test_make_system_all_families_mass_conserved_and_deterministic",
       "module": "tests.test_synthetic",
       "outcome": "passed",
-      "time_s": 0.006,
+      "time_s": 0.009,
       "detail": ""
     },
     {
       "name": "tests.test_synthetic::test_project_volume_axes_mass_accounting",
       "module": "tests.test_synthetic",
       "outcome": "passed",
-      "time_s": 0.003,
+      "time_s": 0.004,
       "detail": ""
     },
     {
       "name": "tests.test_synthetic::test_observation_stage_separate_from_intrinsic",
       "module": "tests.test_synthetic",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -6295,7 +6302,7 @@
       "name": "tests.test_synthetic::test_build_dataset_shapes_reproducibility_and_metadata",
       "module": "tests.test_synthetic",
       "outcome": "passed",
-      "time_s": 0.103,
+      "time_s": 0.152,
       "detail": ""
     },
     {
@@ -6309,28 +6316,28 @@
       "name": "tests.test_training_evaluation::test_training_reduces_loss_and_beats_nothing_trivially",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.951,
+      "time_s": 0.987,
       "detail": ""
     },
     {
       "name": "tests.test_training_evaluation::test_training_is_reproducible_for_fixed_seed",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.512,
+      "time_s": 0.524,
       "detail": ""
     },
     {
       "name": "tests.test_training_evaluation::test_training_seed_changes_trajectory",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.516,
+      "time_s": 0.553,
       "detail": ""
     },
     {
       "name": "tests.test_training_evaluation::test_view_dropout_keeps_at_least_one_view",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.251,
+      "time_s": 0.261,
       "detail": ""
     },
     {
@@ -6344,7 +6351,7 @@
       "name": "tests.test_training_evaluation::test_checkpoint_roundtrip_identical_outputs",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.269,
+      "time_s": 0.286,
       "detail": ""
     },
     {
@@ -6358,14 +6365,14 @@
       "name": "tests.test_training_evaluation::test_save_checkpoint_creates_parents",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
       "name": "tests.test_training_evaluation::test_evaluation_modes_are_labelled_and_distinct",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.062,
+      "time_s": 0.063,
       "detail": ""
     },
     {
@@ -6386,14 +6393,14 @@
       "name": "tests.test_training_evaluation::test_null_space_invariance_and_floor_bookkeeping",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.218,
+      "time_s": 0.058,
       "detail": ""
     },
     {
       "name": "tests.test_training_evaluation::test_split_leakage_guard_used_by_pipeline",
       "module": "tests.test_training_evaluation",
       "outcome": "passed",
-      "time_s": 0.023,
+      "time_s": 0.024,
       "detail": ""
     },
     {
@@ -6484,7 +6491,7 @@
       "name": "tests.test_view_geometry::test_camera_forward_is_minus_the_observer_direction",
       "module": "tests.test_view_geometry",
       "outcome": "passed",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "detail": ""
     },
     {
@@ -6575,7 +6582,7 @@
       "name": "tests.test_view_geometry::test_label_space_is_non_identifiable_and_declared_as_such",
       "module": "tests.test_view_geometry",
       "outcome": "passed",
-      "time_s": 0.02,
+      "time_s": 0.018,
       "detail": ""
     },
     {
@@ -6610,7 +6617,7 @@
       "name": "tests.test_view_geometry::test_independent_reconstruction_agrees_with_the_shipped_contract",
       "module": "tests.test_view_geometry",
       "outcome": "passed",
-      "time_s": 0.005,
+      "time_s": 0.004,
       "detail": ""
     },
     {
@@ -6624,7 +6631,7 @@
       "name": "tests.test_view_geometry::test_geometry_module_is_not_mutated_by_the_tests",
       "module": "tests.test_view_geometry",
       "outcome": "passed",
-      "time_s": 0.013,
+      "time_s": 0.014,
       "detail": ""
     },
     {

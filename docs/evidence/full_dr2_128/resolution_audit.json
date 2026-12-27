@@ -1,6 +1,6 @@
 {
   "schema": "galfold.full_dr2.resolution_audit/v1",
-  "generated_utc": "2026-12-27T20:14:47Z",
+  "generated_utc": "2026-12-27T20:33:02Z",
   "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
   "partition": "train",
   "pixel_scales": {
@@ -34,7 +34,7 @@
       "ok": false,
       "error": "AcquisitionError: HTTP 504",
       "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_resolution.py\", line 166, in run_galaxy\n    dl = download(product_url(sid, \"cutout\"), cutout, retries=3, timeout=3600)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GALFOLD/GALFOLD/src/galfold/cohort.py\", line 197, in download\n    raise AcquisitionError(f\"HTTP {exc.code}\") from None\ngalfold.cohort.AcquisitionError: HTTP 504\n",
-      "duration_s": 155.9
+      "duration_s": 156.6
     },
     {
       "subhalo_id": 2,
@@ -43,7 +43,7 @@
       "cutout": {
         "status": "downloaded",
         "bytes": 173211648,
-        "sha256": "c1a8ea9b4d9dedbe7e5396930b8a1e42c473bf159fa452d765bc7e7105b42e2f"
+        "sha256": "33a04efe9ba5754832531d26df866741205882cc221b1cad0d0f36dd010064b7"
       },
       "n_particles_total": 3329764,
       "n_particles_genuine": 3329764,
@@ -107,7 +107,7 @@
         "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
         "flat_upsampling_used": false
       },
-      "duration_s": 105.3
+      "duration_s": 89.8
     }
   ],
   "targets": {

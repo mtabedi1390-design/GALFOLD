@@ -73,8 +73,8 @@
       1,
       2
     ],
-    "model_parameter_checksum": "de5cadf188182e9caa64d382e82fa6306410f39480b4c949057f07e64029d9a3",
-    "gradient_norm": 24295.18359375,
+    "model_parameter_checksum": "85019bebcbecab02e618ab8a20de342a4740bb1d7ad22a7af4771fc5180a004a",
+    "gradient_norm": 19518.369140625,
     "optimizer_steps": 0,
     "passed": 14,
     "total": 14

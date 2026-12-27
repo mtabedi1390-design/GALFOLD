@@ -37,11 +37,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 357826560,
-          "sha256": "afecc68dfb21c008f3836a3f897248843de04fe71a8546c3560e356661618007",
+          "sha256": "ec0aa799792877bcd0959917ed71c8f46ada5727c1bab888e8790d4a710e22e6",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "e0d8727055f9e79c023f8d10ecbc4bad598f28f4b38936ec41aaf99fa9eb5ecb"
+        "npz_sha256": "21672346cef0ca543cbec4fbb902025fce24db46509bef3a74a51955e7bb2707"
       },
       "views_present": [
         "O1",
@@ -95,11 +95,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 173211648,
-          "sha256": "868cd18b69c4f7a5891b93eabcdda83a435f60116b34111fb840c8f2e544ce59",
+          "sha256": "2db4320920f1287bad77d27742b261a3cadff932ea499dd034b37b3367a5b53f",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "5844b377d1f372b587589fb0d65e64d9571723c218d1d1b7dce082d585ee7e79"
+        "npz_sha256": "d8575dae6ac095ce4ef9937981d85f93040c19493e16726e1da5c31bcac20f2c"
       },
       "views_present": [
         "O1",

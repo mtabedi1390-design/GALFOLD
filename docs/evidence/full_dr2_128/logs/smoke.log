@@ -1,7 +1,8 @@
-{
- "optimizer_steps": 1,
- "checkpoint_sha256": "b9ec54e12ae21a07",
- "reload_matches": true,
- "cross_contract_refused": false,
- "passed": false
-}
+Traceback (most recent call last):
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_smoke.py", line 408, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_smoke.py", line 276, in main
+    measurements[f"batch_{size}"] = measure_batch(
+                                    ^^^^^^^^^^^^^^
+TypeError: measure_batch() got an unexpected keyword argument 'limit'
