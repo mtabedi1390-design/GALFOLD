@@ -1,0 +1,105 @@
+{
+  "schema": "galfold.cohort128_loader.smoke/v1",
+  "description": "CPU-only load of one complete galaxy per partition: all five views, the 3D target, and the saved training-only normalization applied",
+  "partitions": {
+    "train": {
+      "galaxy_id": 8,
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_shape": [
+        5,
+        100,
+        100
+      ],
+      "input_dtype": "float32",
+      "input_unit": "MJy/sr",
+      "target_shape": [
+        64,
+        64,
+        64
+      ],
+      "target_dtype": "float32",
+      "target_unit": "Msun",
+      "normalized_shape": [
+        5,
+        100,
+        100
+      ],
+      "normalization_version": "cohort128-preproc/asinh-robust/v1",
+      "partition_of_galaxy": "train",
+      "oracle_camera_used": false
+    },
+    "val": {
+      "galaxy_id": 63887,
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_shape": [
+        5,
+        100,
+        100
+      ],
+      "input_dtype": "float32",
+      "input_unit": "MJy/sr",
+      "target_shape": [
+        64,
+        64,
+        64
+      ],
+      "target_dtype": "float32",
+      "target_unit": "Msun",
+      "normalized_shape": [
+        5,
+        100,
+        100
+      ],
+      "normalization_version": "cohort128-preproc/asinh-robust/v1",
+      "partition_of_galaxy": "val",
+      "oracle_camera_used": false
+    },
+    "test": {
+      "galaxy_id": 14,
+      "views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ],
+      "input_shape": [
+        5,
+        100,
+        100
+      ],
+      "input_dtype": "float32",
+      "input_unit": "MJy/sr",
+      "target_shape": [
+        64,
+        64,
+        64
+      ],
+      "target_dtype": "float32",
+      "target_unit": "Msun",
+      "normalized_shape": [
+        5,
+        100,
+        100
+      ],
+      "normalization_version": "cohort128-preproc/asinh-robust/v1",
+      "partition_of_galaxy": "test",
+      "oracle_camera_used": false
+    }
+  },
+  "training_started": false,
+  "optimizer_instantiated": false,
+  "gpu_used": false
+}

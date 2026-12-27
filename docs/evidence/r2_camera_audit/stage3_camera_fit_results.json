@@ -1,0 +1,306 @@
+{
+  "schema": "galfold.stage3_camera_fit/v2",
+  "hypothesis_space": {
+    "axes": [
+      0,
+      1
+    ],
+    "parities": [
+      1,
+      -1
+    ],
+    "roll_steps_deg": 5,
+    "n_hypotheses": 288
+  },
+  "selection_metric": "mean Pearson correlation on calibration O1-O4, r_nodust",
+  "diagnostics": {
+    "calibration_dust_r": 0.937025,
+    "calibration_i_nodust": 0.976956,
+    "validation_dust_r": 0.958624,
+    "validation_i_nodust": 0.982916
+  },
+  "galaxies": {
+    "208816": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "601997": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "544697": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "208818": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "582137": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "184935": {
+      "role": "calibration",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "63891": {
+      "role": "validation",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "63871": {
+      "role": "validation",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "418335": {
+      "role": "validation",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    },
+    "610988": {
+      "role": "validation",
+      "ok": true,
+      "exception_class": null,
+      "traceback": null
+    }
+  },
+  "hypotheses_evaluated": 288,
+  "top5": [
+    {
+      "axis": 0,
+      "parity": -1,
+      "roll_deg": 0,
+      "mean_corr": 0.970887
+    },
+    {
+      "axis": 1,
+      "parity": 1,
+      "roll_deg": 90,
+      "mean_corr": 0.970887
+    },
+    {
+      "axis": 0,
+      "parity": -1,
+      "roll_deg": 355,
+      "mean_corr": 0.969445
+    },
+    {
+      "axis": 1,
+      "parity": 1,
+      "roll_deg": 85,
+      "mean_corr": 0.969445
+    },
+    {
+      "axis": 0,
+      "parity": -1,
+      "roll_deg": 5,
+      "mean_corr": 0.969413
+    }
+  ],
+  "best": {
+    "axis": 0,
+    "parity": -1,
+    "roll_deg": 0,
+    "score": 0.970887,
+    "fitted_on": "calibration O1-O4 only",
+    "frozen_before_validation": true
+  },
+  "margin_to_second": 0.0,
+  "calibration_results": {
+    "per_galaxy": {
+      "208816": {
+        "mean": 0.994462,
+        "per_view": {
+          "O1": 0.99531,
+          "O2": 0.99542,
+          "O3": 0.99278,
+          "O4": 0.99433
+        }
+      },
+      "601997": {
+        "mean": 0.928332,
+        "per_view": {
+          "O1": 0.93108,
+          "O2": 0.91488,
+          "O3": 0.95091,
+          "O4": 0.91646
+        }
+      },
+      "544697": {
+        "mean": 0.978365,
+        "per_view": {
+          "O1": 0.96832,
+          "O2": 0.98134,
+          "O3": 0.98491,
+          "O4": 0.97889
+        }
+      },
+      "208818": {
+        "mean": 0.959897,
+        "per_view": {
+          "O1": 0.96201,
+          "O2": 0.96726,
+          "O3": 0.96345,
+          "O4": 0.94687
+        }
+      },
+      "582137": {
+        "mean": 0.986464,
+        "per_view": {
+          "O1": 0.98681,
+          "O2": 0.98602,
+          "O3": 0.98482,
+          "O4": 0.98821
+        }
+      },
+      "184935": {
+        "mean": 0.977802,
+        "per_view": {
+          "O1": 0.97362,
+          "O2": 0.98016,
+          "O3": 0.98433,
+          "O4": 0.9731
+        }
+      }
+    },
+    "aggregate_mean": 0.970887
+  },
+  "validation_results": {
+    "per_galaxy": {
+      "63891": {
+        "mean": 0.999446,
+        "per_view": {
+          "O1": 0.99935,
+          "O2": 0.99943,
+          "O3": 0.99941,
+          "O4": 0.9996
+        }
+      },
+      "63871": {
+        "mean": 0.994819,
+        "per_view": {
+          "O1": 0.99262,
+          "O2": 0.99652,
+          "O3": 0.99623,
+          "O4": 0.9939
+        }
+      },
+      "418335": {
+        "mean": 0.994699,
+        "per_view": {
+          "O1": 0.99449,
+          "O2": 0.99498,
+          "O3": 0.9949,
+          "O4": 0.99443
+        }
+      },
+      "610988": {
+        "mean": 0.932529,
+        "per_view": {
+          "O1": 0.93257,
+          "O2": 0.93146,
+          "O3": 0.93898,
+          "O4": 0.92711
+        }
+      }
+    },
+    "aggregate_mean": 0.980373,
+    "transfer_gap": -0.009486
+  },
+  "leave_one_out": {
+    "208816": 0.966172,
+    "601997": 0.979398,
+    "544697": 0.969391,
+    "208818": 0.973085,
+    "582137": 0.967772,
+    "184935": 0.969504
+  },
+  "validation_oracle_upper_bound": {
+    "per_galaxy": {
+      "63891": 0.999605,
+      "63871": 0.996515,
+      "418335": 0.995927,
+      "610988": 0.940394
+    },
+    "note": "diagnostic only; never used for fitting"
+  },
+  "o4_o5_geometric_control": {
+    "expected": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis",
+    "per_galaxy": {
+      "208816": {
+        "corr_direct": 0.837613,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.999134
+      },
+      "601997": {
+        "corr_direct": 0.962894,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.984978
+      },
+      "544697": {
+        "corr_direct": 0.993696,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.997357
+      },
+      "208818": {
+        "corr_direct": 0.989292,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.980943
+      },
+      "582137": {
+        "corr_direct": 0.911364,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.983634
+      },
+      "184935": {
+        "corr_direct": 0.877123,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.989565
+      },
+      "63891": {
+        "corr_direct": 0.990152,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.967934
+      },
+      "63871": {
+        "corr_direct": 0.886661,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.905279
+      },
+      "418335": {
+        "corr_direct": 0.984097,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.998997
+      },
+      "610988": {
+        "corr_direct": 0.908657,
+        "corr_mirror_x": 1.0,
+        "corr_mirror_y": 0.996909
+      }
+    },
+    "mean_mirror_x_corr": 1.0,
+    "los_sign_status": "unresolved: mass projection is symmetric under LOS reversal"
+  },
+  "status": {
+    "galaxies_processed": 10,
+    "galaxies_ok": 10,
+    "hypotheses_evaluated": 288
+  }
+}

@@ -1,0 +1,60 @@
+{
+ "n_vox": 64,
+ "n_voxels": 262144,
+ "voxel_kpc": 1.25,
+ "image_pixel_kpc": 0.8,
+ "pixels_per_voxel": 1.5625,
+ "views": [
+  {
+   "view": "O1",
+   "max_abs_u": 1.1376,
+   "max_abs_v": 1.4189,
+   "fraction_voxels_inside": 0.8903,
+   "n_voxels_inside": 233382
+  },
+  {
+   "view": "O2",
+   "max_abs_u": 1.2587,
+   "max_abs_v": 1.1691,
+   "fraction_voxels_inside": 0.9077,
+   "n_voxels_inside": 237950
+  },
+  {
+   "view": "O3",
+   "max_abs_u": 1.3654,
+   "max_abs_v": 1.3894,
+   "fraction_voxels_inside": 0.8605,
+   "n_voxels_inside": 225574
+  },
+  {
+   "view": "O4",
+   "max_abs_u": 1.052,
+   "max_abs_v": 1.4058,
+   "fraction_voxels_inside": 0.9073,
+   "n_voxels_inside": 237838
+  },
+  {
+   "view": "O5",
+   "max_abs_u": 1.052,
+   "max_abs_v": 1.4058,
+   "fraction_voxels_inside": 0.9073,
+   "n_voxels_inside": 237838
+  }
+ ],
+ "coverage_all_five": 0.7046,
+ "coverage_any_view": 0.9989,
+ "voxels_never_covered": 282,
+ "mean_views_per_voxel": 4.473,
+ "min_views_per_voxel": 0,
+ "histogram_views_per_voxel": {
+  "0": 282,
+  "1": 2036,
+  "2": 14616,
+  "3": 24238,
+  "4": 36260,
+  "5": 184712
+ },
+ "finding": "the 80 kpc image and the 80 kpc cube are not mutually covering under a tilted view: the cube's projected silhouette reaches up to sqrt(3)/2*80 = 69.3 kpc, so 9.2-13.9% of voxel centres fall outside the image in a given view (worst: O3 at 13.9% uncovered). Voxels covered by all five views: 70.46%; never covered by any view: 282 voxels (0.108%); mean views per voxel 4.473. A projection-consistency term must mask per view and must never be normalised by the observed total alone; the five delivered maps are not a lossless projection of the 64^3 target.",
+ "note": "the image is oversampled relative to the target grid (1.5625 pixels per voxel edge), so going from 0.8 kpc pixels to 1.25 kpc voxels is a mild blur, not a resolution loss",
+ "caveat": "the uncovered voxels are cube corners far from the galaxy; for the Cohort-128 sample the mass they carry is small, but this module measures geometry only and makes no mass claim about them"
+}

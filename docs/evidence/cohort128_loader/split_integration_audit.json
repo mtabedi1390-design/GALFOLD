@@ -1,0 +1,32 @@
+{
+  "schema": "galfold.cohort128_loader.split/v1",
+  "source_file": "docs/evidence/cohort128/split.json",
+  "membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+  "expected_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+  "checksum_matches_contract": true,
+  "seed": 2027,
+  "counts": {
+    "test": 18,
+    "train": 89,
+    "val": 21
+  },
+  "expected_counts": {
+    "train": 89,
+    "val": 21,
+    "test": 18
+  },
+  "counts_match": true,
+  "n_galaxies": 128,
+  "n_unique_galaxies": 128,
+  "each_galaxy_once": true,
+  "view_level_samples": {
+    "test": 90,
+    "train": 445,
+    "val": 105
+  },
+  "note_on_views": "a view-level sample is never an independent object: every view of a galaxy resolves to the same partition through partition_of()",
+  "reserved_ids_present": [],
+  "reserved_excluded": true,
+  "implicit_resplit_available": false,
+  "no_fallback_statement": "load_canonical_split raises ContractError when the file is missing, altered, or disagrees with the checksum; assign_splits(seed=...) is not reachable from this contract"
+}

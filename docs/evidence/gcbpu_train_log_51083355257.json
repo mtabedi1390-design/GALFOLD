@@ -1,0 +1,21 @@
+{
+  "tail": [
+    "hardware: {'device': 'cpu', 'gpu_name': None, 'torch': '2.1.2+cu121', 'python': '3.11.18', 'platform': 'Linux-7.0.0-1024-azure-x86_64-with-glibc2.43', 'precision_mode': 'fp32_cpu', 'cuda_bf16_supported': False}",
+    "NOTE: no CUDA device; this run is CPU fp32 and must not be reported as a GPU run.",
+    "Traceback (most recent call last):",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/train/pilot_dr2.py\", line 505, in <module>",
+    "    raise SystemExit(main())",
+    "                     ^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/train/pilot_dr2.py\", line 501, in main",
+    "    return train(args)",
+    "           ^^^^^^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/train/pilot_dr2.py\", line 247, in train",
+    "    galaxies = load_cohort(args.cohort_manifest, args.cache_dir)",
+    "               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/train/pilot_dr2.py\", line 62, in load_cohort",
+    "    path = Path(cache_dir) / entry[\"cache\"][\"path\"]",
+    "                             ~~~~~^^^^^^^^^",
+    "KeyError: 'cache'"
+  ],
+  "n_lines": 16
+}

@@ -1,0 +1,248 @@
+name: GCBP-U cinematic inference and validation (manual)
+
+# Manual only, CPU only.
+#
+# Loads the *already trained* checkpoint from its workflow artifact, verifies its
+# SHA-256, runs real inference on the held-out test galaxies of the audited
+# cohort, reproduces the held-out evaluation through the training script's own
+# evaluator, and renders the predicted stellar-mass volume.
+#
+# Nothing is retrained here. If the hash does not match, the job stops before a
+# single tensor is loaded.
+
+on:
+  workflow_call:
+    inputs:
+      checkpoint_run_id:
+        description: "Run that produced the checkpoint artifact"
+        required: true
+        type: string
+      checkpoint_artifact:
+        description: "Artifact name holding the checkpoint"
+        required: true
+        type: string
+      checkpoint_sha256:
+        description: "Expected SHA-256 of results/gcbpu_checkpoint.pt"
+        required: true
+        type: string
+      dataset_slug:
+        description: "Private Kaggle dataset holding the compact cohort"
+        required: false
+        default: "galfold-gcbpu-cohort"
+        type: string
+      training_record:
+        description: "Repo path of the training record to compare against"
+        required: false
+        default: ""
+        type: string
+      frames:
+        description: "Frames to render"
+        required: false
+        default: "168"
+        type: string
+  workflow_dispatch:
+    inputs:
+      checkpoint_run_id:
+        description: "Run that produced the checkpoint artifact"
+        required: true
+        default: "51088633768"
+      checkpoint_artifact:
+        description: "Artifact name holding the checkpoint"
+        required: true
+        default: "gcbpu-training-51088633768"
+      checkpoint_sha256:
+        description: "Expected SHA-256 of results/gcbpu_checkpoint.pt"
+        required: true
+        default: "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062"
+      dataset_slug:
+        description: "Private Kaggle dataset holding the compact cohort"
+        required: false
+        default: "galfold-gcbpu-cohort"
+      training_record:
+        description: "Repo path of the training record to compare against"
+        required: false
+        default: "docs/evidence/gcbpu_training_record_51088633768.json"
+      frames:
+        description: "Frames to render"
+        required: false
+        default: "168"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  cinematic:
+    name: Load checkpoint, run held-out inference, render
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "torch==2.1.2" --index-url https://pypi.org/simple
+          python -m pip install kaggle six pillow imageio-ffmpeg
+
+      - name: Verify the Kaggle credential without revealing it
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN."
+            exit 2
+          fi
+          echo "::add-mask::${KAGGLE_API_TOKEN}"
+          printf 'KAGGLE_API_TOKEN present and masked.\n'
+
+      - name: Mount the private cohort cache
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.kaggle"
+          printf '%s' "${KAGGLE_API_TOKEN}" > "$HOME/.kaggle/access_token"
+          chmod 600 "$HOME/.kaggle/access_token"
+          timeout 900 kaggle datasets download "${{ inputs.dataset_slug }}" --unzip -p cohort
+          ls cohort | head -5
+          echo "cached galaxies: $(ls cohort/*.npz | wc -l)"
+
+      - name: Retrieve the checkpoint artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ckpt
+          gh run download "${{ inputs.checkpoint_run_id }}" -n "${{ inputs.checkpoint_artifact }}" -D ckpt
+          find ckpt -name '*.pt' -o -name '*.json' | head -10
+
+      - name: Verify the checkpoint SHA-256 before loading it
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          # upload-artifact flattens the common directory, so the file may sit at
+          # the artifact root or below it. Locate it, then verify the digest.
+          candidates = sorted(pathlib.Path("ckpt").rglob("*.pt"))
+          if not candidates:
+              sys.exit("no .pt file inside the downloaded artifact")
+          expected = "${{ inputs.checkpoint_sha256 }}".lower()
+          for path in candidates:
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              print(f"candidate {path} bytes={path.stat().st_size} sha256={digest}")
+          chosen = next(
+              (p for p in candidates if hashlib.sha256(p.read_bytes()).hexdigest() == expected), None
+          )
+          if chosen is None:
+              sys.exit(f"::error::no checkpoint matches the expected SHA-256 {expected}")
+          pathlib.Path("ckpt/checkpoint_path.txt").write_text(str(chosen))
+          print(f"checkpoint SHA-256 verified: {chosen}")
+          PY
+
+      - name: Run held-out inference and render the predicted volume
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set +e
+          python scripts/visualize/cinematic_inference.py \
+            --checkpoint "$(cat ckpt/checkpoint_path.txt)" \
+            --checkpoint-sha256 "${{ inputs.checkpoint_sha256 }}" \
+            --cohort-manifest cohort/cohort_manifest.json \
+            --cache-dir cohort \
+            --training-record "${{ inputs.training_record }}" \
+            --out docs/evidence/cinematic_inference \
+            --run-id "${{ github.run_id }}" \
+            --fps 24 \
+            --frames "${{ inputs.frames }}" \
+            --width 960 \
+            --height 540 \
+            --steps-thread 48 > /tmp/cinematic.log 2>&1
+          rc=$?
+          echo "cinematic exit code: ${rc}"
+          tail -n 40 /tmp/cinematic.log
+          python - <<'PY'
+          import json, pathlib
+          log = pathlib.Path("/tmp/cinematic.log")
+          lines = log.read_text(errors="replace").splitlines()[-120:] if log.exists() else []
+          pathlib.Path("cinematic_log_tail.json").write_text(json.dumps({"tail": lines}, indent=2))
+          PY
+          exit ${rc}
+
+      - name: Summarise the validation record
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          path = pathlib.Path("docs/evidence/cinematic_inference/inference_validation.json")
+          if not path.is_file():
+              print("no validation record produced")
+              raise SystemExit(0)
+          record = json.loads(path.read_text())
+          agg = record["aggregate"]
+          lines = [
+              "### GCBP-U held-out inference",
+              f"- checkpoint SHA-256 verified: **{record['validation_checks']['checkpoint_hash_verified']}**",
+              f"- strict state_dict load: **{record['validation_checks']['strict_state_dict_load']}**",
+              f"- reproduces training record: **{record['validation_checks']['reproduces_training_record']}**",
+              f"- median abs mass error: **{agg['median_abs_log10_mass_error']:.4f} dex**",
+              f"- shuffled control median: {agg['shuffled_control_median_abs_log10_mass_error']:.4f} dex",
+              f"- mean 3D TV: {agg['mean_normalized_3d_tv']:.4f}, mean 3D cosine: {agg['mean_normalized_3d_cosine']:.4f}",
+              f"- video written: **{record['render']['video_written']}**",
+          ]
+          print("\n".join(lines))
+          pathlib.Path("summary.md").write_text("\n".join(lines) + "\n")
+          PY
+          cat summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Upload the cinematic deliverables
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: galfold-cinematic-${{ github.run_id }}
+          path: |
+            docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4
+            docs/evidence/cinematic_inference/galfold_reconstruction_still.png
+            docs/evidence/cinematic_inference/galfold_input_prediction_reference.png
+            docs/evidence/cinematic_inference/inference_validation.json
+            docs/evidence/cinematic_inference/inference_validation_report.md
+            docs/evidence/cinematic_inference/volumes/*.npz
+            cinematic_log_tail.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Record the deliverables as evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          record() {
+            for attempt in 1 2 3 4 5; do
+              if python scripts/ci/record_evidence.py "$1" "$2"; then
+                return 0
+              fi
+              echo "attempt ${attempt} failed for $2; retrying"
+              sleep $((attempt * 3))
+            done
+            echo "::warning::could not record $2 after retries"
+          }
+          for name in inference_validation.json inference_validation_report.md                       galfold_reconstruction_still.png galfold_input_prediction_reference.png                       galfold_cinematic_reconstruction.mp4; do
+            src="docs/evidence/cinematic_inference/${name}"
+            if [ -f "${src}" ]; then
+              record "${src}" "${src}"
+            else
+              echo "not produced: ${src}"
+            fi
+          done
+          for volume in docs/evidence/cinematic_inference/volumes/*.npz; do
+            [ -f "${volume}" ] && record "${volume}" "${volume}"
+          done
+          if [ -f cinematic_log_tail.json ]; then
+            record cinematic_log_tail.json \
+              "docs/evidence/cinematic_inference/cinematic_log_tail_${{ github.run_id }}.json"
+          fi

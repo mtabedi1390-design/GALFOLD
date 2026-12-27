@@ -1,0 +1,146 @@
+{
+  "schema": "galfold.stage3b.physical_map_availability/v1",
+  "archive": "skirt_atlas2.tar.gz via product_url(sid,'atlas')",
+  "physical_products": [
+    "stellarmass",
+    "dustmass",
+    "sfr",
+    "stellarmetallicity",
+    "gasmass",
+    "gasmetallicity",
+    "stellarage"
+  ],
+  "member_pattern": "<TNG><sid>_<VIEW>_<product>.fits (identifier may be zero-padded)",
+  "galaxies": [
+    {
+      "subhalo": 208816,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 601997,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 544697,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 208818,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 582137,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 184935,
+      "role": "calibration",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 63891,
+      "role": "validation",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 63871,
+      "role": "validation",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 418335,
+      "role": "validation",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    },
+    {
+      "subhalo": 610988,
+      "role": "validation",
+      "members_total": 294,
+      "physical_products_present": 7,
+      "stellarmass_views": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5"
+      ]
+    }
+  ]
+}

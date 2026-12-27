@@ -1,0 +1,30 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+............................s........................................... [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+............s........................................................... [ 75%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 98%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+src/galfold/models/iprr.py:1
+  /home/runner/work/GALFOLD/GALFOLD/src/galfold/models/iprr.py:1: DeprecationWarning: invalid escape sequence '\g'
+    """GALFOLD-R1: an Iterative Projection-Residual Refiner (IPRR).
+
+tests/test_gcbpu.py::TestObjective::test_objective_components_sum
+  /home/runner/work/GALFOLD/GALFOLD/tests/test_gcbpu.py:405: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+    assert float(parts["total"]) == pytest.approx(float(expected), rel=1e-6)
+
+tests/test_r1_experiment.py::TestExperimentStructure::test_three_variants_are_evaluated_on_both_splits
+  /home/runner/work/GALFOLD/GALFOLD/src/galfold/r1_evaluation.py:64: UserWarning: torch.searchsorted(): input value tensor is non-contiguous, this will lower the performance due to extra data copy when converting non-contiguous tensor to contiguous, please use contiguous input value tensor if possible. This message will only appear once per program. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/BucketizationUtils.h:32.)
+    bins = torch.bucketize(radii.expand(masses.shape[0], -1), edges) - 1
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+950 passed, 4 skipped, 3 warnings in 90.46s (0:01:30)

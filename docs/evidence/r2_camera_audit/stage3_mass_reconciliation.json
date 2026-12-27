@@ -1,0 +1,683 @@
+{
+  "schema": "galfold.stage3_mass_reconciliation/v1",
+  "cutout_fields": "Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs",
+  "units_note": "catalogue and particle masses in 1e10 Msun/h -> /h",
+  "catalogue_fields_used": [
+    "mass_stars",
+    "windmass",
+    "len_stars",
+    "mass_gas"
+  ],
+  "galaxies": [
+    {
+      "subhalo": 208816,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 164577,
+          "mass_msun": 9399439684.452843
+        },
+        "B_stars": {
+          "n": 164577,
+          "mass_msun": 9399439684.452843
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 9399439031.59138,
+        "windmass_msun": 0.0,
+        "len_stars": 164577,
+        "len": 372088,
+        "mass_gas": 0.237522,
+        "raw_keys": {
+          "mass_stars": 0.636718,
+          "windmass": 0.0,
+          "len_stars": 164577,
+          "len": 372088,
+          "mass_gas": 0.237522
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 652.8614635467529,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.05936602130532265,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 27.1,
+      "ok": true
+    },
+    {
+      "subhalo": 601997,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 254143,
+          "mass_msun": 14732572021.23387
+        },
+        "B_stars": {
+          "n": 254143,
+          "mass_msun": 14732572021.23387
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 14732565692.353115,
+        "windmass_msun": 0.0,
+        "len_stars": 254143,
+        "len": 1656129,
+        "mass_gas": 2.99545,
+        "raw_keys": {
+          "mass_stars": 0.997984,
+          "windmass": 0.0,
+          "len_stars": 254143,
+          "len": 1656129,
+          "mass_gas": 2.99545
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 6328.880754470825,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.049819402396678925,
+        "max": 0.9999907612800598,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 31.7,
+      "ok": true
+    },
+    {
+      "subhalo": 544697,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 611742,
+          "mass_msun": 36756311284.4358
+        },
+        "B_stars": {
+          "n": 611742,
+          "mass_msun": 36756311284.4358
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 36756273988.780624,
+        "windmass_msun": 0.0,
+        "len_stars": 611742,
+        "len": 3286813,
+        "mass_gas": 6.43343,
+        "raw_keys": {
+          "mass_stars": 2.48987,
+          "windmass": 0.0,
+          "len_stars": 611742,
+          "len": 3286813,
+          "mass_gas": 6.43343
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 37295.65517425537,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.05101379379630089,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 35.5,
+      "ok": true
+    },
+    {
+      "subhalo": 208818,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 144296,
+          "mass_msun": 8377726984.886834
+        },
+        "B_stars": {
+          "n": 144296,
+          "mass_msun": 8377726984.886834
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 8377723649.247121,
+        "windmass_msun": 0.0,
+        "len_stars": 144296,
+        "len": 328100,
+        "mass_gas": 0.110514,
+        "raw_keys": {
+          "mass_stars": 0.567507,
+          "windmass": 0.0,
+          "len_stars": 144296,
+          "len": 328100,
+          "mass_gas": 0.110514
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 3335.6397132873535,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.04842298850417137,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 33.9,
+      "ok": true
+    },
+    {
+      "subhalo": 582137,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 346773,
+          "mass_msun": 20625407294.884167
+        },
+        "B_stars": {
+          "n": 346718,
+          "mass_msun": 20620846962.78642
+        },
+        "C_wind": {
+          "n": 55,
+          "mass_msun": 4560332.097749121
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.000221
+      },
+      "catalogue": {
+        "mass_stars_msun": 20620903454.38441,
+        "windmass_msun": 4561558.901682905,
+        "len_stars": 346773,
+        "len": 2017767,
+        "mass_gas": 2.83894,
+        "raw_keys": {
+          "mass_stars": 1.39686,
+          "windmass": 0.000309,
+          "len_stars": 346773,
+          "len": 2017767,
+          "mass_gas": 2.83894
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0002,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": 0.9997,
+        "stellar_residual_msun": -56491.59799194336,
+        "stellar_relative_residual": -0.0,
+        "count_stars_over_len_stars": 0.9998,
+        "wind_explains_discrepancy": true
+      },
+      "formation_time_stats": {
+        "min": -0.24868938326835632,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 55
+      },
+      "duration_s": 37.6,
+      "ok": true
+    },
+    {
+      "subhalo": 184935,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 1416133,
+          "mass_msun": 82205824493.70035
+        },
+        "B_stars": {
+          "n": 1416133,
+          "mass_msun": 82205824493.70035
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 82205786832.00473,
+        "windmass_msun": 0.0,
+        "len_stars": 1416133,
+        "len": 1782968,
+        "mass_gas": 0.454729,
+        "raw_keys": {
+          "mass_stars": 5.56862,
+          "windmass": 0.0,
+          "len_stars": 1416133,
+          "len": 1782968,
+          "mass_gas": 0.454729
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 37661.69561767578,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.0422060526907444,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 23.6,
+      "ok": true
+    },
+    {
+      "subhalo": 63891,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 207068,
+          "mass_msun": 11582297800.350595
+        },
+        "B_stars": {
+          "n": 207068,
+          "mass_msun": 11582297800.350595
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 11582299970.475348,
+        "windmass_msun": 0.0,
+        "len_stars": 207068,
+        "len": 252888,
+        "mass_gas": 0.0,
+        "raw_keys": {
+          "mass_stars": 0.784585,
+          "windmass": 0.0,
+          "len_stars": 207068,
+          "len": 252888,
+          "mass_gas": 0.0
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": -2170.1247520446777,
+        "stellar_relative_residual": -0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.051866866648197174,
+        "max": 0.6886503100395203,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 12.1,
+      "ok": true
+    },
+    {
+      "subhalo": 63871,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 477760,
+          "mass_msun": 27142922540.10563
+        },
+        "B_stars": {
+          "n": 477760,
+          "mass_msun": 27142922540.10563
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 27142899320.93298,
+        "windmass_msun": 0.0,
+        "len_stars": 477760,
+        "len": 1758445,
+        "mass_gas": 1.51868,
+        "raw_keys": {
+          "mass_stars": 1.83866,
+          "windmass": 0.0,
+          "len_stars": 477760,
+          "len": 1758445,
+          "mass_gas": 1.51868
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": 23219.172649383545,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.043836645781993866,
+        "max": 0.9999907612800598,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 30.0,
+      "ok": true
+    },
+    {
+      "subhalo": 418335,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 3200877,
+          "mass_msun": 184753909802.0485
+        },
+        "B_stars": {
+          "n": 3200810,
+          "mass_msun": 184747934578.79068
+        },
+        "C_wind": {
+          "n": 67,
+          "mass_msun": 5975223.25783412
+        },
+        "decomposition_residual_msun": 3.0517578125e-05,
+        "wind_mass_fraction": 3.2e-05
+      },
+      "catalogue": {
+        "mass_stars_msun": 184747564216.12045,
+        "windmass_msun": 5978742.249778565,
+        "len_stars": 3200877,
+        "len": 12449279,
+        "mass_gas": 8.05386,
+        "raw_keys": {
+          "mass_stars": 12.5148,
+          "windmass": 0.000405,
+          "len_stars": 3200877,
+          "len": 12449279,
+          "mass_gas": 8.05386
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": 0.9994,
+        "stellar_residual_msun": 370362.6702270508,
+        "stellar_relative_residual": 0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": true
+      },
+      "formation_time_stats": {
+        "min": -0.25,
+        "max": 0.9945731163024902,
+        "n_zero": 0,
+        "n_negative": 67
+      },
+      "duration_s": 39.2,
+      "ok": true
+    },
+    {
+      "subhalo": 610988,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "checks": {
+        "finite_arrays": true,
+        "counts_equal": true,
+        "unique_particle_ids": true,
+        "mass_positive": true
+      },
+      "populations": {
+        "A_all": {
+          "n": 215702,
+          "mass_msun": 12990742473.808308
+        },
+        "B_stars": {
+          "n": 215702,
+          "mass_msun": 12990742473.808308
+        },
+        "C_wind": {
+          "n": 0,
+          "mass_msun": 0.0
+        },
+        "decomposition_residual_msun": 0.0,
+        "wind_mass_fraction": 0.0
+      },
+      "catalogue": {
+        "mass_stars_msun": 12990744021.25775,
+        "windmass_msun": 0.0,
+        "len_stars": 215702,
+        "len": 1423970,
+        "mass_gas": 2.45002,
+        "raw_keys": {
+          "mass_stars": 0.879993,
+          "windmass": 0.0,
+          "len_stars": 215702,
+          "len": 1423970,
+          "mass_gas": 2.45002
+        }
+      },
+      "reconciliation": {
+        "raw_over_catalogue": 1.0,
+        "stellar_over_catalogue": 1.0,
+        "wind_over_catalogue_wind": null,
+        "stellar_residual_msun": -1547.44944190979,
+        "stellar_relative_residual": -0.0,
+        "count_stars_over_len_stars": 1.0,
+        "wind_explains_discrepancy": false
+      },
+      "formation_time_stats": {
+        "min": 0.05756547674536705,
+        "max": 1.0,
+        "n_zero": 0,
+        "n_negative": 0
+      },
+      "duration_s": 33.0,
+      "ok": true
+    }
+  ]
+}

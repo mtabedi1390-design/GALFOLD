@@ -1,0 +1,61 @@
+{
+ "schema": "galfold.view_domain_resolution.schema_impact/v1",
+ "question": "does this mission require a new schema version, a dataset rebuild, or both?",
+ "contracts": {
+  "view_contract": {
+   "before": "cohort128-views/phase1-labels-v1",
+   "after": "cohort128-views/effective-operator-v2",
+   "change_kind": "metadata only",
+   "why": "the v1 record stored the observer direction under the name los_unit and a non-identifiable roll/parity label pair; v2 keeps those fields but labels them as the observer frame and adds camera_forward, basis_matrix (pixel_x, pixel_y, forward), the determinant, and the effective image-plane operator",
+   "affects_stored_pixels": false,
+   "affects_target": false
+  },
+  "target_contract": {
+   "version": "cohort128-target/fov80-n64/v2",
+   "changed": false
+  },
+  "tensor_schema": {
+   "version": "cohort128/tensors/v2",
+   "changed": false
+  },
+  "preprocessing": {
+   "version": "cohort128-preproc/asinh-robust/v1",
+   "changed": false
+  },
+  "split": {
+   "counts": {
+    "train": 89,
+    "val": 21,
+    "test": 18
+   },
+   "changed": false
+  }
+ },
+ "dataset_action": {
+  "rebuild_required": false,
+  "reason": "no geometry, domain or resolution change is applied to the stored dataset in this mission; the view contract change is additive metadata and the target domain and grid are unchanged",
+  "original_dataset_overwritten": false,
+  "new_schema_version_created": true,
+  "new_schema_version_applies_to": "view contract metadata only",
+  "future_rebuild_triggers": [
+   "a scope decision that changes the target domain (for example a larger cube)",
+   "a scope decision that changes the voxel resolution",
+   "correction of an observed geometry defect in the delivered image plane"
+  ]
+ },
+ "diagnostic_artifacts": {
+  "marked_as_diagnostics": true,
+  "production": false,
+  "items": [
+   "sample_selection.json",
+   "camera_basis_audit.json",
+   "view_source_provenance.json",
+   "view_validation.json",
+   "domain_audit.json",
+   "resolution_study.json",
+   "domain_resolution_raw_summary.json",
+   "per-galaxy diagnostics (CI artifact, not Git)"
+  ],
+  "note": "per-galaxy high-resolution tensors and maps produced here are analytic artifacts used to decide the production resolution; they are not a dataset and must never be loaded as one"
+ }
+}

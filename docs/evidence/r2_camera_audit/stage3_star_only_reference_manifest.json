@@ -1,0 +1,2334 @@
+{
+  "schema": "galfold.stage3_star_only_reference/v1",
+  "population": "B_stars (GFM_StellarFormationTime > 0)",
+  "grid": {
+    "n_pix": 800,
+    "pixel_kpc": 0.1,
+    "fov_kpc": 80.0
+  },
+  "assignment": "CIC",
+  "origin": "SubhaloPos with periodic wrap",
+  "conservation_note": "projection accounting identity, not proof of geometry",
+  "galaxies": [
+    {
+      "subhalo": 208816,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          3508.8,
+          18844.6,
+          13320.5
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 164570,
+          "stellar_mass_inside_msun": 9399015862.110296,
+          "stellar_mass_outside_msun": 423822.342546,
+          "mass_fraction_inside": 0.999955,
+          "conservation_residual": 4.0586134991036307e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "167f028017ce1e2b0a1da7e10ab9696a89908a0b0678cd2e4f61a9477ec55498"
+        },
+        "O2": {
+          "n_stars_inside": 164532,
+          "stellar_mass_inside_msun": 9396862967.70592,
+          "stellar_mass_outside_msun": 2576716.746923,
+          "mass_fraction_inside": 0.999726,
+          "conservation_residual": 6.089315038542525e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "ac8a12659d111cce57973584f657c67675db01f2fe045855d099d7d83bc38c1e"
+        },
+        "O3": {
+          "n_stars_inside": 164518,
+          "stellar_mass_inside_msun": 9396046411.346169,
+          "stellar_mass_outside_msun": 3393273.106674,
+          "mass_fraction_inside": 0.999639,
+          "conservation_residual": 4.4196135397784163e-07,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "cf6f5477471de3d678efafe5b8108b7d77212db6a3d389070550daa3fe8d7c17"
+        },
+        "O4": {
+          "n_stars_inside": 164505,
+          "stellar_mass_inside_msun": 9395260399.900755,
+          "stellar_mass_outside_msun": 4179284.552088,
+          "mass_fraction_inside": 0.999555,
+          "conservation_residual": 5.442202806243989e-07,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "09ef0538a82b0ba0a5b8d3f1995ac8b64a9d32fd74e6efce0ef4b702a43fe27c"
+        },
+        "O5": {
+          "n_stars_inside": 164505,
+          "stellar_mass_inside_msun": 9395260399.900755,
+          "stellar_mass_outside_msun": 4179284.552088,
+          "mass_fraction_inside": 0.999555,
+          "conservation_residual": 5.442202800153635e-07,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "ced2abc9b9f7ebf9a12399081c1134c4ee80ebee0fdec402b2153556c9af18d2"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.837613,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 601997,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          17278.0,
+          16420.1,
+          1508.26
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 253313,
+          "stellar_mass_inside_msun": 14685341575.948254,
+          "stellar_mass_outside_msun": 47230445.285616,
+          "mass_fraction_inside": 0.996794,
+          "conservation_residual": 3.238686406376893e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "57a938a4ea942109143184ce24583beafded2db649f66bf26491663f4b7ac0f0"
+        },
+        "O2": {
+          "n_stars_inside": 253289,
+          "stellar_mass_inside_msun": 14683423256.642742,
+          "stellar_mass_outside_msun": 49148764.591127,
+          "mass_fraction_inside": 0.996664,
+          "conservation_residual": 7.66763924810056e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "ac57752dd5fee964590379db39f115386417b73f4e02f23f3c5a3bd82fbea3a8"
+        },
+        "O3": {
+          "n_stars_inside": 253299,
+          "stellar_mass_inside_msun": 14684214391.190649,
+          "stellar_mass_outside_msun": 48357630.043221,
+          "mass_fraction_inside": 0.996718,
+          "conservation_residual": 0.0,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "2f5320aeb260c5dc90fcf39481e9d8d4e0fb6a466f5aa11f4a90c557f0cf0c14"
+        },
+        "O4": {
+          "n_stars_inside": 253141,
+          "stellar_mass_inside_msun": 14674821798.704525,
+          "stellar_mass_outside_msun": 57750222.529345,
+          "mass_fraction_inside": 0.99608,
+          "conservation_residual": 3.6499281630002704e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "1b874bdf16ca06f6a59f85b648e56fa61b4f0d2ba9e2054989e905c9b30bc6c4"
+        },
+        "O5": {
+          "n_stars_inside": 253141,
+          "stellar_mass_inside_msun": 14674821798.704525,
+          "stellar_mass_outside_msun": 57750222.529345,
+          "mass_fraction_inside": 0.99608,
+          "conservation_residual": 3.6499281630002704e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "ca429f5971edc9fa432b1008fdc36cc518d95293d85f018fec0ea0adcb44d5ff"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.962894,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 544697,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          30740.3,
+          33234.7,
+          8346.05
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 604955,
+          "stellar_mass_inside_msun": 36354870635.52504,
+          "stellar_mass_outside_msun": 401440648.910759,
+          "mass_fraction_inside": 0.989078,
+          "conservation_residual": 1.6662473672641706e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "44d60bfc306715edaf8ce9e0f0ceef10298f8a26c331eadc40716ef6dd74c529"
+        },
+        "O2": {
+          "n_stars_inside": 599823,
+          "stellar_mass_inside_msun": 36035693505.60988,
+          "stellar_mass_outside_msun": 720617778.82592,
+          "mass_fraction_inside": 0.980395,
+          "conservation_residual": 2.6326263882414324e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "ac1a0081b32a770bc91cf2a68608baa87256e63ceae54a490154be257ca6aab1"
+        },
+        "O3": {
+          "n_stars_inside": 598458,
+          "stellar_mass_inside_msun": 35960466798.845726,
+          "stellar_mass_outside_msun": 795844485.590073,
+          "mass_fraction_inside": 0.978348,
+          "conservation_residual": 2.760935487717479e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "13ba94bb37cdace3f3dec13d800a760561e1eaf7f5b1cbb2614a59fc454e475b"
+        },
+        "O4": {
+          "n_stars_inside": 601922,
+          "stellar_mass_inside_msun": 36166091087.411285,
+          "stellar_mass_outside_msun": 590220197.024513,
+          "mass_fraction_inside": 0.983942,
+          "conservation_residual": 1.802243057223892e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "a99fc3fbbf7e9eeec1aa499575460eff0f1848931fef54cf5901dd09673532e3"
+        },
+        "O5": {
+          "n_stars_inside": 601922,
+          "stellar_mass_inside_msun": 36166091087.411285,
+          "stellar_mass_outside_msun": 590220197.024513,
+          "mass_fraction_inside": 0.983942,
+          "conservation_residual": 1.8022430571817012e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "39aaa87ffcf0d4f6901eaae0b7b7b1c8b030239991034c2e987dd33f86e9b0b5"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.993696,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 208818,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          3996.95,
+          18719.1,
+          13366.8
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 144174,
+          "stellar_mass_inside_msun": 8370499418.966295,
+          "stellar_mass_outside_msun": 7227565.920539,
+          "mass_fraction_inside": 0.999137,
+          "conservation_residual": 3.4179835706530264e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "bbe0d9051f819f4300c3ce4e3e049102fbab8696892dee3abc564aef10ec458e"
+        },
+        "O2": {
+          "n_stars_inside": 144219,
+          "stellar_mass_inside_msun": 8373353526.396262,
+          "stellar_mass_outside_msun": 4373458.490572,
+          "mass_fraction_inside": 0.999478,
+          "conservation_residual": 3.59844619126534e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "61aa277c58b4ec64a431968fe7191181e5ae9f2366a0522e72df1c9a091064e0"
+        },
+        "O3": {
+          "n_stars_inside": 144224,
+          "stellar_mass_inside_msun": 8373461770.004191,
+          "stellar_mass_outside_msun": 4265214.882643,
+          "mass_fraction_inside": 0.999491,
+          "conservation_residual": 3.0746276046800797e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "0b9f3cbb34f5ec89e859c8f3100e3d372b72664b812da4542193d741244c7815"
+        },
+        "O4": {
+          "n_stars_inside": 144156,
+          "stellar_mass_inside_msun": 8369471512.313831,
+          "stellar_mass_outside_msun": 8255472.573003,
+          "mass_fraction_inside": 0.999015,
+          "conservation_residual": 0.0,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "933a740685431335a9d95ff8ece92fa09da43b0b87f0d978566fa961e13e2367"
+        },
+        "O5": {
+          "n_stars_inside": 144156,
+          "stellar_mass_inside_msun": 8369471512.313831,
+          "stellar_mass_outside_msun": 8255472.573003,
+          "mass_fraction_inside": 0.999015,
+          "conservation_residual": 2.278935569595114e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "c5a2f9f38e5d607297cb8539052356a921dd2eef8d56ebbd53bf3819123f11b9"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.989292,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 582137,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          16087.2,
+          32366.6,
+          16969.3
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 344434,
+          "stellar_mass_inside_msun": 20489242784.844288,
+          "stellar_mass_outside_msun": 131604177.942131,
+          "mass_fraction_inside": 0.993618,
+          "conservation_residual": 1.505185552282177e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "6a5b7c010c63e7a533de7d2c7ca9ce252dd0933cd162b6b67483b0a80a2fdf7a"
+        },
+        "O2": {
+          "n_stars_inside": 344990,
+          "stellar_mass_inside_msun": 20521244806.324512,
+          "stellar_mass_outside_msun": 99602156.461906,
+          "mass_fraction_inside": 0.99517,
+          "conservation_residual": 7.411539043298058e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "2ae2bf035d8429097808405876b52c0533b97b874cd62bfa53474f679e476456"
+        },
+        "O3": {
+          "n_stars_inside": 344083,
+          "stellar_mass_inside_msun": 20468829035.961952,
+          "stellar_mass_outside_msun": 152017926.824467,
+          "mass_fraction_inside": 0.992628,
+          "conservation_residual": 4.554995081769084e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "4a2a767bb75122d94f25ec22be14db4565ab45fd9e8ab462ebdda2bc865516a0"
+        },
+        "O4": {
+          "n_stars_inside": 344932,
+          "stellar_mass_inside_msun": 20517927168.695038,
+          "stellar_mass_outside_msun": 102919794.091381,
+          "mass_fraction_inside": 0.995009,
+          "conservation_residual": 1.2490994594763668e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "fad4e2f6413637d3045d7cebaaa1742b3c059bbc591ea0f601822cacd2a9441b"
+        },
+        "O5": {
+          "n_stars_inside": 344932,
+          "stellar_mass_inside_msun": 20517927168.695038,
+          "stellar_mass_outside_msun": 102919794.091381,
+          "mass_fraction_inside": 0.995009,
+          "conservation_residual": 1.2490994596622869e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "fc86f4e466cdb6f7c2f1db3614c2db90187adcb87e70b25dfc041b2639917827"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.911364,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 184935,
+      "role": "calibration",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          23953.1,
+          4823.43,
+          5728.99
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 1416133,
+          "stellar_mass_inside_msun": 82205824493.70035,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 3.712337697840211e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "d64bbf9c83266bc9cd0c49c54a27f47f9249e1e860ac94ec43b4476a01668d71"
+        },
+        "O2": {
+          "n_stars_inside": 1416133,
+          "stellar_mass_inside_msun": 82205824493.70035,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 3.712337697840211e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "bc3e51b74ac147ef2d998693472f0712049826df7ac17e8846f807ea90d73f9d"
+        },
+        "O3": {
+          "n_stars_inside": 1416133,
+          "stellar_mass_inside_msun": 82205824493.70035,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 1.8561688489201055e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "37cd22b4cbb01bae76e3bd75f0c502e080951f1757f30fb9f68d35f8468bb2b0"
+        },
+        "O4": {
+          "n_stars_inside": 1416133,
+          "stellar_mass_inside_msun": 82205824493.70035,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 0.0,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "f1168188ea0b7fd92f7d4a109e0961395196962abddab787667962124801bf8e"
+        },
+        "O5": {
+          "n_stars_inside": 1416133,
+          "stellar_mass_inside_msun": 82205824493.70035,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 3.712337697840211e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "594854d8f29e1876bc3cace0a17ed78bc18fe3554a49f6f6abf7612705f5ef87"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.877123,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 63891,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          23574.6,
+          15107.2,
+          3115.41
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 207068,
+          "stellar_mass_inside_msun": 11582297800.350595,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 1.646779132854592e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "6a7b3a56db35c86b88eaf3f2570db57ff88c419c7d3a8e38e4576ff7fd1962c4"
+        },
+        "O2": {
+          "n_stars_inside": 207068,
+          "stellar_mass_inside_msun": 11582297800.350595,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 1.646779132854592e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "ae1af3665552addb88406abfe6ab5854bb16d5e34feb7b2be76bce7a13749318"
+        },
+        "O3": {
+          "n_stars_inside": 207068,
+          "stellar_mass_inside_msun": 11582297800.350595,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 1.646779132854592e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "ef94ea91cfceb4837737e98c066e46346e251928c0a10ec6eb8faa31db9b11fa"
+        },
+        "O4": {
+          "n_stars_inside": 207068,
+          "stellar_mass_inside_msun": 11582297800.350595,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 1.646779132854592e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "3a009db4d92a597356fc460a33863361f5043ec49e23f625cbd65e802897d339"
+        },
+        "O5": {
+          "n_stars_inside": 207068,
+          "stellar_mass_inside_msun": 11582297800.350595,
+          "stellar_mass_outside_msun": 0.0,
+          "mass_fraction_inside": 1.0,
+          "conservation_residual": 3.293558265709184e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "afa48bafc625e42103910b017384935c5a8bb91797326c3b3c3ad9dd9f3b62f3"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.990152,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 63871,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          23753.8,
+          14797.7,
+          3711.8
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 476413,
+          "stellar_mass_inside_msun": 27063520727.752415,
+          "stellar_mass_outside_msun": 79401812.353214,
+          "mass_fraction_inside": 0.997075,
+          "conservation_residual": 3.376395986913997e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "cb0e7107b78d0d571ab123db797ee463b6710f331cc827545e145cb786a5f29f"
+        },
+        "O2": {
+          "n_stars_inside": 474735,
+          "stellar_mass_inside_msun": 26964686527.44683,
+          "stellar_mass_outside_msun": 178236012.658798,
+          "mass_fraction_inside": 0.993433,
+          "conservation_residual": 6.59042470226626e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "a852c5a07611d44d90897e0526797861d118eaa76cf0dbee6dc5fa641a5054e9"
+        },
+        "O3": {
+          "n_stars_inside": 474842,
+          "stellar_mass_inside_msun": 26971831258.393417,
+          "stellar_mass_outside_msun": 171091281.712212,
+          "mass_fraction_inside": 0.993697,
+          "conservation_residual": 9.121349654246603e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "342afae8fa76cf717ba057f0066a0f2cbe60081a72cf728e844654949a04cb0b"
+        },
+        "O4": {
+          "n_stars_inside": 474873,
+          "stellar_mass_inside_msun": 26973331548.288166,
+          "stellar_mass_outside_msun": 169590991.817463,
+          "mass_fraction_inside": 0.993752,
+          "conservation_residual": 1.3358391103104877e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "e82a89f9f9d56de5b3e616a1217f98e8f2b88c2837684a2f93152bbdbfa4ddbe"
+        },
+        "O5": {
+          "n_stars_inside": 474873,
+          "stellar_mass_inside_msun": 26973331548.288166,
+          "stellar_mass_outside_msun": 169590991.817463,
+          "mass_fraction_inside": 0.993752,
+          "conservation_residual": 1.3358391103246302e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "9fd0387ba662d171be056003f4ec49841f172dd068ae7e6a3bd61ee0a64900f0"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.886661,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 418335,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          8061.6,
+          4525.52,
+          32923.9
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 2923181,
+          "stellar_mass_inside_msun": 168546459651.87347,
+          "stellar_mass_outside_msun": 16201474926.917206,
+          "mass_fraction_inside": 0.912305,
+          "conservation_residual": 3.796598790136793e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "a5919141240f26dc7ceae4115fb629ec2eadfbd2cbae9dd27a44c7d17dbd34de"
+        },
+        "O2": {
+          "n_stars_inside": 2912492,
+          "stellar_mass_inside_msun": 167912522929.27374,
+          "stellar_mass_outside_msun": 16835411649.516937,
+          "mass_fraction_inside": 0.908874,
+          "conservation_residual": 4.064918293465956e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "26d8dfa2493773e434c27d50df5b18bd250d82bd91a213a651824575a3c2810e"
+        },
+        "O3": {
+          "n_stars_inside": 2925136,
+          "stellar_mass_inside_msun": 168650695348.78027,
+          "stellar_mass_outside_msun": 16097239230.010406,
+          "mass_fraction_inside": 0.912869,
+          "conservation_residual": 3.804916492679839e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "bc44960ffea477e65606dc169529a09f145e16f54e7035afee2ccc9d9f40efa3"
+        },
+        "O4": {
+          "n_stars_inside": 2881452,
+          "stellar_mass_inside_msun": 166108742102.00244,
+          "stellar_mass_outside_msun": 18639192476.78824,
+          "mass_fraction_inside": 0.89911,
+          "conservation_residual": 4.284431159953006e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "6e5986388d38ff47239439e688fe2435b3123a969352bc2e0dace6548654cf2e"
+        },
+        "O5": {
+          "n_stars_inside": 2881452,
+          "stellar_mass_inside_msun": 166108742102.00244,
+          "stellar_mass_outside_msun": 18639192476.78824,
+          "mass_fraction_inside": 0.89911,
+          "conservation_residual": 4.284431160008122e-05,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "47d09d32aea5c70324c65e358e0b2192a58fe0eebb259e03167c7ed04cea0883"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.984097,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    },
+    {
+      "subhalo": 610988,
+      "role": "validation",
+      "units": {
+        "hubble": 0.6774,
+        "scale_factor": 0.9999999999999998,
+        "box_ckpch": 35000.0,
+        "box_kpc": 51668.14289932092,
+        "mass_unit_msun": 10000000000.0,
+        "coord_conversion": "ckpc/h comoving -> physical kpc via a/h",
+        "mass_conversion": "1e10 Msun/h -> physical Msun via 1e10/h",
+        "redshift": 2.220446049250313e-16
+      },
+      "origin": {
+        "kind": "SubhaloPos",
+        "ckpch": [
+          8030.49,
+          21766.9,
+          4666.9
+        ],
+        "source_fields": [
+          "pos_x",
+          "pos_y",
+          "pos_z"
+        ]
+      },
+      "views": {
+        "O1": {
+          "n_stars_inside": 215341,
+          "stellar_mass_inside_msun": 12970119917.217405,
+          "stellar_mass_outside_msun": 20622556.590902,
+          "mass_fraction_inside": 0.998413,
+          "conservation_residual": 3.824740270461661e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.98541221,
+              0.17018453,
+              -0.0
+            ],
+            [
+              0.08437512,
+              -0.48855367,
+              0.86844468
+            ],
+            [
+              0.14779585,
+              -0.85577599,
+              -0.49578609
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.1478,
+            -0.8558,
+            -0.4958
+          ],
+          "map_sha256_80": "efc980cc70815548f323189a6e50d053b86960e428f960287dba4db64fb7819f"
+        },
+        "O2": {
+          "n_stars_inside": 215325,
+          "stellar_mass_inside_msun": 12968904805.592688,
+          "stellar_mass_outside_msun": 21837668.21562,
+          "mass_fraction_inside": 0.998319,
+          "conservation_residual": 0.0,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.33713797,
+              -0.94145525,
+              0.0
+            ],
+            [
+              0.14723889,
+              -0.05272669,
+              0.98769459
+            ],
+            [
+              -0.92987026,
+              0.33298935,
+              0.156395
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.9299,
+            0.333,
+            0.1564
+          ],
+          "map_sha256_80": "ff0cca83a3369e9471a71de6a7dc1802d7fc13662dbf3fa290f010f03a95be53"
+        },
+        "O3": {
+          "n_stars_inside": 215183,
+          "stellar_mass_inside_msun": 12960979938.863394,
+          "stellar_mass_outside_msun": 29762534.944914,
+          "mass_fraction_inside": 0.997709,
+          "conservation_residual": 2.906438711019281e-06,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.55570569,
+              0.83137909,
+              0.0
+            ],
+            [
+              -0.28217971,
+              -0.18861296,
+              0.94063796
+            ],
+            [
+              0.78202673,
+              0.52271786,
+              0.3394116
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.782,
+            0.5227,
+            0.3394
+          ],
+          "map_sha256_80": "19fb5ba1fc4b5eb400649042238337700bc41f6c0480addd997ef3c98b5a5d1e"
+        },
+        "O4": {
+          "n_stars_inside": 215358,
+          "stellar_mass_inside_msun": 12970991741.330685,
+          "stellar_mass_outside_msun": 19750732.477623,
+          "mass_fraction_inside": 0.99848,
+          "conservation_residual": 5.881889899705776e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              -0.9974607,
+              0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              0.03610039,
+              0.50560542,
+              -0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            0.0361,
+            0.5056,
+            -0.862
+          ],
+          "map_sha256_80": "e3934aa768bbfca70a91cc4122881347f88da440cc6a844b23dfc2839891ec22"
+        },
+        "O5": {
+          "n_stars_inside": 215358,
+          "stellar_mass_inside_msun": 12970991741.330685,
+          "stellar_mass_outside_msun": 19750732.477623,
+          "mass_fraction_inside": 0.99848,
+          "conservation_residual": 2.940944949852888e-16,
+          "assignment": "CIC",
+          "pixel_mass_units": "Msun/pixel",
+          "surface_density_units": "Msun/kpc^2",
+          "pixel_scale_kpc": 0.1,
+          "fov_kpc": 80.0,
+          "projection_matrix": [
+            [
+              0.9974607,
+              -0.07121901,
+              0.0
+            ],
+            [
+              0.06139144,
+              0.85982034,
+              0.50689257
+            ],
+            [
+              -0.03610039,
+              -0.50560542,
+              0.86200924
+            ]
+          ],
+          "determinant": 1.0,
+          "los_unit": [
+            -0.0361,
+            -0.5056,
+            0.862
+          ],
+          "map_sha256_80": "be7f0565f467ced84312d63a050f568665aae3542f2afc6bd5d9ecaecd4449cf"
+        }
+      },
+      "antipodal": {
+        "basis_relation": [
+          [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0,
+            -1.0
+          ]
+        ],
+        "corr_direct": 0.908657,
+        "corr_mirror_x": 1.0,
+        "expected_pixel_relation": "x5 = -x4, y5 = y4 (mirror in x) for a fixed reference axis"
+      },
+      "ok": true
+    }
+  ]
+}

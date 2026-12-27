@@ -139,3 +139,51 @@ New decisions are appended with a unique ID. Do not edit or remove historical en
 - **Rationale:** An M1.6 experiment iteration exposed exactly this mismatch: the term evaluated ≈1 (pure scale mismatch) and contributed no meaningful gradient; a regression test now pins the correct behaviour for the mean predictor.
 - **Evidence:** fix in `training_objective` / `evaluate_systems` / `mean_predictor_baseline`; `tests/test_training_evaluation.py::test_baseline_projection_mse_zero_for_identical_train_eval`.
 - **Affected tasks:** P3-001; P2-001 future observation-model work.
+
+## D-018 — R1 refinements use the data-generating operator and its exact adjoint
+
+- **Status:** ACTIVE (GALFOLD-R1).
+- **Decision:** The Iterative Projection-Residual Refiner compares model projections with observations only through `galfold.refine.MultiViewOperator`, which reproduces the synthetic pipeline exactly (axis-sum LOS integral, then a per-system Gaussian PSF with replicated borders and per-sample truncation), and backprojects only through its mathematically exact adjoint (`P*` = broadcast along the LOS axis; `B*` = transposed padded convolution with the replicate-padding fold, never the forward blur reused as an "adjoint"). Residuals are formed in linear intrinsic surface-mass-density units, never on `log1p` features and never against an intensity image. Spatial refinement is a softmax over logits with the initialiser's total mass held fixed, so mass stays non-negative, the total is preserved to floating-point error, and total-mass error is reported separately rather than presented as a refinement benefit.
+- **Rationale:** An approximate backprojection called an adjoint silently changes the optimisation problem, and a replicate-padded blur is not symmetric, so reusing it as its own adjoint is wrong precisely at the boundary where an extended galaxy's residual is largest. Expressing the update as a bounded logit step (`γ tanh`) with a zero-initialised output layer makes R1 start as the baseline, so any measured gain or loss is attributable to what the refiner learned. Holding mass fixed keeps R1 a spatial operation; conflating it with mass correction would make the reported improvement uninterpretable.
+- **Evidence:** `tests/test_refine_operator.py` (adjoint dot-product identity ≤2.2e-15 at float64, operator-vs-generator agreement ≤1e-9, joint multi-view null-space pair with projections agreeing to 1e-17), `tests/test_iprr.py` (non-negativity, mass preservation, weight sharing, bounded updates, zero first update, finite gradients), `tests/test_r1_experiment.py`, `docs/ARCHITECTURE_R1_IPRR.md`.
+- **Affected tasks:** R1 (this build); any future observation model must supply its own operator and adjoint rather than reusing this one.
+
+## D-019 — acquisition is gated on the secret alone, and the gate is the evidence
+
+The TNG credential is a single secret, `TNG_API_KEY`, consumed only on a GitHub
+runner and only as the official `api-key` header. There is no repository-variable
+fallback, no local `.env` path, and no path that carries it into a Kaggle kernel.
+Because `gh secret list` is unreadable from the agent sandbox, secret presence is
+proven by running the gate and recording its exit: a failing presence step with a
+skipped download step is the positive evidence that the gate is wired correctly
+and that the secret is missing. Since GitHub registers `workflow_dispatch`
+workflows only from the default branch — which this branch may not write — the
+manual entry point is a dispatch-gated job in the already-registered `ci.yml`
+that calls the acquisition workflow as a local reusable workflow. This adds no
+GPU path and does not modify the control plane.
+
+## D-020 — intensity is an input, never a mass, and the camera is an assumption
+
+DR2 products are SKIRT broadband intensity in MJy/sr. They are used as network
+inputs (log-scaled, self-normalised) and never as mass surface density, never as
+`observed_mass_images`, and never in a projection *loss*. Because the FITS
+headers carry no WCS or camera matrix, `FO`/`EO` frames are reconstructed from
+PartType4 masses, coordinates and velocities; projection consistency is
+therefore reported as a correlation against a shuffled-image control, not as a
+calibrated residual. Any future claim of calibrated projection consistency
+requires camera metadata that the data release does not currently provide.
+
+## D-021 — a mass-recovery metric must beat a constant predictor
+
+A cohort drawn from the most massive galaxies spans 0.0056 dex, where predicting
+the training mean scores 0.0017–0.0038 dex. Cohort selection is therefore
+stratified across the catalogue with a 0.5 dex refusal floor, and every pilot
+records a constant baseline per split plus `science_gate`, so a metric that is
+indistinguishable from a constant cannot be reported as recovery.
+
+## D-022 — a mount audit fails closed
+
+Kaggle expands `tar.gz` on ingest, so an archive digest cannot be verified from
+a mounted dataset. Acquisition records per-member SHA-256 in addition, and the
+audit fails, with the reason, when neither an archive nor member digests are
+available. "Uploaded" and "verified" are different claims.

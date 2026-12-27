@@ -1,0 +1,19 @@
+{
+  "shard": "0",
+  "tail": [
+    "[208816] downloading atlas ...",
+    "Traceback (most recent call last):",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/r2_o1_o5_camera_audit.py\", line 292, in <module>",
+    "    raise SystemExit(main())",
+    "                     ^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/r2_o1_o5_camera_audit.py\", line 263, in main",
+    "    payload = process_galaxy(sid, raw, args.keep_raw)",
+    "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/r2_o1_o5_camera_audit.py\", line 183, in process_galaxy",
+    "    record = download(product_url(sid, \"atlas\"), tarball)",
+    "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/home/runner/work/GALFOLD/GALFOLD/src/galfold/cohort.py\", line 187, in download",
+    "    raise AcquisitionError(",
+    "galfold.cohort.AcquisitionError: HTTP 403 from the product endpoint: either the product is not published for this subhalo or the request was throttled"
+  ]
+}

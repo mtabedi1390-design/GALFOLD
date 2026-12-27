@@ -1,0 +1,27 @@
+{
+  "tail": [
+    "  rendered frame 1/168",
+    "  rendered frame 25/168",
+    "  rendered frame 49/168",
+    "  rendered frame 73/168",
+    "  rendered frame 97/168",
+    "  rendered frame 121/168",
+    "  rendered frame 145/168",
+    "{",
+    "  \"aggregate\": {",
+    "    \"n_galaxies\": 4,",
+    "    \"median_abs_log10_mass_error\": 0.16131555594072056,",
+    "    \"max_abs_log10_mass_error\": 0.4297524068714048,",
+    "    \"mean_normalized_3d_tv\": 0.46081141822877547,",
+    "    \"mean_normalized_3d_cosine\": 0.6917194247155666,",
+    "    \"mean_centroid_offset_voxels\": 0.4133569258844978,",
+    "    \"mean_projection_pearson_r\": 0.8481095657865444,",
+    "    \"mass_conservation_max_abs_deviation\": 1.436471939086914e-05,",
+    "    \"all_volumes_finite\": true,",
+    "    \"all_volumes_non_negative\": true,",
+    "    \"shuffled_control_median_abs_log10_mass_error\": 0.20014581059095965",
+    "  },",
+    "  \"render\": true",
+    "}"
+  ]
+}

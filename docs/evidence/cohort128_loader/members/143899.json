@@ -1,0 +1,2294 @@
+{
+ "galaxy_id": 143899,
+ "partition": "train",
+ "n_members": 294,
+ "counts_by_category": {
+  "optical_unsupported_view": 70,
+  "physical_map_unsupported": 42,
+  "diagnostic_reference": 7,
+  "auxiliary_filter_unsupported": 125,
+  "canonical_input": 25,
+  "diagnostic_dustfree": 25
+ },
+ "members": [
+  {
+   "member": "TNG143899_EO_GALEX_FUV.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_GALEX_FUV_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_GALEX_NUV.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_GALEX_NUV_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_PACS_100.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_PACS_160.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_PACS_70.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_SCUBA2_850.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_g.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "g",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_g_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_i.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "i",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_i_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_r.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "r",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_r_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_u.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "u",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_u_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_z.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "z",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SDSS_z_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_EO_SPIRE_250.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_SPIRE_350.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_SPIRE_500.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_H.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_H_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_J.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_J_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_K.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_K_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_Y.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_UKIDSS_Y_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W1.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W1_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W2.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W2_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W3.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_WISE_W4.fits",
+   "category": "optical_unsupported_view",
+   "view": "EO",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_EO_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_EO_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_EO_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_EO_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_EO_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_EO_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_EO_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_GALEX_FUV.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_GALEX_FUV_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_GALEX_NUV.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_GALEX_NUV_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_PACS_100.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_PACS_160.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_PACS_70.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_SCUBA2_850.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_g.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "g",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_g_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_i.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "i",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_i_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_r.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "r",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_r_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_u.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "u",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_u_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_z.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "z",
+   "dust_treatment": "attenuated",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SDSS_z_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "SDSS broadband image in FO/EO; those views are built along the galaxy's angular-momentum axis, an oracle orientation the contract does not permit"
+  },
+  {
+   "member": "TNG143899_FO_SPIRE_250.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_SPIRE_350.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_SPIRE_500.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_H.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_H_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_J.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_J_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_K.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_K_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_Y.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_UKIDSS_Y_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W1.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W1_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W2.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W2_nodust.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W3.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_WISE_W4.fits",
+   "category": "optical_unsupported_view",
+   "view": "FO",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image in FO/EO, which need an angular-momentum axis and are excluded by the contract"
+  },
+  {
+   "member": "TNG143899_FO_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_FO_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_FO_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_GALEX_FUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_GALEX_FUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_GALEX_NUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_GALEX_NUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_PACS_100.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_PACS_160.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_PACS_70.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_SCUBA2_850.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'scuba2', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_g.fits",
+   "category": "canonical_input",
+   "view": "O1",
+   "band": "g",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS g-band intensity in view O1"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_g_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O1",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_i.fits",
+   "category": "canonical_input",
+   "view": "O1",
+   "band": "i",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS i-band intensity in view O1"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_i_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O1",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_r.fits",
+   "category": "canonical_input",
+   "view": "O1",
+   "band": "r",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS r-band intensity in view O1"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_r_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O1",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_u.fits",
+   "category": "canonical_input",
+   "view": "O1",
+   "band": "u",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS u-band intensity in view O1"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_u_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O1",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_z.fits",
+   "category": "canonical_input",
+   "view": "O1",
+   "band": "z",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS z-band intensity in view O1"
+  },
+  {
+   "member": "TNG143899_O1_SDSS_z_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O1",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O1_SPIRE_250.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_SPIRE_350.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_SPIRE_500.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_H.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_H_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_J.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_J_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_K.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_K_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_Y.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_UKIDSS_Y_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W1.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W1_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W2.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W2_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W3.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_WISE_W4.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O1",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O1_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O1_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_O1_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_GALEX_FUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_GALEX_FUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_GALEX_NUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_GALEX_NUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_PACS_100.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_PACS_160.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_PACS_70.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_SCUBA2_850.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'scuba2', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_g.fits",
+   "category": "canonical_input",
+   "view": "O2",
+   "band": "g",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS g-band intensity in view O2"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_g_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O2",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_i.fits",
+   "category": "canonical_input",
+   "view": "O2",
+   "band": "i",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS i-band intensity in view O2"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_i_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O2",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_r.fits",
+   "category": "canonical_input",
+   "view": "O2",
+   "band": "r",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS r-band intensity in view O2"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_r_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O2",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_u.fits",
+   "category": "canonical_input",
+   "view": "O2",
+   "band": "u",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS u-band intensity in view O2"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_u_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O2",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_z.fits",
+   "category": "canonical_input",
+   "view": "O2",
+   "band": "z",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS z-band intensity in view O2"
+  },
+  {
+   "member": "TNG143899_O2_SDSS_z_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O2",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O2_SPIRE_250.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_SPIRE_350.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_SPIRE_500.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_H.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_H_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_J.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_J_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_K.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_K_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_Y.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_UKIDSS_Y_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W1.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W1_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W2.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W2_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W3.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_WISE_W4.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O2",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O2_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O2_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_O2_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_GALEX_FUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_GALEX_FUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_GALEX_NUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_GALEX_NUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_PACS_100.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_PACS_160.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_PACS_70.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_SCUBA2_850.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'scuba2', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_g.fits",
+   "category": "canonical_input",
+   "view": "O3",
+   "band": "g",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS g-band intensity in view O3"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_g_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O3",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_i.fits",
+   "category": "canonical_input",
+   "view": "O3",
+   "band": "i",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS i-band intensity in view O3"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_i_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O3",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_r.fits",
+   "category": "canonical_input",
+   "view": "O3",
+   "band": "r",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS r-band intensity in view O3"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_r_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O3",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_u.fits",
+   "category": "canonical_input",
+   "view": "O3",
+   "band": "u",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS u-band intensity in view O3"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_u_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O3",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_z.fits",
+   "category": "canonical_input",
+   "view": "O3",
+   "band": "z",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS z-band intensity in view O3"
+  },
+  {
+   "member": "TNG143899_O3_SDSS_z_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O3",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O3_SPIRE_250.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_SPIRE_350.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_SPIRE_500.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_H.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_H_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_J.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_J_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_K.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_K_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_Y.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_UKIDSS_Y_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W1.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W1_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W2.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W2_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W3.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_WISE_W4.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O3",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O3_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O3_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_O3_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_GALEX_FUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_GALEX_FUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_GALEX_NUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_GALEX_NUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_PACS_100.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_PACS_160.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_PACS_70.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_SCUBA2_850.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'scuba2', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_g.fits",
+   "category": "canonical_input",
+   "view": "O4",
+   "band": "g",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS g-band intensity in view O4"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_g_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O4",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_i.fits",
+   "category": "canonical_input",
+   "view": "O4",
+   "band": "i",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS i-band intensity in view O4"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_i_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O4",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_r.fits",
+   "category": "canonical_input",
+   "view": "O4",
+   "band": "r",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS r-band intensity in view O4"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_r_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O4",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_u.fits",
+   "category": "canonical_input",
+   "view": "O4",
+   "band": "u",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS u-band intensity in view O4"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_u_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O4",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_z.fits",
+   "category": "canonical_input",
+   "view": "O4",
+   "band": "z",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS z-band intensity in view O4"
+  },
+  {
+   "member": "TNG143899_O4_SDSS_z_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O4",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O4_SPIRE_250.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_SPIRE_350.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_SPIRE_500.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_H.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_H_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_J.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_J_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_K.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_K_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_Y.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_UKIDSS_Y_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W1.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W1_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W2.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W2_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W3.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_WISE_W4.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O4",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O4_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O4_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_O4_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_GALEX_FUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "fuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_GALEX_FUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "fuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_GALEX_NUV.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "nuv",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_GALEX_NUV_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "nuv",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'galex', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_PACS_100.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "100",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_PACS_160.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "160",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_PACS_70.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "70",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'pacs', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_SCUBA2_850.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "850",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'scuba2', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_g.fits",
+   "category": "canonical_input",
+   "view": "O5",
+   "band": "g",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS g-band intensity in view O5"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_g_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O5",
+   "band": "g",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_i.fits",
+   "category": "canonical_input",
+   "view": "O5",
+   "band": "i",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS i-band intensity in view O5"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_i_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O5",
+   "band": "i",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_r.fits",
+   "category": "canonical_input",
+   "view": "O5",
+   "band": "r",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS r-band intensity in view O5"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_r_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O5",
+   "band": "r",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_u.fits",
+   "category": "canonical_input",
+   "view": "O5",
+   "band": "u",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS u-band intensity in view O5"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_u_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O5",
+   "band": "u",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_z.fits",
+   "category": "canonical_input",
+   "view": "O5",
+   "band": "z",
+   "galaxy": "TNG143899",
+   "dust_treatment": "attenuated",
+   "reason": "attenuated SDSS z-band intensity in view O5"
+  },
+  {
+   "member": "TNG143899_O5_SDSS_z_nodust.fits",
+   "category": "diagnostic_dustfree",
+   "view": "O5",
+   "band": "z",
+   "dust_treatment": "nodust",
+   "reason": "dust-free image kept as a controlled-comparison diagnostic; the model input is the attenuated product"
+  },
+  {
+   "member": "TNG143899_O5_SPIRE_250.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "250",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_SPIRE_350.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "350",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_SPIRE_500.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "500",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'spire', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_H.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "h",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_H_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "h",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_J.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "j",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_J_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "j",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_K.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "k",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_K_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "k",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_Y.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "y",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_UKIDSS_Y_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "y",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'ukidss', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W1.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w1",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W1_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w1",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W2.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w2",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W2_nodust.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w2",
+   "dust_treatment": "nodust",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W3.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w3",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_WISE_W4.fits",
+   "category": "auxiliary_filter_unsupported",
+   "view": "O5",
+   "band": "w4",
+   "dust_treatment": "attenuated",
+   "reason": "broadband image from instrument 'wise', outside the contracted SDSS five-band set"
+  },
+  {
+   "member": "TNG143899_O5_dustmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (dustmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_gasmass.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmass); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_gasmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (gasmetallicity); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_sfr.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (sfr); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_stellarage.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarage); diagnostic only, never a canonical input"
+  },
+  {
+   "member": "TNG143899_O5_stellarmass.fits",
+   "category": "diagnostic_reference",
+   "dust_treatment": "attenuated",
+   "reason": "published stellar-mass surface density; the forbidden target shortcut, never a model input"
+  },
+  {
+   "member": "TNG143899_O5_stellarmetallicity.fits",
+   "category": "physical_map_unsupported",
+   "dust_treatment": "attenuated",
+   "reason": "physical-property map (stellarmetallicity); diagnostic only, never a canonical input"
+  }
+ ]
+}

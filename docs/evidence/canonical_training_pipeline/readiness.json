@@ -1,0 +1,74 @@
+{
+  "schema": "galfold.canonical_training.readiness/v1",
+  "mission": 5,
+  "verdict": "IMPLEMENTED \u2014 AWAITING OWNER-AUTHORIZED SMOKE RUN",
+  "verdict_scope": "pipeline implemented and verified without optimiser updates; the smoke run requires owner authorisation",
+  "training_performed": false,
+  "optimizer_steps_executed": 0,
+  "gpu_used": false,
+  "test_partition_read": false,
+  "dataset_regenerated": false,
+  "components": {
+    "canonical_module": "src/galfold/canonical_training.py",
+    "cli": "scripts/train/canonical_pilot.py",
+    "verification_script": "scripts/audit/pipeline_verification.py",
+    "tests": "tests/test_canonical_training.py",
+    "uncertainty_surface": "GCBPUConfig.uncertainty_outputs + total_mass_log_sigma (gcbpu.py)"
+  },
+  "model": {
+    "config": {
+      "out_vox": 64,
+      "image_size": 100,
+      "image_channels": 10,
+      "width": 24,
+      "fusion_channels": 32,
+      "decoder_blocks": 2,
+      "radial_bins": 8,
+      "uncertainty": true,
+      "uncertainty_outputs": "total_mass",
+      "lambda_mass": 1.0,
+      "lambda_proj": 0.0
+    },
+    "parameter_count": 155619,
+    "checksum_initial": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_after_backward": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3"
+  },
+  "checks": {
+    "data_flow_end_to_end": true,
+    "model_forward_backward": true,
+    "no_optimizer_step": true,
+    "weights_unchanged": true,
+    "checkpoint_round_trip": true,
+    "checkpoint_rejects_contract_mismatch": true,
+    "test_partition_refused": true,
+    "training_requires_authorization": true,
+    "cli_dry_run_ok": true,
+    "cli_refuses_unauthorised_training": true,
+    "uncertainty_single_output": true,
+    "projection_guard_fail_closed": true
+  },
+  "tests": {
+    "canonical_training": 41,
+    "canonical_adapter": 12,
+    "view_geometry": 24,
+    "suite_no_torch": "614 passed, 19 skipped",
+    "suite_with_torch": "894 passed, 4 skipped"
+  },
+  "prepared_command": "python scripts/train/canonical_pilot.py --dataset /path/to/cohort128_tensors --out /tmp/canonical_smoke --preset smoke --authorize-optimizer-steps",
+  "blockers": [],
+  "open_conditions": [
+    "the two-galaxy / 20-update CPU smoke run is prepared and unexecuted; owner authorisation required",
+    "uncertainty calibration is unproven and cannot be claimed before an authorised evaluation",
+    "baseline numbers on real data do not exist yet"
+  ],
+  "artifacts": [
+    "01_pipeline_architecture.md",
+    "02_training_evaluation_config.md",
+    "03_checkpoint_resume_contract.md",
+    "04_adversarial_findings.md",
+    "05_verification_results.md",
+    "README.md",
+    "readiness.json",
+    "verification.json"
+  ]
+}

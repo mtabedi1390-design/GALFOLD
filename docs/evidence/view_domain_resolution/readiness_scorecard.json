@@ -1,0 +1,74 @@
+{
+ "schema": "galfold.view_domain_resolution.readiness_scorecard/v1",
+ "verdict": "CONDITIONALLY READY \u2014 SCOPE DECISION REQUIRED",
+ "dimensions_are_separate": true,
+ "dimensions": {
+  "A_math_geometry": {
+   "status": "PASS",
+   "evidence": "camera_basis_audit.json (independent reconstruction), view_source_provenance.json",
+   "why": "all five bases orthonormal to 1.1e-16, det +1, right-handed, invertible to machine precision, signed LOS defined, image axes ordered (pixel_x, pixel_y)"
+  },
+  "B_sim_view_contract": {
+   "status": "PASS",
+   "evidence": "camera_contract_decision.json, view_validation.json, reacquisition cross-check",
+   "why": "the contract is fully specified in one place, the 2D reflection is applied exactly once and never folded into a basis, the labels are declared non-identifiable, and the parity reproduces held-out delivered images in 59 of 60 pairs"
+  },
+  "C_independent_physical_camera_verification": {
+   "status": "UNVERIFIED",
+   "evidence": "camera_contract_decision.json:geometry_verified_requirements_not_met",
+   "why": "absolute handedness against the sky, near/far sign, roll against north and WCS axis order are not established; geometry_verified remains false and is not merged with B"
+  },
+  "D_domain_compatibility": {
+   "status": "PASS",
+   "evidence": "domain_audit.json:aperture_correspondence",
+   "why": "the cube and the 80 x 80 kpc aperture overlap in the mass that matters: median 0.6 to 0.7% of aperture mass comes from outside the cube, median 1.7 to 1.9% of cube mass projects outside the aperture, and 86 to 91% of the cube volume is inside the aperture slab"
+  },
+  "E_80kpc_adequacy": {
+   "status": "PASS",
+   "evidence": "domain_audit.json:cohort_retention, particle_extent",
+   "why": "pre-declared thresholds met: median loss 0.32% (<=1%), 12 of 128 above 5% (<=10% of the cohort), worst 27.2% (<=30%), every half-mass radius below 19 kpc; the loss is a distant halo tail and is reported per sample",
+   "limitations": [
+    "9.87% of all stellar mass in the cohort lies outside its cube, weighted by the massive systems",
+    "two galaxies lose more than 20% (229933, 282779)"
+   ]
+  },
+  "F_64voxel_adequacy": {
+   "status": "PASS",
+   "evidence": "resolution_study.json",
+   "why": "mass conserved to 6.1e-15; half-mass radius agrees with 128^3 for the median galaxy and within one voxel in the worst case; 2 kpc-smoothed difference from 128^3 is 0.85% median (1.43% against 256^3); axis ratios agree to better than 0.5%",
+   "limitations": [
+    "central voxel mass is 19% below the 128^3 value at the median galaxy because the CIC kernel scales with voxel size",
+    "sub-voxel central density must not be interpreted as converged"
+   ]
+  },
+  "G_target_semantics": {
+   "status": "PASS",
+   "evidence": "spatial_target_contract.json, input_target_consistency.json",
+   "why": "the stored array is stellar mass per voxel in Msun, density is derived from the voxel volume and never mixed with it, no transform is applied to the target, zeros are physical, the extent and units are identical for all 128 galaxies and all five views, the mirror is applied once, and float32 storage deviates from the recorded mass by at most 1.1e-8 relative"
+  },
+  "H_cohort_and_split_preservation": {
+   "status": "PASS",
+   "evidence": "input_target_consistency.json, split.json",
+   "why": "128 galaxies, 89/21/18, seed 2027, membership sha256 unchanged; the 10 reserved camera-audit galaxies are absent from the training split and the 12 already re-acquired galaxies were excluded from the validation sample"
+  },
+  "I_reproducibility_and_tests": {
+   "status": "PASS",
+   "evidence": "tests/test_view_geometry.py, tests/test_spatial_domain.py, tests/test_resolution_study.py, vdr_*.log, run_log.json",
+   "why": "52 always-on tests cover camera geometry, domain and resolution with no skips; the raw stage is deterministic given the fixed sample; retention was re-measured from fresh acquisitions and reproduced the committed audit to 1.8e-15"
+  }
+ },
+ "conditions": [
+  {
+   "id": "D1",
+   "question": "is the official scientific target 'in-domain stellar mass inside the 80 kpc cube', or 'the stellar mass of the galaxy'?",
+   "why_it_matters": "the two differ by 9.87% of the cohort's stellar mass, weighted by the massive systems, and by up to 27% for individual galaxies",
+   "recommendation": "adopt the in-domain definition explicitly, forbid total-mass claims from the trained model, and keep the per-sample loss in metadata; do not enlarge the domain, because the images only cover 80 x 80 kpc",
+   "owner_decision_required": true
+  }
+ ],
+ "what_is_not_a_condition": [
+  "the view geometry is closed on the simulation side and needs no further work for training",
+  "C does not block training preparation: no training or evaluation step depends on absolute sky handedness, and it is reported as UNVERIFIED instead of being forced green",
+  "resolution does not need a rebuild: 64^3 is adequate with documented limits"
+ ]
+}

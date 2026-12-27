@@ -1,0 +1,6 @@
+recorded by /tmp/vci/bin/python -m pytest <file> -q
+tests/test_view_geometry.py: 24 passed in 0.30s
+tests/test_spatial_domain.py: 18 passed in 0.20s
+tests/test_resolution_study.py: 14 passed in 2.69s
+tests/test_canonical_adapter.py: 12 passed in 17.09s
+committed vdr_contract_tests.log (e9d2100): 53 passed  [21+18+14 for the three files]

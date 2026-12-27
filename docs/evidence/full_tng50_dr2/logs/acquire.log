@@ -1,0 +1,14 @@
+acquire: 821 pending, limit 6
+[train] 26: attempt 1
+[26] ok (31.1s, 1.15 MB)
+[train] 27: attempt 1
+[27] ok (44.3s, 1.18 MB)
+[train] 28: attempt 1
+[28] ok (25.3s, 1.03 MB)
+[train] 30: attempt 1
+[30] ok (30.2s, 1.13 MB)
+[train] 31: attempt 1
+[31] ok (28.6s, 0.70 MB)
+[train] 32: attempt 1
+[32] ok (24.7s, 0.92 MB)
+acquired 6 new galaxies; 0 failed

@@ -1,0 +1,21 @@
+{
+ "checks": {
+  "all_acquired_galaxies_in_contract": true,
+  "batch_view_axis": true,
+  "batch_channel_axis_is_bands_plus_availability": true,
+  "batch_image_size": true,
+  "batch_target_voxels": true,
+  "forward_produced_finite_loss": true,
+  "backward_produced_all_gradients": true,
+  "weights_unchanged": true,
+  "lambda_proj_zero": true,
+  "normalization_fit_on_train_only": true,
+  "normalization_owned_by_this_split": true,
+  "target_mass_conserved": true,
+  "test_partition_untouched": true
+ },
+ "passed": 13,
+ "total": 13,
+ "checksum": "f0f8c1d63ccc0c600006b4633059015f502093aa3741ac69aa2a1b4d1dcf53bb",
+ "grad_norm": 24794.44140625
+}

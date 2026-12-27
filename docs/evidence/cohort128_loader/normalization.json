@@ -1,0 +1,48 @@
+{
+  "version": "cohort128-preproc/asinh-robust/v1",
+  "transform": "asinh(x/scale); then (f - centre)/spread",
+  "bands": [
+    "u",
+    "g",
+    "r",
+    "i",
+    "z"
+  ],
+  "scale_mjy_sr": {
+    "u": 0.004662127513438462,
+    "g": 0.017990134097635765,
+    "r": 0.030789421871304568,
+    "i": 0.0393961776047945,
+    "z": 0.047569163143634796
+  },
+  "centre": {
+    "u": 0.0016482958746857927,
+    "g": 0.0020809384111357306,
+    "r": 0.001522393044081174,
+    "i": 0.0014011421182499898,
+    "z": 0.0016905697732071188
+  },
+  "spread": {
+    "u": 3.149514927952407,
+    "g": 3.0124234483060466,
+    "r": 3.041505669467253,
+    "i": 3.0803490852996176,
+    "z": 3.1115729506476884
+  },
+  "source_split_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+  "fit_partitions": [
+    "train"
+  ],
+  "unit_in": "MJy/sr",
+  "unit_out": "dimensionless",
+  "n_images_fitted": 2225,
+  "nan_policy": "non-finite values are replaced by 0 MJy/sr before the transform",
+  "clip_policy": "no clipping; the transform is monotonic and unbounded negative values stay finite",
+  "note": "statistics come from training galaxies only; validation and test input is transformed with these exact numbers",
+  "schema": "galfold.cohort128_loader.preprocessing/v1",
+  "fitted_on_partitions": [
+    "train"
+  ],
+  "training_galaxies_used": 89,
+  "validation_or_test_used": false
+}

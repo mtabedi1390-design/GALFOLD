@@ -1,0 +1,320 @@
+{
+  "budget": {
+    "max_gb": 1.0,
+    "raw_bytes_downloaded": 73831311061,
+    "storage_projection_128": {
+      "bytes_per_galaxy": 954177974,
+      "galaxies": 128,
+      "total_bytes": 122134780672,
+      "total_gb": 122.134780672
+    }
+  },
+  "catalogue": {
+    "bytes": 90024,
+    "sha256": "fcf0b5967ed95827455bacd677e4031a0ee657665817f157832b476ce467edd3",
+    "url": "https://www.tng-project.org/files/data/baes24_tng50_skirt_atlas.txt"
+  },
+  "completeness": {
+    "band_by_view": {
+      "O1": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O2": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O3": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O4": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      },
+      "O5": {
+        "g": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "i": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "r": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "u": {
+          "attenuated": 128,
+          "nodust": 128
+        },
+        "z": {
+          "attenuated": 128,
+          "nodust": 128
+        }
+      }
+    },
+    "band_present_any_view": {
+      "g": 128,
+      "i": 128,
+      "r": 128,
+      "u": 128,
+      "z": 128
+    },
+    "definition": "counts of validated galaxies whose archive carries the product; attenuated and dust-free are counted separately, and an absent product is 0 here, never a zero-filled image",
+    "view_present_any_band": {
+      "O1": 128,
+      "O2": 128,
+      "O3": 128,
+      "O4": 128,
+      "O5": 128
+    }
+  },
+  "cost": {
+    "acquisition_seconds_total": 5258.2,
+    "archive_bytes_median": 572507978.0,
+    "note": "peak disk per galaxy stays near one raw unit because raw bytes are deleted in a finally-block; the cumulative figure is network volume, not resident storage",
+    "raw_peak_bytes_max": 670677923,
+    "raw_peak_bytes_median": 572507978.0
+  },
+  "counts": {
+    "acquired_and_validated": 128,
+    "attempted": 128,
+    "attempts_total": 163,
+    "candidates": 128,
+    "distinct_validated": 128,
+    "duplicate_validated_ids": 0,
+    "incomplete_or_failed": 0
+  },
+  "elapsed_s": 0.7,
+  "elapsed_s_scope": "this invocation only, not the whole campaign",
+  "identity": {
+    "distinct_archive_sha256": 128,
+    "malformed_members_total": 0,
+    "member_classes_duplicated_median": 23,
+    "n_archives_hashed": 128,
+    "snapshots": [
+      99
+    ]
+  },
+  "note": "the headline count is distinct, validated galaxies; a run that exhausts its budget reports the count it achieved rather than the count it intended",
+  "per_galaxy_seconds_median": 29.2,
+  "qa": {
+    "catalogue_reconciliation": {
+      "exact_masses_available": 128,
+      "max_abs_stellar_relative_residual_ppm": 4.7914,
+      "median_abs_stellar_relative_residual_ppm": 0.58138,
+      "n_wind_explains_discrepancy": 37
+    },
+    "conservation_residual_abs_max": {
+      "O1": {
+        "max_abs": 7.8e-05
+      },
+      "O2": {
+        "max_abs": 8.1e-05
+      },
+      "O3": {
+        "max_abs": 8.3e-05
+      },
+      "O4": {
+        "max_abs": 8.4e-05
+      },
+      "O5": {
+        "max_abs": 8.4e-05
+      }
+    },
+    "cross_pipeline_vs_published_stellarmass": {
+      "O1": {
+        "median_corr_direct": 0.941596,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000012,
+        "n_compared": 128,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 128
+      },
+      "O2": {
+        "median_corr_direct": 0.937649,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000014,
+        "n_compared": 128,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 128
+      },
+      "O3": {
+        "median_corr_direct": 0.926273,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000017,
+        "n_compared": 128,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 128
+      },
+      "O4": {
+        "median_corr_direct": 0.933527,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000016,
+        "n_compared": 128,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 128
+      },
+      "O5": {
+        "median_corr_direct": 0.933527,
+        "median_corr_xmirror": 0.999993,
+        "median_mass_ratio": 1.000016,
+        "n_compared": 128,
+        "n_unhandled_unit": 0,
+        "n_wins_xmirror": 128
+      }
+    },
+    "dr2": {
+      "galaxies_with_malformed_members": 0,
+      "galaxies_without_stellar_mass_maps": 0,
+      "image_shapes_union": [
+        [
+          800,
+          800
+        ]
+      ],
+      "median_archive_bytes": 572507978.0,
+      "n_members_values": [
+        294
+      ],
+      "units_present_union": [
+        "(dimensionless)",
+        "Gyr",
+        "MJy/sr",
+        "Msun/pc2",
+        "Msun/yr/pc2"
+      ]
+    },
+    "populations": {
+      "decomposition_residual_max_msun": 0.000244,
+      "genuine_stars_mass_msun_median": 19102419382.79498,
+      "genuine_stars_total": 110263350,
+      "n_galaxies_with_wind_particles": 40,
+      "wind_mass_fraction_median": 0.0,
+      "wind_mass_msun_median": 0.0,
+      "wind_total": 2185
+    },
+    "retention_mass_fraction_inside": {
+      "O1": {
+        "median": 0.997457
+      },
+      "O2": {
+        "median": 0.997499
+      },
+      "O3": {
+        "median": 0.997453
+      },
+      "O4": {
+        "median": 0.997611
+      },
+      "O5": {
+        "median": 0.997611
+      }
+    },
+    "schema": "galfold.cohort128.qa/v1",
+    "selection_of_validated": {
+      "tercile_counts": {
+        "1": 43,
+        "2": 43,
+        "3": 42
+      }
+    },
+    "stage_taxonomy": {
+      "validated": 128
+    }
+  },
+  "requested_count": 128,
+  "reserved_camera_audit_ids": [
+    63871,
+    63891,
+    184935,
+    208816,
+    208818,
+    418335,
+    544697,
+    582137,
+    601997,
+    610988
+  ],
+  "schema": "galfold.cohort128.summary/v1",
+  "selection": {
+    "policy": "deterministic stratified sample of the published DR2 catalogue by log-stellar-mass tercile, interior quantiles, reserved camera-audit galaxies excluded; the seed only breaks ties in the interior-quantile rounding, it does not randomise the selection",
+    "reserved_excluded": 10,
+    "seed": 2026,
+    "selected": 128
+  }
+}

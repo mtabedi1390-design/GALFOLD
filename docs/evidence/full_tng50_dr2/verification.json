@@ -1,0 +1,198 @@
+{
+  "schema": "galfold.full_dr2.verification/v1",
+  "contract_version": "full-dr2/v1",
+  "dataset": {
+    "root": "/tmp/full_dr2_tensors",
+    "synthetic": false,
+    "galaxies_verified": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      30,
+      31,
+      32
+    ],
+    "partitions": {
+      "train": 30
+    },
+    "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+    "normalization_version": "cohort128-preproc/asinh-robust/v1"
+  },
+  "model": {
+    "config": {
+      "out_vox": 64,
+      "image_size": 100,
+      "image_channels": 10,
+      "width": 24,
+      "fusion_channels": 32,
+      "decoder_blocks": 2,
+      "radial_bins": 8,
+      "uncertainty": true,
+      "uncertainty_outputs": "total_mass",
+      "lambda_mass": 1.0,
+      "lambda_proj": 0.0
+    },
+    "parameters": 155619,
+    "checksum_before": "f0f8c1d63ccc0c600006b4633059015f502093aa3741ac69aa2a1b4d1dcf53bb",
+    "checksum_after_backward": "f0f8c1d63ccc0c600006b4633059015f502093aa3741ac69aa2a1b4d1dcf53bb",
+    "gradient_norm": 24794.44140625,
+    "parameters_with_gradients": 48
+  },
+  "batch": {
+    "size": 2,
+    "galaxy_ids": [
+      11,
+      1
+    ],
+    "image_shape": [
+      2,
+      5,
+      10,
+      100,
+      100
+    ],
+    "target_shape": [
+      2,
+      1,
+      64,
+      64,
+      64
+    ]
+  },
+  "loss": {
+    "shape": 0.8301584124565125,
+    "mass": 685.5980834960938,
+    "total": 686.42822265625
+  },
+  "mass_conservation": [
+    {
+      "subhalo_id": 11,
+      "target_integral_msun": 37275510663.12548,
+      "genuine_mass_msun": 37487605785.70602,
+      "in_domain_mass_msun": 37275510607.5785,
+      "out_of_domain_mass_msun": 212095178.12751758,
+      "relative_residual": 1.490173599398801e-09,
+      "target_shape": [
+        64,
+        64,
+        64
+      ],
+      "image_shapes": {
+        "O1": [
+          5,
+          100,
+          100
+        ],
+        "O2": [
+          5,
+          100,
+          100
+        ],
+        "O3": [
+          5,
+          100,
+          100
+        ],
+        "O4": [
+          5,
+          100,
+          100
+        ],
+        "O5": [
+          5,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "subhalo_id": 1,
+      "target_integral_msun": 368183076912.93835,
+      "genuine_mass_msun": 394617124021.25525,
+      "in_domain_mass_msun": 368183076665.73566,
+      "out_of_domain_mass_msun": 26434047355.519436,
+      "relative_residual": 6.714124396823798e-10,
+      "target_shape": [
+        64,
+        64,
+        64
+      ],
+      "image_shapes": {
+        "O1": [
+          5,
+          100,
+          100
+        ],
+        "O2": [
+          5,
+          100,
+          100
+        ],
+        "O3": [
+          5,
+          100,
+          100
+        ],
+        "O4": [
+          5,
+          100,
+          100
+        ],
+        "O5": [
+          5,
+          100,
+          100
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "all_acquired_galaxies_in_contract": true,
+    "batch_view_axis": true,
+    "batch_channel_axis_is_bands_plus_availability": true,
+    "batch_image_size": true,
+    "batch_target_voxels": true,
+    "forward_produced_finite_loss": true,
+    "backward_produced_all_gradients": true,
+    "weights_unchanged": true,
+    "lambda_proj_zero": true,
+    "normalization_fit_on_train_only": true,
+    "normalization_owned_by_this_split": true,
+    "target_mass_conserved": true,
+    "test_partition_untouched": true
+  },
+  "passed": 13,
+  "total": 13,
+  "invariants": {
+    "optimizer_constructed": false,
+    "optimizer_steps": 0,
+    "training_performed": false,
+    "partition_read": "train_only"
+  },
+  "optimizer_steps": 0,
+  "training_performed": false
+}

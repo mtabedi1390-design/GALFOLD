@@ -17,13 +17,116 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      acquire_subhalo:
+        description: "TNG50 subhalo id; leave empty for normal CI (acquisition only)"
+        required: false
+        default: ""
+      acquire_max_minutes:
+        description: "Wall-clock cap for the acquisition job"
+        required: false
+        default: "45"
+      acquire_publish_dataset:
+        description: "Publish acquired data to the private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
+      cohort_count:
+        description: "Acquire a cohort of N galaxies; leave empty to skip"
+        required: false
+        default: ""
+      cohort_max_gb:
+        description: "Storage cap for the cohort acquisition"
+        required: false
+        default: "12"
+      cohort_publish_dataset:
+        description: "Publish the cohort to a private Kaggle dataset (yes/no)"
+        required: false
+        default: "no"
+      cohort_dataset_slug:
+        description: "Private dataset slug for the cohort"
+        required: false
+        default: "galfold-tng-cohort"
+      cohort_workers:
+        description: "Parallel galaxy downloads"
+        required: false
+        default: "3"
+      pilot_count:
+        description: "Acquire N galaxies and train the pilot; leave empty to skip"
+        required: false
+        default: ""
+      pilot_steps:
+        description: "Optimiser steps for the pilot"
+        required: false
+        default: "400"
+      pilot_workers:
+        description: "Parallel galaxy downloads for the pilot run"
+        required: false
+        default: "2"
+      cohort_cache_count:
+        description: "Build a sharded GCBP-U cohort cache of N galaxies; empty to skip"
+        required: false
+        default: ""
+      cohort_cache_shard_ids:
+        description: "JSON array of shard indices"
+        required: false
+        default: "[0,1,2,3,4,5,6,7]"
+      cohort_cache_publish:
+        description: "Publish the compact cohort privately (yes/no)"
+        required: false
+        default: "no"
+      r2_fit:
+        description: "Set to any value to run the camera calibration + validation fit"
+        required: false
+        default: ""
+      r2_stage3:
+        description: "Set to any value to run the PartType4 reference projections (Stage 3)"
+        required: false
+        default: ""
+      r2_stage2:
+        description: "Set to any value to run the paced ten-galaxy acquisition (Stage 2)"
+        required: false
+        default: ""
+      r2_audit:
+        description: "Set to any value to run the bounded O1-O5 camera audit (10 galaxies)"
+        required: false
+        default: ""
+      cinematic_checkpoint_run_id:
+        description: "Run that produced the checkpoint artifact (blank = skip)"
+        required: false
+        default: ""
+      cinematic_checkpoint_artifact:
+        description: "Artifact name holding the checkpoint"
+        required: false
+        default: "gcbpu-training-51088633768"
+      cinematic_checkpoint_sha256:
+        description: "Expected SHA-256 of results/gcbpu_checkpoint.pt"
+        required: false
+        default: "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062"
+      cinematic_frames:
+        description: "Frames to render"
+        required: false
+        default: "168"
+      train_dataset_slug:
+        description: "Private cohort-cache dataset to train on; empty to skip"
+        required: false
+        default: ""
+      train_epochs:
+        description: "Maximum training epochs"
+        required: false
+        default: "40"
+      audit_dataset:
+        description: "Private Kaggle dataset slug to mount and audit; empty to skip"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Manual dispatches run real acquisitions, so they must never be cancelled by
+  # a later push to the same ref; only redundant push/PR runs are superseded.
+  group: galfold-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -64,3 +167,1345 @@ jobs:
 # or self-hosted TNG runner are exposed to this workflow. Production runs are
 # explicitly approved by the user in an authenticated TNG Lab session after
 # successful full CI validation of the exact main-branch commit.
+
+  torch:
+    # Dedicated PyTorch job: the 3.10-3.12 matrix deliberately installs
+    # .[test,tng,model-mesh] only, so every torch test there skips. This job
+    # installs the torch extra and then *asserts* that the GCBP-U tests ran
+    # rather than skipped, so a silently-skipped suite cannot pass as green.
+    name: Python 3.11 — PyTorch GCBP-U tests (torch extra)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install package with the torch extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,tng,model-mesh,torch]"
+      - name: Confirm torch is importable
+        run: python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Run GCBP-U tests and prove they executed
+        run: |
+          python -m pytest tests/test_gcbpu.py -q --junitxml=/tmp/gcbpu.xml
+          python scripts/ci/check_gcbpu_run.py /tmp/gcbpu.xml
+
+  acquire:
+    # Manual dispatch only. Empty acquire_subhalo means normal CI, so pushes and
+    # pull requests never reach this job and never touch the network.
+    name: Bounded TNG acquisition (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.acquire_subhalo != '' }}
+    # A called workflow may keep or reduce the caller's token permissions but
+    # never raise them, so this job must grant the write it needs itself.
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-acquire.yml
+    with:
+      subhalo: ${{ inputs.acquire_subhalo }}
+      max_minutes: ${{ inputs.acquire_max_minutes }}
+      publish_dataset: ${{ inputs.acquire_publish_dataset }}
+    secrets: inherit
+
+  cohort:
+    # Manual dispatch only, independent of the single-pair job.
+    name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
+    # Sentinels are reserved for their own jobs: 128 -> cohort128, forensic -> forensic
+    # audit, loader -> loader repair. Only a bare count reaches the legacy acquisition.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') && !startsWith(inputs.cohort_count, 'vdr') && !startsWith(inputs.cohort_count, 'dr2') }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-cohort.yml
+    with:
+      count: ${{ inputs.cohort_count }}
+      max_gb: ${{ inputs.cohort_max_gb }}
+      max_minutes: "55"
+      publish_dataset: ${{ inputs.cohort_publish_dataset }}
+      dataset_slug: ${{ inputs.cohort_dataset_slug }}
+      workers: ${{ inputs.cohort_workers }}
+    secrets: inherit
+
+  pilot:
+    # Manual dispatch only. Acquires a cohort and trains the bounded pilot on
+    # the same runner; never requests a GPU.
+    name: Bounded TNG real-data pilot (manual dispatch only, CPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.pilot_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-pilot.yml
+    with:
+      count: ${{ inputs.pilot_count }}
+      steps: ${{ inputs.pilot_steps }}
+      workers: ${{ inputs.pilot_workers }}
+    secrets: inherit
+
+  audit:
+    # Manual dispatch only: mount a published private dataset and re-verify it.
+    name: Kaggle private-dataset mount audit (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.audit_dataset != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-audit.yml
+    with:
+      dataset_slug: ${{ inputs.audit_dataset }}
+    secrets: inherit
+
+  cohort_cache:
+    # Manual dispatch only: sharded acquisition into a compact tensor cache.
+    name: GCBP-U cohort cache (manual dispatch only, no GPU)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_cache_count != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-cohort-cache.yml
+    with:
+      count: ${{ inputs.cohort_cache_count }}
+      shard_ids: ${{ inputs.cohort_cache_shard_ids }}
+      publish: ${{ inputs.cohort_cache_publish }}
+    secrets: inherit
+
+  train:
+    # Manual dispatch only: train GCBP-U on the audited cohort cache.
+    name: GCBP-U real-data training (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.train_dataset_slug != '' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/tng-train.yml
+    with:
+      dataset_slug: ${{ inputs.train_dataset_slug }}
+      epochs: ${{ inputs.train_epochs }}
+    secrets: inherit
+
+  cinematic:
+    # Manual dispatch only: load the trained checkpoint and render it. No training.
+    name: GCBP-U cinematic inference (manual dispatch only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cinematic_checkpoint_run_id != '' }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/galfold-cinematic.yml
+    with:
+      checkpoint_run_id: ${{ inputs.cinematic_checkpoint_run_id }}
+      checkpoint_artifact: ${{ inputs.cinematic_checkpoint_artifact }}
+      checkpoint_sha256: ${{ inputs.cinematic_checkpoint_sha256 }}
+      dataset_slug: galfold-gcbpu-cohort
+      training_record: docs/evidence/gcbpu_training_record_51088633768.json
+      frames: ${{ inputs.cinematic_frames }}
+    secrets: inherit
+
+  r2_audit:
+    # Bounded empirical camera audit: 10 galaxies from the frozen split only.
+    name: R2 camera audit shard ${{ matrix.shard }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_audit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" kaggle six
+      - name: Mount the PartType4 caches
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.kaggle"
+          printf '%s' "${KAGGLE_API_TOKEN}" > "$HOME/.kaggle/access_token"
+          chmod 600 "$HOME/.kaggle/access_token"
+          timeout 900 kaggle datasets download galfold-gcbpu-cohort --unzip -p cohort
+          echo "cached galaxies: $(ls cohort/*.npz | wc -l)"
+      - name: Run the audit shard
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set +e
+          python scripts/audit/r2_o1_o5_camera_audit.py --cache-dir cohort \
+            --shard ${{ matrix.shard }} --shards 5 > /tmp/audit_${{ matrix.shard }}.log 2>&1
+          rc=$?
+          echo "shard exit: ${rc}"
+          tail -n 30 /tmp/audit_${{ matrix.shard }}.log
+          python - <<'PY'
+          import json, pathlib, os
+          shard = os.environ.get("SHARD", "0")
+          log = pathlib.Path("/tmp") / f"audit_{shard}.log"
+          lines = log.read_text(errors="replace").splitlines()[-60:] if log.exists() else []
+          pathlib.Path("audit_tail.json").write_text(json.dumps({"shard": shard, "tail": lines}, indent=2))
+          PY
+          exit ${rc}
+      - name: Record the shard log so a failure explains itself
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -f audit_tail.json ]; then
+            python scripts/ci/record_evidence.py audit_tail.json \
+              "docs/evidence/r2_camera_audit/tail_shard_${{ matrix.shard }}.json" || true
+          fi
+      - name: Upload shard evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r2-audit-shard-${{ matrix.shard }}
+          path: |
+            docs/evidence/r2_camera_audit/parts/*.json
+            audit_tail.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  r2_audit_merge:
+    name: R2 camera audit merge and verdict
+    needs: r2_audit
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.r2_audit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Collect shard evidence
+        uses: actions/download-artifact@v4
+        with:
+          pattern: r2-audit-shard-*
+          path: shard_evidence
+          merge-multiple: true
+      - name: Merge and choose the global convention
+        run: |
+          mkdir -p docs/evidence/r2_camera_audit/parts
+          cp -v shard_evidence/*.json docs/evidence/r2_camera_audit/parts/ 2>/dev/null || true
+          ls -l docs/evidence/r2_camera_audit/parts/ | head -20
+          python scripts/audit/r2_camera_audit_merge.py
+      - name: Record the audit results as evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for name in results.json summary.json; do
+            src="docs/evidence/r2_camera_audit/${name}"
+            [ -f "${src}" ] && python scripts/ci/record_evidence.py "${src}" "${src}" || echo "missing ${src}"
+            sleep 2
+          done
+      - name: Upload merged evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r2-camera-audit-results
+          path: docs/evidence/r2_camera_audit/
+          if-no-files-found: warn
+          retention-days: 30
+
+  r2_diag:
+    # Exactly one controlled request; no shards, no retries beyond the API's own.
+    name: R2 TNG endpoint diagnostic (subhalo 208816)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_diag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Confirm the credential is present without revealing it
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          if [ -z "${TNG_API_KEY:-}" ]; then echo "::error::TNG_API_KEY missing"; exit 2; fi
+          echo "::add-mask::${TNG_API_KEY}"
+          printf 'TNG_API_KEY present, length class: %s\n' "$( [ ${#TNG_API_KEY} -lt 20 ] && echo short || echo normal )"
+      - name: Run the single controlled request
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set +e
+          python scripts/audit/tng_endpoint_diagnostic.py 2>&1 | tee /tmp/diag.log
+          rc=${PIPESTATUS[0]}
+          echo "diagnostic exit: ${rc}"
+          exit ${rc}
+      - name: Record the diagnostic evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          # No "|| true": if the scanner rejects the record, this step fails loudly.
+          test -f docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json || {
+            echo "::error::diagnostic produced no evidence file"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json \
+            "docs/evidence/r2_camera_audit/tng_endpoint_diagnostic.json"
+
+  r2_stage1:
+    # One galaxy, one archive, concurrency 1. Gate for the multi-galaxy audit.
+    name: R2 Stage 1 - single-galaxy archive probe (208816)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage1 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Check disk and mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+          df -h /tmp | tail -1
+      - name: Run the single-galaxy archive probe
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_single_galaxy_probe.py 208816
+      - name: Record Stage 1 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          test -f docs/evidence/r2_camera_audit/single_galaxy_probe.json || {
+            echo "::error::Stage 1 produced no evidence file"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/single_galaxy_probe.json \
+            "docs/evidence/r2_camera_audit/single_galaxy_probe.json"
+
+  r2_stage2:
+    # Ten galaxies, one at a time. WCS units are verified before any scale claim.
+    name: R2 Stage 2 - paced ten-galaxy acquisition and WCS verification
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage2 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1"
+      - name: Unit tests for WCS unit handling
+        run: python -m pytest tests/test_audit_wcs_units.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+          df -h /tmp | tail -1
+      - name: Acquire and validate the ten galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage2_acquisition.py
+      - name: Record Stage 2 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          test -f docs/evidence/r2_camera_audit/stage2_manifest.json || {
+            echo "::error::Stage 2 produced no manifest"; exit 4; }
+          python scripts/ci/record_evidence.py \
+            docs/evidence/r2_camera_audit/stage2_manifest.json \
+            "docs/evidence/r2_camera_audit/stage2_manifest.json"
+
+  r2_stage3:
+    name: R2 Stage 3B - physical-map cross-validation and transform identifiability
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_stage3 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for transform identifiability and morphology
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_stage3b_identifiability.py tests/test_stage3d_gradient.py tests/test_stage3d_integration.py tests/test_stage3e_transform_algebra.py -q 2>&1 | tee docs/evidence/r2_camera_audit/pytest_stage3d.log
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Cross-validate PartType4 against the published stellar-mass maps
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage3b_crossvalidation.py
+      - name: Record Stage 3B evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for f in stage3b_physical_map_availability.json stage3b_physical_map_validation.json \
+                   stage3b_parttype4_vs_sigmastar.json stage3b_effective_transform_equivalence.json; do
+            test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
+            python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
+          done
+          if [ -f docs/evidence/r2_camera_audit/pytest_stage3d.log ]; then
+            python scripts/ci/record_evidence.py docs/evidence/r2_camera_audit/pytest_stage3d.log docs/evidence/r2_camera_audit/pytest_stage3d.log
+          fi
+
+  cohort128_forensic:
+    name: Cohort-128 forensic re-acquisition audit (manual dispatch only)
+    # Dispatched as cohort_count=forensic[:count_per_partition]. Lives in ci.yml because
+    # GitHub only accepts a dispatch by filename for workflows that also exist on the
+    # default branch, which this branch must not modify. No new workflow inputs.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'forensic') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Forensic audit tests
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_cohort128_forensic.py -q 2>&1 | tee /tmp/forensic_pytest.log
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Offline forensic audit of the committed evidence
+        run: |
+          python scripts/audit/cohort128_forensic.py \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_offline.log
+      - name: Selection reproduction then bounded re-acquisition
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          PER="$(printf '%s' "$SPEC" | cut -d: -f2)"; PER="${PER:-4}"
+          case "$PER" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "selection reproduction, then re-acquiring $((PER * 3)) galaxies (${PER} per partition)"
+          # the selection check records its verdict and never blocks the raw audit
+          python scripts/audit/cohort128_reacquire.py --verify-selection --selection-only \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_selection.log
+          python scripts/audit/cohort128_reacquire.py \
+            --count "$PER" --seed 20261227 \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_reacquire.log
+      - name: Summarise and report disk
+        if: always()
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          python -c "import json;d=json.load(open('docs/evidence/cohort128_forensic/reacquisition_audit.json'));print(json.dumps({k:d[k] for k in ('n_requested','n_processed','n_validated','n_archive_sha256_matched','n_mirror_x_dominant')},indent=1))" 2>/dev/null || echo "no reacquisition summary"
+      - name: Commit the forensic evidence to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/evidence/cohort128_forensic
+          cp /tmp/forensic_pytest.log docs/evidence/cohort128_forensic/forensic_pytest.log 2>/dev/null || true
+          cp /tmp/forensic_reacquire.log docs/evidence/cohort128_forensic/reacquire_run.log 2>/dev/null || true
+          cp /tmp/forensic_selection.log docs/evidence/cohort128_forensic/selection_reproduction.log 2>/dev/null || true
+          cp /tmp/forensic_offline.log docs/evidence/cohort128_forensic/offline_audit.log 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold forensic bot"
+          git add docs/evidence/cohort128_forensic
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128_forensic): independent selection reproduction and 12-galaxy re-acquisition"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push forensic evidence after 5 attempts"
+          exit 4
+
+
+  cohort128_loader:
+    name: Cohort-128 loader repair and canonical tensorization (manual dispatch only)
+    # Dispatched as cohort_count=loader[:max_galaxies]. Lives in ci.yml because GitHub
+    # only accepts a dispatch by filename for workflows that also exist on the default
+    # branch, which this branch must not modify. No new workflow inputs (25-input cap):
+    # the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'loader') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/cohort128_loader
+      TENSORS: /tmp/cohort128_tensors
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite (ordinary tests, including the mandatory leak tests)
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_loader.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent tensor artifact
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=cohort128-canonical-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous loader run: ${ID:-none}"
+      - name: Restore previously built tensors so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: cohort128-canonical-tensors
+          path: /tmp/cohort128_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Build the canonical tensors (resumable, bounded, sequential)
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          MAX="$(printf '%s' "$SPEC" | cut -d: -f2)"; MAX="${MAX:-128}"
+          case "$MAX" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "building up to $MAX galaxies"
+          python scripts/data/build_canonical_tensors.py \
+            --count 128 --max-galaxies "$MAX" --minute-budget 150 \
+            --tensors "$TENSORS" --evidence "$EVIDENCE" 2>&1 | tee /tmp/tensor_build.log
+      - name: Validate every tensor, member and normalization on CPU
+        if: always()
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/data/validate_canonical_tensors.py \
+            --tensors "$TENSORS" --evidence "$EVIDENCE" 2>&1 | tee /tmp/tensor_validation.log
+      - name: Re-score gates E, F and G
+        if: always()
+        run: |
+          python scripts/audit/cohort128_readiness.py --loader --out "$EVIDENCE" 2>&1 | tee /tmp/readiness.log
+      - name: Upload the tensor dataset (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cohort128-canonical-tensors
+          path: /tmp/cohort128_tensors
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Enforce completeness
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("docs/evidence/cohort128_loader/tensor_dataset_manifest.json"))
+          v = json.load(open("docs/evidence/cohort128_loader/tensor_validation.json"))
+          print(json.dumps({"complete": d["n_galaxies_complete"],
+                            "failures": len(v["failures"]),
+                            "view_tensors": d["n_view_tensors"]}, indent=1))
+          if d["n_galaxies_complete"] != 128 or v["failures"]:
+              print("::error::tensor dataset is incomplete or invalid")
+              sys.exit(1)
+          PY
+      - name: Commit the evidence (code, manifests, checksums only)
+        if: always()
+        run: |
+          set -euo pipefail
+          cp /tmp/tensor_build.log "$EVIDENCE/tensor_build.log" 2>/dev/null || true
+          cp /tmp/tensor_validation.log "$EVIDENCE/tensor_validation.log" 2>/dev/null || true
+          cp /tmp/pytest_loader.log "$EVIDENCE/pytest_loader.log" 2>/dev/null || true
+          cp /tmp/readiness.log "$EVIDENCE/readiness.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold loader bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128_loader): canonical tensor build, validation and E/F/G re-score"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push loader evidence after 5 attempts"
+          exit 4
+
+
+  full_dr2_loader:
+    name: Full-DR2 catalogue inventory, host-grouped split and bounded acquisition (manual dispatch only)
+    # Dispatched as cohort_count=dr2[:acquire_count]. The inventory and the FoF-grouped
+    # split are derived from the official catalogue on a networked runner; the acquisition
+    # stage builds real tensors for at most `acquire_count` galaxies (default 0). Lives in
+    # ci.yml because GitHub only accepts a dispatch by filename for a workflow that also
+    # exists on the default branch. No new workflow inputs: the existing cohort_count
+    # sentinel selects this job, exactly like loader/forensic/vdr.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2') && !startsWith(inputs.cohort_count, 'dr2x') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/full_tng50_dr2
+      DATA: /tmp/full_dr2_tensors
+      CACHE: /tmp/full_dr2_cache
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test,torch]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Confirm torch is importable (the verify stage needs it)
+        run: python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_full_dr2.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent full-DR2 run
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=full-dr2-subhalo-metadata&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous full-DR2 run: ${ID:-none}"
+      - name: Restore the cached subhalo metadata so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-subhalo-metadata
+          path: /tmp/full_dr2_cache/api
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Restore previously built tensors so a re-dispatch resumes acquisition
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-tensors
+          path: /tmp/full_dr2_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Inventory — verify the catalogue, verify every host, derive the FoF split
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py inventory \
+            --evidence "$EVIDENCE" --cache "$CACHE" --workers 8 \
+            2>&1 | tee /tmp/full_dr2_inventory.log
+      - name: Acquire — real tensors for a bounded number of galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          ACQ="$(printf '%s' "$SPEC" | cut -d: -f2)"; ACQ="${ACQ:-0}"
+          case "$ACQ" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "acquiring $ACQ galaxies"
+          if [ "$ACQ" -gt 0 ]; then
+            python scripts/data/acquire_full_dr2.py acquire --limit "$ACQ" \
+              --partitions train --minute-budget 120 \
+              --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_work \
+              2>&1 | tee /tmp/full_dr2_acquire.log
+          else
+            echo "inventory-only dispatch; acquisition not requested" | tee /tmp/full_dr2_acquire.log
+          fi
+      - name: Verify — forward/backward on the real tensors, no optimizer step
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py verify \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_verify.log
+      - name: Report — completeness, gaps, mass reconciliation, readiness
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py report \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_report.log
+      - name: Upload the metadata cache (not committed) so a re-dispatch resumes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-subhalo-metadata
+          path: /tmp/full_dr2_cache/api
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Upload the acquired tensors (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-tensors
+          path: /tmp/full_dr2_tensors
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Enforce the inventory, the split and the requested acquisitions
+        if: always()
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          ev = os.environ["EVIDENCE"]
+          spec = os.environ.get("SPEC", "")
+          requested = int(spec.split(":")[1]) if ":" in spec else 0
+          coverage = json.load(open(f"{ev}/coverage.json"))
+          split = json.load(open(f"{ev}/split.json"))
+          readiness = json.load(open(f"{ev}/readiness.json"))
+          print(json.dumps({"members": coverage["n_members"],
+                            "unique": coverage["n_unique"],
+                            "hosts_verified": coverage["host_verified"],
+                            "reserved": coverage["reserved_count"],
+                            "split_counts": {k: len(v) for k, v in split["partitions"].items()},
+                            "split_sha256": split["membership_sha256"],
+                            "host_leakage": len(split["host_leakage"]),
+                            "acquired": len(readiness["acquired_galaxies"]),
+                            "verified": (readiness.get("real_data_verification") or {}).get("passed"),
+                            "requested": requested,
+                            "checks_passed": readiness["passed"],
+                            "checks_total": readiness["total"]}, indent=1))
+          problems = []
+          if coverage["n_members"] != 1154 or coverage["n_unique"] != 1154:
+              problems.append("inventory does not cover the 1,154-member DR2 sample")
+          if coverage["reserved_count"] != 10:
+              problems.append("the ten reserved camera-audit galaxies are not all present")
+          if split["host_leakage"]:
+              problems.append("host leakage across partitions")
+          if split["n_total"] != 1144:
+              problems.append("split does not cover the 1,144 non-reserved members")
+          if coverage["host_verified"] != 1154:
+              problems.append(f"hosts verified for {coverage['host_verified']}/1154 members")
+          verification = readiness.get("real_data_verification") or {}
+          if not verification or verification.get("optimizer_steps") != 0:
+              problems.append("real-data verification did not record optimizer_steps == 0")
+          if requested and len(readiness["acquired_galaxies"]) < requested:
+              problems.append(f"acquired {len(readiness['acquired_galaxies'])}/{requested} requested galaxies")
+          if problems:
+              for problem in problems:
+                  print(f"::error::{problem}")
+              sys.exit(1)
+          print("full-DR2 inventory, split and requested acquisitions are complete")
+          PY
+      - name: Commit the evidence (manifests, checksums, no large data)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE/logs"
+          for name in inventory acquire verify report; do
+            cp "/tmp/full_dr2_${name}.log" "$EVIDENCE/logs/${name}.log" 2>/dev/null || true
+          done
+          cp /tmp/pytest_full_dr2.log "$EVIDENCE/logs/pytest.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold dr2 bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(full_dr2): catalogue inventory, FoF-grouped split and bounded acquisition"
+          fi
+          git status --short
+          git log --oneline -3
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              echo "::error::rebase failed on attempt ${attempt}"
+              git rebase --abort || true
+              git status
+              sleep $((attempt * 10))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          if git fetch origin "${GITHUB_REF_NAME}" \
+             && git diff --quiet HEAD "origin/${GITHUB_REF_NAME}" -- "$EVIDENCE"; then
+            echo "evidence is already on origin; nothing left to push"
+            exit 0
+          fi
+          echo "::error::could not push full-DR2 evidence after 5 attempts"
+          exit 4
+
+
+  full_dr2_128_loader:
+    name: Full-DR2 128^3 targets, resolution audit and authorised smoke training (manual dispatch only)
+    # Dispatched as cohort_count=dr2x[:galaxies]. Builds genuine 128^3 targets from the raw
+    # PartType4 particles, runs the 64^3-vs-128^3 resolution audit, measures the 128^3
+    # model's real memory/throughput, and (with --authorize-optimizer-steps, authorised by
+    # Mission 7) performs the 20-update two-galaxy smoke run. The test partition is never
+    # read. No new workflow inputs: the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2x') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/full_dr2_128
+      DATA: /tmp/full_dr2_128_tensors
+      CKPT: /tmp/full_dr2_128_checkpoints
+      CACHE: /tmp/full_dr2_cache
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner resources
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          free -m || true
+          nproc || true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test,torch]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Confirm torch and the absence or presence of a GPU
+        run: |
+          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_128.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent 128^3 run
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=full-dr2-128-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous 128^3 run: ${ID:-none}"
+      - name: Restore the subhalo metadata and the 128^3 tensors so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-128-tensors
+          path: /tmp/full_dr2_128_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Seed this evidence directory with the committed cohort split and inventory
+        run: |
+          mkdir -p "$EVIDENCE"
+          cp docs/evidence/full_tng50_dr2/split.json "$EVIDENCE/split.json"
+          cp docs/evidence/full_tng50_dr2/inventory.json "$EVIDENCE/inventory.json"
+      - name: Acquire — genuine 128^3 targets from the raw PartType4 particles
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          N="$(printf '%s' "$SPEC" | cut -d: -f2)"; N="${N:-2}"
+          case "$N" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "building 128^3 targets for up to $N train galaxies"
+          python scripts/data/acquire_full_dr2.py acquire --target 128 --limit "$N" \
+            --partitions train --minute-budget 90 \
+            --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work \
+            2>&1 | tee /tmp/full_dr2_128_acquire.log
+      - name: Open the dataset through the 128^3 contract and verify one real batch
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py verify --target 128 \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_128_verify.log
+      - name: Acquire the first validation galaxy so the smoke run evaluates on real data
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          VAL="$(python -c "import json;print(json.load(open('$EVIDENCE/split.json'))['partitions']['val'][0])")"
+          echo "first validation galaxy in split order: $VAL"
+          # The TNG server answered 504 for the first validation galaxy on the previous
+          # dispatch; retry the (idempotent, resumable) acquisition a few times.
+          for attempt in 1 2 3; do
+            python scripts/data/acquire_full_dr2.py acquire --target 128 --partitions val \
+              --galaxy-ids "$VAL" --limit 1 --minute-budget 25 \
+              --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work_val \
+              2>&1 | tee "/tmp/full_dr2_128_acquire_val_${attempt}.log" || true
+            ROWS="[json.loads(l) for l in open('$EVIDENCE/acquisitions.jsonl') if l.strip()]"
+            if python -c "import json,sys; rows=$ROWS; sys.exit(0 if any(r['subhalo_id']==int('$VAL') and r.get('ok') for r in rows) else 1)"; then
+              echo "validation galaxy $VAL acquired on attempt ${attempt}"
+              break
+            fi
+            echo "validation galaxy $VAL not acquired on attempt ${attempt}"
+            sleep 20
+          done
+      - name: Resolution audit — 64^3 versus 128^3 from the same particles
+        if: always()
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          N="$(printf '%s' "$SPEC" | cut -d: -f2)"; N="${N:-2}"
+          case "$N" in ''|*[!0-9]*) N=2;; esac
+          python scripts/audit/full_dr2_resolution.py --count "$N" \
+            --out "$EVIDENCE" 2>&1 | tee /tmp/full_dr2_128_resolution.log
+      - name: Hardware measurement and authorised 20-update smoke training (128^3, real data)
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/audit/full_dr2_smoke.py --dataset "$DATA" --out "$EVIDENCE" \
+            --checkpoints "$CKPT" --max-updates 20 --train-galaxies 2 \
+            --batch-size 1 --grad-accum 2 --val-galaxies 1 --memory-limit-mb 16000 \
+            --authorize-optimizer-steps 2>&1 | tee /tmp/full_dr2_128_smoke.log
+      - name: Mass accounting and readiness for the 128^3 subset
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py report --target 128 \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_128_report.log
+      - name: Upload the 128^3 tensors and checkpoints (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-128-tensors
+          path: |
+            /tmp/full_dr2_128_tensors
+            /tmp/full_dr2_128_checkpoints
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Summarise and enforce
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          ev = os.environ["EVIDENCE"]
+          summary, problems = {}, []
+          try:
+              summary["resolution"] = json.load(open(f"{ev}/resolution_audit.json"))["aggregate"]
+          except Exception as exc:
+              problems.append(f"resolution audit missing: {exc}")
+          smoke = {}
+          try:
+              smoke = json.load(open(f"{ev}/smoke_report.json"))
+              summary["smoke"] = {"executed": smoke.get("smoke", {}).get("executed"),
+                                  "optimizer_steps": smoke.get("smoke", {}).get("optimizer_steps"),
+                                  "peak_rss_mb": smoke.get("measurement", {}).get(
+                                      "peak_rss_across_batches_mb"),
+                                  "reload_matches": smoke.get("smoke", {}).get(
+                                      "checkpoint", {}).get("reloaded_checksum_matches"),
+                                  "passed": smoke.get("passed")}
+              summary["hardware"] = smoke.get("hardware")
+          except Exception as exc:
+              problems.append(f"smoke report missing: {exc}")
+          try:
+              verified = json.load(open(f"{ev}/verification.json"))
+              summary["verification"] = {"passed": verified.get("passed"),
+                                         "total": verified.get("total"),
+                                         "optimizer_steps": verified.get("optimizer_steps")}
+              if verified.get("passed") != verified.get("total"):
+                  problems.append("128^3 real-batch verification did not pass every check")
+          except Exception as exc:
+              problems.append(f"verification missing: {exc}")
+          print(json.dumps(summary, indent=1))
+          if smoke.get("smoke", {}).get("blocked") == "memory":
+              print("::warning::128^3 smoke run was blocked by measured memory, not by science")
+          elif smoke and not smoke.get("passed"):
+              print("::error::128^3 smoke run did not pass its acceptance checks")
+              problems.append("smoke acceptance failed")
+          for problem in problems:
+              print(f"::error::{problem}")
+          sys.exit(1 if problems else 0)
+          PY
+      - name: Commit the evidence (manifests, checksums, no large data)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE/logs"
+          for name in acquire verify resolution smoke report; do
+            cp "/tmp/full_dr2_128_${name}.log" "$EVIDENCE/logs/${name}.log" 2>/dev/null || true
+          done
+          cp /tmp/pytest_128.log "$EVIDENCE/logs/pytest.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold dr2 128 bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(full_dr2_128): genuine 128^3 targets, resolution audit and smoke run"
+          fi
+          git status --short
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              echo "::error::rebase failed on attempt ${attempt}"
+              git rebase --abort || true
+              sleep $((attempt * 10))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          if git fetch origin "${GITHUB_REF_NAME}" \
+             && git diff --quiet HEAD "origin/${GITHUB_REF_NAME}" -- "$EVIDENCE"; then
+            echo "evidence is already on origin; nothing left to push"
+            exit 0
+          fi
+          echo "::error::could not push 128^3 evidence after 5 attempts"
+          exit 4
+
+
+  view_domain_resolution:
+    name: 3D view contract, spatial domain and resolution audit (manual dispatch only)
+    # Dispatched as cohort_count=vdr[:max_galaxies]. Lives in ci.yml for the same reason as
+    # the forensic and loader jobs: GitHub only accepts a dispatch by filename for workflows
+    # that also exist on the default branch, which this branch must not modify. No new
+    # workflow inputs (25-input cap): the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'vdr') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/view_domain_resolution
+      WORK: /tmp/vdr_work
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Geometry, domain and resolution contract tests
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest tests/test_view_geometry.py tests/test_spatial_domain.py \
+            tests/test_resolution_study.py -q 2>&1 | tee /tmp/vdr_contract_tests.log
+      - name: Reconstruct the five camera bases independently and compare with the contract
+        run: |
+          set -o pipefail
+          python scripts/audit/view_geometry.py --out "$EVIDENCE" 2>&1 | tee /tmp/vdr_geometry.log
+      - name: Restore the canonical tensors if a previous build is available (best effort)
+        id: tensors
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=cohort128-canonical-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          if [ -n "$ID" ]; then
+            gh run download "$ID" -n cohort128-canonical-tensors -D /tmp/cohort128_tensors \
+              || echo "::warning::tensor artifact could not be restored; materialised checks skipped"
+          fi
+      - name: Galaxy to target to five views to basis to mirror consistency (all 128)
+        run: |
+          set -o pipefail
+          ARGS=""
+          if [ -d /tmp/cohort128_tensors ] && [ -n "$(ls -A /tmp/cohort128_tensors 2>/dev/null)" ]; then
+            ARGS="--tensors /tmp/cohort128_tensors"
+          fi
+          python scripts/audit/input_target_consistency.py $ARGS --out "$EVIDENCE" \
+            2>&1 | tee /tmp/vdr_consistency.log
+      - name: Fix the sample before any diagnostic, then measure domain and resolution
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          MAX="$(printf '%s' "$SPEC" | cut -s -d: -f2)"; MAX="${MAX:-0}"
+          case "$MAX" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          LIMIT=""
+          if [ "$MAX" != "0" ]; then LIMIT="--limit $MAX"; fi
+          python scripts/audit/view_domain_resolution_audit.py --stage all \
+            --out "$EVIDENCE" --work "$WORK" $LIMIT 2>&1 | tee /tmp/vdr_audit.log
+      - name: Upload per-galaxy diagnostics (not committed, too large for Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: view-domain-resolution-per-galaxy
+          path: /tmp/vdr_work/per_galaxy
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Commit the evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          for f in /tmp/vdr_contract_tests.log /tmp/vdr_geometry.log /tmp/vdr_consistency.log /tmp/vdr_audit.log; do
+            [ -f "$f" ] && cp "$f" "$EVIDENCE/$(basename "${f#/tmp/}")" || true
+          done
+          git config user.email "actions@github.com"
+          git config user.name "galfold view-domain bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(view_domain_resolution): geometry, domain and resolution audit"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push view-domain evidence after 5 attempts"
+          exit 4
+
+
+  cohort128:
+    name: Cohort-128 selection, acquisition and validation
+    # Dispatched through ci.yml because GitHub only accepts a dispatch by filename
+    # for workflows that also exist on the default branch, which this branch must
+    # not modify. The sentinel 'cohort_count=128[:max_galaxies[:max_gb[:minutes]]]'
+    # selects this job; the legacy cohort job skips that sentinel.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, '128') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for the cohort contract
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_cohort128.py -q 2>&1 | tee /tmp/cohort128_pytest.log
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Acquire and validate the cohort
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -euo pipefail
+          COUNT="$(printf '%s' "$SPEC" | cut -d: -f1)"
+          MAXG="$(printf '%s'  "$SPEC" | cut -d: -f2)"; MAXG="${MAXG:-24}"
+          GB="$(printf '%s'    "$SPEC" | cut -d: -f3)"; GB="${GB:-${{ inputs.cohort_max_gb }}}"
+          MIN="$(printf '%s'   "$SPEC" | cut -d: -f4)"; MIN="${MIN:-200}"
+          # optional fifth field: comma-separated ids to re-acquire
+          REFETCH="$(printf '%s' "$SPEC" | cut -d: -f5)"
+          for v in "$COUNT" "$MAXG" "$GB" "$MIN"; do
+            case "$v" in ''|*[!0-9.]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          done
+          echo "cohort128: count=$COUNT max_galaxies=$MAXG max_gb=$GB minutes=$MIN"
+          python scripts/data/cohort128.py \
+            --count "$COUNT" --max-galaxies "$MAXG" --max-gb "$GB" \
+            --refetch "${REFETCH:-}" \
+            --minute-budget "$MIN" --out docs/evidence/cohort128 2>&1 | tee /tmp/cohort128_run.log
+      - name: Summarise and report disk
+        if: always()
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          if [ -f docs/evidence/cohort128/cohort_summary.json ]; then
+            python -c "import json;d=json.load(open('docs/evidence/cohort128/cohort_summary.json'));print(json.dumps(d['counts'],indent=1));print(json.dumps(d['completeness'],indent=1))"
+          fi
+      - name: Commit the evidence package to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/evidence/cohort128
+          cp /tmp/cohort128_run.log docs/evidence/cohort128/run.log 2>/dev/null || echo "no run log" > docs/evidence/cohort128/run.log
+          cp /tmp/cohort128_pytest.log docs/evidence/cohort128_pytest.log 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold evidence bot"
+          git add docs/evidence/cohort128 docs/evidence/cohort128_pytest.log
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128): selection, per-galaxy validation records, summary"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push evidence after 5 attempts"
+          exit 4
+
+
+  r2_fit:
+    name: R2 Stage 3 - stellar semantics, star-only maps, camera calibration
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.r2_fit != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Unit tests for Stage 3 semantics and geometry
+        run: python -m pytest tests/test_stage3_semantics.py -q
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Reconcile masses, project stars, fit and validate the camera
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: python scripts/audit/r2_stage3_orchestrator.py
+      - name: Record Stage 3 evidence
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          for f in stage3_mass_reconciliation.json stage3_star_only_reference_manifest.json stage3_camera_fit_results.json; do
+            test -f "docs/evidence/r2_camera_audit/$f" || { echo "::error::missing $f"; exit 4; }
+            python scripts/ci/record_evidence.py "docs/evidence/r2_camera_audit/$f" "docs/evidence/r2_camera_audit/$f"
+          done

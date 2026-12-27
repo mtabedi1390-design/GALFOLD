@@ -1,0 +1,492 @@
+{
+  "views": {
+    "O1": {
+      "published_theta_deg": 60.279459,
+      "published_phi_deg": 99.800435,
+      "observer_direction": [
+        -0.147825589,
+        0.855780144,
+        0.495770048
+      ],
+      "camera_forward": [
+        0.147825589,
+        -0.855780144,
+        -0.495770048
+      ],
+      "camera_pixel_x": [
+        0.985406606,
+        0.170216981,
+        -0.0
+      ],
+      "camera_pixel_y": [
+        0.084388481,
+        -0.48853508,
+        0.868453833
+      ],
+      "basis_rows_xyz": [
+        [
+          0.985406606,
+          0.170216981,
+          -0.0
+        ],
+        [
+          0.084388481,
+          -0.48853508,
+          0.868453833
+        ],
+        [
+          0.147825589,
+          -0.855780144,
+          -0.495770048
+        ]
+      ],
+      "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+      "determinant": 1.0,
+      "orthonormality_deviation": 1.1102230246251565e-16,
+      "inverse_deviation": 1.1102230246251565e-16,
+      "round_trip_deviation_kpc": 4.440892098500626e-16,
+      "right_handed": true,
+      "signed_los_check": 1.0,
+      "camera_forward_is_minus_observer": 1.0,
+      "pixel_scale_kpc": 0.1,
+      "fov_kpc": 80.0,
+      "npix": 800,
+      "geometry_verified": false
+    },
+    "O2": {
+      "published_theta_deg": 98.997076,
+      "published_phi_deg": -19.706009,
+      "observer_direction": [
+        0.929852071,
+        -0.333045269,
+        -0.15638406
+      ],
+      "camera_forward": [
+        -0.929852071,
+        0.333045269,
+        0.15638406
+      ],
+      "camera_pixel_x": [
+        -0.337193995,
+        -0.941435186,
+        0.0
+      ],
+      "camera_pixel_y": [
+        0.147225456,
+        -0.052731766,
+        0.987696323
+      ],
+      "basis_rows_xyz": [
+        [
+          -0.337193995,
+          -0.941435186,
+          0.0
+        ],
+        [
+          0.147225456,
+          -0.052731766,
+          0.987696323
+        ],
+        [
+          -0.929852071,
+          0.333045269,
+          0.15638406
+        ]
+      ],
+      "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+      "determinant": 1.0,
+      "orthonormality_deviation": 7.255878856876166e-18,
+      "inverse_deviation": 7.255878856876166e-18,
+      "round_trip_deviation_kpc": 4.816414449862212e-18,
+      "right_handed": true,
+      "signed_los_check": 1.0,
+      "camera_forward_is_minus_observer": 1.0,
+      "pixel_scale_kpc": 0.1,
+      "fov_kpc": 80.0,
+      "npix": 800,
+      "geometry_verified": false
+    },
+    "O3": {
+      "published_theta_deg": 109.83947,
+      "published_phi_deg": -146.239796,
+      "observer_direction": [
+        -0.782026476,
+        -0.522734864,
+        -0.339385995
+      ],
+      "camera_forward": [
+        0.782026476,
+        0.522734864,
+        0.339385995
+      ],
+      "camera_pixel_x": [
+        -0.555718303,
+        0.831370656,
+        0.0
+      ],
+      "camera_pixel_y": [
+        -0.282155557,
+        -0.188603009,
+        0.940647195
+      ],
+      "basis_rows_xyz": [
+        [
+          -0.555718303,
+          0.831370656,
+          0.0
+        ],
+        [
+          -0.282155557,
+          -0.188603009,
+          0.940647195
+        ],
+        [
+          0.782026476,
+          0.522734864,
+          0.339385995
+        ]
+      ],
+      "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+      "determinant": 1.0,
+      "orthonormality_deviation": 2.220446049250313e-16,
+      "inverse_deviation": 2.220446049250313e-16,
+      "round_trip_deviation_kpc": 6.661338147750939e-16,
+      "right_handed": true,
+      "signed_los_check": 1.0000000000000002,
+      "camera_forward_is_minus_observer": 1.0000000000000002,
+      "pixel_scale_kpc": 0.1,
+      "fov_kpc": 80.0,
+      "npix": 800,
+      "geometry_verified": false
+    },
+    "O4": {
+      "published_theta_deg": 30.457794,
+      "published_phi_deg": -94.086488,
+      "observer_direction": [
+        -0.036123069,
+        -0.505614777,
+        0.862002796
+      ],
+      "camera_forward": [
+        0.036123069,
+        0.505614777,
+        -0.862002796
+      ],
+      "camera_pixel_x": [
+        -0.997457616,
+        0.071262217,
+        0.0
+      ],
+      "camera_pixel_y": [
+        0.06142823,
+        0.859811255,
+        0.50690352
+      ],
+      "basis_rows_xyz": [
+        [
+          -0.997457616,
+          0.071262217,
+          0.0
+        ],
+        [
+          0.06142823,
+          0.859811255,
+          0.50690352
+        ],
+        [
+          0.036123069,
+          0.505614777,
+          -0.862002796
+        ]
+      ],
+      "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+      "determinant": 1.0000000000000002,
+      "orthonormality_deviation": 2.220446049250313e-16,
+      "inverse_deviation": 2.220446049250313e-16,
+      "round_trip_deviation_kpc": 4.440892098500626e-16,
+      "right_handed": true,
+      "signed_los_check": 1.0,
+      "camera_forward_is_minus_observer": 0.9999999999999999,
+      "pixel_scale_kpc": 0.1,
+      "fov_kpc": 80.0,
+      "npix": 800,
+      "geometry_verified": false
+    },
+    "O5": {
+      "published_theta_deg": 149.542206,
+      "published_phi_deg": 85.913512,
+      "observer_direction": [
+        0.036123069,
+        0.505614777,
+        -0.862002796
+      ],
+      "camera_forward": [
+        -0.036123069,
+        -0.505614777,
+        0.862002796
+      ],
+      "camera_pixel_x": [
+        0.997457616,
+        -0.071262217,
+        0.0
+      ],
+      "camera_pixel_y": [
+        0.06142823,
+        0.859811255,
+        0.50690352
+      ],
+      "basis_rows_xyz": [
+        [
+          0.997457616,
+          -0.071262217,
+          0.0
+        ],
+        [
+          0.06142823,
+          0.859811255,
+          0.50690352
+        ],
+        [
+          -0.036123069,
+          -0.505614777,
+          0.862002796
+        ]
+      ],
+      "row_vector_convention": "rows are (pixel_x, pixel_y, camera_forward); X_cam = X_rel @ B.T",
+      "determinant": 1.0,
+      "orthonormality_deviation": 1.1102230246251565e-16,
+      "inverse_deviation": 1.1102230246251565e-16,
+      "round_trip_deviation_kpc": 2.220446049250313e-16,
+      "right_handed": true,
+      "signed_los_check": 1.0,
+      "camera_forward_is_minus_observer": 1.0,
+      "pixel_scale_kpc": 0.1,
+      "fov_kpc": 80.0,
+      "npix": 800,
+      "geometry_verified": false
+    }
+  },
+  "relations": {
+    "O1.O2": {
+      "dot": -0.499999991233,
+      "angle_deg": 119.99999942
+    },
+    "O1.O3": {
+      "dot": -0.500000003395,
+      "angle_deg": 120.000000225
+    },
+    "O2.O3": {
+      "dot": -0.500000005372,
+      "angle_deg": 120.000000355
+    },
+    "O4.O5": {
+      "dot": -1.0,
+      "angle_deg": 179.999999146
+    },
+    "O1.O4": {
+      "dot": -4.968e-09,
+      "angle_deg": 90.000000285
+    },
+    "O2.O5": {
+      "dot": -2.375e-09,
+      "angle_deg": 90.000000136
+    }
+  },
+  "o4_o5_basis_relation": [
+    [
+      -1.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      -0.0,
+      1.0,
+      -0.0
+    ],
+    [
+      0.0,
+      -0.0,
+      -1.0
+    ]
+  ],
+  "o4_o5_relation_note": "for camera_forward frames the O5 basis is the O4 basis with pixel x and depth reversed: diag(-1, +1, -1), a 180 deg rotation about pixel y",
+  "effective_operator": [
+    [
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "effective_operator_determinant": -1.0,
+  "effective_operator_kind": "image-plane reflection (not a 3D rotation)",
+  "label_non_identifiability": {
+    "labels": 288,
+    "distinct_matrices": 144,
+    "distinct_matrices_up_to_sign": 144,
+    "roll_step_deg": 5
+  },
+  "phase1_labels_recorded_not_used": {
+    "O1": {
+      "roll_deg": 275.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O2": {
+      "roll_deg": 273.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O3": {
+      "roll_deg": 117.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    },
+    "O4": {
+      "roll_deg": 183.0,
+      "parity_flip": false,
+      "depth_sign": -1.0
+    },
+    "O5": {
+      "roll_deg": 93.0,
+      "parity_flip": true,
+      "depth_sign": 1.0
+    }
+  },
+  "sources": {
+    "angles": "Baes et al. (2024) A&A 683 A181, Table 1 (TSA DR1); TSA DR2 keeps the DR1 directions (Baes et al. 2026, section 2.2.3)",
+    "forward": "docs/CAMERA_FRAME_CONTRACT.md section 2; r2 camera contract v4: camera_forward = -v_obs",
+    "reference_axis": "repository convention in scripts/audit/r2_stage3_orchestrator.py:basis and scripts/audit/cohort128_reacquire.py: ref = +z unless |n_z| >= 0.9, then +y; x = normalise(ref x n); y = n x x",
+    "effective_operator": "established empirically by the documented projection comparison (corr_xmirror >= 0.9999, mass ratio 1.0000 on 12 cohort galaxies x 5 views) and re-verified held-out in this mission",
+    "fov": "TSA DR2 (Baes et al. 2026): 80 kpc full extent, 100 pc pixels"
+  },
+  "schema": "galfold.view_domain_resolution.camera_basis_audit/v1",
+  "image_plane": {
+    "documented_projection_frame": "camera coordinates (pixel_x, pixel_y, camera_forward)",
+    "delivered_dr2_frame": "documented projection frame composed with the effective operator",
+    "effective_operator": [
+      [
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "effective_operator_det": -1.0,
+    "applied_by_tensor_pipeline": "exactly once, at ingestion",
+    "double_reflection_possible": false,
+    "no_double_reflection_reason": "the tensor builder flips the stored array once and no downstream code flips it again; the reader returns the stored array unchanged",
+    "mirror_is_not_a_3d_basis": true,
+    "improper_composition": {
+      "statement": "array index -> camera axes is orientation-reversing: the delivered FITS plane is the documented projection composed with a reflection",
+      "det_of_3d_basis": 1.0,
+      "det_of_image_operator": -1.0
+    },
+    "unresolved": [
+      "absolute handedness of the delivered FITS plane relative to the physical sky",
+      "depth (near/far) sign: invisible in a scalar mass or emission projection",
+      "the renderer's absolute roll about the line of sight is only identified through the empirical operator, not documented",
+      "WCS axis semantics (CTYPE/axis order) are not established in the DR2 headers",
+      "the galaxy-centring convention is provisional"
+    ]
+  },
+  "comparison_with_shipped_contract": {
+    "contract_version": "cohort128-views/effective-operator-v2",
+    "views": {
+      "O1": {
+        "los_matches_camera_forward": false,
+        "los_matches_observer_direction": true,
+        "contract_u_is_minus_pixel_x": true,
+        "contract_v_matches_pixel_y": true,
+        "basis_matrix_matches": true,
+        "contract_image_plane_transform": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "contract_roll_deg": 275.0
+      },
+      "O2": {
+        "los_matches_camera_forward": false,
+        "los_matches_observer_direction": true,
+        "contract_u_is_minus_pixel_x": true,
+        "contract_v_matches_pixel_y": true,
+        "basis_matrix_matches": true,
+        "contract_image_plane_transform": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "contract_roll_deg": 273.0
+      },
+      "O3": {
+        "los_matches_camera_forward": false,
+        "los_matches_observer_direction": true,
+        "contract_u_is_minus_pixel_x": true,
+        "contract_v_matches_pixel_y": true,
+        "basis_matrix_matches": true,
+        "contract_image_plane_transform": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "contract_roll_deg": 117.0
+      },
+      "O4": {
+        "los_matches_camera_forward": false,
+        "los_matches_observer_direction": true,
+        "contract_u_is_minus_pixel_x": true,
+        "contract_v_matches_pixel_y": true,
+        "basis_matrix_matches": true,
+        "contract_image_plane_transform": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "contract_roll_deg": 183.0
+      },
+      "O5": {
+        "los_matches_camera_forward": false,
+        "los_matches_observer_direction": true,
+        "contract_u_is_minus_pixel_x": true,
+        "contract_v_matches_pixel_y": true,
+        "basis_matrix_matches": true,
+        "contract_image_plane_transform": [
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "contract_roll_deg": 93.0
+      }
+    }
+  }
+}

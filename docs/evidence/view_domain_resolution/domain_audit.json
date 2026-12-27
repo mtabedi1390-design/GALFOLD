@@ -1,0 +1,584 @@
+{
+ "schema": "galfold.view_domain_resolution.domain_audit/v1",
+ "domain": {
+  "version": "cohort128-target/fov80-n64/v2",
+  "extent_kpc": 80.0,
+  "n_vox": 64,
+  "voxel_kpc": 1.25,
+  "centering": "SubhaloPos",
+  "renormalised": false
+ },
+ "cohort_retention": {
+  "n_galaxies": 128,
+  "source": "docs/evidence/cohort128_loader/particle_target_audit.json",
+  "quantiles": {
+   "p0": 0.0,
+   "p5": 0.0,
+   "p25": 0.0007868557901822035,
+   "p50": 0.003194144928064726,
+   "p75": 0.011477115659729977,
+   "p95": 0.07888749491154856,
+   "p100": 0.2724915903906654
+  },
+  "mean": 0.017637042007284165,
+  "std": 0.042630285672554516,
+  "mass_weighted_fraction_outside": 0.09870261800886276,
+  "population_counts": {
+   "gt_1pct": 34,
+   "gt_5pct": 12,
+   "gt_10pct": 6,
+   "gt_20pct": 2
+  },
+  "population_fractions": {
+   "gt_1pct": 0.265625,
+   "gt_5pct": 0.09375,
+   "gt_10pct": 0.046875,
+   "gt_20pct": 0.015625
+  },
+  "interpretation": "the median galaxy loses 0.32% of its genuine stellar mass; the tail is real: 12 galaxies lose more than 5%, 6 more than 10%, 2 more than 20%"
+ },
+ "worst_galaxies": [
+  {
+   "galaxy_id": 229933,
+   "partition": "train",
+   "out_of_domain_fraction": 0.2724915903906654,
+   "stellar_mass_msun": 821056980000.0,
+   "half_mass_radius_3d_kpc": 18.547889825924912,
+   "max_particle_radius_kpc": 1206.1858334964716,
+   "n_particles": 14192856
+  },
+  {
+   "galaxy_id": 282779,
+   "partition": "train",
+   "out_of_domain_fraction": 0.26266818890817534,
+   "stellar_mass_msun": 597874220000.0,
+   "half_mass_radius_3d_kpc": 16.042488687823585,
+   "max_particle_radius_kpc": 1339.02850823434,
+   "n_particles": 10378393
+  },
+  {
+   "galaxy_id": 117251,
+   "partition": "train",
+   "out_of_domain_fraction": 0.18327544771322388,
+   "stellar_mass_msun": 361945670000.0,
+   "half_mass_radius_3d_kpc": 13.678260673751,
+   "max_particle_radius_kpc": 693.2639331593562,
+   "n_particles": 6243676
+  },
+  {
+   "galaxy_id": 368843,
+   "partition": "test",
+   "out_of_domain_fraction": 0.1578234313818342,
+   "stellar_mass_msun": 298643340000.0,
+   "half_mass_radius_3d_kpc": 15.315648319570645,
+   "max_particle_radius_kpc": 746.8255391133002,
+   "n_particles": 5113747
+  },
+  {
+   "galaxy_id": 382215,
+   "partition": "val",
+   "out_of_domain_fraction": 0.11751787204463246,
+   "stellar_mass_msun": 203073520000.0,
+   "half_mass_radius_3d_kpc": 11.448914685367036,
+   "max_particle_radius_kpc": 668.2986344468276,
+   "n_particles": 3459153
+  },
+  {
+   "galaxy_id": 167394,
+   "partition": "train",
+   "out_of_domain_fraction": 0.1072441921452387,
+   "stellar_mass_msun": 183873630000.0,
+   "half_mass_radius_3d_kpc": 8.70844000107592,
+   "max_particle_radius_kpc": 450.57345200552453,
+   "n_particles": 3130463
+  }
+ ],
+ "independent_reproduction": {
+  "n_galaxies": 20,
+  "all_match": true,
+  "max_abs_difference": 1.8318679906315083e-15,
+  "statement": "the retention was re-measured from freshly acquired cutouts with independent code; it reproduces the committed loader audit exactly",
+  "per_galaxy": [
+   {
+    "galaxy_id": 117251,
+    "partition": "train",
+    "genuine_mass_msun": 361946117646.98334,
+    "n_particles": 6243676,
+    "out_of_domain_fraction_measured": 0.18327544771322357,
+    "out_of_domain_fraction_committed": 0.18327544771322388,
+    "half_mass_radius_3d_kpc": 13.678260673751,
+    "max_particle_radius_kpc": 693.2639331593562,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 167394,
+    "partition": "train",
+    "genuine_mass_msun": 183873776831.69604,
+    "n_particles": 3130463,
+    "out_of_domain_fraction_measured": 0.10724419214523823,
+    "out_of_domain_fraction_committed": 0.1072441921452387,
+    "half_mass_radius_3d_kpc": 8.70844000107592,
+    "max_particle_radius_kpc": 450.57345200552453,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 184934,
+    "partition": "test",
+    "genuine_mass_msun": 104063078926.6774,
+    "n_particles": 1801184,
+    "out_of_domain_fraction_measured": 0.0,
+    "out_of_domain_fraction_committed": 0.0,
+    "half_mass_radius_3d_kpc": 3.8256567586530443,
+    "max_particle_radius_kpc": 30.95628599795887,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 184947,
+    "partition": "train",
+    "genuine_mass_msun": 7760859811.338591,
+    "n_particles": 136136,
+    "out_of_domain_fraction_measured": 0.00015401608691303236,
+    "out_of_domain_fraction_committed": 0.00015401608691296287,
+    "half_mass_radius_3d_kpc": 2.1812750407794606,
+    "max_particle_radius_kpc": 59.640388711628155,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 208812,
+    "partition": "train",
+    "genuine_mass_msun": 71317746182.15788,
+    "n_particles": 1215337,
+    "out_of_domain_fraction_measured": 0.07764538177179202,
+    "out_of_domain_fraction_committed": 0.07764538177179202,
+    "half_mass_radius_3d_kpc": 9.075161130264659,
+    "max_particle_radius_kpc": 545.9169700687107,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 229933,
+    "partition": "train",
+    "genuine_mass_msun": 821057441292.2521,
+    "n_particles": 14192856,
+    "out_of_domain_fraction_measured": 0.2724915903906653,
+    "out_of_domain_fraction_committed": 0.2724915903906654,
+    "half_mass_radius_3d_kpc": 18.547889825924912,
+    "max_particle_radius_kpc": 1206.1858334964716,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 242790,
+    "partition": "train",
+    "genuine_mass_msun": 241796945402.96045,
+    "n_particles": 4168167,
+    "out_of_domain_fraction_measured": 0.07955632506372584,
+    "out_of_domain_fraction_committed": 0.07955632506372519,
+    "half_mass_radius_3d_kpc": 10.845429345952097,
+    "max_particle_radius_kpc": 215.22322712296156,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 282779,
+    "partition": "train",
+    "genuine_mass_msun": 597873958162.8649,
+    "n_particles": 10378393,
+    "out_of_domain_fraction_measured": 0.26266818890817717,
+    "out_of_domain_fraction_committed": 0.26266818890817534,
+    "half_mass_radius_3d_kpc": 16.042488687823585,
+    "max_particle_radius_kpc": 1339.02850823434,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 368843,
+    "partition": "test",
+    "genuine_mass_msun": 298643070281.111,
+    "n_particles": 5113747,
+    "out_of_domain_fraction_measured": 0.15782343138183375,
+    "out_of_domain_fraction_committed": 0.1578234313818342,
+    "half_mass_radius_3d_kpc": 15.315648319570645,
+    "max_particle_radius_kpc": 746.8255391133002,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 382215,
+    "partition": "val",
+    "genuine_mass_msun": 203072971655.5145,
+    "n_particles": 3459153,
+    "out_of_domain_fraction_measured": 0.11751787204463214,
+    "out_of_domain_fraction_committed": 0.11751787204463246,
+    "half_mass_radius_3d_kpc": 11.448914685367036,
+    "max_particle_radius_kpc": 668.2986344468276,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 402556,
+    "partition": "train",
+    "genuine_mass_msun": 30913445315.220604,
+    "n_particles": 518355,
+    "out_of_domain_fraction_measured": 0.016454502786749266,
+    "out_of_domain_fraction_committed": 0.016454502786749262,
+    "half_mass_radius_3d_kpc": 8.227476653220249,
+    "max_particle_radius_kpc": 251.9237380127723,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 421556,
+    "partition": "val",
+    "genuine_mass_msun": 8180000462.238623,
+    "n_particles": 141352,
+    "out_of_domain_fraction_measured": 0.0,
+    "out_of_domain_fraction_committed": 0.0,
+    "half_mass_radius_3d_kpc": 2.721245771204069,
+    "max_particle_radius_kpc": 35.17777943927868,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 459558,
+    "partition": "val",
+    "genuine_mass_msun": 46412612833.12355,
+    "n_particles": 815061,
+    "out_of_domain_fraction_measured": 0.022381384517913706,
+    "out_of_domain_fraction_committed": 0.022381384517913674,
+    "half_mass_radius_3d_kpc": 1.2009507625777256,
+    "max_particle_radius_kpc": 273.47540429527294,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 490814,
+    "partition": "test",
+    "genuine_mass_msun": 54952011982.5079,
+    "n_particles": 928448,
+    "out_of_domain_fraction_measured": 0.04477498652240429,
+    "out_of_domain_fraction_committed": 0.044774986522404255,
+    "half_mass_radius_3d_kpc": 4.9045811850414855,
+    "max_particle_radius_kpc": 429.50527804398325,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 555815,
+    "partition": "train",
+    "genuine_mass_msun": 18648317745.739372,
+    "n_particles": 317529,
+    "out_of_domain_fraction_measured": 0.020887959108460977,
+    "out_of_domain_fraction_committed": 0.020887959108460915,
+    "half_mass_radius_3d_kpc": 0.9930406108131304,
+    "max_particle_radius_kpc": 286.66495978170934,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 563471,
+    "partition": "test",
+    "genuine_mass_msun": 16514374526.670052,
+    "n_particles": 278237,
+    "out_of_domain_fraction_measured": 0.013682708553026425,
+    "out_of_domain_fraction_committed": 0.013682708553026493,
+    "half_mass_radius_3d_kpc": 3.4446793284570845,
+    "max_particle_radius_kpc": 210.4896742891383,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 564825,
+    "partition": "val",
+    "genuine_mass_msun": 15443762187.701878,
+    "n_particles": 254107,
+    "out_of_domain_fraction_measured": 0.011875337961504773,
+    "out_of_domain_fraction_committed": 0.011875337961505014,
+    "half_mass_radius_3d_kpc": 6.275114550145643,
+    "max_particle_radius_kpc": 345.67970795238347,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 586066,
+    "partition": "test",
+    "genuine_mass_msun": 22442141665.176857,
+    "n_particles": 382272,
+    "out_of_domain_fraction_measured": 0.006903822022214705,
+    "out_of_domain_fraction_committed": 0.006903822022214811,
+    "half_mass_radius_3d_kpc": 5.1194098846772285,
+    "max_particle_radius_kpc": 201.87667016574898,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 595661,
+    "partition": "train",
+    "genuine_mass_msun": 11571809447.629057,
+    "n_particles": 192947,
+    "out_of_domain_fraction_measured": 0.006902846300045797,
+    "out_of_domain_fraction_committed": 0.006902846300045717,
+    "half_mass_radius_3d_kpc": 13.44315078501054,
+    "max_particle_radius_kpc": 200.6828008000726,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   },
+   {
+    "galaxy_id": 657139,
+    "partition": "val",
+    "genuine_mass_msun": 8320918176.940299,
+    "n_particles": 139240,
+    "out_of_domain_fraction_measured": 0.0016951321573180215,
+    "out_of_domain_fraction_committed": 0.0016951321573180343,
+    "half_mass_radius_3d_kpc": 3.5982119149511402,
+    "max_particle_radius_kpc": 142.45861019867382,
+    "stellar_mass_catalogue_msun": null,
+    "reproduces_committed_retention": true
+   }
+  ]
+ },
+ "sphere_and_prism": {
+  "inscribed_sphere_40kpc": {
+   "quantiles": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 0.016915168556850164,
+    "p50": 0.031241463439669964,
+    "p75": 0.1377350345599096,
+    "p95": 0.298688111601789,
+    "p100": 0.3135721602105245
+   },
+   "note": "Candidate B; loses strictly more than the cube and has no observational motivation"
+  },
+  "truncated_prism": {
+   "status": "diagnostic only",
+   "note": "a prism with a 40 kpc depth half-width would invent a line-of-sight depth that neither the observation nor the simulation defines; it is reported to bound the effect of depth truncation and is not proposed as a domain"
+  }
+ },
+ "per_face_loss": {
+  "quantiles": {
+   "+x": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 21098063.852325596,
+    "p50": 240836416.50987902,
+    "p75": 5971067510.553707,
+    "p95": 39873779122.26366,
+    "p100": 57203360026.20291
+   },
+   "-x": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 5346439.904673126,
+    "p50": 147229163.98353666,
+    "p75": 6263662987.532857,
+    "p95": 44371774707.50383,
+    "p100": 60084433215.5007
+   },
+   "+y": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 27683680.04770579,
+    "p50": 205676707.79416078,
+    "p75": 4449661844.7090435,
+    "p95": 52924783175.65044,
+    "p100": 66856686489.98295
+   },
+   "-y": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 11715745.276691206,
+    "p50": 241007834.28825322,
+    "p75": 5142882398.378536,
+    "p95": 54258811141.274956,
+    "p100": 78351683656.60762
+   },
+   "+z": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 20733748.713287614,
+    "p50": 164918301.05188882,
+    "p75": 5784501387.172309,
+    "p95": 52323583488.21859,
+    "p100": 63644613141.326996
+   },
+   "-z": {
+    "p0": 0.0,
+    "p5": 0.0,
+    "p25": 7982550.326864176,
+    "p50": 196769889.83353335,
+    "p75": 3818828080.973763,
+    "p95": 52150422257.35011,
+    "p100": 64014695401.164566
+   }
+  },
+  "note": "faces are not mutually exclusive: a particle outside two faces appears in both, so the six numbers never sum to the total loss"
+ },
+ "particle_extent": {
+  "max_radius_kpc": {
+   "max_of_max": 1339.02850823434,
+   "p95_of_max": 1212.8279672333651
+  },
+  "half_mass_radius_kpc": {
+   "p0": 0.9930406108131304,
+   "p5": 1.1905552549894958,
+   "p25": 3.5598287683276264,
+   "p50": 7.251295601682946,
+   "p75": 11.947473710277912,
+   "p95": 16.167758744728655,
+   "p100": 18.547889825924912
+  },
+  "half_mass_radius_over_40kpc": {
+   "p0": 0.02482601527032826,
+   "p5": 0.029763881374737396,
+   "p25": 0.08899571920819066,
+   "p50": 0.18128239004207364,
+   "p75": 0.2986868427569478,
+   "p95": 0.4041939686182164,
+   "p100": 0.4636972456481228
+  },
+  "statement": "every sample galaxy has a 3D half-mass radius between 1.0 and 18.5 kpc, so the bulk of the stellar body is inside the cube; the lost mass is a distant halo and satellite tail reaching 200 to 1340 kpc"
+ },
+ "aperture_correspondence": {
+  "per_view": {
+   "O1": {
+    "aperture_mass_from_outside_cube_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.001369669771050038,
+     "p50": 0.006992652188255894,
+     "p75": 0.02557913579315809,
+     "p95": 0.07964059357639301,
+     "p100": 0.0808144707353455
+    },
+    "cube_mass_outside_aperture_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.006899516582766052,
+     "p50": 0.017292945913170932,
+     "p75": 0.09034644656271673,
+     "p95": 0.20444633834163736,
+     "p100": 0.2144340024029705
+    }
+   },
+   "O2": {
+    "aperture_mass_from_outside_cube_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.0010751248001495204,
+     "p50": 0.005886521893234058,
+     "p75": 0.04009066314601927,
+     "p95": 0.05564232196295953,
+     "p100": 0.05585619351573498
+    },
+    "cube_mass_outside_aperture_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.007793668282753741,
+     "p50": 0.017020507837965382,
+     "p75": 0.0836513906842119,
+     "p95": 0.22984418182818958,
+     "p100": 0.23526951107402228
+    }
+   },
+   "O3": {
+    "aperture_mass_from_outside_cube_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.0024468252304301707,
+     "p50": 0.00595951267732192,
+     "p75": 0.03746683804969325,
+     "p95": 0.06486970045861455,
+     "p100": 0.06567631722404173
+    },
+    "cube_mass_outside_aperture_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.00573852155541929,
+     "p50": 0.01872712109928476,
+     "p75": 0.0843306051236736,
+     "p95": 0.23252100891028307,
+     "p100": 0.23358515042163286
+    }
+   },
+   "O4": {
+    "aperture_mass_from_outside_cube_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.002439067842185083,
+     "p50": 0.0057125817937967015,
+     "p75": 0.027026927558171186,
+     "p95": 0.05668796767045727,
+     "p100": 0.06780338552070338
+    },
+    "cube_mass_outside_aperture_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.004474053134757183,
+     "p50": 0.01932253325896849,
+     "p75": 0.09091928823522683,
+     "p95": 0.23736387421474364,
+     "p100": 0.23849074285763772
+    }
+   },
+   "O5": {
+    "aperture_mass_from_outside_cube_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.002439067842185083,
+     "p50": 0.0057125817937967015,
+     "p75": 0.027026927558171186,
+     "p95": 0.05668796767045727,
+     "p100": 0.06780338552070338
+    },
+    "cube_mass_outside_aperture_fraction": {
+     "p0": 0.0,
+     "p5": 0.0,
+     "p25": 0.004474053134757183,
+     "p50": 0.01932253325896849,
+     "p75": 0.09091928823522683,
+     "p95": 0.23736387421474364,
+     "p100": 0.23849074285763772
+    }
+   }
+  },
+  "cube_volume_outside_aperture_fraction": {
+   "O1": 0.1091579861111111,
+   "O2": 0.0918872974537037,
+   "O3": 0.1367730034722222,
+   "O4": 0.09177879050925926,
+   "O5": 0.09177879050925926
+  },
+  "statement": "the 80 x 80 kpc aperture integrates all depths, so the comparison is made against the unbounded aperture; at the median galaxy 0.6-0.7% of the aperture mass comes from outside the cube and 1.7-1.9% of the cube mass projects outside the aperture",
+  "invented_depth": false
+ },
+ "verdict": {
+  "cause": "genuine physical extension",
+  "not_a_bug_because": [
+   "retention is reproduced bit-for-bit from fresh independent acquisitions",
+   "the lost mass lies at 200-1340 kpc while every half-mass radius is below 19 kpc",
+   "per-face losses are smooth and comparable on all six faces, as expected for a centred halo tail",
+   "the deposition conserves mass to 7.8e-15 and the boundary rule is analytic, not fitted"
+  ],
+  "treatment": {
+   "keep_domain": true,
+   "validity_mask": "the cube boundary is the mask; in-domain mass only",
+   "report_per_sample": true,
+   "renormalise": false,
+   "per_galaxy_domain_choice": false,
+   "exclude_high_loss_galaxies": false,
+   "stratify_evaluation_by_loss": true,
+   "why_exclusion_is_rejected": "removing the 12 highest-loss galaxies would improve the retention statistic while deleting the most massive systems from the corpus; the loss is a property to report, not a sample to remove"
+  }
+ },
+ "population_treatment": {
+  "gt_1pct": "34 galaxies: no action, per-sample loss recorded",
+  "gt_5pct": "12 galaxies: training weight unchanged, loss reported in metadata",
+  "gt_10pct": "6 galaxies: additionally flagged in the dataset index for stratified reporting",
+  "gt_20pct": "2 galaxies (229933, 282779): flagged, retained, and named in the scorecard; no exclusion and no per-galaxy rescaling"
+ }
+}

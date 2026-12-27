@@ -1,0 +1,289 @@
+{
+  "schema": "galfold.canonical_training.verification/v1",
+  "dataset": {
+    "root": "/tmp/galfold_verify_qq_tiveg/synthetic_dataset",
+    "synthetic": true,
+    "partition_counts": {
+      "train": 2,
+      "val": 1,
+      "test": 1
+    },
+    "split_membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+    "normalization_version": "cohort128-preproc/asinh-robust/v1"
+  },
+  "model": {
+    "config": {
+      "out_vox": 64,
+      "image_size": 100,
+      "image_channels": 10,
+      "width": 24,
+      "fusion_channels": 32,
+      "decoder_blocks": 2,
+      "radial_bins": 8,
+      "uncertainty": true,
+      "uncertainty_outputs": "total_mass",
+      "lambda_mass": 1.0,
+      "lambda_proj": 0.0
+    },
+    "parameter_count": 155619,
+    "checksum_initial": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_after_backward": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3"
+  },
+  "optimizer_steps_executed": 0,
+  "prepared_command": "python scripts/train/canonical_pilot.py --dataset /path/to/cohort128_tensors --out /tmp/canonical_smoke --preset smoke --authorize-optimizer-steps",
+  "forward_backward": {
+    "galaxy_ids": [
+      1
+    ],
+    "images_shape": [
+      1,
+      5,
+      10,
+      100,
+      100
+    ],
+    "target_prob_shape": [
+      1,
+      1,
+      64,
+      64,
+      64
+    ],
+    "log_sigma_shape": [
+      1,
+      1
+    ],
+    "shape_loss": 0.2507539391517639,
+    "mass_nll": 3267.01123046875,
+    "total_loss": 3267.261962890625,
+    "gradient_norm": 209614.203125,
+    "parameters_with_gradient": 48,
+    "parameters_without_gradient": []
+  },
+  "loop_mechanics": {
+    "planned_updates": 3,
+    "batches_per_epoch": 2,
+    "counters": {
+      "epoch": 1,
+      "update": 2,
+      "micro_batches": 4,
+      "optimizer_steps": 0,
+      "scheduler_steps": 2
+    },
+    "history": [
+      {
+        "epoch": 0,
+        "update": 1,
+        "train_loss": 3423.8441162109375,
+        "lr": 0.00015,
+        "val": {
+          "n": 1,
+          "median_abs_log_mass_error": 23.408426918748738,
+          "mass_weighted_abs_log_mass_error": 23.408426918748738,
+          "max_abs_log_mass_error": 23.408426918748738,
+          "median_relative_mass_error": 0.9999999999317898,
+          "retention_strata": {
+            "retention_ge_95pct": {
+              "n": 1,
+              "median_abs_log_mass_error": 23.408426918748738
+            },
+            "retention_90_95pct": {
+              "n": 0
+            },
+            "retention_lt_90pct": {
+              "n": 0
+            }
+          },
+          "mean_sigma_total": 0.28940922679294473,
+          "coverage_1sigma": 0.0,
+          "median_shape_tv": 0.2506662607192993
+        },
+        "val_metric": 23.408426918748738
+      },
+      {
+        "epoch": 1,
+        "update": 2,
+        "train_loss": 3423.8441162109375,
+        "lr": 0.0003,
+        "val": {
+          "n": 1,
+          "median_abs_log_mass_error": 23.408426918748738,
+          "mass_weighted_abs_log_mass_error": 23.408426918748738,
+          "max_abs_log_mass_error": 23.408426918748738,
+          "median_relative_mass_error": 0.9999999999317898,
+          "retention_strata": {
+            "retention_ge_95pct": {
+              "n": 1,
+              "median_abs_log_mass_error": 23.408426918748738
+            },
+            "retention_90_95pct": {
+              "n": 0
+            },
+            "retention_lt_90pct": {
+              "n": 0
+            }
+          },
+          "mean_sigma_total": 0.28940922679294473,
+          "coverage_1sigma": 0.0,
+          "median_shape_tv": 0.2506662607192993
+        },
+        "val_metric": 23.408426918748738
+      }
+    ],
+    "early_stopping": {
+      "patience": 25,
+      "min_delta": 0.001,
+      "best": 23.408426918748738,
+      "bad_epochs": 1
+    },
+    "checksum_before": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_after": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "weights_unchanged": true,
+    "checkpoint_written": true
+  },
+  "checkpoint": {
+    "path": "/tmp/galfold_verify_qq_tiveg/run/checkpoint.pt",
+    "bytes": 656922,
+    "fresh_model_checksum": "781f7802bebcc6e87b8ea18092669f16fcffd8833e7b61ba51f48c98c5a4ba15",
+    "reloaded_checksum": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "round_trip_ok": true,
+    "warnings": [],
+    "provenance_keys": [
+      "adapter_sha256",
+      "data_contract",
+      "dataset_fingerprint",
+      "dataset_fingerprint_source",
+      "generated_utc",
+      "mass_convention",
+      "model_config",
+      "normalization_source_split_sha256",
+      "normalization_version",
+      "repo_sha",
+      "split_membership_sha256",
+      "target_contract",
+      "target_extent_kpc",
+      "target_n_vox",
+      "target_unit",
+      "view_contract"
+    ],
+    "counters_restored": {
+      "epoch": 1,
+      "update": 2,
+      "micro_batches": 4,
+      "optimizer_steps": 0,
+      "scheduler_steps": 2
+    }
+  },
+  "refusals": {
+    "test_partition": "partition 'test' may not be read by the canonical pipeline; allowed partitions are ('train', 'val'). The test partition is reserved for the owner-authorised eva",
+    "training_without_authorization": "Trainer.fit() requires TrainConfig(authorize_run=True). Verification sessions must use verify_batch()/evaluate(), which never update weights.",
+    "checkpoint_contract_mismatch": "checkpoint does not describe the current scientific contract: split_membership_sha256"
+  },
+  "cli_dry_run": {
+    "exit_code": 0,
+    "weights_unchanged": true,
+    "gradient_norm_total": 11400.053236079946,
+    "parameter_checksum_before": "5f430a03efb379976fe02465aff31b26bfbab8692ddf1da980a3c10182e733f1",
+    "parameter_checksum_after": "5f430a03efb379976fe02465aff31b26bfbab8692ddf1da980a3c10182e733f1",
+    "run_config": {
+      "dataset_root": "/tmp/galfold_verify_qq_tiveg/synthetic_dataset",
+      "executed_optimizer_steps": 0,
+      "mode": "dry-run",
+      "model_config": {
+        "decoder_blocks": 2,
+        "fusion_channels": 32,
+        "image_channels": 10,
+        "image_size": 100,
+        "lambda_mass": 1.0,
+        "lambda_proj": 0.0,
+        "out_vox": 64,
+        "radial_bins": 8,
+        "uncertainty": true,
+        "uncertainty_outputs": "total_mass",
+        "width": 24
+      },
+      "parameter_checksum": "5f430a03efb379976fe02465aff31b26bfbab8692ddf1da980a3c10182e733f1",
+      "parameter_count": 155619,
+      "partition_counts": {
+        "test": 1,
+        "train": 2,
+        "val": 1
+      },
+      "provenance": {
+        "adapter_sha256": "be7701244e60c1e9eaaf9bd16ab8a26f6b8bdc241d7a59a524d77afaf0ab140d",
+        "data_contract": "cohort128-data/v2",
+        "dataset_fingerprint": "4b28ed5429f1e04a6e5794f2c9ab13ee51c9b701336dfc1a30b45af81874e104",
+        "dataset_fingerprint_source": "dataset_manifest.json",
+        "generated_utc": "2026-12-27T17:36:55Z",
+        "mass_convention": {
+          "inverse": "GCBPUModel.volumes() multiplies prob by exp(log_mass)",
+          "not_log10": "the legacy pilot trained on log10 mass and read it back with 10**log_mass; that convention is incompatible with volumes()",
+          "target_log_mass": "natural logarithm of the in-domain stellar mass in Msun",
+          "target_prob": "unit-sum mass fraction over the 64^3 cube"
+        },
+        "model_config": {
+          "decoder_blocks": 2,
+          "fusion_channels": 32,
+          "image_channels": 10,
+          "image_size": 100,
+          "lambda_mass": 1.0,
+          "lambda_proj": 0.0,
+          "out_vox": 64,
+          "radial_bins": 8,
+          "uncertainty": true,
+          "uncertainty_outputs": "total_mass",
+          "width": 24
+        },
+        "normalization_source_split_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+        "normalization_version": "cohort128-preproc/asinh-robust/v1",
+        "repo_sha": "369688c5ac7d48e904831c186d882791fcc0015f",
+        "split_membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+        "target_contract": "cohort128-target/fov80-n64/v2",
+        "target_extent_kpc": 80.0,
+        "target_n_vox": 64,
+        "target_unit": "Msun",
+        "view_contract": "cohort128-views/effective-operator-v2"
+      },
+      "readable_partitions": [
+        "train",
+        "val"
+      ],
+      "schema": "galfold.canonical_training.run_config/v1",
+      "test_partition_read": false,
+      "train_config": {
+        "authorize_run": false,
+        "batch_size": 2,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "checkpoint_every_updates": 50,
+        "clip_grad_norm": 1.0,
+        "device": "cpu",
+        "dtype": "float32",
+        "epochs": 200,
+        "eval_every_updates": 25,
+        "grad_accum": 8,
+        "limit_train_galaxies": 1,
+        "lr": 0.0003,
+        "max_updates": 1,
+        "min_delta": 0.001,
+        "min_lr": 3e-05,
+        "patience": 25,
+        "seed": 2027,
+        "warmup_updates": 200,
+        "weight_decay": 0.0001
+      }
+    }
+  },
+  "cli_authorization_exit_code": 2,
+  "integrity": {
+    "checksum_initial": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_after_backward": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_after_loop": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "checksum_final": "ee8b0dea315e8be6e03a7d4d33fc861f2e99bee0f9c3d6d7e937b08466d35ef3",
+    "all_equal": true,
+    "optimizer_state_entries_after_verification": 0
+  },
+  "verdict": "IMPLEMENTED \u2014 AWAITING OWNER-AUTHORIZED SMOKE RUN"
+}

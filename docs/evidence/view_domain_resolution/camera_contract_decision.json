@@ -1,0 +1,59 @@
+{
+ "schema": "galfold.view_domain_resolution.camera_contract_decision/v1",
+ "reads": [
+  "view_source_provenance.json",
+  "camera_basis_audit.json",
+  "view_validation.json",
+  "docs/evidence/cohort128_forensic/reacquisition/*.json"
+ ],
+ "simulation_view_contract_verified": true,
+ "geometry_verified": false,
+ "why_the_two_states_differ": "the simulation-side contract is now fully specified and independently reproduced: the five bases follow from the published observer angles, are orthonormal, right-handed and invertible, the delivered plane is the documented projection composed with one 2D reflection applied once, and the parity reproduces the delivered images on held-out galaxies. That says nothing about how the simulation view is oriented on the physical sky, which remains unverified, so the two states are reported separately and are not merged.",
+ "simulation_view_contract": {
+  "basis_rows": "pixel_x, pixel_y, camera_forward",
+  "determinant": 1.0,
+  "orthonormality_deviation_max": 1.2e-16,
+  "camera_forward_equals_minus_observer": true,
+  "image_plane_operator": [
+   [
+    -1,
+    0
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "image_plane_operator_determinant": -1.0,
+  "image_plane_operator_applied": "exactly once, at ingestion",
+  "label_non_identifiability": "288 labels -> 144 operations; no label identifies a parameter",
+  "held_out_parity_test": {
+   "pairs": 60,
+   "mirror_beats_direct": 0.9833333333333333,
+   "median_corr_xmirror": 0.929694
+  },
+  "same_pipeline_cross_check": {
+   "corr_xmirror_min": 0.9999,
+   "mass_ratio": 1.0,
+   "galaxies": 12,
+   "views": 5
+  }
+ },
+ "geometry_verified_requirements_not_met": [
+  "absolute handedness of the delivered FITS plane with respect to the physical sky is not established by any evidence in this repository",
+  "the near/far sign along the viewing axis is invisible in a scalar surface-brightness map",
+  "the camera roll relative to celestial north is only identified through the empirical 2D operator, not as an angle",
+  "the delivered FITS headers carry no usable WCS axis order"
+ ],
+ "not_sufficient_for_geometry_verified": [
+  "orthonormal bases with determinant +1",
+  "correct transcription of the published angles",
+  "the X-mirror reproducing the DR2 maps",
+  "projections correlating with maps from the same simulation"
+ ],
+ "consequences_for_training": [
+  "a model trained on these views learns the simulation-to-observation mapping of this pipeline, which is the intended task",
+  "no claim about absolute sky orientation may be made from the trained model",
+  "the declared output frame stays the simulation cube, not a camera frame"
+ ]
+}

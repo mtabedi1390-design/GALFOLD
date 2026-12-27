@@ -1,0 +1,108 @@
+{
+ "schema": "galfold.view_domain_resolution.spatial_target_contract/v1",
+ "purpose": "state exactly what the stored 3D target is, what frame it lives in, how it maps to the five input views, and what a model would be predicting",
+ "target": {
+  "version": "cohort128-target/fov80-n64/v2",
+  "quantity": "stellar_mass_per_voxel",
+  "unit": "Msun",
+  "is_density": false,
+  "density_derivation": "density_Msun_per_kpc3 = mass_per_voxel / voxel_volume_kpc3",
+  "voxel_volume_kpc3": 1.953125,
+  "voxel_kpc": 1.25,
+  "extent_kpc": 80.0,
+  "n_vox": 64,
+  "axis_order": [
+   "x",
+   "y",
+   "z"
+  ],
+  "frame": "simulation coordinates (x, y, z), cube centred on SubhaloPos",
+  "centering": "SubhaloPos",
+  "centering_provenance": "SubhaloPos from the TNG API subhalo metadata (absent from headers)",
+  "mass_field": "Masses (current)",
+  "genuine_star_mask": "GFM_StellarFormationTime > 0 (genuine stars only)",
+  "wind_policy": "SFT <= 0 excluded from the target and reported per galaxy",
+  "unit_conversion": "1e10 Msun/h -> Msun via /h; ckpc/h comoving -> kpc via a/h",
+  "boundary": "particles outside the cube are excluded and reported; CIC weights of particles whose stencil crosses a face are renormalised over the in-grid corners, so deposition is exactly conservative",
+  "renormalised": false,
+  "outside_domain_policy": "excluded and reported per galaxy, never rescaled",
+  "zeros": {
+   "physical": true,
+   "meaning": "empty voxels contain no genuine stellar mass in the 1.953125 kpc^3 cell",
+   "transform": "none; the stored array is raw mass per voxel",
+   "reversible": true,
+   "clipping": false
+  },
+  "log_or_normalised_target": {
+   "present": false,
+   "note": "asinh + robust standardisation applies to the five-band input images only (cohort128-preproc/asinh-robust/v1); the target is never transformed"
+  },
+  "mass_accounting": {
+   "genuine_mass_msun_total": 6419229476476.456,
+   "wind_mass_msun_total": 196203493.18023977,
+   "max_abs_relative_conservation_residual": 7.764419843133219e-15,
+   "median_abs_relative_conservation_residual": 4.3422858505340767e-16,
+   "out_of_domain_fraction_median": 0.003194144928064726,
+   "out_of_domain_fraction_max": 0.2724915903906654,
+   "statement": "sum of the stored tensor equals the in-domain genuine stellar mass of the galaxy; the removed mass is reported, not redistributed"
+  },
+  "identical_extent_for_all_galaxies": true,
+  "identical_extent_for_all_views": true,
+  "hidden_per_galaxy_scaling": false
+ },
+ "input_views": {
+  "n_views": 5,
+  "bands": [
+   "u",
+   "g",
+   "r",
+   "i",
+   "z"
+  ],
+  "product": "SDSS broadband intensity, MJy/sr; native rendering 800 x 800 at 0.1 kpc/pixel over 80 x 80 kpc",
+  "view_contract_version": "cohort128-views/effective-operator-v2",
+  "basis_rows": "pixel_x, pixel_y, camera_forward (right-handed, det +1)",
+  "image_plane_transform": [
+   [
+    -1,
+    0
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "image_plane_transform_applied": "exactly once, at ingestion",
+  "model_output_frame": "a predicted volume is mass per voxel in simulation coordinates, centred on SubhaloPos, 64^3 over 80 kpc; it is not a camera-frame quantity and must not be mirrored or transposed to match an image",
+  "forward_model": "for each view v, image_array_v = M . P_v(normalised(target)), where P_v projects along camera_forward onto (pixel_x, pixel_y) and M = [[-1,0],[0,1]] flips the array columns; inverting the relation requires undoing the mirror once, never twice",
+  "stored_tensor": {
+   "size": 100,
+   "pixel_kpc": 0.8,
+   "fov_kpc": 80.0,
+   "downsampling": "8x8 block mean of the native plane (surface-brightness preserving)",
+   "why_it_matters": "the model sees a plane 12.5x coarser per axis than the observation; the target voxel (1.25 kpc) is coarser still in-plane than the input pixel (0.8 kpc)"
+  },
+  "resolution_ladder": {
+   "target_voxel_kpc": 1.25,
+   "input_pixel_kpc": 0.8,
+   "native_pixel_kpc": 0.1
+  }
+ },
+ "mapping": {
+  "galaxy_to_target": "one target array per galaxy, checksum-identified",
+  "target_to_views": "the same target array is shared by the five views",
+  "verified_for_all": true,
+  "n_galaxies": 128,
+  "n_input_tensors": 3200,
+  "distinct_target_checksums": 128,
+  "cross_galaxy_target_reuse": {},
+  "duplicates_within_a_galaxy": {},
+  "problems": 0,
+  "evidence": "input_target_consistency.json"
+ },
+ "not_claimed": [
+  "that the stored target is the total stellar mass of the galaxy (it is the in-domain mass)",
+  "that the five images determine the 3D target uniquely",
+  "that the target volume is comparable to the 80 x 80 kpc image aperture at any depth"
+ ]
+}

@@ -1,0 +1,758 @@
+{
+  "audit_passed": true,
+  "bands": [
+    "SDSS_u",
+    "SDSS_g",
+    "SDSS_r",
+    "SDSS_i",
+    "SDSS_z",
+    "WISE_W1"
+  ],
+  "duplicate_ids": 0,
+  "failures": [],
+  "galaxies": [
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 73320,
+      "cache_sha256": "b2cc2dbe90ff4e3c2ae2187990d1d7d885849c450593540f3cc6abdbe875f8eb",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9988801488063662,
+      "mass_proj_sum_ratio": 1.9785999059677124,
+      "n_particles": 477760,
+      "product_sha256": {
+        "atlas": "cee3e7a64a96c02acd2974c5f0cd2a2b78b0d88caa757b1063d42305930c1830",
+        "cutout": "828c3496098e3f0764e546ad435350a2941b4307e11f653649ffa6d61d43e66c"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 63871,
+      "total_mass_code": 1.838661572866755
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 37115,
+      "cache_sha256": "5f3c73df29c821ae51c73d70276918dd7b1fe761ecacc4635e0a300ffda9e69e",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9997679948901341,
+      "mass_proj_sum_ratio": 1.9907516241073608,
+      "n_particles": 207068,
+      "product_sha256": {
+        "atlas": "22d433d63d7365e51a72a169ea3ae673762f9d51b373ea1ecfa68cd6826927bf",
+        "cutout": "ced565757d113f9ab9655d24fd3d6889e061654087524d7c145074ddc4627c32"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "validation",
+      "subhalo_id": 63891,
+      "total_mass_code": 0.7845848529957493
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 69086,
+      "cache_sha256": "191e37d9e078806c33420094363ee7ea9dce272a8ef1c2b8bd924d71821ebce7",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9992288241599964,
+      "mass_proj_sum_ratio": 1.9740372896194458,
+      "n_particles": 534277,
+      "product_sha256": {
+        "atlas": "77b26b513d5ecf5681fcbfd32e29347c7a59831e99b5b3d578754ded2e590a7a",
+        "cutout": "7de98bbf418368fbb16668c86065da1fe1d1817ca1d3532960944533c3628d3c"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 184933,
+      "total_mass_code": 2.175820139174448
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 43624,
+      "cache_sha256": "79b1026780ee3e794bdbcf7fa3c80d6a9ab91d64bef08ce7619984b00e832c85",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9999959578512719,
+      "mass_proj_sum_ratio": 1.966323733329773,
+      "n_particles": 1416133,
+      "product_sha256": {
+        "atlas": "c0a92017f75baf6a1eb25724bc085fe20536a016688ee13b2110ed653fd76ab3",
+        "cutout": "e2620db09c90b68758e1360e47cda052ec7b77adf759947ae2b35e221cab16e7"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "validation",
+      "subhalo_id": 184935,
+      "total_mass_code": 5.568622551203262
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 84136,
+      "cache_sha256": "fe018c9b4877a046ffba772de900261851a318fe22630adc5fbc139488b36c93",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9953473909932485,
+      "mass_proj_sum_ratio": 2.023477792739868,
+      "n_particles": 164577,
+      "product_sha256": {
+        "atlas": "87725c628ba6c9ba6987ac98a078474dcfa13d8a47772a48076ca5d01380b0dc",
+        "cutout": "63f4c292f76fa2bdf54d41c18bb7ba63cd6f8d13dc0123bb8cc8e1bbeb32abb7"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "test",
+      "subhalo_id": 208816,
+      "total_mass_code": 0.6367180442248355
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 74808,
+      "cache_sha256": "02b306abf87cb09ac207e396c1a3b7bfdaa256c4fe5ae0b22ceb4b17f1cac88e",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9975549946397488,
+      "mass_proj_sum_ratio": 2.0002241134643555,
+      "n_particles": 144296,
+      "product_sha256": {
+        "atlas": "226c05d6e91a783dce8d67e71683e49d17d69aff9d5f4347cfa71e93f55ec66b",
+        "cutout": "4adb40deee35e4dcf8c9856740a68aa95ec839ed6d58cc8454260300a4deb8b1"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "train",
+      "subhalo_id": 208818,
+      "total_mass_code": 0.5675072259562342
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 154077,
+      "cache_sha256": "43687a0a098e00136007468c20fff3fb2eafbbdbdf5c9aabb6ce7ad7924e92f7",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9900806304835162,
+      "mass_proj_sum_ratio": 1.9320893287658691,
+      "n_particles": 14193408,
+      "product_sha256": {
+        "atlas": "79dba29a25c42cdd3036200bc5d36c755a1425f252c8a46841d1d7c636cc70b3",
+        "cutout": "6a7da352dd945a104e728c8274a5d498e35f9be01d5f01c164fe109ba940683d"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "validation",
+      "subhalo_id": 229933,
+      "total_mass_code": 55.621874329418915
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 67570,
+      "cache_sha256": "05d34ac9912be73ad4f7d4c257b112ae60a5f0968ac8a0800b27e19cc0961e0d",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9968812774409573,
+      "mass_proj_sum_ratio": 2.000153064727783,
+      "n_particles": 225708,
+      "product_sha256": {
+        "atlas": "7cfc4591a4c9ec9e8b9a6d2f57440dd65920812c7ef6a297e2ebd992099094f7",
+        "cutout": "9941e3fe182c8722de5282d2d6b09c61d59b9aab7f389ad4d871468fef7f0bad"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "test",
+      "subhalo_id": 375075,
+      "total_mass_code": 0.8834277243495308
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 82737,
+      "cache_sha256": "ba3264f97e83a813a264d678eadacd7be0772e24043e03175e875b265b9f6d1a",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.990822212613725,
+      "mass_proj_sum_ratio": 1.9940829277038574,
+      "n_particles": 391706,
+      "product_sha256": {
+        "atlas": "8e44dda3674f7334731e589c9a26428582ae884c262164ffcb2ed91a22a6a314",
+        "cutout": "b3a2e5fe85d65d8a64b8300b04643a45930ff0f5322291bb769bc99b5773f2b0"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "train",
+      "subhalo_id": 396629,
+      "total_mass_code": 1.581653637372881
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 40075,
+      "cache_sha256": "108cd6be63b4495c90d53abece8794d1091e4bd2d2b13c245623fe679459083d",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9999443113184945,
+      "mass_proj_sum_ratio": 1.9970691204071045,
+      "n_particles": 128202,
+      "product_sha256": {
+        "atlas": "b27f0c6070eeb356b9d48b59c9fa7c9ea4aca05380537f88b8c7e59a4d44a22c",
+        "cutout": "6429957c47dfdda39704f4d6bed9f14709f8b5d815c0c8d2441b8dc2924651ce"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 413374,
+      "total_mass_code": 0.5175985197606678
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 142642,
+      "cache_sha256": "cf00ba133a64151ab16b89509249c485e9febda2df9d744601d91c95e093692e",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9836951192031752,
+      "mass_proj_sum_ratio": 1.983190894126892,
+      "n_particles": 3200877,
+      "product_sha256": {
+        "atlas": "2478b76c37dfd6d4e1cc93806275ebff8ef0d5588d65408e94c0fc51ca74ea62",
+        "cutout": "488141ccead42d1834fa356f0717e74094f08f2ea5d5c0c0c71734a56e8bc668"
+      },
+      "rotation_det": [
+        0.9999999999999999,
+        0.9999999999999999
+      ],
+      "split": "train",
+      "subhalo_id": 418335,
+      "total_mass_code": 12.515229849990774
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 140388,
+      "cache_sha256": "28d5483dc6da673ed392708d79ae2e68cf2a62d1b32d5b3c27abcd36b36881fd",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9715615009674673,
+      "mass_proj_sum_ratio": 1.980039119720459,
+      "n_particles": 1927491,
+      "product_sha256": {
+        "atlas": "3a6a6a7511e89fe8df3056db98bb8f2b0f578103812345c14ed24ebb742145fa",
+        "cutout": "7feac2521bdea7c6c17832d5b4dca0325a03787e4c5235fc0ed95fc54adb390b"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 467415,
+      "total_mass_code": 7.899777307734041
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 109992,
+      "cache_sha256": "649255ddacf54fbca8bcf25f8af79950fe4f7e7882e5d58d9ac49e980ff3ad6b",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9886457621902824,
+      "mass_proj_sum_ratio": 1.9733856916427612,
+      "n_particles": 1006626,
+      "product_sha256": {
+        "atlas": "455b25e30815f2d5ab25a0d59fc2f709b731b8fc37f186aab1dc20d9463ced04",
+        "cutout": "5e1320541f3edc163cb90de8919b40469b0af3024882e194eee03af6a4d03830"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 477328,
+      "total_mass_code": 4.118659860124126
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 54322,
+      "cache_sha256": "2062f56337a67f8083c843a4a22d4281d72d9abec84e8f1c08e4ded6931012aa",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9999784003136367,
+      "mass_proj_sum_ratio": 1.962188482284546,
+      "n_particles": 118002,
+      "product_sha256": {
+        "atlas": "a868a6291f0ab73bbcbfd90a5ae984fcbf8143a708567f079db90a5eedfd80b5",
+        "cutout": "5a235c3c5e72898ddad00fa341cafd38116e591faabc73e62bdc1dd1452aa20c"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "train",
+      "subhalo_id": 504560,
+      "total_mass_code": 0.46383191666092216
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 88352,
+      "cache_sha256": "47828bf0bebeed2cb52ce0ab79b15c145f3afa892219fa4a39b2db2b37c7ade6",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9962337271404811,
+      "mass_proj_sum_ratio": 1.9362220764160156,
+      "n_particles": 611742,
+      "product_sha256": {
+        "atlas": "c46354c7a675a47de4a1db24a469b8714bcdef56193114197424d044c8848ece",
+        "cutout": "2ca169a6c32fd25d076a7218b99194c56ec233744b91aae57ef6e8b7bf0c2ff6"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 544697,
+      "total_mass_code": 2.48987252640768
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 123566,
+      "cache_sha256": "442c87e48ccc6a39932ee9bba9f6584afbae49635f12c21e906ed64dea3ff03a",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9716303473420328,
+      "mass_proj_sum_ratio": 1.986322045326233,
+      "n_particles": 807828,
+      "product_sha256": {
+        "atlas": "27b8a6447e737d2be62e32dd1f3694a3a33e4e58119bbf5e6bd3944ed758b880",
+        "cutout": "fc857bc13d5fe890526218fd495b92650e26373b8a7a2901682cab4a5db4b653"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 550149,
+      "total_mass_code": 3.2269535948677515
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 73703,
+      "cache_sha256": "3355a5d849bb8b1c66dbbf199e288547aa6aa57caa27954dc6443f1c71e2b102",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9893683061163153,
+      "mass_proj_sum_ratio": 2.0212607383728027,
+      "n_particles": 278257,
+      "product_sha256": {
+        "atlas": "0092263dfdf2b89a8f0996dda57d5df30bbd4b4081a488c41018185ed42def97",
+        "cutout": "9511ff3159260cdfccfb8e43069395b4dfe887786f48c9ca7fc4185f63e291b1"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "test",
+      "subhalo_id": 563471,
+      "total_mass_code": 1.1187956912430366
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 87595,
+      "cache_sha256": "4bab2660dd3e6a955287b4c63e7515920ace42b850399a87853982809a836b1c",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9901509423964882,
+      "mass_proj_sum_ratio": 1.9542382955551147,
+      "n_particles": 557361,
+      "product_sha256": {
+        "atlas": "00678073bae2c14c4ee1b46a8e8f1cc3dbff126b0b673f08f1db1fc586cdc958",
+        "cutout": "e49efef24eda1439f63a3836d5fcbc46b6386dfdce4cfabacf5e8f203bd0d052"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 568923,
+      "total_mass_code": 2.1739210206832524
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 96521,
+      "cache_sha256": "1bcb9fab8c099c9e6f2d22d12519d1ca2279bc8a9ad595f9c2b8e5c28ccd42e4",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9831590451288014,
+      "mass_proj_sum_ratio": 1.9616360664367676,
+      "n_particles": 346773,
+      "product_sha256": {
+        "atlas": "386a61bdd996f62ed93928227dda11d972475cd5f794e5f2cc40ab7051916ca3",
+        "cutout": "ab29abae96efedc252ab97811f1ef0c83ef67a31ca39a2377f4a2cf3c85cecaa"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 582137,
+      "total_mass_code": 1.397165090155454
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 78538,
+      "cache_sha256": "cb6de5d41502f7da973be9fdb8c3c2820345561c9b1ff9dbee2fd8e728905617",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9923909223970702,
+      "mass_proj_sum_ratio": 1.9904839992523193,
+      "n_particles": 303009,
+      "product_sha256": {
+        "atlas": "6e08fa075c025fd786f5d37677e9b76680176c26b5831c004d4bbed57b3d5d80",
+        "cutout": "05d86dad30f7df767ab5ba1804ae00b46f798651cdbe4f579f8c8e876dbfae8e"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 592662,
+      "total_mass_code": 1.2481844085556588
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 77109,
+      "cache_sha256": "8d3a082396b979f8768194cbfc7755a6bdabd724e003eb6a308cd13f55f968fc",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9968947471527102,
+      "mass_proj_sum_ratio": 1.9851164817810059,
+      "n_particles": 254143,
+      "product_sha256": {
+        "atlas": "f8de74b1e01a9fe27c3ad5f9d1372b1b75f34963a7443f83098410468f660811",
+        "cutout": "c0318cf1a9241398310a9857807af9984f992d0bf1eb8b9d8679538a2466b176"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 601997,
+      "total_mass_code": 0.9979844287183823
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 68509,
+      "cache_sha256": "3ebeb5401f2cf9ec3b2e352d230bb2282932b6d8cd85c49422ca62eeff914574",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9979208617093769,
+      "mass_proj_sum_ratio": 1.9658119678497314,
+      "n_particles": 215702,
+      "product_sha256": {
+        "atlas": "46f37d6cbdc2d9d905427f991487620935dcc8fd0ef165a60d2ee3a30a037d63",
+        "cutout": "32a9a44001230738b8880d240c97e5b5334df7685f72d2e6b5e561720c0a8a38"
+      },
+      "rotation_det": [
+        1.0,
+        1.0
+      ],
+      "split": "train",
+      "subhalo_id": 610988,
+      "total_mass_code": 0.879992895175775
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 63057,
+      "cache_sha256": "1178e6e86b1d1328a93407f49cbec8fd3165a12d6cd3d10fed03db9f7b74e042",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9984328642223185,
+      "mass_proj_sum_ratio": 1.9883339405059814,
+      "n_particles": 171710,
+      "product_sha256": {
+        "atlas": "6696c9654b81955d2257db1df6caf363b7aaee58f073430390c58050b4f8d1aa",
+        "cutout": "313b2140713fbe0ec00fc5c84038b6b3f7d767f4563d3dd84fa99a4b905d4b7e"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "test",
+      "subhalo_id": 633614,
+      "total_mass_code": 0.6946985792753253
+    },
+    {
+      "band_mask_fraction": 1.0,
+      "cache_bytes": 62486,
+      "cache_sha256": "83b8da583370f2dac5ab4e5fa897c1ca7d10263d9ac3baa75913bee4e8615112",
+      "images_shape": [
+        2,
+        6,
+        32,
+        32
+      ],
+      "mass_in_box_fraction": 0.9957847767415031,
+      "mass_proj_sum_ratio": 1.9856514930725098,
+      "n_particles": 106018,
+      "product_sha256": {
+        "atlas": "a5d504f9878f17cb950e71cc2c4074de625f05c3670bc1ee2f40922625572de9",
+        "cutout": "235cde234af097504d5243cdc5af715bb3049f88507b920bd969856454685177"
+      },
+      "rotation_det": [
+        1.0000000000000002,
+        1.0000000000000002
+      ],
+      "split": "validation",
+      "subhalo_id": 665976,
+      "total_mass_code": 0.4296024010299391
+    }
+  ],
+  "galaxy_ids": [
+    63871,
+    63891,
+    184933,
+    184935,
+    208816,
+    208818,
+    229933,
+    375075,
+    396629,
+    413374,
+    418335,
+    467415,
+    477328,
+    504560,
+    544697,
+    550149,
+    563471,
+    568923,
+    582137,
+    592662,
+    601997,
+    610988,
+    633614,
+    665976
+  ],
+  "n_galaxies": 24,
+  "n_shards": 8,
+  "problems": [],
+  "schema": "galfold.gcbpu_cohort_cache/v1",
+  "selection": {
+    "assigned_to_this_shard": [
+      665976,
+      375075,
+      184933
+    ],
+    "count": 24,
+    "galaxy_ids": [
+      665976,
+      504560,
+      413374,
+      208818,
+      208816,
+      633614,
+      63891,
+      610988,
+      375075,
+      601997,
+      563471,
+      592662,
+      582137,
+      396629,
+      63871,
+      568923,
+      184933,
+      544697,
+      550149,
+      477328,
+      184935,
+      467415,
+      418335,
+      229933
+    ],
+    "mass_dynamic_range_dex": 2.1121582631208913,
+    "per_bin_counts": [
+      8,
+      8,
+      8
+    ],
+    "select": "stratified 3-bin",
+    "shard": 0,
+    "shards": 8,
+    "split_repairs": [
+      {
+        "note": "splits are rank-based, so no empty-split repair was needed"
+      }
+    ],
+    "splits": {
+      "test": [
+        208816,
+        375075,
+        563471,
+        633614
+      ],
+      "train": [
+        63871,
+        184933,
+        208818,
+        396629,
+        413374,
+        418335,
+        467415,
+        477328,
+        504560,
+        544697,
+        550149,
+        568923,
+        582137,
+        592662,
+        601997,
+        610988
+      ],
+      "validation": [
+        63891,
+        184935,
+        229933,
+        665976
+      ]
+    }
+  },
+  "splits": {
+    "test": [
+      208816,
+      375075,
+      563471,
+      633614
+    ],
+    "train": [
+      63871,
+      184933,
+      208818,
+      396629,
+      413374,
+      418335,
+      467415,
+      477328,
+      504560,
+      544697,
+      550149,
+      568923,
+      582137,
+      592662,
+      601997,
+      610988
+    ],
+    "validation": [
+      63891,
+      184935,
+      229933,
+      665976
+    ]
+  },
+  "total_cache_bytes": 1993328
+}

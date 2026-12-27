@@ -1,0 +1,91 @@
+{
+  "schema": "galfold.training_readiness.metadata_exposure/v1",
+  "required_by_contract": [
+    "galaxy_id",
+    "split",
+    "genuine_mass_msun",
+    "in_domain_mass_msun",
+    "out_of_domain_mass_msun",
+    "out_of_domain_fraction",
+    "grid_spec",
+    "view_contract_version",
+    "preprocessing_version",
+    "provenance_hashes"
+  ],
+  "exposed": {
+    "galaxy_id": "galaxy_id",
+    "split": "partition",
+    "genuine_mass_msun": "populations.genuine_mass_msun",
+    "in_domain_mass_msun": "target_diagnostics.in_domain_mass_msun",
+    "out_of_domain_mass_msun": "target_diagnostics.out_of_domain_mass_msun",
+    "out_of_domain_fraction": "target_diagnostics.out_of_domain_fraction",
+    "grid_spec": "target_diagnostics.voxel_kpc / voxel_volume_kpc3 / axis_order (the 64^3 extent is only implied by the target array shape)",
+    "view_contract_version": "provenance.view_contract",
+    "preprocessing_version": null,
+    "provenance_hashes": "provenance.archive_sha256, tensor_sha256, provenance.inputs_by_view[*].sha256, provenance.split_membership_sha256"
+  },
+  "gaps": [
+    "preprocessing_version"
+  ],
+  "gap_detail": {
+    "preprocessing_version": "the frozen train-only normalisation version is recorded once in dataset_manifest.normalization_version and in normalization.json, not in the per-galaxy npz meta; a sample therefore cannot state which normalisation produced it",
+    "grid_spec": "voxel size and axis order are per-galaxy; the voxel count is not, so a consumer must trust the array shape"
+  },
+  "meta_keys_reconstructed_from": "tensorise_particles + build_galaxy + save_galaxy",
+  "known_meta_keys": [
+    "api",
+    "archive_sha256",
+    "atlas",
+    "catalogue",
+    "cutout",
+    "duration_s",
+    "errors",
+    "galaxy_id",
+    "images",
+    "member_audit",
+    "ok",
+    "partition",
+    "populations",
+    "provenance",
+    "snapshot",
+    "stage",
+    "target_diagnostics",
+    "tensor_sha256",
+    "units",
+    "validated"
+  ],
+  "synthetic_probe": {
+    "n_particles": 6,
+    "volume_shape": [
+      64,
+      64,
+      64
+    ],
+    "volume_sum_msun": 7.381163271331562e+16,
+    "populations_keys": [
+      "excluded_wind_from_target",
+      "genuine_mass_msun",
+      "n_genuine",
+      "n_particles_total",
+      "n_wind",
+      "particle_ids_unique",
+      "wind_mass_msun"
+    ],
+    "target_diagnostics_keys": [
+      "axis_order",
+      "boundary_rule",
+      "deposited_mass_msun",
+      "deposition_residual_msun",
+      "in_domain_mass_msun",
+      "n_particles_in_domain",
+      "n_particles_out_of_domain",
+      "out_of_domain_fraction",
+      "out_of_domain_mass_msun",
+      "relative_conservation_residual",
+      "renormalised",
+      "total_stellar_mass_msun",
+      "voxel_kpc",
+      "voxel_volume_kpc3"
+    ]
+  }
+}
