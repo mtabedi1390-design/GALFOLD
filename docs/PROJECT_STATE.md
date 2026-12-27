@@ -433,3 +433,35 @@ source commit `c8b2777`, CI run `52101094718` (success).
   code: `tests/test_canonical_adapter.py` 12, `test_view_geometry` 24.
 - **Boundaries respected.** No training, no optimizer step, no GPU, no dataset regeneration, no
   architecture/loss/camera/grid change, no `main` push, no stash dropped.
+
+## 2026-12-27 — Mission 5: canonical training pipeline implemented
+
+- **Verdict.** **IMPLEMENTED — AWAITING OWNER-AUTHORIZED SMOKE RUN**
+  (`docs/evidence/canonical_training_pipeline/`, `readiness.json`). Blockers cleared; the
+  two-galaxy / 20-update CPU smoke run is prepared and **not executed**. Zero optimizer
+  steps were taken, no GPU was used, the test partition was never read and no dataset was
+  regenerated.
+- **Pipeline.** `src/galfold/canonical_training.py` connects the official `CanonicalDataset`
+  to `GCBPUModel`: partition-guarded deterministic batching with correct short-batch and
+  accumulation-window semantics, `v1_objective` (shape TV + Gaussian NLL on natural-log
+  in-domain mass), validation without gradients, early stopping, per-galaxy metrics with
+  retention strata, atomic checkpoint/resume with contract checks, constant-mass and
+  band-sum baselines plus shuffled-target and permuted-camera controls. CLI:
+  `scripts/train/canonical_pilot.py` (`--check-only`, `--dry-run`, or an authorised run).
+- **Uncertainty repaired.** Version 1 now supervises exactly one uncertainty, the total
+  in-domain mass log-sigma: `GCBPUConfig.uncertainty_outputs="total_mass"` gives a
+  `(B, 1)` head, `total_mass_log_sigma` is the single accessor, and the objective uses it
+  in both layouts. Parameter count 155 619 (Mission 4's 155 949 minus the 330 removed
+  head outputs/biases). No calibration is claimed.
+- **Verification (no update).** `scripts/audit/pipeline_verification.py`:
+  forward/backward through the real loader and V1 model (48/48 parameters receive
+  gradients), loop mechanics with an injected no-op step (2 updates, 0 optimizer steps,
+  weights byte-identical, LR 1.5e-4 → 3.0e-4), checkpoint round trip (656 666 bytes,
+  counters restored), three refusals (test partition, unauthorised training,
+  contract-mismatched checkpoint), CLI dry-run exit 0 and unauthorised training exit 2.
+- **Tests.** `tests/test_canonical_training.py` 41 tests. Suites: 614 passed / 19 skipped
+  without torch; 894 passed / 4 skipped with torch 2.16.0.
+- **Disclosed defect.** A draft of the loop-mechanics test omitted the no-op step hook and
+  executed two AdamW steps on a throwaway 16³ synthetic model; the `optimizer_steps == 0`
+  assertion caught it, the hook is now injected, and the incident is recorded in
+  `04_adversarial_findings.md` #1.

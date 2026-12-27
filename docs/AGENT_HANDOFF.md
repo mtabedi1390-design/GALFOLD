@@ -584,3 +584,33 @@ Mission report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; evidence
   dangling stash commit exists in `git fsck`), so do not assume two. Local `torch 2.16.0+cu132`
   lives only in the throwaway venv `/tmp/vci` (not in the repo). `lambda_proj` still defaults to
   0.5 in `GCBPUConfig`; the adapter guard is what makes that safe.
+
+## 2026-12-27 — Mission 5: canonical training pipeline (implemented, not run)
+
+- **Verdict:** `IMPLEMENTED — AWAITING OWNER-AUTHORIZED SMOKE RUN`
+  (`docs/evidence/canonical_training_pipeline/readiness.json`; 12/12 checks true, no
+  blockers). Zero optimizer steps, no GPU, no regeneration, test partition untouched.
+- **New files:** `src/galfold/canonical_training.py` (pipeline), `scripts/train/canonical_pilot.py`
+  (CLI with `--check-only` / `--dry-run` / authorised run), `scripts/audit/pipeline_verification.py`
+  (reproducible verification), `tests/test_canonical_training.py` (41 tests),
+  `docs/evidence/canonical_training_pipeline/` (5 documents + `verification.json` + `readiness.json`).
+  **Changed:** `src/galfold/gcbpu.py` (uncertainty surface only), `docs/PROJECT_STATE.md`,
+  `docs/AGENT_HANDOFF.md`.
+- **Uncertainty:** V1 supervises one value — total in-domain mass log-sigma. `GCBPUConfig`
+  gains `uncertainty_outputs` (default `"summary"`, V1 uses `"total_mass"`) and
+  `uncertainty_width`; `total_mass_log_sigma` is the only accessor; `gcbp_objective` uses it.
+  Parameter count 155 619, not 155 949, because the ten unused head outputs are gone.
+- **Guards:** `ALLOWED_PARTITIONS = ("train", "val")` raises before any file read;
+  `TrainConfig.authorize_run` is required for `fit()`; `lambda_proj` is refused in three
+  independent places; checkpoints are rejected on any contract mismatch and on a parameter
+  checksum mismatch.
+- **Verification numbers:** forward/backward gradient norm 1.82e4 with 48/48 parameters
+  covered; loop counters 2 updates / 4 micro-batches / 0 optimizer steps; checkpoint
+  656 666 bytes and reloads clean; CLI dry-run exit 0, unauthorised training exit 2.
+- **Prepared, unexecuted command:**
+  `python scripts/train/canonical_pilot.py --dataset /path/to/cohort128_tensors --out /tmp/canonical_smoke --preset smoke --authorize-optimizer-steps`.
+- **Next action:** owner authorisation for that smoke run. Acceptance: 20 updates, finite
+  loss, checkpoint written and reloaded with matching checksum, no test-partition access.
+- **Caution for the next agent:** `torch.load` in `load_checkpoint` uses
+  `weights_only=False` (RNG states), so only load checkpoints this pipeline wrote. One
+  stash (`stash@{0}`) still exists and must not be dropped.

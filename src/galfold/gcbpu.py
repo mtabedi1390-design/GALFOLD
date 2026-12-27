@@ -56,6 +56,7 @@ __all__ = [
     "mass_centres",
     "shape_loss",
     "split_uncertainty",
+    "total_mass_log_sigma",
     "mass_log_normal_nll",
     "projection_loss",
     "gcbp_objective",
@@ -414,6 +415,7 @@ class GCBPUConfig:
     decoder_blocks: int = 2
     radial_bins: int = 8
     uncertainty: bool = True
+    uncertainty_outputs: str = "summary"
     lambda_mass: float = 1.0
     lambda_proj: float = 0.5
 
@@ -428,7 +430,25 @@ class GCBPUConfig:
             raise ValueError("radial_bins must be positive")
         if self.lambda_mass < 0 or self.lambda_proj < 0:
             raise ValueError("loss weights must be non-negative")
+        if self.uncertainty_outputs not in ("summary", "total_mass"):
+            raise ValueError(
+                "uncertainty_outputs must be 'summary' (radial profile, total mass and "
+                f"axis ratios) or 'total_mass' (total mass only), got {self.uncertainty_outputs!r}")
+        if self.uncertainty_outputs == "total_mass" and not self.uncertainty:
+            raise ValueError("uncertainty_outputs='total_mass' requires uncertainty=True")
         return self
+
+    @property
+    def uncertainty_width(self) -> int:
+        """Number of supervised uncertainty values the head emits.
+
+        ``summary`` keeps the original ``radial_bins + 3`` block. ``total_mass`` emits a
+        single value -- the log standard deviation of the total in-domain mass -- because
+        Version 1 supervises nothing else.
+        """
+        if not self.uncertainty:
+            return 0
+        return 1 if self.uncertainty_outputs == "total_mass" else self.radial_bins + 3
 
     def to_dict(self) -> Dict[str, Any]:
         return dict(self.__dict__)
@@ -460,7 +480,7 @@ class GCBPUModel(nn.Module):
             nn.Sequential(
                 nn.Linear(cfg.fusion_channels + 2, cfg.fusion_channels),
                 nn.GELU(),
-                nn.Linear(cfg.fusion_channels, cfg.radial_bins + 3),
+                nn.Linear(cfg.fusion_channels, cfg.uncertainty_width),
             )
             if cfg.uncertainty
             else None
@@ -620,6 +640,29 @@ def split_uncertainty(log_sigma: torch.Tensor, radial_bins: int) -> Dict[str, to
     }
 
 
+def total_mass_log_sigma(log_sigma: torch.Tensor,
+                         radial_bins: Optional[int] = None) -> torch.Tensor:
+    """Return the total-mass log-sigma from either uncertainty layout.
+
+    ``uncertainty_outputs='total_mass'`` emits exactly one value per system, which *is*
+    the total-mass sigma. ``uncertainty_outputs='summary'`` emits
+    ``[radial_bins ..., log_sigma_total, log_sigma_b_over_a, log_sigma_c_over_a]`` and the
+    total-mass value is the element at index ``radial_bins``. Naming the accessor here
+    keeps the slicing in one place: indexing the wrong element of the summary block feeds
+    an axis-ratio sigma into the mass likelihood, an error that still trains.
+    """
+    if log_sigma.dim() != 2:
+        raise ValueError(f"log_sigma must be (B, W), got {tuple(log_sigma.shape)}")
+    if log_sigma.shape[1] == 1:
+        return log_sigma[:, 0]
+    if radial_bins is None:
+        raise ValueError("a summary uncertainty block needs radial_bins to locate the total mass")
+    if log_sigma.shape[1] != radial_bins + 3:
+        raise ValueError(f"log_sigma must have 1 or {radial_bins + 3} columns, "
+                         f"got {log_sigma.shape[1]}")
+    return log_sigma[:, radial_bins]
+
+
 def shape_loss(prob: torch.Tensor, target_prob: torch.Tensor) -> torch.Tensor:
     """Shape term on unit-sum distributions (dimensionless).
 
@@ -696,7 +739,7 @@ def gcbp_objective(
     prob = outputs["prob"]
     shape = shape_loss(prob, target_prob)
     if "log_sigma" in outputs:
-        sigma_total = split_uncertainty(outputs["log_sigma"], cfg.radial_bins)["total_mass"]
+        sigma_total = total_mass_log_sigma(outputs["log_sigma"], cfg.radial_bins)
         mass = mass_log_normal_nll(outputs["log_mass"], target_log_mass, sigma_total)
     else:
         resid = outputs["log_mass"].float() - target_log_mass.float()
