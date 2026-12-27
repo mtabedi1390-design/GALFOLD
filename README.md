@@ -91,12 +91,13 @@ with \(G_{3D}\) the latent 3D galaxy structure, \(S\) spectroscopic information,
 ### Actual model inference — early GCBP-U checkpoint
 
 <p align="center">
-  <video controls playsinline preload="metadata" poster="docs/evidence/cinematic_inference/galfold_reconstruction_still.png" width="92%">
-    <source src="https://raw.githubusercontent.com/mtabedi1390-design/GALFOLD/arena/25e818cd-galfold/docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4" type="video/mp4" />
-  </video>
+  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">
+    <img src="assets/galfold-inference.gif" alt="Animated render of the actual GCBP-U predicted intrinsic stellar-mass volume for held-out TNG50 subhalo 208816" width="92%" />
+  </a>
   <br />
-  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4"><strong>Open the original 168-frame MP4 ↗</strong></a>
-  · <a href="docs/evidence/cinematic_inference/inference_validation_report.md">Inference validation report</a>
+  <sub>Actual checkpoint inference output · 84 frames · 12 fps · 960 px wide. The animation is derived directly from the original model-inference video.</sub>
+  <br />
+  <a href="docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4">Original MP4</a> · <a href="docs/evidence/cinematic_inference/inference_validation_report.md">Inference validation report</a>
 </p>
 
 This is a render of an **actual checkpoint prediction**, not a conceptual illustration: the verified GCBP-U checkpoint produced a 32³ intrinsic stellar-mass volume for held-out TNG50 subhalo 208816. The 168-frame, 24 fps video rotates the predicted volume; it does not animate invented intermediate states.

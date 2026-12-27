@@ -1,0 +1,18 @@
+{
+  "schema": "galfold.cinematic_gif_render/v1",
+  "source_video": "docs/evidence/cinematic_inference/galfold_cinematic_reconstruction.mp4",
+  "source_video_sha256": "70e2dcfd59eb6459e7120f4b1bd22c7f5d77b9ce79d69f971c88ed87bd3e4b77",
+  "source_inference_report": "docs/evidence/cinematic_inference/inference_validation_report.md",
+  "source_checkpoint_sha256": "e1dddcd91a42895ddf6860cff05302d53501629d31b0093ece28f79e60939062",
+  "source_inference_run_id": "51101501877",
+  "gif_path": "assets/galfold-inference.gif",
+  "gif_sha256": "afe141c1df0e3286c05eda529df5033e0bf0b519369b426f921946e678af156a",
+  "frames": 84,
+  "fps": 12,
+  "width": 960,
+  "height": 540,
+  "size_bytes": 1608222,
+  "loop": "infinite",
+  "renderer": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+  "derivation": "Direct frame-rate reduction and palette quantization of the verified model-inference MP4; no generated or interpolated scientific frames."
+}
