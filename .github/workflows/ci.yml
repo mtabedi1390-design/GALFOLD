@@ -1030,6 +1030,11 @@ jobs:
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
             sleep $((attempt * 10))
           done
+          if git fetch origin "${GITHUB_REF_NAME}" \
+             && git diff --quiet HEAD "origin/${GITHUB_REF_NAME}" -- "$EVIDENCE"; then
+            echo "evidence is already on origin; nothing left to push"
+            exit 0
+          fi
           echo "::error::could not push full-DR2 evidence after 5 attempts"
           exit 4
 

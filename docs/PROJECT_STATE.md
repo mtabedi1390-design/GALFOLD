@@ -465,3 +465,46 @@ source commit `c8b2777`, CI run `52101094718` (success).
   executed two AdamW steps on a throwaway 16³ synthetic model; the `optimizer_steps == 0`
   assertion caught it, the hook is now injected, and the incident is recorded in
   `04_adversarial_findings.md` #1.
+
+## 2026-12-27 — Mission 6: Full TNG50-SKIRT DR2 expansion and scientific validation
+
+- **Verdict.** **CONDITIONALLY READY — DATA OR SCIENTIFIC BLOCKERS REMAIN**
+  (`docs/evidence/full_tng50_dr2/README.md`, `readiness.json` 13/14). The cohort, the
+  contract and the pipeline are established and verified on real products; the dataset is
+  30/1 154 complete (2.60 %) and the remaining members are unattempted, not unavailable.
+- **Official cohort, independently retrieved.** `baes24_tng50_skirt_atlas.txt`, 90 024 B,
+  SHA-256 `fcf0b596…edd3`, **1 154 rows**, no duplicates — verified on a networked runner and
+  committed with its provenance (`catalogue.json`). Every member carries its FoF host from
+  the TNG API (field `grnr`): 1 154/1 154 resolved, **712 distinct hosts**; the ten reserved
+  camera-audit galaxies are inventoried and excluded from every partition.
+- **New contract, Cohort-128 untouched.** `full-dr2/v1` with `galfold.full_dr2`; a
+  `DatasetContract` parameterises the existing reader so one loader serves both datasets
+  without inheriting either one's split hash, counts or schema. Physical contract unchanged
+  (80 kpc, 64³, 1.25 kpc/voxel, 5 views × 5 bands, 100 × 100, natural-log mass,
+  `lambda_proj = 0`).
+- **Split by FoF host.** Seed 2029, `sha256("<seed>:<host>")` host ordering, whole-host
+  assignment by mass deficit: **845 / 154 / 145** (1 144 members, 528 / 110 / 70 hosts),
+  membership SHA-256 **`bf9db1ad…253c8`**, host leakage **0**. Not derived from, and not
+  comparable to, the Cohort-128 hash `cb7cd759…`.
+- **Real acquisition.** 30 galaxies acquired through the Full-DR2 path (ids 1–18, 20–28,
+  30–32; train partition), 5 views × 5 bands, genuine `PartType4` stars only, 13.14 GB of
+  atlases + 1.45 GB of cutouts transferred, 35.9 MB of tensors stored, no failures.
+- **Mass accounting.** Catalogue reconciliation worst 4.49 × 10⁻⁶ (4.5 ppm); deposition
+  conservation worst 3.45 × 10⁻¹⁵; target integral vs in-domain mass 1.5 × 10⁻⁹ (float32);
+  out-of-domain fraction median 0.24 %, mass-weighted 2.94 %, max 7.22 %; 2/30 above 5 %,
+  0/30 above 10 %; nothing renormalised. The 80 kpc cube keeps ≥ 92.8 % of genuine mass in
+  every audited galaxy; the domain was **not** changed to improve retention.
+- **Real-data verification (no update).** 13/13 checks: forward **and** backward through the
+  real loader and `GCBPUModel` (155 619 parameters), parameter checksum identical before and
+  after (`f0f8c1d6…`), gradient norm 24 794.44, loss 686.43, train partition only,
+  train-only normalisation owned by this split, `optimizer_steps = 0`. No optimizer was ever
+  constructed.
+- **Three real defects found by the real-data verification and fixed** (normalisation
+  stamped with the Cohort-128 hash; the target integral multiplied by the voxel volume;
+  torch missing in the dispatch job), each with a regression test.
+- **Disclosed cost of finishing.** ≈ 546 GB transfer and ≈ 11 h of runner time at the
+  measured 486 MB and 36 s per galaxy, i.e. ≈ 6–8 additional dispatches; Phase 1.4's
+  independent probe measured 963 MB/galaxy and ≈ 50 h. That is the data blocker.
+- **Tests.** `tests/test_full_dr2.py` 31 tests; suites 640 passed / 21 skipped without torch
+  and 921 passed / 4 skipped with torch before the verify-stage tests, 31/31 Full-DR2 tests
+  with torch.

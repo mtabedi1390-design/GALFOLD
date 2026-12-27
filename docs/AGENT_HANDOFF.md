@@ -614,3 +614,42 @@ Mission report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; evidence
 - **Caution for the next agent:** `torch.load` in `load_checkpoint` uses
   `weights_only=False` (RNG states), so only load checkpoints this pipeline wrote. One
   stash (`stash@{0}`) still exists and must not be dropped.
+
+## Mission 6 — Full-DR2 expansion (2026-12-27)
+
+**State.** Verdict `CONDITIONALLY READY — DATA OR SCIENTIFIC BLOCKERS REMAIN`. Evidence in
+`docs/evidence/full_tng50_dr2/`; code in `src/galfold/full_dr2.py`,
+`scripts/data/acquire_full_dr2.py`, `tests/test_full_dr2.py`; dispatch job
+`full_dr2_loader` in `.github/workflows/ci.yml` (sentinel `cohort_count=dr2[:n]`).
+
+**What is established.**
+- Catalogue `baes24_tng50_skirt_atlas.txt` verified (90 024 B, sha256 `fcf0b596…edd3`,
+  1 154 rows) and committed with provenance.
+- Full inventory: 1 154 members, FoF host resolved for all (field `grnr`, 712 hosts), 10
+  reserved camera-audit galaxies excluded from every partition.
+- Full-DR2 split: 845 / 154 / 145, seed 2029, membership `bf9db1ad…253c8`, host leakage 0.
+- 30 real galaxies acquired and tensorised; mass accounting and domain audit on those 30.
+- Real-data verification 13/13 (forward + backward, checksum unchanged, 0 optimizer steps).
+
+**What remains.**
+1. Acquire the other 1 124 members: ≈ 546 GB transfer, ≈ 11 h runner time, ≈ 6–8 dispatches
+   of `full_dr2_loader` (each restores the tensor + metadata artifacts). Re-dispatch with
+   `gh workflow run ci.yml --ref arena/25e818cd-galfold -f cohort_count=dr2:6` repeatedly; the
+   inventory/acquire stages skip completed galaxies. Do **not** raise the 120-minute
+   `--minute-budget` beyond the 240-minute job timeout.
+2. When products reach 1 144/1 144, re-run `report` and `verify`; `readiness.json` flips
+   `products_complete` to true by itself. `mass_reconciliation.json` then covers the whole
+   cohort and the domain audit stops being a 30-galaxy audit.
+3. Only then consider the authorised training run (README §"exact next training
+   configuration"). Test partition stays sealed.
+
+**Traps for the next agent.**
+- The verification compares the target integral to `in_domain_mass_msun`; voxel values are
+  **mass per voxel**, so the total is a plain sum — multiplying by `voxel_kpc**3` produces a
+  spurious 95 % deficit.
+- `fit_normalization` needs `source_split_sha256`; a Full-DR2 artifact carrying the
+  Cohort-128 hash is refused (correctly).
+- The dispatch job must install the `torch` extra; editing a YAML install block by first
+  match will hit the Cohort-128 loader instead (it did).
+- `gh run view --log` and artifact downloads fail from this sandbox (no egress); read the
+  committed `logs/` and JSON evidence instead.
