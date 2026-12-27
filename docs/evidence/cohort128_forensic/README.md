@@ -149,9 +149,9 @@ observational validation, and `geometry_verified` remains `false`.
 ## Tests and CI
 
 - Local, final state: **516 passed, 17 skipped, 0 failed** (`test_audit.json`).
-  Skips: 15 optional-extra (torch/keyring) covered by the CI torch job, 2 in
-  `test_spatial_bottleneck_probe` (torch), and **1 mandatory leak test that skips
-  everywhere**.
+  Skips, exactly: 15 torch (13 modules plus two in `test_spatial_bottleneck_probe`),
+  all covered by the CI job "PyTorch GCBP-U tests"; 1 keyring (optional `model-mesh`
+  extra); and **1 mandatory leak test that skips in every environment**.
 - `52024698889` @ `ea65187` — dispatch, success, matrix 3.10/3.11/3.12 + torch extra.
 - `52021148278` @ `7b1cf17` — dispatch, success, included the Cohort-128 acquisition
   job; `7b1cf17..ea65187` differs by two evidence files only.
