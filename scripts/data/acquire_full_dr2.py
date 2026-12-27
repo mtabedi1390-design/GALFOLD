@@ -301,6 +301,14 @@ def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
         if (previous and previous.get("ok")
                 and previous.get("data_contract_version") == FD.CONTRACT_VERSION
                 and (data / "galaxies" / f"{sid}.npz").exists()):
+            # A resumed artifact is still a verified product: keep the inventory honest
+            # about what exists on disk, not only about what this process downloaded.
+            record["status"] = "products_verified"
+            record["products"] = {"atlas": previous.get("atlas"),
+                                  "cutout": previous.get("cutout"), "target": True,
+                                  "npz_sha256": previous.get("npz_sha256")}
+            record["views_present"] = previous.get("views_present") or []
+            record["bands_present"] = previous.get("bands_present") or []
             continue
         pending.append(record)
     pending.sort(key=lambda r: (r.get("partition") != "train", int(r["subhalo_id"])))

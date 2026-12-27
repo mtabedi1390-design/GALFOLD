@@ -216,7 +216,7 @@ jobs:
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
     # Sentinels are reserved for their own jobs: 128 -> cohort128, forensic -> forensic
     # audit, loader -> loader repair. Only a bare count reaches the legacy acquisition.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') && !startsWith(inputs.cohort_count, 'vdr') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') && !startsWith(inputs.cohort_count, 'loader') && !startsWith(inputs.cohort_count, 'vdr') && !startsWith(inputs.cohort_count, 'dr2') }}
     permissions:
       contents: write
     uses: ./.github/workflows/tng-cohort.yml

@@ -411,3 +411,19 @@ def test_report_requires_inventory_and_split_to_agree(tmp_path):
     payload["split_membership_sha256"] = "0" * 64
     (evidence / "inventory.json").write_text(json.dumps(payload))
     assert cli.main(["report", "--evidence", str(evidence)]) == 2
+
+
+# ------------------------------------------------------------------- workflow
+def test_only_the_full_dr2_job_claims_the_dr2_sentinel():
+    yaml = pytest.importorskip("yaml")
+    workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text())
+    jobs = workflow["jobs"]
+    assert "full_dr2_loader" in jobs
+    condition = jobs["full_dr2_loader"]["if"]
+    assert "startsWith(inputs.cohort_count, 'dr2')" in condition
+    # the legacy acquisition job must not also run for the dr2 sentinel
+    legacy = [name for name, job in jobs.items()
+              if isinstance(job.get("if"), str) and "inputs.cohort_count != ''" in job["if"]]
+    assert legacy, "expected the legacy acquisition job to exist"
+    for name in legacy:
+        assert "!startsWith(inputs.cohort_count, 'dr2')" in jobs[name]["if"], name

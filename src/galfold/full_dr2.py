@@ -410,10 +410,12 @@ def reconcile_masses(records: Sequence[Dict[str, Any]],
                                             else None),
             "renormalised": False,
         })
-    fractions = np.array([r["out_of_domain_fraction"] for r in rows
-                          if np.isfinite(r["out_of_domain_fraction"])], dtype=float)
-    masses = np.array([r["genuine_mass_msun"] for r in rows
-                       if np.isfinite(r["genuine_mass_msun"])], dtype=float)
+    paired = [(float(r["genuine_mass_msun"]), float(r["out_of_domain_fraction"]))
+              for r in rows
+              if np.isfinite(r["genuine_mass_msun"])
+              and np.isfinite(r["out_of_domain_fraction"])]
+    masses = np.array([mass for mass, _ in paired], dtype=float)
+    fractions = np.array([frac for _, frac in paired], dtype=float)
     residuals = [r["relative_conservation_residual"] for r in rows
                  if r["relative_conservation_residual"] is not None]
     catalogue_residuals = [r["catalogue_relative_residual"] for r in rows
@@ -422,7 +424,7 @@ def reconcile_masses(records: Sequence[Dict[str, Any]],
         "n_galaxies": len(rows),
         "mass_weighted_out_of_domain_fraction": (
             float(np.sum(masses * fractions) / masses.sum())
-            if len(fractions) == len(masses) and masses.sum() > 0 else None),
+            if masses.size and masses.sum() > 0 else None),
         "median_out_of_domain_fraction": float(np.median(fractions)) if len(fractions) else None,
         "max_out_of_domain_fraction": float(fractions.max()) if len(fractions) else None,
         "count_gt_5pct": int((fractions > 0.05).sum()) if len(fractions) else 0,
