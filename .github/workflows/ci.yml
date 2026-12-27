@@ -824,6 +824,186 @@ jobs:
           exit 4
 
 
+  full_dr2_loader:
+    name: Full-DR2 catalogue inventory, host-grouped split and bounded acquisition (manual dispatch only)
+    # Dispatched as cohort_count=dr2[:acquire_count]. The inventory and the FoF-grouped
+    # split are derived from the official catalogue on a networked runner; the acquisition
+    # stage builds real tensors for at most `acquire_count` galaxies (default 0). Lives in
+    # ci.yml because GitHub only accepts a dispatch by filename for a workflow that also
+    # exists on the default branch. No new workflow inputs: the existing cohort_count
+    # sentinel selects this job, exactly like loader/forensic/vdr.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/full_tng50_dr2
+      DATA: /tmp/full_dr2_tensors
+      CACHE: /tmp/full_dr2_cache
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_full_dr2.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent full-DR2 run
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=full-dr2-subhalo-metadata&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous full-DR2 run: ${ID:-none}"
+      - name: Restore the cached subhalo metadata so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-subhalo-metadata
+          path: /tmp/full_dr2_cache/api
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Inventory — verify the catalogue, verify every host, derive the FoF split
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py inventory \
+            --evidence "$EVIDENCE" --cache "$CACHE" --workers 8 \
+            2>&1 | tee /tmp/full_dr2_inventory.log
+      - name: Acquire — real tensors for a bounded number of galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          ACQ="$(printf '%s' "$SPEC" | cut -d: -f2)"; ACQ="${ACQ:-0}"
+          case "$ACQ" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "acquiring $ACQ galaxies"
+          if [ "$ACQ" -gt 0 ]; then
+            python scripts/data/acquire_full_dr2.py acquire --limit "$ACQ" \
+              --partitions train --minute-budget 120 \
+              --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_work \
+              2>&1 | tee /tmp/full_dr2_acquire.log
+          else
+            echo "inventory-only dispatch; acquisition not requested" | tee /tmp/full_dr2_acquire.log
+          fi
+      - name: Report — completeness, gaps, mass reconciliation, readiness
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py report \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_report.log
+      - name: Upload the metadata cache (not committed) so a re-dispatch resumes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-subhalo-metadata
+          path: /tmp/full_dr2_cache/api
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Upload the acquired tensors (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-tensors
+          path: /tmp/full_dr2_tensors
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Enforce the inventory, the split and the requested acquisitions
+        if: always()
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          ev = os.environ["EVIDENCE"]
+          spec = os.environ.get("SPEC", "")
+          requested = int(spec.split(":")[1]) if ":" in spec else 0
+          coverage = json.load(open(f"{ev}/coverage.json"))
+          split = json.load(open(f"{ev}/split.json"))
+          readiness = json.load(open(f"{ev}/readiness.json"))
+          print(json.dumps({"members": coverage["n_members"],
+                            "unique": coverage["n_unique"],
+                            "hosts_verified": coverage["host_verified"],
+                            "reserved": coverage["reserved_count"],
+                            "split_counts": {k: len(v) for k, v in split["partitions"].items()},
+                            "split_sha256": split["membership_sha256"],
+                            "host_leakage": len(split["host_leakage"]),
+                            "acquired": len(readiness["acquired_galaxies"]),
+                            "requested": requested,
+                            "checks_passed": readiness["passed"],
+                            "checks_total": readiness["total"]}, indent=1))
+          problems = []
+          if coverage["n_members"] != 1154 or coverage["n_unique"] != 1154:
+              problems.append("inventory does not cover the 1,154-member DR2 sample")
+          if coverage["reserved_count"] != 10:
+              problems.append("the ten reserved camera-audit galaxies are not all present")
+          if split["host_leakage"]:
+              problems.append("host leakage across partitions")
+          if split["n_total"] != 1144:
+              problems.append("split does not cover the 1,144 non-reserved members")
+          if coverage["host_verified"] != 1154:
+              problems.append(f"hosts verified for {coverage['host_verified']}/1154 members")
+          if requested and len(readiness["acquired_galaxies"]) < requested:
+              problems.append(f"acquired {len(readiness['acquired_galaxies'])}/{requested} requested galaxies")
+          if problems:
+              for problem in problems:
+                  print(f"::error::{problem}")
+              sys.exit(1)
+          print("full-DR2 inventory, split and requested acquisitions are complete")
+          PY
+      - name: Commit the evidence (manifests, checksums, no large data)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE/logs"
+          for name in inventory acquire report; do
+            cp "/tmp/full_dr2_${name}.log" "$EVIDENCE/logs/${name}.log" 2>/dev/null || true
+          done
+          cp /tmp/pytest_full_dr2.log "$EVIDENCE/logs/pytest.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold dr2 bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(full_dr2): catalogue inventory, FoF-grouped split and bounded acquisition"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push full-DR2 evidence after 5 attempts"
+          exit 4
+
+
   view_domain_resolution:
     name: 3D view contract, spatial domain and resolution audit (manual dispatch only)
     # Dispatched as cohort_count=vdr[:max_galaxies]. Lives in ci.yml for the same reason as

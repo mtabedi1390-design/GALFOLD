@@ -107,6 +107,7 @@ V1_MODEL_CONFIG: Dict[str, Any] = {
 #: Contract-critical provenance fields. A checkpoint disagreeing on any of these is
 #: refused; the repository SHA is reported but does not block a reload on its own.
 CONTRACT_KEYS: Tuple[str, ...] = (
+    "dataset",
     "split_membership_sha256",
     "dataset_fingerprint",
     "normalization_version",
@@ -452,13 +453,20 @@ def build_provenance(dataset: Any, model_config: GCBPUConfig,
 
     normalization = getattr(dataset, "normalization", None)
     fingerprint = dataset_fingerprint(dataset)
+    contract = getattr(dataset, "contract", None)
+    data_contract = (contract.data_contract_version if contract is not None
+                     else CC.DATA_CONTRACT_VERSION)
+    split_sha = (getattr(dataset, "split_sha", None)
+                 or (contract.split_sha256 if contract is not None else CC.SPLIT_SHA256))
     return {
-        "split_membership_sha256": getattr(dataset, "split_sha", None) or CC.SPLIT_SHA256,
+        "dataset": getattr(contract, "name", "cohort128"),
+        "dataset_contract": (contract.as_dict() if contract is not None else None),
+        "split_membership_sha256": split_sha,
         "dataset_fingerprint": fingerprint["sha256"],
         "dataset_fingerprint_source": fingerprint["source"],
         "normalization_version": getattr(normalization, "version", None),
         "normalization_source_split_sha256": getattr(normalization, "source_split_sha256", None),
-        "data_contract": CC.DATA_CONTRACT_VERSION,
+        "data_contract": data_contract,
         "view_contract": CC.VIEW_CONTRACT_VERSION,
         "target_contract": CC.TARGET_CONTRACT.version,
         "target_extent_kpc": CC.TARGET_CONTRACT.extent_kpc,

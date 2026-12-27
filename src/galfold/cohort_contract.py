@@ -762,6 +762,79 @@ class TensorSample:
                 for view in sorted(self.input_images)]
 
 
+@dataclass(frozen=True)
+class DatasetContract:
+    """Everything that differs between two datasets built on the same physical target.
+
+    Cohort-128 and Full-DR2 share the target contract, the view contract and the
+    preprocessing *method*; they differ in membership, split hash, counts and dataset
+    schema version. Naming those differences here is what lets one reader serve both
+    without either one inheriting the other's assumptions.
+    """
+
+    name: str
+    split_sha256: str
+    expected_counts: Dict[str, int]
+    data_contract_version: str
+    split_schema: str
+    target: TargetContract = TARGET_CONTRACT
+    reserved: Tuple[int, ...] = RESERVED_SUBHALO_IDS
+
+    def as_dict(self) -> Dict[str, object]:
+        return {"name": self.name, "split_sha256": self.split_sha256,
+                "expected_counts": dict(self.expected_counts),
+                "data_contract_version": self.data_contract_version,
+                "split_schema": self.split_schema,
+                "target": self.target.version,
+                "reserved": list(self.reserved)}
+
+
+COHORT128_CONTRACT = DatasetContract(
+    name="cohort128",
+    split_sha256=SPLIT_SHA256,
+    expected_counts=dict(EXPECTED_COUNTS),
+    data_contract_version=DATA_CONTRACT_VERSION,
+    split_schema="galfold.cohort128.split/v1",
+)
+
+
+def load_contract_split(contract: DatasetContract, path: str | Path,
+                        split_cls: type = CanonicalSplit) -> "CanonicalSplit":
+    """Load a split file and check it against ``contract`` (fail closed)."""
+    path = Path(path)
+    if not path.exists():
+        raise ContractError(f"{contract.name} split missing: {path}")
+    payload = json.loads(path.read_text())
+    if payload.get("schema") != contract.split_schema:
+        raise ContractError(f"{contract.name} split schema {payload.get('schema')!r} "
+                            f"is not {contract.split_schema!r}")
+    declared = payload.get("membership_sha256")
+    if declared != contract.split_sha256:
+        raise ContractError(f"{contract.name} split checksum {declared!r} is not the "
+                            f"contracted {contract.split_sha256!r}")
+    partitions: Dict[str, Tuple[int, ...]] = {}
+    for name, value in (payload.get("partitions") or {}).items():
+        # two accepted shapes: a flat id list (Full-DR2) and the Cohort-128 record
+        # shape {"n": ..., "subhalo_ids": [...], "tercile_composition": {...}}
+        ids = value.get("subhalo_ids", value.get("ids")) if isinstance(value, dict) else value
+        if ids is None:
+            raise ContractError(f"{contract.name} partition {name!r} has no id list")
+        partitions[name] = tuple(int(i) for i in ids)
+    counts = {k: len(v) for k, v in partitions.items()}
+    if counts != dict(contract.expected_counts):
+        raise ContractError(f"{contract.name} partition counts {counts} do not match "
+                            f"{dict(contract.expected_counts)}")
+    ids = [i for part in partitions.values() for i in part]
+    if len(ids) != len(set(ids)):
+        raise ContractError(f"{contract.name} split contains duplicate galaxies")
+    overlap = sorted(set(ids) & set(contract.reserved))
+    if overlap:
+        raise ContractError(f"reserved galaxies appear in the {contract.name} split: {overlap}")
+    return split_cls(partitions=partitions, membership_sha256=declared,
+                     seed=int(payload.get("seed", 0)), source_path=str(path),
+                     reserved=tuple(contract.reserved))
+
+
 class CanonicalDataset:
     """Read the canonical tensor dataset and expose it through the contract.
 
@@ -778,26 +851,30 @@ class CanonicalDataset:
     """
 
     def __init__(self, root: str | Path, split: Optional[CanonicalSplit] = None,
-                 require_normalization: bool = True):
+                 require_normalization: bool = True,
+                 contract: DatasetContract = COHORT128_CONTRACT):
         self.root = Path(root)
+        self.contract = contract
         manifest_path = self.root / "dataset_manifest.json"
         if not manifest_path.exists():
             raise ContractError(f"dataset manifest missing: {manifest_path}")
         self.manifest = json.loads(manifest_path.read_text())
-        if self.manifest.get("data_contract_version") != DATA_CONTRACT_VERSION:
+        if self.manifest.get("data_contract_version") != contract.data_contract_version:
             raise ContractError("dataset was built under a different data contract version")
         self.split_sha = self.manifest.get("split_membership_sha256")
-        if self.split_sha != SPLIT_SHA256:
+        if self.split_sha != contract.split_sha256:
             raise ContractError("dataset split checksum is not the contracted one")
         target = self.manifest.get("target_contract") or {}
-        if (target.get("extent_kpc") != TARGET_CONTRACT.extent_kpc
-                or target.get("n_vox") != TARGET_CONTRACT.n_vox):
+        if (target.get("extent_kpc") != contract.target.extent_kpc
+                or target.get("n_vox") != contract.target.n_vox):
             raise ContractError("dataset target domain does not match the contract")
-        self.split = split or load_canonical_split(
-            self.manifest.get("split_source") or "docs/evidence/cohort128/split.json")
+        self.split = split or load_contract_split(
+            contract, self.manifest.get("split_source") or "docs/evidence/cohort128/split.json")
         self.normalization: Optional[Normalization] = None
         if require_normalization:
-            self.normalization = load_normalization(self.root / "normalization.json")
+            self.normalization = load_normalization(
+                self.root / "normalization.json",
+                expected_split_sha256=contract.split_sha256)
 
     def _galaxy_path(self, galaxy_id: int) -> Path:
         return self.root / "galaxies" / f"{galaxy_id}.npz"
@@ -822,7 +899,7 @@ class CanonicalDataset:
                 raise ContractError(f"galaxy {galaxy_id} view {view} has shape {arr.shape}")
             if not np.isfinite(arr).all():
                 raise ContractError(f"galaxy {galaxy_id} view {view} has non-finite pixels")
-        if target.shape != (TARGET_CONTRACT.n_vox,) * 3:
+        if target.shape != (self.contract.target.n_vox,) * 3:
             raise ContractError(f"galaxy {galaxy_id} target has shape {target.shape}")
         true_partition = self.split.partition_of(galaxy_id)
         if partition is not None and partition != true_partition:
