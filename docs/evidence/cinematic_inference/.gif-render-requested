@@ -1,1 +1,1 @@
-Final retry: install ffmpeg before invoking ffprobe, then render and validate the GIF.
+Retry after explicitly staging removal of this one-time marker together with the generated GIF and README.
