@@ -123,6 +123,17 @@ def test_label_space_is_non_identifiable_and_declared_as_such():
         assert "144" in legacy["why_not_used"]
 
 
+def test_label_folds_reproduce_the_exact_count_and_disclose_the_rest():
+    folds = VG.label_folds()
+    assert folds["labels"] == 288
+    assert folds["distinct_matrices_exact"] == 144
+    assert folds["distinct_up_to_contrast_inversion"] == 72
+    assert folds["orbits_under_pixel_grid_symmetry"] == 10
+    # the committed 38 is reported, not silently adopted
+    assert folds["committed_stage3b_unique_matrices_up_to_sign"] == 38
+    assert "cannot be reproduced" in folds["reconciliation"]
+
+
 def test_no_particle_derived_orientation_in_the_view_definition():
     for relative in ("src/galfold/cohort_contract.py", "scripts/audit/view_geometry.py"):
         source = (REPO / relative).read_text()

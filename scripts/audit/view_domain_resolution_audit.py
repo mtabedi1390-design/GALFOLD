@@ -422,6 +422,10 @@ def view_validation_for(rel: np.ndarray, mass: np.ndarray, sid: int, work: Path,
         entry: Dict[str, object] = {"available": sorted(k for k in images if not k.endswith(
             ("bunit", "shape")))}
         intrinsic = project_intrinsic(rel, mass, view)
+        # the stored input tensor is an 8x8 block mean of this native array (100 px, 0.8 kpc):
+        # compare on that plane too, so the number the network actually sees is reported
+        block = intrinsic.shape[0] // 100
+        intrinsic_100 = intrinsic.reshape(100, block, 100, block).mean(axis=(1, 3))
         reference = images.get("attenuated")
         if reference is None:
             entry["status"] = "dr2 image missing"
@@ -436,6 +440,10 @@ def view_validation_for(rel: np.ndarray, mass: np.ndarray, sid: int, work: Path,
             "shape_intrinsic": list(intrinsic.shape),
             "corr_direct": pearson(reference, intrinsic),
             "corr_xmirror": pearson(reference, mirrored),
+            "corr_xmirror_stored_100px_plane": pearson(
+                reference.reshape(100, reference.shape[0] // 100, 100,
+                                  reference.shape[0] // 100).mean(axis=(1, 3)),
+                intrinsic_100[:, ::-1]),
             "pre_declared_relation": "xmirror",
             "intrinsic_azimuthal": azimuthal_power(intrinsic),
             "reference_azimuthal": azimuthal_power(reference),

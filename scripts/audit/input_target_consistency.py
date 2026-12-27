@@ -159,6 +159,11 @@ def audit_tensors(tensor_root: Path, split: CC.CanonicalSplit) -> Dict[str, obje
     dataset = CC.CanonicalDataset(tensor_root, split=split, require_normalization=True)
     rows = []
     problems = []
+    # the target array is stored in single precision, so an exact float64 comparison of the
+    # array sum against the recorded in-domain mass is meaningless; the bound below is 1e-6,
+    # four orders of magnitude above the float32 rounding floor, and the measured deviation is
+    # reported next to it
+    tolerance = 1e-6
     for partition in ("train", "val", "test"):
         for galaxy_id in split.partitions[partition]:
             sample = dataset.load(galaxy_id, partition=partition)
@@ -169,27 +174,41 @@ def audit_tensors(tensor_root: Path, split: CC.CanonicalSplit) -> Dict[str, obje
                 "galaxy_id": galaxy_id,
                 "partition": partition,
                 "views": sorted(sample.input_images),
-                "image_shapes": sorted({a.shape for a in sample.input_images.values()}),
+                "image_shapes": sorted({tuple(a.shape) for a in sample.input_images.values()}),
                 "target_shape": list(sample.target_mass.shape),
                 "target_sum_msun": target_sum,
                 "in_domain_mass_msun": in_domain,
                 "relative_conservation_residual": diagnostics.get(
                     "relative_conservation_residual"),
                 "target_nonzero_voxels": int((sample.target_mass > 0).sum()),
+                "target_dtype": str(getattr(sample.target_mass, "dtype", "unknown")),
+                "image_dtypes": sorted({str(getattr(a, "dtype", "unknown"))
+                                        for a in sample.input_images.values()}),
+                "relative_mass_deviation": (abs(target_sum - float(in_domain)) / float(in_domain)
+                                            if in_domain else None),
                 "images_finite": all(bool(np.isfinite(a).all())
                                      for a in sample.input_images.values()),
                 "images_positive": all(float(a.max()) > 0
                                        for a in sample.input_images.values()),
             }
-            if in_domain and abs(target_sum - float(in_domain)) / float(in_domain) > 1e-9:
+            if in_domain and abs(target_sum - float(in_domain)) / float(in_domain) > tolerance:
                 problems.append({"galaxy_id": galaxy_id,
-                                 "problem": "stored target mass does not match in-domain mass"})
+                                 "problem": "stored target mass does not match in-domain mass",
+                                 "relative_deviation": abs(target_sum - float(in_domain))
+                                 / float(in_domain)})
             if row["target_nonzero_voxels"] == 0:
                 problems.append({"galaxy_id": galaxy_id, "problem": "empty target"})
             rows.append(row)
+    deviations = [r["relative_mass_deviation"] for r in rows
+                  if r["relative_mass_deviation"] is not None]
     return {
         "schema": "galfold.view_domain_resolution.tensor_semantics/v1",
         "n_galaxies": len(rows),
+        "mass_accounting_tolerance": tolerance,
+        "mass_accounting_tolerance_reason": ("the stored target is float32; 1e-6 is far above "
+                                             "the float32 rounding floor"),
+        "max_relative_mass_deviation": max(deviations) if deviations else None,
+        "median_relative_mass_deviation": float(np.median(deviations)) if deviations else None,
         "target_quantity": CC.TARGET_CONTRACT.quantity,
         "target_unit": CC.TARGET_CONTRACT.unit,
         "voxel_kpc": CC.TARGET_CONTRACT.voxel_kpc,

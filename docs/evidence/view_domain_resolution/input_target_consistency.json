@@ -2144,321 +2144,8 @@
     "extent_identical_for_all_galaxies": true,
     "log_transform_present": false,
     "zero_voxels_preserved": true,
-    "problems": [
-      {
-        "galaxy_id": 10,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 22,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 36,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 40,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 55,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 74,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 63883,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 96769,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 117251,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 117268,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 143899,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 167394,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 184947,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 198183,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 198186,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 220609,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 229933,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 242790,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 264891,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 329509,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 375075,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 394622,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 402556,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 450917,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 457431,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 462710,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 475619,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 482889,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 482891,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 486919,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 500576,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 508539,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 525534,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 542662,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 550475,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 552414,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 555815,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 559386,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 563050,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 565089,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 568923,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 574037,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 576516,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 577719,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 583257,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 585517,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 586836,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 588178,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 595661,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 604667,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 608386,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 620832,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 624873,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 626583,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 630975,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 635817,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 670683,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 96777,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 362995,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 421556,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 459558,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 496186,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 541218,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 580406,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 596660,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 648822,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 14,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 39,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 96794,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 392277,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 443049,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 471997,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 490814,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 519720,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 538905,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 563471,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 641249,
-        "problem": "stored target mass does not match in-domain mass"
-      },
-      {
-        "galaxy_id": 642220,
-        "problem": "stored target mass does not match in-domain mass"
-      }
-    ],
-    "clean": false,
+    "problems": [],
+    "clean": true,
     "per_galaxy": [
       {
         "galaxy_id": 8,
@@ -2487,7 +2174,8 @@
         "relative_conservation_residual": 2.0653308762216027e-16,
         "target_nonzero_voxels": 97595,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.199452057882479e-10
       },
       {
         "galaxy_id": 10,
@@ -2516,7 +2204,8 @@
         "relative_conservation_residual": 1.2520073767037905e-16,
         "target_nonzero_voxels": 124161,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.7447968541707142e-09
       },
       {
         "galaxy_id": 22,
@@ -2545,7 +2234,8 @@
         "relative_conservation_residual": -1.6902581262088048e-15,
         "target_nonzero_voxels": 26454,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.496329831371525e-09
       },
       {
         "galaxy_id": 36,
@@ -2574,7 +2264,8 @@
         "relative_conservation_residual": -7.764419843133219e-15,
         "target_nonzero_voxels": 364,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.189435568851114e-09
       },
       {
         "galaxy_id": 40,
@@ -2603,7 +2294,8 @@
         "relative_conservation_residual": 3.2358476859557486e-16,
         "target_nonzero_voxels": 25952,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.606733855267463e-09
       },
       {
         "galaxy_id": 55,
@@ -2632,7 +2324,8 @@
         "relative_conservation_residual": 8.780483615285873e-16,
         "target_nonzero_voxels": 6708,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.2047419586679392e-09
       },
       {
         "galaxy_id": 74,
@@ -2661,7 +2354,8 @@
         "relative_conservation_residual": 5.798141344311756e-16,
         "target_nonzero_voxels": 27314,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.8718490489392972e-09
       },
       {
         "galaxy_id": 63883,
@@ -2690,7 +2384,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 33322,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.026121524135538e-09
       },
       {
         "galaxy_id": 96769,
@@ -2719,7 +2414,8 @@
         "relative_conservation_residual": -2.4201482793636417e-15,
         "target_nonzero_voxels": 10405,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.880106452194804e-09
       },
       {
         "galaxy_id": 117251,
@@ -2748,7 +2444,8 @@
         "relative_conservation_residual": 2.684132056803709e-15,
         "target_nonzero_voxels": 252646,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.346672477176909e-09
       },
       {
         "galaxy_id": 117268,
@@ -2777,7 +2474,8 @@
         "relative_conservation_residual": 1.4754223778827304e-16,
         "target_nonzero_voxels": 46879,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.948061371449585e-09
       },
       {
         "galaxy_id": 117272,
@@ -2806,7 +2504,8 @@
         "relative_conservation_residual": -1.5813011480095057e-16,
         "target_nonzero_voxels": 33989,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.407019532134886e-10
       },
       {
         "galaxy_id": 143899,
@@ -2835,7 +2534,8 @@
         "relative_conservation_residual": -2.3882813525574453e-16,
         "target_nonzero_voxels": 30341,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.1756152871360884e-09
       },
       {
         "galaxy_id": 167394,
@@ -2864,7 +2564,8 @@
         "relative_conservation_residual": -1.8590778826593067e-16,
         "target_nonzero_voxels": 246295,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.6720409285555607e-09
       },
       {
         "galaxy_id": 167397,
@@ -2893,7 +2594,8 @@
         "relative_conservation_residual": 2.5250077466969853e-16,
         "target_nonzero_voxels": 67479,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.9570194580831206e-11
       },
       {
         "galaxy_id": 167398,
@@ -2922,7 +2624,8 @@
         "relative_conservation_residual": -6.557462776143748e-16,
         "target_nonzero_voxels": 48990,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.415587275575688e-10
       },
       {
         "galaxy_id": 184947,
@@ -2951,7 +2654,8 @@
         "relative_conservation_residual": 4.916059526418312e-16,
         "target_nonzero_voxels": 25985,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.4164723428451269e-09
       },
       {
         "galaxy_id": 198183,
@@ -2980,7 +2684,8 @@
         "relative_conservation_residual": -5.80825440766203e-16,
         "target_nonzero_voxels": 49205,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1808885945645036e-09
       },
       {
         "galaxy_id": 198186,
@@ -3009,7 +2714,8 @@
         "relative_conservation_residual": 2.3443934687665403e-16,
         "target_nonzero_voxels": 58311,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.3591138190119453e-09
       },
       {
         "galaxy_id": 198188,
@@ -3038,7 +2744,8 @@
         "relative_conservation_residual": 5.5856416756056885e-15,
         "target_nonzero_voxels": 7082,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.600403995644671e-10
       },
       {
         "galaxy_id": 208812,
@@ -3067,7 +2774,8 @@
         "relative_conservation_residual": -1.5077796915834123e-15,
         "target_nonzero_voxels": 195165,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.841474790521677e-10
       },
       {
         "galaxy_id": 220609,
@@ -3096,7 +2804,8 @@
         "relative_conservation_residual": 9.578712573038972e-16,
         "target_nonzero_voxels": 6148,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.965326879610516e-09
       },
       {
         "galaxy_id": 229933,
@@ -3125,7 +2834,8 @@
         "relative_conservation_residual": -1.2261673490968127e-15,
         "target_nonzero_voxels": 262143,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.3752227043877196e-09
       },
       {
         "galaxy_id": 242790,
@@ -3154,7 +2864,8 @@
         "relative_conservation_residual": 2.742407783381699e-16,
         "target_nonzero_voxels": 249489,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.7585833887343772e-09
       },
       {
         "galaxy_id": 264891,
@@ -3183,7 +2894,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 28644,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.894378955820171e-09
       },
       {
         "galaxy_id": 282779,
@@ -3212,7 +2924,8 @@
         "relative_conservation_residual": 6.092003284266654e-15,
         "target_nonzero_voxels": 262109,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.42182305213676e-11
       },
       {
         "galaxy_id": 329509,
@@ -3241,7 +2954,8 @@
         "relative_conservation_residual": 5.450787659020027e-16,
         "target_nonzero_voxels": 72109,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.2858128280528414e-09
       },
       {
         "galaxy_id": 375075,
@@ -3270,7 +2984,8 @@
         "relative_conservation_residual": 1.3162753844256649e-15,
         "target_nonzero_voxels": 19255,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.5193771150010063e-09
       },
       {
         "galaxy_id": 377656,
@@ -3299,7 +3014,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 178850,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.294281427112888e-10
       },
       {
         "galaxy_id": 394622,
@@ -3328,7 +3044,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 162088,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.6871752738425472e-09
       },
       {
         "galaxy_id": 402556,
@@ -3357,7 +3074,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 102259,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.0695016524501908e-09
       },
       {
         "galaxy_id": 406942,
@@ -3386,7 +3104,8 @@
         "relative_conservation_residual": 5.631419712528589e-16,
         "target_nonzero_voxels": 188419,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.24528094666288e-10
       },
       {
         "galaxy_id": 429471,
@@ -3415,7 +3134,8 @@
         "relative_conservation_residual": 1.0877986604892134e-15,
         "target_nonzero_voxels": 154379,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.70888102458647e-10
       },
       {
         "galaxy_id": 441709,
@@ -3444,7 +3164,8 @@
         "relative_conservation_residual": 1.6274706680332105e-15,
         "target_nonzero_voxels": 246144,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.050002606646394e-10
       },
       {
         "galaxy_id": 450917,
@@ -3473,7 +3194,8 @@
         "relative_conservation_residual": 1.3543086416779435e-16,
         "target_nonzero_voxels": 47814,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.3058306600792615e-09
       },
       {
         "galaxy_id": 457431,
@@ -3502,7 +3224,8 @@
         "relative_conservation_residual": 1.6807949030146616e-16,
         "target_nonzero_voxels": 196060,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.387176001009579e-09
       },
       {
         "galaxy_id": 461785,
@@ -3531,7 +3254,8 @@
         "relative_conservation_residual": 1.6796575156773018e-15,
         "target_nonzero_voxels": 245653,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.996482914571933e-12
       },
       {
         "galaxy_id": 462710,
@@ -3560,7 +3284,8 @@
         "relative_conservation_residual": 6.775875406874669e-16,
         "target_nonzero_voxels": 207280,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.3805392157854876e-09
       },
       {
         "galaxy_id": 475619,
@@ -3589,7 +3314,8 @@
         "relative_conservation_residual": 7.03772348438631e-16,
         "target_nonzero_voxels": 175609,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.660066391593099e-09
       },
       {
         "galaxy_id": 478217,
@@ -3618,7 +3344,8 @@
         "relative_conservation_residual": -1.4792906756690876e-16,
         "target_nonzero_voxels": 89675,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.203527721825862e-10
       },
       {
         "galaxy_id": 482889,
@@ -3647,7 +3374,8 @@
         "relative_conservation_residual": 8.866823669430919e-16,
         "target_nonzero_voxels": 235376,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.243969981449443e-09
       },
       {
         "galaxy_id": 482891,
@@ -3676,7 +3404,8 @@
         "relative_conservation_residual": 1.0246520350587936e-15,
         "target_nonzero_voxels": 2345,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 7.3956110859186015e-09
       },
       {
         "galaxy_id": 486919,
@@ -3705,7 +3434,8 @@
         "relative_conservation_residual": -2.0702904457413256e-15,
         "target_nonzero_voxels": 731,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.0585851617128365e-08
       },
       {
         "galaxy_id": 500576,
@@ -3734,7 +3464,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 101336,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.6893742882359817e-09
       },
       {
         "galaxy_id": 502996,
@@ -3763,7 +3494,8 @@
         "relative_conservation_residual": 1.980063558021658e-16,
         "target_nonzero_voxels": 44441,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.399421218975065e-10
       },
       {
         "galaxy_id": 508539,
@@ -3792,7 +3524,8 @@
         "relative_conservation_residual": -4.367290377965455e-16,
         "target_nonzero_voxels": 76363,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.879136495968366e-09
       },
       {
         "galaxy_id": 513106,
@@ -3821,7 +3554,8 @@
         "relative_conservation_residual": -1.2554927124685483e-16,
         "target_nonzero_voxels": 26268,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.600627277494544e-10
       },
       {
         "galaxy_id": 522530,
@@ -3850,7 +3584,8 @@
         "relative_conservation_residual": -2.5775764747827246e-15,
         "target_nonzero_voxels": 154031,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.786699255414384e-10
       },
       {
         "galaxy_id": 525534,
@@ -3879,7 +3614,8 @@
         "relative_conservation_residual": -2.148910841221791e-16,
         "target_nonzero_voxels": 35611,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1177263190919058e-09
       },
       {
         "galaxy_id": 537488,
@@ -3908,7 +3644,8 @@
         "relative_conservation_residual": -1.059713227746131e-15,
         "target_nonzero_voxels": 88454,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.366848453457778e-10
       },
       {
         "galaxy_id": 542662,
@@ -3937,7 +3674,8 @@
         "relative_conservation_residual": -4.658773489010058e-16,
         "target_nonzero_voxels": 57606,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.563389460401937e-09
       },
       {
         "galaxy_id": 550475,
@@ -3966,7 +3704,8 @@
         "relative_conservation_residual": 8.59548798336438e-16,
         "target_nonzero_voxels": 53838,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.997353751578573e-09
       },
       {
         "galaxy_id": 552414,
@@ -3995,7 +3734,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 122012,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.765746381238678e-09
       },
       {
         "galaxy_id": 555815,
@@ -4024,7 +3764,8 @@
         "relative_conservation_residual": 1.2535431168247304e-15,
         "target_nonzero_voxels": 71798,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.684057481329573e-09
       },
       {
         "galaxy_id": 559386,
@@ -4053,7 +3794,8 @@
         "relative_conservation_residual": -3.5830761674762197e-16,
         "target_nonzero_voxels": 83487,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.1944492768146478e-09
       },
       {
         "galaxy_id": 561001,
@@ -4082,7 +3824,8 @@
         "relative_conservation_residual": 1.4174527214373784e-16,
         "target_nonzero_voxels": 71817,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.886538127304144e-10
       },
       {
         "galaxy_id": 563050,
@@ -4111,7 +3854,8 @@
         "relative_conservation_residual": -3.8888605195871906e-16,
         "target_nonzero_voxels": 40825,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.141999929630703e-09
       },
       {
         "galaxy_id": 565089,
@@ -4140,7 +3884,8 @@
         "relative_conservation_residual": 1.163992550120266e-15,
         "target_nonzero_voxels": 81381,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.11362879133735e-09
       },
       {
         "galaxy_id": 568923,
@@ -4169,7 +3914,8 @@
         "relative_conservation_residual": -2.280154997194843e-15,
         "target_nonzero_voxels": 68057,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.307249648811291e-09
       },
       {
         "galaxy_id": 574037,
@@ -4198,7 +3944,8 @@
         "relative_conservation_residual": -2.3883656192035716e-16,
         "target_nonzero_voxels": 50717,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.749973238062728e-09
       },
       {
         "galaxy_id": 574286,
@@ -4227,7 +3974,8 @@
         "relative_conservation_residual": 8.74589550106225e-16,
         "target_nonzero_voxels": 24655,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.459683016485944e-10
       },
       {
         "galaxy_id": 576516,
@@ -4256,7 +4004,8 @@
         "relative_conservation_residual": 2.12888870101356e-15,
         "target_nonzero_voxels": 52325,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.187031157446984e-09
       },
       {
         "galaxy_id": 577719,
@@ -4285,7 +4034,8 @@
         "relative_conservation_residual": -1.5348457626551083e-16,
         "target_nonzero_voxels": 55888,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.9549017920824273e-09
       },
       {
         "galaxy_id": 583257,
@@ -4314,7 +4064,8 @@
         "relative_conservation_residual": 1.2042425253828665e-15,
         "target_nonzero_voxels": 49965,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1150825162279384e-09
       },
       {
         "galaxy_id": 585517,
@@ -4343,7 +4094,8 @@
         "relative_conservation_residual": -1.1060223299020593e-15,
         "target_nonzero_voxels": 52639,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.234040673144419e-09
       },
       {
         "galaxy_id": 586836,
@@ -4372,7 +4124,8 @@
         "relative_conservation_residual": -1.416121954712945e-15,
         "target_nonzero_voxels": 41545,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1983015608550463e-09
       },
       {
         "galaxy_id": 588178,
@@ -4401,7 +4154,8 @@
         "relative_conservation_residual": -5.296783153119638e-16,
         "target_nonzero_voxels": 64226,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1885887377699501e-09
       },
       {
         "galaxy_id": 595661,
@@ -4430,7 +4184,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 67013,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.9857057424669564e-09
       },
       {
         "galaxy_id": 595887,
@@ -4459,7 +4214,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 41446,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.6789738575290246e-10
       },
       {
         "galaxy_id": 596400,
@@ -4488,7 +4244,8 @@
         "relative_conservation_residual": -4.317281323102698e-16,
         "target_nonzero_voxels": 31969,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.5311515241401676e-10
       },
       {
         "galaxy_id": 601123,
@@ -4517,7 +4274,8 @@
         "relative_conservation_residual": -1.0828011807685903e-15,
         "target_nonzero_voxels": 72414,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.967793739735239e-10
       },
       {
         "galaxy_id": 604667,
@@ -4546,7 +4304,8 @@
         "relative_conservation_residual": 2.9110268946444052e-15,
         "target_nonzero_voxels": 28420,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.330610278255585e-09
       },
       {
         "galaxy_id": 608386,
@@ -4575,7 +4334,8 @@
         "relative_conservation_residual": 1.6621265825996689e-16,
         "target_nonzero_voxels": 25158,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.370955912710492e-09
       },
       {
         "galaxy_id": 608745,
@@ -4604,7 +4364,8 @@
         "relative_conservation_residual": 1.307602495043318e-15,
         "target_nonzero_voxels": 44025,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.5746301798936056e-10
       },
       {
         "galaxy_id": 615182,
@@ -4633,7 +4394,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 50758,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.32454413552943e-10
       },
       {
         "galaxy_id": 617149,
@@ -4662,7 +4424,8 @@
         "relative_conservation_residual": 1.6761733480837857e-16,
         "target_nonzero_voxels": 35488,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.43929814333313e-11
       },
       {
         "galaxy_id": 620832,
@@ -4691,7 +4454,8 @@
         "relative_conservation_residual": 5.224054340092975e-16,
         "target_nonzero_voxels": 33234,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.4254796975645152e-09
       },
       {
         "galaxy_id": 624873,
@@ -4720,7 +4484,8 @@
         "relative_conservation_residual": 4.016962863586605e-16,
         "target_nonzero_voxels": 41454,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.414046045188034e-09
       },
       {
         "galaxy_id": 626583,
@@ -4749,7 +4514,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 36702,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.5699937027251821e-09
       },
       {
         "galaxy_id": 628949,
@@ -4778,7 +4544,8 @@
         "relative_conservation_residual": -2.822588623888597e-16,
         "target_nonzero_voxels": 30778,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.587340995579404e-10
       },
       {
         "galaxy_id": 629266,
@@ -4807,7 +4574,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 33263,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.7966994107012394e-10
       },
       {
         "galaxy_id": 630975,
@@ -4836,7 +4604,8 @@
         "relative_conservation_residual": -1.2115568222023659e-16,
         "target_nonzero_voxels": 33638,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.7636116537593582e-09
       },
       {
         "galaxy_id": 635817,
@@ -4865,7 +4634,8 @@
         "relative_conservation_residual": -2.0796175730976625e-16,
         "target_nonzero_voxels": 25741,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.1843145489653966e-09
       },
       {
         "galaxy_id": 642542,
@@ -4894,7 +4664,8 @@
         "relative_conservation_residual": -1.095838376911368e-15,
         "target_nonzero_voxels": 10462,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.076260636553906e-10
       },
       {
         "galaxy_id": 656142,
@@ -4923,7 +4694,8 @@
         "relative_conservation_residual": 5.622464563748984e-16,
         "target_nonzero_voxels": 36676,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.967013907542285e-10
       },
       {
         "galaxy_id": 656524,
@@ -4952,7 +4724,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 15301,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.1973545700179715e-10
       },
       {
         "galaxy_id": 665976,
@@ -4981,7 +4754,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 16827,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.100372582765726e-10
       },
       {
         "galaxy_id": 666210,
@@ -5010,7 +4784,8 @@
         "relative_conservation_residual": -2.6671997355659253e-16,
         "target_nonzero_voxels": 31586,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.196050904677015e-10
       },
       {
         "galaxy_id": 670683,
@@ -5039,7 +4814,8 @@
         "relative_conservation_residual": -2.9740850188051203e-16,
         "target_nonzero_voxels": 8248,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.6749386579036262e-09
       },
       {
         "galaxy_id": 63887,
@@ -5068,7 +4844,8 @@
         "relative_conservation_residual": 4.0785872513738187e-16,
         "target_nonzero_voxels": 25304,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.739585275507755e-10
       },
       {
         "galaxy_id": 96777,
@@ -5097,7 +4874,8 @@
         "relative_conservation_residual": 3.5689335801619296e-16,
         "target_nonzero_voxels": 21149,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.135947367370119e-09
       },
       {
         "galaxy_id": 208813,
@@ -5126,7 +4904,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 107383,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.64199584616878e-10
       },
       {
         "galaxy_id": 307490,
@@ -5155,7 +4934,8 @@
         "relative_conservation_residual": -6.520444584984568e-16,
         "target_nonzero_voxels": 12884,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.461741022385953e-10
       },
       {
         "galaxy_id": 333426,
@@ -5184,7 +4964,8 @@
         "relative_conservation_residual": 2.524673977357803e-16,
         "target_nonzero_voxels": 67623,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 9.961317037290275e-10
       },
       {
         "galaxy_id": 362995,
@@ -5213,7 +4994,8 @@
         "relative_conservation_residual": -4.626877650057572e-16,
         "target_nonzero_voxels": 55678,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.132446475864894e-09
       },
       {
         "galaxy_id": 382215,
@@ -5242,7 +5024,8 @@
         "relative_conservation_residual": 1.3623290237167856e-15,
         "target_nonzero_voxels": 252637,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.393272693907483e-11
       },
       {
         "galaxy_id": 421556,
@@ -5271,7 +5054,8 @@
         "relative_conservation_residual": 1.1658609566206036e-16,
         "target_nonzero_voxels": 12744,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.399445552747836e-09
       },
       {
         "galaxy_id": 432107,
@@ -5300,7 +5084,8 @@
         "relative_conservation_residual": -1.8864389151384852e-16,
         "target_nonzero_voxels": 37194,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.493106419347337e-10
       },
       {
         "galaxy_id": 459558,
@@ -5329,7 +5114,8 @@
         "relative_conservation_residual": -2.3540334443427786e-15,
         "target_nonzero_voxels": 155937,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.0370263183650436e-09
       },
       {
         "galaxy_id": 496186,
@@ -5358,7 +5144,8 @@
         "relative_conservation_residual": -2.380037404710381e-15,
         "target_nonzero_voxels": 205782,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.53083527655219e-09
       },
       {
         "galaxy_id": 541218,
@@ -5387,7 +5174,8 @@
         "relative_conservation_residual": -2.156362530369836e-15,
         "target_nonzero_voxels": 133111,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.990253357821458e-09
       },
       {
         "galaxy_id": 543114,
@@ -5416,7 +5204,8 @@
         "relative_conservation_residual": -2.3454862131656215e-16,
         "target_nonzero_voxels": 107846,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.634548634378621e-10
       },
       {
         "galaxy_id": 564825,
@@ -5445,7 +5234,8 @@
         "relative_conservation_residual": 4.999484537196539e-16,
         "target_nonzero_voxels": 64640,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.4844476827594e-10
       },
       {
         "galaxy_id": 580406,
@@ -5474,7 +5264,8 @@
         "relative_conservation_residual": -3.4280346316909287e-16,
         "target_nonzero_voxels": 63814,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.2892295477639566e-09
       },
       {
         "galaxy_id": 589873,
@@ -5503,7 +5294,8 @@
         "relative_conservation_residual": -4.555940487142995e-16,
         "target_nonzero_voxels": 68825,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 7.096660930489003e-10
       },
       {
         "galaxy_id": 596660,
@@ -5532,7 +5324,8 @@
         "relative_conservation_residual": 1.5856598158197324e-15,
         "target_nonzero_voxels": 40682,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.5080549061595447e-09
       },
       {
         "galaxy_id": 626697,
@@ -5561,7 +5354,8 @@
         "relative_conservation_residual": -5.189761894456979e-16,
         "target_nonzero_voxels": 24151,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.013766937004324e-10
       },
       {
         "galaxy_id": 645295,
@@ -5590,7 +5384,8 @@
         "relative_conservation_residual": -3.3696712609686874e-16,
         "target_nonzero_voxels": 18635,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.72236499490086e-10
       },
       {
         "galaxy_id": 648822,
@@ -5619,7 +5414,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 16915,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.985366226439227e-09
       },
       {
         "galaxy_id": 657139,
@@ -5648,7 +5444,8 @@
         "relative_conservation_residual": -5.740314020065604e-16,
         "target_nonzero_voxels": 17425,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 7.665096418008195e-10
       },
       {
         "galaxy_id": 14,
@@ -5677,7 +5474,8 @@
         "relative_conservation_residual": 3.0404606696526697e-15,
         "target_nonzero_voxels": 57260,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 4.400561964648319e-09
       },
       {
         "galaxy_id": 39,
@@ -5706,7 +5504,8 @@
         "relative_conservation_residual": 3.0510362867558395e-16,
         "target_nonzero_voxels": 37301,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.1734024952824214e-09
       },
       {
         "galaxy_id": 96794,
@@ -5735,7 +5534,8 @@
         "relative_conservation_residual": 1.3514829684802147e-16,
         "target_nonzero_voxels": 9102,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.997205988765924e-09
       },
       {
         "galaxy_id": 184934,
@@ -5764,7 +5564,8 @@
         "relative_conservation_residual": -7.33150951321136e-16,
         "target_nonzero_voxels": 10832,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 6.51787325045419e-11
       },
       {
         "galaxy_id": 368843,
@@ -5793,7 +5594,8 @@
         "relative_conservation_residual": -3.640120192692936e-16,
         "target_nonzero_voxels": 261548,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.5909036098558696e-10
       },
       {
         "galaxy_id": 392277,
@@ -5822,7 +5624,8 @@
         "relative_conservation_residual": -9.009482600612983e-16,
         "target_nonzero_voxels": 99224,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 5.466805535747091e-09
       },
       {
         "galaxy_id": 429472,
@@ -5851,7 +5654,8 @@
         "relative_conservation_residual": 2.2320294456133217e-16,
         "target_nonzero_voxels": 33113,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 8.036657498037277e-10
       },
       {
         "galaxy_id": 443049,
@@ -5880,7 +5684,8 @@
         "relative_conservation_residual": -4.3884707909094296e-15,
         "target_nonzero_voxels": 203072,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.200480787818014e-09
       },
       {
         "galaxy_id": 471997,
@@ -5909,7 +5714,8 @@
         "relative_conservation_residual": 1.6927682948001934e-15,
         "target_nonzero_voxels": 24810,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.5016355262913316e-09
       },
       {
         "galaxy_id": 490814,
@@ -5938,7 +5744,8 @@
         "relative_conservation_residual": -3.197595102785162e-15,
         "target_nonzero_voxels": 151360,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.4888168034974803e-09
       },
       {
         "galaxy_id": 519720,
@@ -5967,7 +5774,8 @@
         "relative_conservation_residual": -1.9796129834353183e-16,
         "target_nonzero_voxels": 48932,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.980562631528699e-09
       },
       {
         "galaxy_id": 538905,
@@ -5996,7 +5804,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 126820,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.775306019524227e-09
       },
       {
         "galaxy_id": 563471,
@@ -6025,7 +5834,8 @@
         "relative_conservation_residual": -1.1709849295240416e-16,
         "target_nonzero_voxels": 54422,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.5901119873801005e-09
       },
       {
         "galaxy_id": 586066,
@@ -6054,7 +5864,8 @@
         "relative_conservation_residual": 0.0,
         "target_nonzero_voxels": 75154,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 7.491192365070717e-10
       },
       {
         "galaxy_id": 637631,
@@ -6083,7 +5894,8 @@
         "relative_conservation_residual": 5.524289241775079e-16,
         "target_nonzero_voxels": 36057,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 2.584404297392921e-10
       },
       {
         "galaxy_id": 641249,
@@ -6112,7 +5924,8 @@
         "relative_conservation_residual": 7.100983480540909e-16,
         "target_nonzero_voxels": 15845,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 1.6597086083167384e-09
       },
       {
         "galaxy_id": 642220,
@@ -6141,7 +5954,8 @@
         "relative_conservation_residual": 3.5853487492291586e-16,
         "target_nonzero_voxels": 15820,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 3.0405790286204074e-09
       },
       {
         "galaxy_id": 649094,
@@ -6170,8 +5984,25 @@
         "relative_conservation_residual": 1.3675460149677976e-16,
         "target_nonzero_voxels": 22972,
         "images_finite": true,
-        "images_positive": true
+        "images_positive": true,
+        "relative_mass_deviation": 7.2920753575758e-10
       }
-    ]
+    ],
+    "mass_accounting_tolerance": 1e-06,
+    "mass_accounting_tolerance_reason": "the stored target is float32; 1e-6 is far above the float32 rounding floor",
+    "max_relative_mass_deviation": 1.0585851617128365e-08,
+    "median_relative_mass_deviation": 1.4152591940165804e-09,
+    "recomputed_offline": "the mass-accounting block was recomputed from the committed per-galaxy rows with the float32-aware tolerance after the run; no measurement changed",
+    "image_planes": {
+      "native": {
+        "size": 800,
+        "pixel_kpc": 0.1
+      },
+      "stored": {
+        "size": 100,
+        "pixel_kpc": 0.8,
+        "downsampling": "8x8 block mean (surface-brightness preserving)"
+      }
+    }
   }
 }

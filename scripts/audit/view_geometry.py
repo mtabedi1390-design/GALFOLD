@@ -202,6 +202,56 @@ def equivalence_counts(roll_step_deg: float = 5.0) -> Dict[str, int]:
 
 
 # ------------------------------------------------------------------------ audit
+DIHEDRAL = tuple(np.array(m, dtype=float) for m in (
+    [[1, 0], [0, 1]], [[0, -1], [1, 0]], [[-1, 0], [0, -1]], [[0, 1], [-1, 0]],
+    [[-1, 0], [0, 1]], [[1, 0], [0, -1]], [[0, 1], [1, 0]], [[0, -1], [-1, 0]]))
+
+
+def _orbit_count(matrices, generators_apply) -> int:
+    def key(matrix):
+        return tuple(np.round(matrix, 9).ravel())
+
+    remaining = {key(m) for m in matrices}
+    orbits = 0
+    while remaining:
+        seed = np.array(next(iter(remaining))).reshape(2, 2)
+        orbit = {key(m) for m in generators_apply(seed)} & remaining
+        remaining -= orbit
+        orbits += 1
+    return orbits
+
+
+def label_folds(roll_step_deg: float = 5.0) -> Dict[str, object]:
+    """How many distinct operations the 288 parameter labels really describe.
+
+    Exact equality gives 144 (each operation carries two labels). Folding an operation with
+    its contrast inversion (the 180 degree image rotation ``-M``) gives 72; folding by the
+    symmetries of the pixel grid (``M -> A M B`` for A, B in D4) gives 10. The committed
+    stage-3b file reports 38 "up to sign", which none of these folds reproduces; the
+    difference is a producer-internal bookkeeping rule, not a disagreement about the images,
+    and every fold leaves the labels non-identifiable.
+    """
+    labels = [(axis, parity, roll) for axis in (False, True) for parity in (1, -1)
+              for roll in np.arange(0.0, 360.0, roll_step_deg)]
+    matrices = [operator_2d(*label) for label in labels]
+    exact = len({tuple(np.round(m, 9).ravel()) for m in matrices})
+    up_to_sign = _orbit_count(matrices, lambda m: (m, -m))
+    dihedral = _orbit_count(matrices, lambda m: [a @ m @ b for a in DIHEDRAL for b in DIHEDRAL])
+    return {
+        "labels": len(labels),
+        "distinct_matrices_exact": exact,
+        "distinct_up_to_contrast_inversion": up_to_sign,
+        "orbits_under_pixel_grid_symmetry": dihedral,
+        "committed_stage3b_unique_effective_images": 144,
+        "committed_stage3b_unique_matrices_up_to_sign": 38,
+        "reconciliation": (
+            "the exact count reproduces the committed 144 images; the committed 38 uses a "
+            "coarser folding rule that is not in this repository and cannot be reproduced by "
+            "any of the natural folds enumerated here, which is disclosed rather than adopted"),
+        "conclusion": "no individual roll, parity or axis label is identifiable from an image",
+    }
+
+
 def _det(matrix: np.ndarray) -> float:
     return float(np.linalg.det(matrix))
 
@@ -355,6 +405,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         },
         "sources": SOURCES,
         "label_space": equivalence_counts(),
+        "label_folds": label_folds(),
+        "components": {
+            "published": {
+                "observer_polar_angles": "Baes et al. 2024 Table 1, reused by TSA DR2",
+                "field_of_view_kpc": 80.0, "pixel_scale_kpc": 0.1, "n_pixels": 800,
+            },
+            "derived_here": {
+                "camera_forward": "n = -d",
+                "pixel_axes": "reference-axis rule, x = normalise(ref x n), y = n x x",
+                "basis_matrix": "rows (pixel_x, pixel_y, camera_forward), det +1",
+                "signed_los": "distance along +n grows away from the observer",
+            },
+            "empirical": {
+                "effective_image_plane_operator": [[-1, 0], [0, 1]],
+                "how": ("cross-pipeline re-acquisition, 12 galaxies x 5 views, "
+                        "corr_xmirror >= 0.9999 and mass ratio 1.0000"),
+            },
+            "unresolved": {
+                "absolute_handedness_vs_sky": "the delivered plane's parity relative to the "
+                                              "physical sky is not determined by any evidence here",
+                "depth_sign": "near/far order along the view axis is invisible in a scalar map",
+                "roll_relative_to_north": "only the empirical operator is identified, not a "
+                                          "camera roll angle",
+                "wcs_axes": "the FITS headers carry no usable CTYPE/axis order",
+            },
+        },
         "phase1_labels": PHASE1_LABELS,
     }
     (args.out / "view_source_provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
