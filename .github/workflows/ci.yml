@@ -832,7 +832,7 @@ jobs:
     # ci.yml because GitHub only accepts a dispatch by filename for a workflow that also
     # exists on the default branch. No new workflow inputs: the existing cohort_count
     # sentinel selects this job, exactly like loader/forensic/vdr.
-    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2') && !startsWith(inputs.cohort_count, 'dr2x') }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     permissions:
@@ -1036,6 +1036,214 @@ jobs:
             exit 0
           fi
           echo "::error::could not push full-DR2 evidence after 5 attempts"
+          exit 4
+
+
+  full_dr2_128_loader:
+    name: Full-DR2 128^3 targets, resolution audit and authorised smoke training (manual dispatch only)
+    # Dispatched as cohort_count=dr2x[:galaxies]. Builds genuine 128^3 targets from the raw
+    # PartType4 particles, runs the 64^3-vs-128^3 resolution audit, measures the 128^3
+    # model's real memory/throughput, and (with --authorize-optimizer-steps, authorised by
+    # Mission 7) performs the 20-update two-galaxy smoke run. The test partition is never
+    # read. No new workflow inputs: the existing cohort_count sentinel selects this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'dr2x') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      EVIDENCE: docs/evidence/full_dr2_128
+      DATA: /tmp/full_dr2_128_tensors
+      CKPT: /tmp/full_dr2_128_checkpoints
+      CACHE: /tmp/full_dr2_cache
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner resources
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          free -m || true
+          nproc || true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test,torch]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Confirm torch and the absence or presence of a GPU
+        run: |
+          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Full test suite
+        run: |
+          set -o pipefail
+          mkdir -p "$EVIDENCE"
+          python -m pytest -q --junitxml=/tmp/junit.xml 2>&1 | tee /tmp/pytest_128.log
+          python scripts/ci/junit_to_test_results.py /tmp/junit.xml "$EVIDENCE"
+      - name: Find the most recent 128^3 run
+        id: previous
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=full-dr2-128-tensors&per_page=1" \
+                --jq '.artifacts[0].workflow_run.id // empty' 2>/dev/null || true)"
+          echo "run-id=${ID}" >> "$GITHUB_OUTPUT"
+          echo "previous 128^3 run: ${ID:-none}"
+      - name: Restore the subhalo metadata and the 128^3 tensors so a re-dispatch resumes
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-128-tensors
+          path: /tmp/full_dr2_128_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Seed this evidence directory with the committed cohort split and inventory
+        run: |
+          mkdir -p "$EVIDENCE"
+          cp docs/evidence/full_tng50_dr2/split.json "$EVIDENCE/split.json"
+          cp docs/evidence/full_tng50_dr2/inventory.json "$EVIDENCE/inventory.json"
+      - name: Acquire — genuine 128^3 targets from the raw PartType4 particles
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          N="$(printf '%s' "$SPEC" | cut -d: -f2)"; N="${N:-2}"
+          case "$N" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "building 128^3 targets for up to $N train galaxies"
+          python scripts/data/acquire_full_dr2.py acquire --target 128 --limit "$N" \
+            --partitions train --minute-budget 90 \
+            --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work \
+            2>&1 | tee /tmp/full_dr2_128_acquire.log
+      - name: Open the dataset through the 128^3 contract and verify one real batch
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py verify --target 128 \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_128_verify.log
+      - name: Resolution audit — 64^3 versus 128^3 from the same particles
+        if: always()
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          N="$(printf '%s' "$SPEC" | cut -d: -f2)"; N="${N:-2}"
+          case "$N" in ''|*[!0-9]*) N=2;; esac
+          python scripts/audit/full_dr2_resolution.py --count "$N" \
+            --out "$EVIDENCE" 2>&1 | tee /tmp/full_dr2_128_resolution.log
+      - name: Hardware measurement and authorised 20-update smoke training (128^3, real data)
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/audit/full_dr2_smoke.py --dataset "$DATA" --out "$EVIDENCE" \
+            --checkpoints "$CKPT" --max-updates 20 --train-galaxies 2 \
+            --batch-size 1 --grad-accum 2 --memory-limit-mb 12000 \
+            --authorize-optimizer-steps 2>&1 | tee /tmp/full_dr2_128_smoke.log
+      - name: Mass accounting and readiness for the 128^3 subset
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py report --target 128 \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_128_report.log
+      - name: Upload the 128^3 tensors and checkpoints (not committed to Git)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-dr2-128-tensors
+          path: |
+            /tmp/full_dr2_128_tensors
+            /tmp/full_dr2_128_checkpoints
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Summarise and enforce
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          ev = os.environ["EVIDENCE"]
+          summary, problems = {}, []
+          try:
+              summary["resolution"] = json.load(open(f"{ev}/resolution_audit.json"))["aggregate"]
+          except Exception as exc:
+              problems.append(f"resolution audit missing: {exc}")
+          smoke = {}
+          try:
+              smoke = json.load(open(f"{ev}/smoke_report.json"))
+              summary["smoke"] = {"executed": smoke.get("smoke", {}).get("executed"),
+                                  "optimizer_steps": smoke.get("smoke", {}).get("optimizer_steps"),
+                                  "peak_rss_mb": smoke.get("measurement", {}).get(
+                                      "peak_rss_across_batches_mb"),
+                                  "reload_matches": smoke.get("smoke", {}).get(
+                                      "checkpoint", {}).get("reloaded_checksum_matches"),
+                                  "passed": smoke.get("passed")}
+              summary["hardware"] = smoke.get("hardware")
+          except Exception as exc:
+              problems.append(f"smoke report missing: {exc}")
+          try:
+              verified = json.load(open(f"{ev}/verification.json"))
+              summary["verification"] = {"passed": verified.get("passed"),
+                                         "total": verified.get("total"),
+                                         "optimizer_steps": verified.get("optimizer_steps")}
+              if verified.get("passed") != verified.get("total"):
+                  problems.append("128^3 real-batch verification did not pass every check")
+          except Exception as exc:
+              problems.append(f"verification missing: {exc}")
+          print(json.dumps(summary, indent=1))
+          if smoke.get("smoke", {}).get("blocked") == "memory":
+              print("::warning::128^3 smoke run was blocked by measured memory, not by science")
+          elif smoke and not smoke.get("passed"):
+              print("::error::128^3 smoke run did not pass its acceptance checks")
+              problems.append("smoke acceptance failed")
+          for problem in problems:
+              print(f"::error::{problem}")
+          sys.exit(1 if problems else 0)
+          PY
+      - name: Commit the evidence (manifests, checksums, no large data)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE/logs"
+          for name in acquire verify resolution smoke report; do
+            cp "/tmp/full_dr2_128_${name}.log" "$EVIDENCE/logs/${name}.log" 2>/dev/null || true
+          done
+          cp /tmp/pytest_128.log "$EVIDENCE/logs/pytest.log" 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold dr2 128 bot"
+          git add "$EVIDENCE"
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(full_dr2_128): genuine 128^3 targets, resolution audit and smoke run"
+          fi
+          git status --short
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              echo "::error::rebase failed on attempt ${attempt}"
+              git rebase --abort || true
+              sleep $((attempt * 10))
+              continue
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          if git fetch origin "${GITHUB_REF_NAME}" \
+             && git diff --quiet HEAD "origin/${GITHUB_REF_NAME}" -- "$EVIDENCE"; then
+            echo "evidence is already on origin; nothing left to push"
+            exit 0
+          fi
+          echo "::error::could not push 128^3 evidence after 5 attempts"
           exit 4
 
 

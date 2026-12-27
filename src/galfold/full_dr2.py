@@ -376,7 +376,8 @@ def _as_float(value: Any) -> float:
 
 
 def reconcile_masses(records: Sequence[Dict[str, Any]],
-                     inventory: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
+                     inventory: Sequence[Dict[str, Any]] = (),
+                     target: Optional[CC.TargetContract] = None) -> Dict[str, Any]:
     """Per-galaxy target against catalogue mass, with the in/out split made explicit.
 
     ``records`` carry the values the deposition produced (genuine, in-domain and
@@ -434,10 +435,11 @@ def reconcile_masses(records: Sequence[Dict[str, Any]],
                                           if residuals else None),
         "max_catalogue_relative_residual": (float(max(catalogue_residuals))
                                             if catalogue_residuals else None),
-        "domain": {"extent_kpc": CC.TARGET_CONTRACT.extent_kpc,
-                   "n_vox": CC.TARGET_CONTRACT.n_vox,
-                   "voxel_kpc": CC.TARGET_CONTRACT.voxel_kpc,
-                   "unit": CC.TARGET_CONTRACT.unit},
+        "domain": {"extent_kpc": (target or CC.TARGET_CONTRACT).extent_kpc,
+                   "n_vox": (target or CC.TARGET_CONTRACT).n_vox,
+                   "voxel_kpc": (target or CC.TARGET_CONTRACT).voxel_kpc,
+                   "unit": (target or CC.TARGET_CONTRACT).unit,
+                   "version": (target or CC.TARGET_CONTRACT).version},
     }
     return {"schema": MASS_SCHEMA, "summary": summary, "per_galaxy": rows}
 
@@ -462,13 +464,29 @@ class FullDR2Dataset(CC.CanonicalDataset):
         if not split_source:
             raise CC.ContractError("Full-DR2 dataset must name its split file "
                                    "(manifest 'split_source' or split_path)")
-        contract = full_dr2_contract(Path(split_source))
+        target = resolve_target(manifest.get("target_contract"))
+        contract = full_dr2_contract(Path(split_source), target=target)
         split = CC.load_contract_split(contract, Path(split_source))
         super().__init__(root, split=split, require_normalization=require_normalization,
                          contract=contract)
 
 
-def full_dr2_contract(split_path: Path) -> CC.DatasetContract:
+def resolve_target(declared: Optional[Dict[str, Any]]) -> CC.TargetContract:
+    """Resolve the dataset's target contract, defaulting to the 64^3 baseline.
+
+    A dataset that predates the 128^3 contract (Mission 6) declares
+    ``cohort128-target/fov80-n64/v2`` and keeps working unchanged; a 128^3 dataset must
+    declare ``full-dr2-target/fov80-n128/v1``. An unknown version is refused rather than
+    guessed, because guessing is how a 64^3 tensor ends up trained as if it were 128^3.
+    """
+    if not declared:
+        return CC.TARGET_CONTRACT
+    version = declared.get("version")
+    return CC.target_by_version(version) if version else CC.TARGET_CONTRACT
+
+
+def full_dr2_contract(split_path: Path,
+                      target: Optional[CC.TargetContract] = None) -> CC.DatasetContract:
     """Build the contract from a verified split file (its hash is the contract's)."""
     payload = json.loads(Path(split_path).read_text())
     if payload.get("schema") != SPLIT_SCHEMA:
@@ -482,6 +500,6 @@ def full_dr2_contract(split_path: Path) -> CC.DatasetContract:
         expected_counts=counts,
         data_contract_version=CONTRACT_VERSION,
         split_schema=SPLIT_SCHEMA,
-        target=CC.TARGET_CONTRACT,
+        target=target or CC.TARGET_CONTRACT,
         reserved=tuple(CC.RESERVED_SUBHALO_IDS),
     )

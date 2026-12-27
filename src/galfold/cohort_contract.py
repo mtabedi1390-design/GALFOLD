@@ -441,6 +441,28 @@ class TargetContract:
 
 TARGET_CONTRACT = TargetContract()
 
+#: The Full-DR2 128^3 target contract (Mission 7). Same 80 kpc domain, same quantity and the
+#: same deposition rule as the 64^3 contract; only the grid changes (0.625 kpc voxels,
+#: 0.244140625 kpc^3 per voxel). It is a *separate* contract so a 64^3 dataset can never be
+#: mistaken for it, and so the 64^3 baseline stays immutable.
+TARGET_128_VERSION = "full-dr2-target/fov80-n128/v1"
+TARGET_128 = TargetContract(extent_kpc=80.0, n_vox=128, version=TARGET_128_VERSION)
+
+SUPPORTED_TARGETS: Dict[str, TargetContract] = {
+    TARGET_CONTRACT.version: TARGET_CONTRACT,
+    TARGET_128_VERSION: TARGET_128,
+}
+
+
+def target_by_version(version: str) -> TargetContract:
+    """Resolve an approved target contract by version; refuse anything else."""
+    try:
+        return SUPPORTED_TARGETS[str(version)]
+    except KeyError:
+        raise ContractError(
+            f"target contract {version!r} is not approved; known versions are "
+            f"{sorted(SUPPORTED_TARGETS)}") from None
+
 
 def voxelise(rel_kpc: np.ndarray, mass: np.ndarray, contract: TargetContract = TARGET_CONTRACT):
     """Trilinear (CIC) deposition into the fixed cube. Returns ``(volume, diagnostics)``.

@@ -55,6 +55,10 @@ from galfold import cohort_contract as CC  # noqa: E402
 from galfold import full_dr2 as FD  # noqa: E402
 from galfold.cohort import API, RUN, SNAPSHOT  # noqa: E402
 
+#: Approved target contracts this orchestrator may build. A galaxy's 128^3 cube is generated
+#: from the raw PartType4 particles, exactly like the 64^3 cube; nothing is upsampled.
+TARGETS = {"64": CC.TARGET_CONTRACT, "128": CC.TARGET_128}
+
 import build_canonical_tensors as BCT  # noqa: E402
 
 #: Bumped whenever the per-galaxy summary gains a field, so a resumed run rebuilds rows
@@ -226,7 +230,8 @@ def load_evidence_inventory(evidence: Path) -> "tuple[List[Dict[str, Any]], Dict
 
 
 # --------------------------------------------------------------------- acquire
-def summarise_record(record: Dict[str, Any], split_sha: str) -> Dict[str, Any]:
+def summarise_record(record: Dict[str, Any], split_sha: str,
+                     target: CC.TargetContract = CC.TARGET_CONTRACT) -> Dict[str, Any]:
     populations = record.get("populations") or {}
     images = record.get("images") or {}
     member_audit = record.get("member_audit") or {}
@@ -274,14 +279,19 @@ def summarise_record(record: Dict[str, Any], split_sha: str) -> Dict[str, Any]:
         "units": record.get("units"),
         "member_audit": member_audit,
         "data_contract_version": FD.CONTRACT_VERSION,
-        "target_contract_version": CC.TARGET_CONTRACT_VERSION,
+        "target_contract_version": target.version,
+        "target_n_vox": target.n_vox,
+        "target_voxel_kpc": target.voxel_kpc,
+        "target_shape": list((record.get("arrays") or {}).get("target").shape)
+        if (record.get("arrays") or {}).get("target") is not None else None,
         "training_performed": False,
     }
 
 
 def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
                   partitions: Sequence[str], minute_budget: float,
-                  max_attempts: int = 2) -> Dict[str, Any]:
+                  max_attempts: int = 2,
+                  target: CC.TargetContract = CC.TARGET_CONTRACT) -> Dict[str, Any]:
     inventory, split = load_evidence_inventory(evidence)
     split_sha = split["membership_sha256"]
     data.mkdir(parents=True, exist_ok=True)
@@ -332,8 +342,9 @@ def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
         summary: Dict[str, Any] = {}
         for attempt in range(1, max_attempts + 1):
             print(f"[{record.get('partition')}] {sid}: attempt {attempt}", flush=True)
-            built_record = BCT.build_galaxy(sid, record.get("partition") or "train", work)
-            summary = summarise_record(built_record, split_sha)
+            built_record = BCT.build_galaxy(sid, record.get("partition") or "train", work,
+                                            contract=target)
+            summary = summarise_record(built_record, split_sha, target=target)
             summary["attempt"] = attempt
             if summary["ok"]:
                 path = BCT.save_galaxy(built_record, data)
@@ -363,14 +374,15 @@ def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
                  "split_membership_sha256": split_sha, "members": inventory})
     coverage = FD.validate_inventory(inventory, split)
     _write_json(evidence / "coverage.json", coverage)
-    write_normalization_and_manifest(evidence, data, inventory, split)
+    write_normalization_and_manifest(evidence, data, inventory, split, target=target)
     print(f"acquired {len(built)} new galaxies; {len(failures)} failed")
     return {"built": built, "failures": failures, "coverage": coverage, "records": rows}
 
 
 def write_normalization_and_manifest(evidence: Path, data: Path,
                                      inventory: List[Dict[str, Any]],
-                                     split: Dict[str, Any]) -> None:
+                                     split: Dict[str, Any],
+                                     target: CC.TargetContract = CC.TARGET_CONTRACT) -> None:
     """Train-only normalization + dataset manifest for whatever subset is complete."""
     complete = sorted(int(record["subhalo_id"]) for record in inventory
                       if record.get("status") == "products_verified"
@@ -399,7 +411,7 @@ def write_normalization_and_manifest(evidence: Path, data: Path,
     manifest = {
         "schema": CC.TENSOR_SCHEMA_VERSION,
         "data_contract_version": FD.CONTRACT_VERSION,
-        "target_contract": CC.TARGET_CONTRACT.as_dict(),
+        "target_contract": target.as_dict(),
         "input_contract": {
             "bands": list(CC.BANDS), "views": list(CC.VIEWS),
             "dust_treatment": CC.DUST_TREATMENT, "unit": CC.INTENSITY_UNIT,
@@ -421,7 +433,8 @@ def write_normalization_and_manifest(evidence: Path, data: Path,
 
 
 # ---------------------------------------------------------------------- verify
-def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, Any]:
+def stage_verify(evidence: Path, data: Path, batch_size: int = 2,
+                 target: CC.TargetContract = CC.TARGET_CONTRACT) -> Dict[str, Any]:
     """Forward/backward on the *acquired real tensors*, with no optimizer update.
 
     This is the real-data counterpart of the mission-5 synthetic verification: the
@@ -440,7 +453,7 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
                 and (data / "galaxies" / f"{record['subhalo_id']}.npz").exists()}
     if not complete:
         raise FD.FullDR2Error("no verified products on disk; nothing to verify")
-    contract = FD.full_dr2_contract(evidence / "split.json")
+    contract = FD.full_dr2_contract(evidence / "split.json", target=target)
     partitions = {name: tuple(sid for sid in ids if sid in complete)
                   for name, ids in split["partitions"].items()}
     partitions = {name: ids for name, ids in partitions.items() if ids}
@@ -453,7 +466,7 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
                                reserved=tuple(contract.reserved))
     dataset = CC.CanonicalDataset(data, split=subset, contract=contract)
 
-    model_config = CT.v1_model_config()
+    model_config = CT.model_config_for(contract.target)
     model = GCBPUModel(model_config)
     model.eval()
     checksum_initial = CT.model_parameter_checksum(model)
@@ -498,7 +511,8 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
         "batch_channel_axis_is_bands_plus_availability": (
             int(batch.images.shape[2]) == 2 * len(CC.BANDS)),
         "batch_image_size": tuple(batch.images.shape[-2:]) == (100, 100),
-        "batch_target_voxels": tuple(batch.target_prob.shape[-3:]) == (64, 64, 64),
+        "batch_target_voxels": (tuple(batch.target_prob.shape[-3:])
+                                == (contract.target.n_vox,) * 3),
         "forward_produced_finite_loss": bool(torch.isfinite(total.detach())),
         "backward_produced_all_gradients": len(grads) == sum(1 for _ in model.parameters()),
         "weights_unchanged": checksum_initial == checksum_after,
@@ -508,6 +522,8 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
                                               == contract.split_sha256),
         "target_mass_conserved": all(c["relative_residual"] is not None
                                      and c["relative_residual"] < 1e-3 for c in conservation),
+        "target_contract_is_the_requested_one": (contract.target.version == target.version
+                                                == dataset.contract.target.version),
         "test_partition_untouched": set(batch.partitions) == {"train"},
     }
     report = {
@@ -559,7 +575,8 @@ def _verification_passed(evidence: Path) -> bool:
             and all(value is True for value in (payload.get("checks") or {}).values()))
 
 
-def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
+def stage_report(evidence: Path, data: Optional[Path],
+                 target: CC.TargetContract = CC.TARGET_CONTRACT) -> Dict[str, Any]:
     inventory, split = load_evidence_inventory(evidence)
     coverage = FD.validate_inventory(inventory, split)
     acquisitions: List[Dict[str, Any]] = []
@@ -567,7 +584,7 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
     if jsonl.exists():
         acquisitions = [json.loads(line) for line in jsonl.read_text().splitlines() if line.strip()]
     ok_records = [row for row in acquisitions if row.get("ok")]
-    reconciliation = FD.reconcile_masses(ok_records, inventory)
+    reconciliation = FD.reconcile_masses(ok_records, inventory, target=target)
     _write_json(evidence / "mass_reconciliation.json", reconciliation)
     _write_json(evidence / "coverage.json", coverage)
 
@@ -584,8 +601,11 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
         "split_deterministic_seed_recorded": split.get("seed") == FD.SEED,
         "all_hosts_verified": coverage["host_verified"] == coverage["n_members"],
         "products_complete": coverage["complete"],
-        "target_domain_unchanged": (CC.TARGET_CONTRACT.extent_kpc == 80.0
-                                    and CC.TARGET_CONTRACT.n_vox == 64),
+        "target_domain_unchanged": target.extent_kpc == 80.0,
+        "target_contract_is_approved": target.version in CC.SUPPORTED_TARGETS,
+        "target_grid_matches_contract": all(
+            int((row.get("target_shape") or [0, 0, 0])[0]) == target.n_vox
+            for row in ok_records) if ok_records else False,
         "mass_conservation": (summary["max_abs_conservation_residual"] is not None
                               and summary["max_abs_conservation_residual"] < 1e-6),
         "no_renormalisation": all(not row["renormalised"]
@@ -610,9 +630,10 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
         "split_membership_sha256": split["membership_sha256"],
         "acquired_galaxies": [row["subhalo_id"] for row in ok_records],
         "mass_accounting": summary,
-        "domain": {"extent_kpc": CC.TARGET_CONTRACT.extent_kpc,
-                   "n_vox": CC.TARGET_CONTRACT.n_vox,
-                   "voxel_kpc": CC.TARGET_CONTRACT.voxel_kpc,
+        "domain": {"extent_kpc": target.extent_kpc,
+                   "n_vox": target.n_vox,
+                   "voxel_kpc": target.voxel_kpc,
+                   "version": target.version,
                    "changed_for_this_cohort": False},
         "training_performed": False,
         "verdict": ("FULL DR2 DATASET VERIFIED" if coverage["complete"]
@@ -657,6 +678,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None,
                     help="inventory: first N members; acquire: N galaxies")
+    ap.add_argument("--target", choices=tuple(TARGETS), default="64",
+                    help="target grid: 64 (mission-6 baseline) or 128 (mission-7 contract)")
     ap.add_argument("--partitions", default="train",
                     help="acquire: comma-separated partitions to draw from")
     ap.add_argument("--minute-budget", type=float, default=60.0)
@@ -672,11 +695,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         elif args.stage == "acquire":
             stage_acquire(args.evidence, args.data, args.work, args.limit or 1,
                           [p.strip() for p in args.partitions.split(",") if p.strip()],
-                          args.minute_budget)
+                          args.minute_budget, target=TARGETS[args.target])
         elif args.stage == "verify":
-            stage_verify(args.evidence, args.data)
+            stage_verify(args.evidence, args.data, target=TARGETS[args.target])
         else:
-            stage_report(args.evidence, args.data)
+            stage_report(args.evidence, args.data, target=TARGETS[args.target])
     except (FD.FullDR2Error, CC.ContractError) as exc:
         print(f"REFUSED: {_redact(str(exc))}", file=sys.stderr)
         return 2

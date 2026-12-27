@@ -37,14 +37,15 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
 from galfold import cohort_contract as CC  # noqa: E402
+from galfold import full_dr2 as FD  # noqa: E402
 from galfold.canonical_training import (  # noqa: E402
     AuthorizationError,
     PipelineError,
     Trainer,
     TrainConfig,
     build_provenance,
+    model_config_for,
     model_parameter_checksum,
-    v1_model_config,
 )
 from galfold.gcbpu import GCBPUModel  # noqa: E402
 
@@ -71,18 +72,47 @@ def _parser() -> argparse.ArgumentParser:
                     help="verification only: forward/backward on one batch, no optimiser step")
     ap.add_argument("--authorize-optimizer-steps", action="store_true",
                     help="required to run the training loop; performs optimizer updates")
+    ap.add_argument("--contract", choices=("auto", "cohort128", "full_dr2"), default="auto",
+                    help="dataset contract; 'auto' reads dataset_manifest.json and refuses "
+                         "when the manifest names an unknown contract")
     ap.add_argument("--check-only", action="store_true",
                     help="load the dataset, print provenance and split counts, then exit")
     return ap
 
 
-def _open_dataset(path: Path) -> CC.CanonicalDataset:
-    """Open the canonical dataset through the contract.
+def contract_name_of(path: Path) -> str:
+    """Which contract does this dataset declare? Refuses anything unrecognised.
+
+    Mission 6 parameterised the reader but the CLI still opened every dataset as
+    Cohort-128, which a Full-DR2 dataset must never be. The manifest is the only authority
+    here: a Full-DR2 dataset is read through the Full-DR2 contract (and therefore its own
+    split, target and provenance), everything else through Cohort-128.
+    """
+    manifest_path = Path(path) / "dataset_manifest.json"
+    if not manifest_path.exists():
+        raise CC.ContractError(f"dataset manifest missing: {manifest_path}")
+    version = json.loads(manifest_path.read_text()).get("data_contract_version", "")
+    if str(version).startswith("full-dr2"):
+        return "full_dr2"
+    if version == CC.DATA_CONTRACT_VERSION:
+        return "cohort128"
+    raise CC.ContractError(f"dataset declares an unknown data contract {version!r}; "
+                           f"refusing to guess which model configuration belongs to it")
+
+
+def _open_dataset(path: Path, contract: str = "auto"):
+    """Open the dataset through the contract its manifest declares (or one forced by name).
 
     Kept as a seam so tests can supply a dataset whose split file is synthetic: the
     split membership hash is a contracted constant, so a fabricated split cannot be
     written to disk without lying about it.
     """
+    declared = contract_name_of(path)
+    if contract != "auto" and contract != declared:
+        raise CC.ContractError(f"dataset declares {declared!r} but {contract!r} was "
+                               f"requested; a contract is never silently substituted")
+    if declared == "full_dr2":
+        return FD.FullDR2Dataset(path)
     return CC.CanonicalDataset(path)
 
 
@@ -108,12 +138,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     try:
-        dataset = _open_dataset(Path(args.dataset))
+        dataset = (_open_dataset(Path(args.dataset)) if args.contract == "auto"
+                   else _open_dataset(Path(args.dataset), args.contract))
     except CC.ContractError as exc:
         print(f"dataset refused: {exc}", file=sys.stderr)
         return 3
 
-    model_config = v1_model_config()
+    model_config = model_config_for(dataset.contract.target)
     model = GCBPUModel(model_config)
     provenance = build_provenance(dataset, model_config)
     train_config = _config_from_args(args)
@@ -125,6 +156,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "partition_counts": counts,
         "readable_partitions": ["train", "val"],
         "test_partition_read": False,
+        "dataset_contract": getattr(dataset.contract, "name", "cohort128"),
+        "target_contract": dataset.contract.target.as_dict(),
         "model_config": model_config.to_dict(),
         "train_config": train_config.as_dict(),
         "parameter_count": model.parameter_count(),

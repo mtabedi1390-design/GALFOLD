@@ -106,6 +106,22 @@ V1_MODEL_CONFIG: Dict[str, Any] = {
 
 #: Contract-critical provenance fields. A checkpoint disagreeing on any of these is
 #: refused; the repository SHA is reported but does not block a reload on its own.
+#: Identity keys that are never relaxed, even when ``strict_contract=False``. The model
+#: family's parameter shapes do not depend on ``out_vox`` (the decoder is sampled at the
+#: target grid's coordinates), so a 64^3 checkpoint *fits* a 128^3 model's state dict
+#: perfectly. Provenance is therefore the only thing that distinguishes them, and it must
+#: not be relaxable: relaxing it would be exactly the silent cross-contract load this
+#: project forbids.
+CORE_CONTRACT_KEYS: Tuple[str, ...] = (
+    "dataset",
+    "split_membership_sha256",
+    "dataset_fingerprint",
+    "target_contract",
+    "model_out_vox",
+    "data_contract",
+    "model_config",
+)
+
 CONTRACT_KEYS: Tuple[str, ...] = (
     "dataset",
     "split_membership_sha256",
@@ -136,16 +152,27 @@ class PartitionViolation(PipelineError):
 
 
 # --------------------------------------------------------------------------- model
-def v1_model_config(**overrides: Any) -> GCBPUConfig:
-    """The Version 1 model configuration, with a small, explicit override surface."""
+def model_config_for(target: CC.TargetContract, **overrides: Any) -> GCBPUConfig:
+    """The Version 1 model configuration bound to one approved target contract.
+
+    The architecture is unchanged; the only thing the target selects is ``out_vox``. The
+    target must be an approved contract version, so a free-form ``n_vox`` cannot be used to
+    smuggle an unaudited grid into the model.
+    """
+    if target.version not in CC.SUPPORTED_TARGETS:
+        raise PipelineError(f"target contract {target.version!r} is not approved")
     fields = dict(V1_MODEL_CONFIG)
     unknown = set(overrides) - set(fields)
     if unknown:
         raise PipelineError(f"unknown model configuration override(s): {sorted(unknown)}")
     fields.update(overrides)
+    if "out_vox" in overrides and int(overrides["out_vox"]) != target.n_vox:
+        raise PipelineError(f"out_vox must be {target.n_vox} for {target.version}, "
+                            f"got {overrides['out_vox']}")
+    fields["out_vox"] = target.n_vox
     config = GCBPUConfig(**fields).validate()
-    if config.out_vox != CC.TARGET_CONTRACT.n_vox:
-        raise PipelineError(f"out_vox must be {CC.TARGET_CONTRACT.n_vox} for Version 1, "
+    if config.out_vox != target.n_vox:
+        raise PipelineError(f"out_vox must be {target.n_vox} for {target.version}, "
                             f"got {config.out_vox}")
     if config.image_size != 100:
         raise PipelineError(
@@ -158,6 +185,11 @@ def v1_model_config(**overrides: Any) -> GCBPUConfig:
     if config.lambda_proj != 0.0:
         raise PipelineError("Version 1 must not enable the unverified projection term")
     return config
+
+
+def v1_model_config(**overrides: Any) -> GCBPUConfig:
+    """The 64^3 Version 1 configuration (unchanged default, Cohort-128 and Full-DR2 64^3)."""
+    return model_config_for(CC.TARGET_CONTRACT, **overrides)
 
 
 # ---------------------------------------------------------------------- train config
@@ -458,6 +490,7 @@ def build_provenance(dataset: Any, model_config: GCBPUConfig,
                      else CC.DATA_CONTRACT_VERSION)
     split_sha = (getattr(dataset, "split_sha", None)
                  or (contract.split_sha256 if contract is not None else CC.SPLIT_SHA256))
+    target = getattr(contract, "target", CC.TARGET_CONTRACT)
     return {
         "dataset": getattr(contract, "name", "cohort128"),
         "dataset_contract": (contract.as_dict() if contract is not None else None),
@@ -468,10 +501,12 @@ def build_provenance(dataset: Any, model_config: GCBPUConfig,
         "normalization_source_split_sha256": getattr(normalization, "source_split_sha256", None),
         "data_contract": data_contract,
         "view_contract": CC.VIEW_CONTRACT_VERSION,
-        "target_contract": CC.TARGET_CONTRACT.version,
-        "target_extent_kpc": CC.TARGET_CONTRACT.extent_kpc,
-        "target_n_vox": CC.TARGET_CONTRACT.n_vox,
-        "target_unit": CC.TARGET_CONTRACT.unit,
+        "target_contract": target.version,
+        "target_extent_kpc": target.extent_kpc,
+        "target_n_vox": target.n_vox,
+        "target_voxel_kpc": target.voxel_kpc,
+        "target_unit": target.unit,
+        "model_out_vox": int(getattr(model_config, "out_vox", 0)),
         "model_config": model_config.to_dict(),
         "adapter_sha256": adapter_sha256(),
         "mass_convention": mass_convention(),
@@ -543,6 +578,11 @@ def load_checkpoint(path: Path | str, model: torch.nn.Module,
         mismatches = {key: {"checkpoint": provenance.get(key), "expected": expected.get(key)}
                       for key in CONTRACT_KEYS
                       if provenance.get(key) != expected.get(key)}
+        core = sorted(key for key in mismatches if key in CORE_CONTRACT_KEYS)
+        if core:
+            raise CheckpointMismatch(
+                "checkpoint does not describe the current scientific contract: "
+                + ", ".join(core))
         if mismatches and strict_contract:
             raise CheckpointMismatch(
                 "checkpoint does not describe the current scientific contract: "
@@ -812,6 +852,10 @@ class Trainer:
         self.train_config = train_config.validate()
         self.out_dir = Path(out_dir) if out_dir is not None else None
         self.step_fn = step_fn
+        self.device = torch.device(self.train_config.device)
+        # Move the model once, here. Nothing else may silently decide a device, and a
+        # training run on a GPU never falls back to CPU without saying so.
+        self.model.to(self.device)
         self.parameters = [p for p in model.parameters() if p.requires_grad]
         self.optimizer = torch.optim.AdamW(
             self.parameters, lr=train_config.lr,
@@ -829,6 +873,21 @@ class Trainer:
                          "optimizer_steps": 0, "scheduler_steps": 0}
         self.history: List[Dict[str, Any]] = []
         self.provenance = build_provenance(dataset, model_config, repo=repo)
+
+    # -- device -----------------------------------------------------------
+    def to_device(self, batch: Batch) -> Batch:
+        """Copy a batch's tensors to the configured device (metadata stays host-side)."""
+        import dataclasses
+
+        return dataclasses.replace(
+            batch,
+            images=batch.images.to(self.device),
+            available=batch.available.to(self.device),
+            target_prob=batch.target_prob.to(self.device),
+            target_log_mass=batch.target_log_mass.to(self.device),
+            retention=batch.retention.to(self.device),
+            band_flux=batch.band_flux.to(self.device),
+        )
 
     # -- planning ---------------------------------------------------------
     def train_batcher(self, epoch: int = 0) -> CanonicalBatcher:
@@ -855,7 +914,7 @@ class Trainer:
                                    self.train_config.batch_size, partition=partition,
                                    seed=self.train_config.seed, epoch=0,
                                    limit=self.train_config.limit_train_galaxies)
-        batch = next(iter(batcher.batches()))
+        batch = self.to_device(next(iter(batcher.batches())))
         import time
         started = time.perf_counter()
         self.model.train()
@@ -924,6 +983,7 @@ class Trainer:
                 self.optimizer.zero_grad(set_to_none=True)
                 window_loss = 0.0
                 for batch in micro_batches:
+                    batch = self.to_device(batch)
                     outputs = self.model(batch.images, batch.cameras, batch.available)
                     losses = v1_objective(outputs, batch, self.model_config)
                     (losses["total"] / len(micro_batches)).backward()
