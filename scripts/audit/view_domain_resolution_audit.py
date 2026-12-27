@@ -535,6 +535,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 def aggregate(rows: List[Dict], retention: Dict, selection: Dict) -> Dict[str, object]:
+    if not rows:
+        return {"schema": "galfold.view_domain_resolution.raw_summary/v1", "n_galaxies": 0,
+                "cohort_retention": retention, "error": "no galaxy produced diagnostics",
+                "sample_selection": {"n_galaxies": selection.get("n_galaxies"),
+                                     "resolutions": selection.get("resolutions")}}
     cube = np.array([r["domain"]["cube"]["out_of_domain_mass_msun"]
                      / r["domain"]["cube"]["total_mass_msun"] for r in rows])
     sphere = np.array([r["domain"]["sphere"]["out_of_domain_mass_msun"]
