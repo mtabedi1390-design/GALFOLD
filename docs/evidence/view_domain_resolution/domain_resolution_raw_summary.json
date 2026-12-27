@@ -1,0 +1,93 @@
+{
+ "schema": "galfold.view_domain_resolution.raw_summary/v1",
+ "n_galaxies": 0,
+ "cohort_retention": {
+  "n_galaxies": 128,
+  "out_of_domain_fraction_quantiles": {
+   "p0": 0.0,
+   "p5": 0.0,
+   "p25": 0.0007868557901822035,
+   "p50": 0.003194144928064726,
+   "p75": 0.011477115659729977,
+   "p95": 0.07888749491154856,
+   "p100": 0.2724915903906654
+  },
+  "out_of_domain_fraction_mean": 0.017637042007284165,
+  "out_of_domain_fraction_std": 0.042630285672554516,
+  "population_counts": {
+   "gt_1pct": 34,
+   "gt_5pct": 12,
+   "gt_10pct": 6,
+   "gt_20pct": 2
+  },
+  "mass_weighted_out_of_domain_fraction": 0.09870261800886276,
+  "worst": [
+   {
+    "galaxy_id": 229933,
+    "partition": "train",
+    "out_of_domain_fraction": 0.2724915903906654,
+    "stellar_mass_msun": 821056980000.0,
+    "genuine_mass_msun": 821057441292.2521
+   },
+   {
+    "galaxy_id": 282779,
+    "partition": "train",
+    "out_of_domain_fraction": 0.26266818890817534,
+    "stellar_mass_msun": 597874220000.0,
+    "genuine_mass_msun": 597873958162.8649
+   },
+   {
+    "galaxy_id": 117251,
+    "partition": "train",
+    "out_of_domain_fraction": 0.18327544771322388,
+    "stellar_mass_msun": 361945670000.0,
+    "genuine_mass_msun": 361946117646.98334
+   },
+   {
+    "galaxy_id": 368843,
+    "partition": "test",
+    "out_of_domain_fraction": 0.1578234313818342,
+    "stellar_mass_msun": 298643340000.0,
+    "genuine_mass_msun": 298643070281.111
+   },
+   {
+    "galaxy_id": 382215,
+    "partition": "val",
+    "out_of_domain_fraction": 0.11751787204463246,
+    "stellar_mass_msun": 203073520000.0,
+    "genuine_mass_msun": 203072971655.5145
+   },
+   {
+    "galaxy_id": 167394,
+    "partition": "train",
+    "out_of_domain_fraction": 0.1072441921452387,
+    "stellar_mass_msun": 183873630000.0,
+    "genuine_mass_msun": 183873776831.69604
+   },
+   {
+    "galaxy_id": 242790,
+    "partition": "train",
+    "out_of_domain_fraction": 0.07955632506372519,
+    "stellar_mass_msun": 241796580000.0,
+    "genuine_mass_msun": 241796945402.96045
+   },
+   {
+    "galaxy_id": 208812,
+    "partition": "train",
+    "out_of_domain_fraction": 0.07764538177179202,
+    "stellar_mass_msun": 71317685000.0,
+    "genuine_mass_msun": 71317746182.15788
+   }
+  ],
+  "source": "docs/evidence/cohort128_loader/particle_target_audit.json"
+ },
+ "error": "no galaxy produced diagnostics",
+ "sample_selection": {
+  "n_galaxies": 20,
+  "resolutions": [
+   64,
+   96,
+   128
+  ]
+ }
+}
