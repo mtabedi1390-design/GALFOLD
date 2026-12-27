@@ -473,7 +473,9 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
     conservation = []
     for galaxy_id in batch.galaxy_ids:
         sample = dataset.load(int(galaxy_id), partition="train")
-        target_sum = float(sample.target_mass.sum()) * (CC.TARGET_CONTRACT.voxel_kpc ** 3)
+        # voxel values are mass per voxel in Msun, so the cube's total mass is their sum;
+        # the voxel volume is a length scale, not a density conversion
+        target_sum = float(sample.target_mass.sum(dtype=np.float64))
         populations = sample.metadata.get("populations") or {}
         diagnostics = sample.metadata.get("target_diagnostics") or {}
         genuine = float(populations.get("genuine_mass_msun") or 0.0)

@@ -457,8 +457,8 @@ def _write_verify_fixture(tmp_path: Path, batch_size=2):
     for name, galaxy_ids in ids.items():
         for sid in galaxy_ids:
             target = rng.random((64, 64, 64)).astype(np.float32)
-            target *= 1e9 / (float(target.sum()) * 1.25 ** 3)
-            in_domain = float(target.sum()) * 1.25 ** 3
+            target *= 1e9 / float(target.sum())
+            in_domain = float(target.sum(dtype=np.float64))
             meta = {"galaxy_id": sid, "partition": name,
                     "populations": {"genuine_mass_msun": in_domain * 1.01},
                     "target_diagnostics": {"in_domain_mass_msun": in_domain,
