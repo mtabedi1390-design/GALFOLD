@@ -566,7 +566,9 @@ class Normalization:
         return out
 
 
-def fit_normalization(images_by_band: Dict[str, List[np.ndarray]]) -> Normalization:
+def fit_normalization(images_by_band: Dict[str, List[np.ndarray]],
+                      source_split_sha256: str = SPLIT_SHA256,
+                      fit_partitions: tuple = ("train",)) -> Normalization:
     """Fit the documented transform from a set of *training* images only.
 
     ``scale`` is a robust intensity scale (the 90th percentile of positive values), so
@@ -595,7 +597,8 @@ def fit_normalization(images_by_band: Dict[str, List[np.ndarray]]) -> Normalizat
         spread[band] = float(hi - lo) or 1.0
         n_images += len(stack)
     return Normalization(bands=BANDS, scale_mjy_sr=scale, centre=centre, spread=spread,
-                         n_images=n_images)
+                         n_images=n_images, source_split_sha256=source_split_sha256,
+                         fit_partitions=fit_partitions)
 
 
 def load_normalization(path: str | Path,

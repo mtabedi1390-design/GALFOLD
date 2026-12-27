@@ -1014,9 +1014,17 @@ jobs:
           else
             git commit -m "evidence(full_dr2): catalogue inventory, FoF-grouped split and bounded acquisition"
           fi
+          git status --short
+          git log --oneline -3
           for attempt in 1 2 3 4 5; do
             git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              echo "::error::rebase failed on attempt ${attempt}"
+              git rebase --abort || true
+              git status
+              sleep $((attempt * 10))
+              continue
+            fi
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
             sleep $((attempt * 10))
           done

@@ -452,9 +452,12 @@ def _write_verify_fixture(tmp_path: Path, batch_size=2):
         for sid in galaxy_ids:
             target = rng.random((64, 64, 64)).astype(np.float32)
             target *= 1e9 / (float(target.sum()) * 1.25 ** 3)
+            in_domain = float(target.sum()) * 1.25 ** 3
             meta = {"galaxy_id": sid, "partition": name,
-                    "populations": {"genuine_mass_msun": float(target.sum()) * 1.25 ** 3},
-                    "target_diagnostics": {"out_of_domain_fraction": 0.01}}
+                    "populations": {"genuine_mass_msun": in_domain * 1.01},
+                    "target_diagnostics": {"in_domain_mass_msun": in_domain,
+                                           "out_of_domain_mass_msun": in_domain * 0.01,
+                                           "out_of_domain_fraction": 0.0099}}
             arrays = {f"images_{view}": rng.random((5, 100, 100)).astype(np.float32)
                       for view in CC.VIEWS}
             np.savez_compressed(data / "galaxies" / f"{sid}.npz",

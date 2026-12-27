@@ -57,6 +57,9 @@ from galfold.cohort import API, RUN, SNAPSHOT  # noqa: E402
 
 import build_canonical_tensors as BCT  # noqa: E402
 
+#: Bumped whenever the per-galaxy summary gains a field, so a resumed run rebuilds rows
+#: written by an older summariser instead of mixing formats in one manifest.
+SUMMARY_VERSION = 2
 EVIDENCE_FILES = ("catalogue.json", "inventory.json", "split.json", "coverage.json",
                   "acquisitions.jsonl", "mass_reconciliation.json", "readiness.json",
                   "normalization.json")
@@ -232,6 +235,7 @@ def summarise_record(record: Dict[str, Any], split_sha: str) -> Dict[str, Any]:
     coverage = {view: (images.get("inputs_by_view") or {}).get(view) for view in CC.VIEWS}
     return {
         "schema": "galfold.full_dr2.acquisition/v1",
+        "summary_version": SUMMARY_VERSION,
         "subhalo_id": int(record["galaxy_id"]),
         "partition": record.get("partition"),
         "snapshot": record.get("snapshot"),
@@ -299,6 +303,7 @@ def stage_acquire(evidence: Path, data: Path, work: Path, limit: int,
             continue
         previous = done.get(sid)
         if (previous and previous.get("ok")
+                and previous.get("summary_version") == SUMMARY_VERSION
                 and previous.get("data_contract_version") == FD.CONTRACT_VERSION
                 and (data / "galaxies" / f"{sid}.npz").exists()):
             # A resumed artifact is still a verified product: keep the inventory honest
@@ -385,7 +390,8 @@ def write_normalization_and_manifest(evidence: Path, data: Path,
     if not any(by_band.values()):
         print("no training-partition galaxies complete yet; normalization deferred")
         return
-    normalization = CC.fit_normalization(by_band)
+    normalization = CC.fit_normalization(by_band,
+                                         source_split_sha256=split["membership_sha256"])
     _write_json(data / "normalization.json", normalization.as_dict())
     _write_json(evidence / "normalization.json", normalization.as_dict())
     counts = {name: sum(1 for sid in ids if sid in set(complete))
@@ -468,12 +474,18 @@ def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, A
     for galaxy_id in batch.galaxy_ids:
         sample = dataset.load(int(galaxy_id), partition="train")
         target_sum = float(sample.target_mass.sum()) * (CC.TARGET_CONTRACT.voxel_kpc ** 3)
-        genuine = float((sample.metadata.get("populations") or {}).get("genuine_mass_msun") or 0.0)
+        populations = sample.metadata.get("populations") or {}
+        diagnostics = sample.metadata.get("target_diagnostics") or {}
+        genuine = float(populations.get("genuine_mass_msun") or 0.0)
+        in_domain = float(diagnostics.get("in_domain_mass_msun") or 0.0)
+        out_domain = float(diagnostics.get("out_of_domain_mass_msun") or 0.0)
         conservation.append({
             "subhalo_id": int(galaxy_id),
             "target_integral_msun": target_sum,
             "genuine_mass_msun": genuine,
-            "relative_residual": (abs(target_sum - genuine) / genuine) if genuine else None,
+            "in_domain_mass_msun": in_domain,
+            "out_of_domain_mass_msun": out_domain,
+            "relative_residual": (abs(target_sum - in_domain) / in_domain) if in_domain else None,
             "target_shape": list(sample.target_mass.shape),
             "image_shapes": {view: list(arr.shape) for view, arr in sample.input_images.items()},
         })
