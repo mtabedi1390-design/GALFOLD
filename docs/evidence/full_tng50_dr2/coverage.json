@@ -3,9 +3,9 @@
   "n_members": 1154,
   "n_expected": 1154,
   "n_unique": 1154,
-  "n_complete_products": 2,
-  "n_complete": 2,
-  "n_with_gaps": 1152,
+  "n_complete_products": 4,
+  "n_complete": 4,
+  "n_with_gaps": 1150,
   "reserved": [
     63871,
     63891,
@@ -25,7 +25,7 @@
   ],
   "gaps": [
     {
-      "subhalo_id": 3,
+      "subhalo_id": 1,
       "problems": [
         "views missing",
         "bands missing",
@@ -33,23 +33,7 @@
       ]
     },
     {
-      "subhalo_id": 4,
-      "problems": [
-        "views missing",
-        "bands missing",
-        "target missing"
-      ]
-    },
-    {
-      "subhalo_id": 5,
-      "problems": [
-        "views missing",
-        "bands missing",
-        "target missing"
-      ]
-    },
-    {
-      "subhalo_id": 6,
+      "subhalo_id": 2,
       "problems": [
         "views missing",
         "bands missing",
@@ -1628,9 +1612,25 @@
         "bands missing",
         "target missing"
       ]
+    },
+    {
+      "subhalo_id": 220597,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
+    },
+    {
+      "subhalo_id": 220598,
+      "problems": [
+        "views missing",
+        "bands missing",
+        "target missing"
+      ]
     }
   ],
-  "gaps_truncated": 952,
+  "gaps_truncated": 950,
   "complete": false,
   "split": {
     "membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",

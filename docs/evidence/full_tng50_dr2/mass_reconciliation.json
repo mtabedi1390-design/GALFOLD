@@ -1,0 +1,106 @@
+{
+  "schema": "galfold.full_dr2.mass_reconciliation/v1",
+  "summary": {
+    "n_galaxies": 6,
+    "mass_weighted_out_of_domain_fraction": null,
+    "median_out_of_domain_fraction": 0.006060695053445051,
+    "max_out_of_domain_fraction": 0.034492866826542755,
+    "count_gt_5pct": 0,
+    "count_gt_10pct": 0,
+    "count_gt_20pct": 0,
+    "max_abs_conservation_residual": 2.8870775857180003e-15,
+    "max_catalogue_relative_residual": 2.2220167323504736e-06,
+    "domain": {
+      "extent_kpc": 80.0,
+      "n_vox": 64,
+      "voxel_kpc": 1.25,
+      "unit": "Msun"
+    }
+  },
+  "per_galaxy": [
+    {
+      "subhalo_id": 1,
+      "genuine_mass_msun": 394617124021.25525,
+      "in_domain_mass_msun": NaN,
+      "out_of_domain_mass_msun": NaN,
+      "out_of_domain_fraction": NaN,
+      "out_of_domain_fraction_reported": null,
+      "n_particles_genuine": null,
+      "n_particles_in_domain": null,
+      "relative_conservation_residual": null,
+      "catalogue_mass_msun": 394617655742.54504,
+      "catalogue_relative_residual": 1.3474341100992842e-06,
+      "renormalised": false
+    },
+    {
+      "subhalo_id": 2,
+      "genuine_mass_msun": 192284780887.85437,
+      "in_domain_mass_msun": NaN,
+      "out_of_domain_mass_msun": NaN,
+      "out_of_domain_fraction": NaN,
+      "out_of_domain_fraction_reported": null,
+      "n_particles_genuine": null,
+      "n_particles_in_domain": null,
+      "relative_conservation_residual": null,
+      "catalogue_mass_msun": 192285208148.80426,
+      "catalogue_relative_residual": 2.2220167323504736e-06,
+      "renormalised": false
+    },
+    {
+      "subhalo_id": 3,
+      "genuine_mass_msun": 93610989278.77925,
+      "in_domain_mass_msun": 92510758852.53635,
+      "out_of_domain_mass_msun": 1100230426.2428827,
+      "out_of_domain_fraction": 0.011753218662889347,
+      "out_of_domain_fraction_reported": 0.011753218662889345,
+      "n_particles_genuine": 1645757,
+      "n_particles_in_domain": 1626784,
+      "relative_conservation_residual": 4.948220915630827e-16,
+      "catalogue_mass_msun": 93611012695.60083,
+      "catalogue_relative_residual": 2.501502857908933e-07,
+      "renormalised": false
+    },
+    {
+      "subhalo_id": 4,
+      "genuine_mass_msun": 89881530713.8375,
+      "in_domain_mass_msun": 89848438900.88557,
+      "out_of_domain_mass_msun": 33091812.95191181,
+      "out_of_domain_fraction": 0.00036817144400075563,
+      "out_of_domain_fraction_reported": 0.0003681714440007555,
+      "n_particles_genuine": 1582653,
+      "n_particles_in_domain": 1582079,
+      "relative_conservation_residual": -2.8870775857180003e-15,
+      "catalogue_mass_msun": 89881458517.86241,
+      "catalogue_relative_residual": 8.032354644984954e-07,
+      "renormalised": false
+    },
+    {
+      "subhalo_id": 5,
+      "genuine_mass_msun": 72099726054.45517,
+      "in_domain_mass_msun": 69612799805.42863,
+      "out_of_domain_mass_msun": 2486926249.026537,
+      "out_of_domain_fraction": 0.034492866826542755,
+      "out_of_domain_fraction_reported": 0.034492866826542755,
+      "n_particles_genuine": 1280266,
+      "n_particles_in_domain": 1235973,
+      "relative_conservation_residual": -8.767806555776583e-16,
+      "catalogue_mass_msun": 72099793327.4284,
+      "catalogue_relative_residual": 9.330536209802395e-07,
+      "renormalised": false
+    },
+    {
+      "subhalo_id": 6,
+      "genuine_mass_msun": 95160427465.23195,
+      "in_domain_mass_msun": 95157530301.73003,
+      "out_of_domain_mass_msun": 2897163.501918266,
+      "out_of_domain_fraction": 3.044504505800776e-05,
+      "out_of_domain_fraction_reported": 3.044504505800776e-05,
+      "n_particles_genuine": 1663963,
+      "n_particles_in_domain": 1663914,
+      "relative_conservation_residual": 8.017646640321952e-16,
+      "catalogue_mass_msun": 95160466489.51875,
+      "catalogue_relative_residual": 4.1008927597572743e-07,
+      "renormalised": false
+    }
+  ]
+}

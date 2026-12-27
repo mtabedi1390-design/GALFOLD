@@ -1,11 +1,31 @@
-Traceback (most recent call last):
-  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 505, in main
-    stage_report(args.evidence, args.data)
-  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 408, in stage_report
-    reconciliation = FD.reconcile_masses(ok_records, inventory)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/full_dr2.py", line 381, in reconcile_masses
-    in_domain = float(record.get("in_domain_mass_msun", float("nan")))
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: float() argument must be a string or a real number, not 'NoneType'
-FAILED: float() argument must be a string or a real number, not 'NoneType'
+{
+  "checks": {
+    "catalogue_identity_verified": true,
+    "inventory_covers_1154": true,
+    "inventory_ids_unique": true,
+    "reserved_galaxies_protected": true,
+    "split_by_fof_host_no_leakage": true,
+    "split_deterministic_seed_recorded": true,
+    "all_hosts_verified": true,
+    "products_complete": false,
+    "target_domain_unchanged": true,
+    "mass_conservation": true,
+    "no_renormalisation": true,
+    "real_data_galaxies_verified": true,
+    "no_training_performed": true
+  },
+  "passed": 12,
+  "total": 13,
+  "cohort": {
+    "n_members": 1154,
+    "n_complete": 4,
+    "n_with_gaps": 1150,
+    "completeness_fraction": 0.0034662045060658577
+  },
+  "partitions": {
+    "train": 845,
+    "val": 154,
+    "test": 145
+  },
+  "verdict": "CONDITIONALLY READY"
+}

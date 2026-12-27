@@ -1,0 +1,70 @@
+{
+  "schema": "galfold.full_dr2.readiness/v1",
+  "contract_version": "full-dr2/v1",
+  "checks": {
+    "catalogue_identity_verified": true,
+    "inventory_covers_1154": true,
+    "inventory_ids_unique": true,
+    "reserved_galaxies_protected": true,
+    "split_by_fof_host_no_leakage": true,
+    "split_deterministic_seed_recorded": true,
+    "all_hosts_verified": true,
+    "products_complete": false,
+    "target_domain_unchanged": true,
+    "mass_conservation": true,
+    "no_renormalisation": true,
+    "real_data_galaxies_verified": true,
+    "no_training_performed": true
+  },
+  "passed": 12,
+  "total": 13,
+  "cohort": {
+    "n_members": 1154,
+    "n_complete": 4,
+    "n_with_gaps": 1150,
+    "completeness_fraction": 0.0034662045060658577
+  },
+  "partitions": {
+    "train": 845,
+    "val": 154,
+    "test": 145
+  },
+  "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
+  "acquired_galaxies": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "mass_accounting": {
+    "n_galaxies": 6,
+    "mass_weighted_out_of_domain_fraction": null,
+    "median_out_of_domain_fraction": 0.006060695053445051,
+    "max_out_of_domain_fraction": 0.034492866826542755,
+    "count_gt_5pct": 0,
+    "count_gt_10pct": 0,
+    "count_gt_20pct": 0,
+    "max_abs_conservation_residual": 2.8870775857180003e-15,
+    "max_catalogue_relative_residual": 2.2220167323504736e-06,
+    "domain": {
+      "extent_kpc": 80.0,
+      "n_vox": 64,
+      "voxel_kpc": 1.25,
+      "unit": "Msun"
+    }
+  },
+  "domain": {
+    "extent_kpc": 80.0,
+    "n_vox": 64,
+    "voxel_kpc": 1.25,
+    "changed_for_this_cohort": false
+  },
+  "training_performed": false,
+  "verdict": "CONDITIONALLY READY",
+  "blockers": [
+    "products complete for 4/1154 members"
+  ],
+  "dataset_manifest_present": true
+}
