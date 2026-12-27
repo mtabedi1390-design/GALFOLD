@@ -12,15 +12,16 @@
     "mass_conservation": true,
     "no_renormalisation": true,
     "real_data_galaxies_verified": true,
+    "real_data_forward_backward_verified": false,
     "no_training_performed": true
   },
   "passed": 12,
-  "total": 13,
+  "total": 14,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 12,
-    "n_with_gaps": 1142,
-    "completeness_fraction": 0.010398613518197574
+    "n_complete": 6,
+    "n_with_gaps": 1148,
+    "completeness_fraction": 0.005199306759098787
   },
   "partitions": {
     "train": 845,

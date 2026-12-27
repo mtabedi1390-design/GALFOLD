@@ -37,11 +37,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 357826560,
-          "sha256": "08800f2820fc1c509d1cb416863503eb253524c289fc7b54414ace9fa03835a1",
+          "sha256": "11f68c3820965a23b3208225c37343bb5595ccb32d80bf42f540c254be9d0052",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "5b8c6208fd708493ede2c8a21e1e07e353e3477ba976df5a6b42dacea2b22d1b"
+        "npz_sha256": "b37f6503950eb17d00264cb8be6123a39b3b7fe2059fca52136a2835f59333ea"
       },
       "views_present": [
         "O1",
@@ -95,11 +95,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 173211648,
-          "sha256": "fc431a550f94ff2ed78979356d52792d91f17f8d96aa042269512978230685a3",
+          "sha256": "04ae80bf2bc48361cc16a2818c4fc83b0b327b1f49ee4c88900a0b5b9fa3f8b0",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "4e4e3190d2cf92110f07cc913ad311928171abe9fcda0a66412ae62afd0541c1"
+        "npz_sha256": "c77c6c1579f56aa38803364dfd6a4dcceefe1fda375678214569d4afa6fea6b0"
       },
       "views_present": [
         "O1",
@@ -153,11 +153,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 85655552,
-          "sha256": "145d1acaf9c0ce477a57e405a6bba0349afa36fa744c4ba27626486a4fec8378",
+          "sha256": "7e3c2806daeceb8d76e29dfeae2774164e1e448259b215ae22875a0d4032772b",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "3ded6665e5158c1dd61a98aa3b79b04ab49a75411301fc1ce00f286d14fcc44c"
+        "npz_sha256": "baea329c3f68b5997e6cae597c2a0ced313a886d262bac5896511cd9d2c197de"
       },
       "views_present": [
         "O1",
@@ -211,11 +211,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 82313216,
-          "sha256": "672349499e4e85b207cbd5c2e5e37717b65f393f8decb187c02fedd19dac413d",
+          "sha256": "19482e8883071abfafd6057eb357172c37c2cb297c85b35089de7fde9e3da6b3",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "d28e16e26ea96760bfb2750b2089d019c106ba0e39562178a5e0128f1b8111fe"
+        "npz_sha256": "84ad11ddfaf5347d86baa7bae61a3b82b09855537aa3ce6c2aabab68aa0c7039"
       },
       "views_present": [
         "O1",
@@ -269,11 +269,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 66650112,
-          "sha256": "e3ff44b42193047ac93b5b00ce91030c38a4d3e500d8366a6d3d4b31f6e7f6c6",
+          "sha256": "5efa60af7e0aec2fbfa199b6fb092381ce9e7075cd176dd9cf1a8b5a43c06362",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "5836d2992cf297d44e729396c1cf08d946253e80284048d8a22cb688bff1bd1a"
+        "npz_sha256": "7c6f339637c08f4a8f5a11976a29d1a7fa421eddc848d8e7c2e07f1a5597c632"
       },
       "views_present": [
         "O1",
@@ -327,11 +327,11 @@
         "cutout": {
           "status": "downloaded",
           "bytes": 86573056,
-          "sha256": "fc3030dce27976a89ec79e52ccb15f5f3ff0bba8eed0085fa0be00ab7936758d",
+          "sha256": "4878d0a9e2c65fef72c3ad75b62c25c9bd79bfbdb9aefbe7e58868fc71e22cb6",
           "attempts": null
         },
         "target": true,
-        "npz_sha256": "2eef788581db3a78f1c72328e3bc8e3ffefa7ebbc682eb8ee3ac7fd96bb0dcf1"
+        "npz_sha256": "89adec85daa03795b8c944154a6175ecc787d8b737aab9cc730dc2e5151e6381"
       },
       "views_present": [
         "O1",
@@ -376,36 +376,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 468412783,
-          "sha256": "24eb04456d78b641f8d121f880b4d169936595e5266da3c6e8def3ab28c0b41a",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 55771136,
-          "sha256": "b201acb7ce5112dd7db972bf6e7ffca5ad460db49e452cbb61b3878beb28c775",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "c0571e1d00164e6458a6df1c6fd28ae0032384e848947d288136df6140c190f6"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
@@ -434,36 +411,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 633555940,
-          "sha256": "20dc05713122ef06d6d9a18de5928e33c469cb9239d8aed5c623385c7fd9230b",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 32505856,
-          "sha256": "8e2962e47e8485cb45d91693bf25c48c7326ae028a52db2f33705002e6d286f5",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "d0392b6c787ee45affa6ffba8512275fe1af779e7ce7650ca67e1eae4dca1afe"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
@@ -492,36 +446,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 520781968,
-          "sha256": "c6c3a5795ee809f83a282d57c075c587ae94b241710df644663c9b6d71fb2b4a",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 59310080,
-          "sha256": "00f6751b55a5dad174d7061a0ddba3482208983fa81eef29eaea71b470ebcc6f",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "ef3b9f6bfcedabf60bd1d061e50e14cc73d5639af22ba4a9328f976957a27a88"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
@@ -550,36 +481,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 649085570,
-          "sha256": "1496b1faff927dc0350465fe9db985b507a7ba7f5cf62d1df3446fd94b5c3bb7",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 55443456,
-          "sha256": "db2a0d593aeead7e14cfbf49b64589011f348b8187123ee029b1230190c6a37b",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "90295e228f70202c11426bc87afdd01880d81c5bf2cc54b145909b816cd3da7e"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
@@ -608,36 +516,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 611527241,
-          "sha256": "d1848dd3db6143b439a547aa2bb46d1454510b6e280d202c6a36798bb453b3f9",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 33554432,
-          "sha256": "539cec5bcbcbfe69f3fee7f11acdcdd0f936eb628fc4dd2c8d6401ed88da2305",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "a3a6161341c580aa7475f7ae68cbc26cf55c2e65014872e7eae254d7ea85bc7e"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },
@@ -666,36 +551,13 @@
       "reserved_camera_audit": false,
       "in_split": true,
       "products": {
-        "atlas": {
-          "status": "downloaded",
-          "bytes": 616029816,
-          "sha256": "44d1507423dd625ee5dcf08f97f0dfc28dc9b3e4119e2bffe5b5e70f24720f54",
-          "attempts": null
-        },
-        "cutout": {
-          "status": "downloaded",
-          "bytes": 33816576,
-          "sha256": "5c8c824b61694f0806784c15167a0b4a3c95857367c14a9a6783d4f8c38e370f",
-          "attempts": null
-        },
-        "target": true,
-        "npz_sha256": "2cd24dbbab51c6924e07ec1e3f7e4dba52101fec0e0d9894bdc5f7c31bd6fbba"
+        "atlas": null,
+        "cutout": null,
+        "target": null
       },
-      "views_present": [
-        "O1",
-        "O2",
-        "O3",
-        "O4",
-        "O5"
-      ],
-      "bands_present": [
-        "u",
-        "g",
-        "r",
-        "i",
-        "z"
-      ],
-      "status": "products_verified",
+      "views_present": [],
+      "bands_present": [],
+      "status": "inventoried",
       "partition": "train",
       "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8"
     },

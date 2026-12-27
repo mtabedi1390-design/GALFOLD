@@ -14,15 +14,16 @@
     "mass_conservation": true,
     "no_renormalisation": true,
     "real_data_galaxies_verified": true,
+    "real_data_forward_backward_verified": false,
     "no_training_performed": true
   },
   "passed": 12,
-  "total": 13,
+  "total": 14,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 12,
-    "n_with_gaps": 1142,
-    "completeness_fraction": 0.010398613518197574
+    "n_complete": 6,
+    "n_with_gaps": 1148,
+    "completeness_fraction": 0.005199306759098787
   },
   "partitions": {
     "train": 845,
@@ -46,10 +47,10 @@
   ],
   "mass_accounting": {
     "n_galaxies": 12,
-    "mass_weighted_out_of_domain_fraction": 0.008906483122336278,
-    "median_out_of_domain_fraction": 0.005675607583545808,
-    "max_out_of_domain_fraction": 0.034492866826542755,
-    "count_gt_5pct": 0,
+    "mass_weighted_out_of_domain_fraction": 0.03728518628540859,
+    "median_out_of_domain_fraction": 0.00798720151463006,
+    "max_out_of_domain_fraction": 0.07218831906119713,
+    "count_gt_5pct": 2,
     "count_gt_10pct": 0,
     "count_gt_20pct": 0,
     "max_abs_conservation_residual": 2.8870775857180003e-15,
@@ -70,7 +71,7 @@
   "training_performed": false,
   "verdict": "CONDITIONALLY READY",
   "blockers": [
-    "products complete for 12/1154 members"
+    "products complete for 6/1154 members"
   ],
   "dataset_manifest_present": true
 }

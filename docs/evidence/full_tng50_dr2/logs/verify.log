@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 675, in main
+    stage_verify(args.evidence, args.data)
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/data/acquire_full_dr2.py", line 432, in stage_verify
+    import torch  # imported here so the torch-free stages stay torch-free
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'
+FAILED: No module named 'torch'
