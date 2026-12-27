@@ -1,1 +1,1 @@
-Retry after adding ffmpeg/ffprobe to the one-time rendering runner.
+Final retry: install ffmpeg before invoking ffprobe, then render and validate the GIF.
