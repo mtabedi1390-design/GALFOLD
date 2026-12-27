@@ -33,6 +33,8 @@
 
 > **Evidence.** See the [Cohort-128 acquisition and validation record](docs/evidence/cohort128/README.md), [forensic audit](docs/evidence/cohort128_forensic/README.md), [loader and tensorization report](docs/COHORT128_LOADER_RESULT.md), [loader evidence](docs/evidence/cohort128_loader/README.md), and the [current view/domain/resolution evidence](docs/evidence/view_domain_resolution/).
 
+> **Historical-note clarification.** The dated M1.5/M1.6 entries below record the state of those earlier prototype milestones at the time. They are historical records, not the current project status, and are superseded by the current research-stage and readiness statements above.
+
 > **M1.5 research update — 18 December 2026.** A first NumPy cVAE prototype was executed on four DR2 views of one simulated galaxy. It is not a validated reconstruction model: the original training metrics predate a corrected KL-gradient implementation, the spatial reconstruction was weak, and no cross-galaxy generalisation or calibrated uncertainty has been demonstrated. See [current status](docs/STATUS_2026-12-18.md), [handoff review](docs/REVIEW_AND_IMPORT_2026-12-18.md), and [gradient audit](docs/GRADIENT_AUDIT_2026-12-21.md).
 
 > **Branch integration — 21 December 2026.** The audited M1.5 line (PR #10) and the scientific-governance assets of the research prototype branch have been consolidated with repairs: two latent production-path defects in the Phase 0.3 gate (CSV writer crash on text columns; the 50 × R½ aperture mis-keyed as 49 by float64 truncation), a projection-consistency gradient/loss scaling inconsistency in the cVAE, and dangling documentation references from the handoff import. See the [branch integration audit](docs/BRANCH_INTEGRATION_AUDIT.md).
