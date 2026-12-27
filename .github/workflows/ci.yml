@@ -922,6 +922,12 @@ jobs:
           else
             echo "inventory-only dispatch; acquisition not requested" | tee /tmp/full_dr2_acquire.log
           fi
+      - name: Verify — forward/backward on the real tensors, no optimizer step
+        if: always()
+        run: |
+          set -o pipefail
+          python scripts/data/acquire_full_dr2.py verify \
+            --evidence "$EVIDENCE" --data "$DATA" 2>&1 | tee /tmp/full_dr2_verify.log
       - name: Report — completeness, gaps, mass reconciliation, readiness
         if: always()
         run: |
@@ -965,6 +971,7 @@ jobs:
                             "split_sha256": split["membership_sha256"],
                             "host_leakage": len(split["host_leakage"]),
                             "acquired": len(readiness["acquired_galaxies"]),
+                            "verified": (readiness.get("real_data_verification") or {}).get("passed"),
                             "requested": requested,
                             "checks_passed": readiness["passed"],
                             "checks_total": readiness["total"]}, indent=1))
@@ -979,6 +986,9 @@ jobs:
               problems.append("split does not cover the 1,144 non-reserved members")
           if coverage["host_verified"] != 1154:
               problems.append(f"hosts verified for {coverage['host_verified']}/1154 members")
+          verification = readiness.get("real_data_verification") or {}
+          if not verification or verification.get("optimizer_steps") != 0:
+              problems.append("real-data verification did not record optimizer_steps == 0")
           if requested and len(readiness["acquired_galaxies"]) < requested:
               problems.append(f"acquired {len(readiness['acquired_galaxies'])}/{requested} requested galaxies")
           if problems:
@@ -992,7 +1002,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$EVIDENCE/logs"
-          for name in inventory acquire report; do
+          for name in inventory acquire verify report; do
             cp "/tmp/full_dr2_${name}.log" "$EVIDENCE/logs/${name}.log" 2>/dev/null || true
           done
           cp /tmp/pytest_full_dr2.log "$EVIDENCE/logs/pytest.log" 2>/dev/null || true

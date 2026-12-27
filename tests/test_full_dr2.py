@@ -427,3 +427,73 @@ def test_only_the_full_dr2_job_claims_the_dr2_sentinel():
     assert legacy, "expected the legacy acquisition job to exist"
     for name in legacy:
         assert "!startsWith(inputs.cohort_count, 'dr2')" in jobs[name]["if"], name
+
+
+# ------------------------------------------------------------ real-data harness
+def _write_verify_fixture(tmp_path: Path, batch_size=2):
+    """Evidence + tensors shaped exactly like an acquisition run, for the verify stage."""
+    pytest.importorskip("torch")
+    evidence, data = tmp_path / "evidence", tmp_path / "data"
+    (data / "galaxies").mkdir(parents=True, exist_ok=True)
+    ids = {"train": [11, 12], "val": [13], "test": [14]}
+    split = FD.split_payload(ids, [])
+    evidence.mkdir(parents=True, exist_ok=True)
+    (evidence / "split.json").write_text(json.dumps(split))
+    members = [{"subhalo_id": sid, "partition": name, "status": "products_verified",
+                "reserved_camera_audit": False, "in_split": True,
+                "views_present": list(CC.VIEWS), "bands_present": list(CC.BANDS),
+                "products": {"target": True}, "api": {"mass_stars": 1.0}}
+               for name, galaxy_ids in ids.items() for sid in galaxy_ids]
+    (evidence / "inventory.json").write_text(json.dumps({
+        "schema": FD.INVENTORY_SCHEMA,
+        "split_membership_sha256": split["membership_sha256"], "members": members}))
+    rng = np.random.default_rng(4)
+    for name, galaxy_ids in ids.items():
+        for sid in galaxy_ids:
+            target = rng.random((64, 64, 64)).astype(np.float32)
+            target *= 1e9 / (float(target.sum()) * 1.25 ** 3)
+            meta = {"galaxy_id": sid, "partition": name,
+                    "populations": {"genuine_mass_msun": float(target.sum()) * 1.25 ** 3},
+                    "target_diagnostics": {"out_of_domain_fraction": 0.01}}
+            arrays = {f"images_{view}": rng.random((5, 100, 100)).astype(np.float32)
+                      for view in CC.VIEWS}
+            np.savez_compressed(data / "galaxies" / f"{sid}.npz",
+                                meta=np.array(json.dumps(meta)), target=target, **arrays)
+    (data / "normalization.json").write_text(json.dumps({
+        "version": CC.PREPROCESSING_VERSION, "bands": list(CC.BANDS),
+        "scale_mjy_sr": {b: 0.01 for b in CC.BANDS}, "centre": {b: 0.0 for b in CC.BANDS},
+        "spread": {b: 1.0 for b in CC.BANDS},
+        "source_split_sha256": split["membership_sha256"], "fit_partitions": ["train"]}))
+    (data / "dataset_manifest.json").write_text(json.dumps({
+        "schema": CC.TENSOR_SCHEMA_VERSION, "data_contract_version": FD.CONTRACT_VERSION,
+        "split_membership_sha256": split["membership_sha256"],
+        "split_source": str(evidence / "split.json"),
+        "partitions": {k: len(v) for k, v in ids.items()},
+        "target_contract": CC.TARGET_CONTRACT.as_dict()}))
+    return evidence, data
+
+
+def test_verify_stage_runs_forward_and_backward_without_an_optimizer(tmp_path):
+    pytest.importorskip("torch")
+    cli = _load_cli()
+    evidence, data = _write_verify_fixture(tmp_path)
+    report = cli.stage_verify(evidence, data, batch_size=2)
+    assert report["passed"] == report["total"]
+    assert report["optimizer_steps"] == 0
+    assert report["training_performed"] is False
+    assert report["model"]["checksum_before"] == report["model"]["checksum_after_backward"]
+    assert report["dataset"]["synthetic"] is False
+    assert report["batch"]["galaxy_ids"] and all(
+        m["relative_residual"] == 0.0 for m in report["mass_conservation"])
+    saved = json.loads((evidence / "verification.json").read_text())
+    assert saved["invariants"]["partition_read"] == "train_only"
+
+
+def test_verify_stage_refuses_when_no_products_exist(tmp_path):
+    pytest.importorskip("torch")
+    cli = _load_cli()
+    evidence, data = _write_verify_fixture(tmp_path)
+    for path in (data / "galaxies").glob("*.npz"):
+        path.unlink()
+    with pytest.raises(FD.FullDR2Error, match="no verified products"):
+        cli.stage_verify(evidence, data, batch_size=2)

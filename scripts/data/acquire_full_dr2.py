@@ -413,7 +413,138 @@ def write_normalization_and_manifest(evidence: Path, data: Path,
     _write_json(data / "dataset_manifest.json", manifest)
 
 
+
+# ---------------------------------------------------------------------- verify
+def stage_verify(evidence: Path, data: Path, batch_size: int = 2) -> Dict[str, Any]:
+    """Forward/backward on the *acquired real tensors*, with no optimizer update.
+
+    This is the real-data counterpart of the mission-5 synthetic verification: the
+    Full-DR2 contract, the real loader, the real adapter, the Version 1 model. No
+    optimizer is constructed, so ``optimizer_steps`` cannot be anything but zero, and the
+    parameter checksum must be identical before and after the backward pass.
+    """
+    import torch  # imported here so the torch-free stages stay torch-free
+
+    from galfold import canonical_training as CT
+    from galfold.gcbpu import GCBPUModel
+
+    inventory, split = load_evidence_inventory(evidence)
+    complete = {int(record["subhalo_id"]) for record in inventory
+                if record.get("status") == "products_verified"
+                and (data / "galaxies" / f"{record['subhalo_id']}.npz").exists()}
+    if not complete:
+        raise FD.FullDR2Error("no verified products on disk; nothing to verify")
+    contract = FD.full_dr2_contract(evidence / "split.json")
+    partitions = {name: tuple(sid for sid in ids if sid in complete)
+                  for name, ids in split["partitions"].items()}
+    partitions = {name: ids for name, ids in partitions.items() if ids}
+    if "train" not in partitions:
+        raise FD.FullDR2Error("no complete training-partition galaxy to verify")
+    subset = CC.CanonicalSplit(partitions=partitions,
+                               membership_sha256=contract.split_sha256,
+                               seed=int(split["seed"]),
+                               source_path=str(evidence / "split.json"),
+                               reserved=tuple(contract.reserved))
+    dataset = CC.CanonicalDataset(data, split=subset, contract=contract)
+
+    model_config = CT.v1_model_config()
+    model = GCBPUModel(model_config)
+    model.eval()
+    checksum_initial = CT.model_parameter_checksum(model)
+    batcher = CT.CanonicalBatcher(dataset, model_config, batch_size=batch_size,
+                                  partition="train", seed=FD.SEED, epoch=0)
+    batch = next(batcher.batches())
+    outputs = model(batch.images, batch.cameras, batch.available)
+    losses = CT.v1_objective(outputs, batch, model_config)
+    total = losses["total"]
+    total.backward()
+    grads = {name: float(param.grad.abs().sum()) for name, param in model.named_parameters()
+             if param.grad is not None}
+    checksum_after = CT.model_parameter_checksum(model)
+    grad_norm = float(torch.sqrt(sum(torch.sum(p.grad ** 2) for p in model.parameters()
+                                     if p.grad is not None)))
+
+    conservation = []
+    for galaxy_id in batch.galaxy_ids:
+        sample = dataset.load(int(galaxy_id), partition="train")
+        target_sum = float(sample.target_mass.sum()) * (CC.TARGET_CONTRACT.voxel_kpc ** 3)
+        genuine = float((sample.metadata.get("populations") or {}).get("genuine_mass_msun") or 0.0)
+        conservation.append({
+            "subhalo_id": int(galaxy_id),
+            "target_integral_msun": target_sum,
+            "genuine_mass_msun": genuine,
+            "relative_residual": (abs(target_sum - genuine) / genuine) if genuine else None,
+            "target_shape": list(sample.target_mass.shape),
+            "image_shapes": {view: list(arr.shape) for view, arr in sample.input_images.items()},
+        })
+
+    checks = {
+        "all_acquired_galaxies_in_contract": len(complete) >= 1,
+        "batch_view_axis": int(batch.images.shape[1]) == len(CC.VIEWS),
+        "batch_channel_axis_is_bands_plus_availability": (
+            int(batch.images.shape[2]) == 2 * len(CC.BANDS)),
+        "batch_image_size": tuple(batch.images.shape[-2:]) == (100, 100),
+        "batch_target_voxels": tuple(batch.target_prob.shape[-3:]) == (64, 64, 64),
+        "forward_produced_finite_loss": bool(torch.isfinite(total.detach())),
+        "backward_produced_all_gradients": len(grads) == sum(1 for _ in model.parameters()),
+        "weights_unchanged": checksum_initial == checksum_after,
+        "lambda_proj_zero": float(model_config.lambda_proj) == 0.0,
+        "normalization_fit_on_train_only": list(dataset.normalization.fit_partitions) == ["train"],
+        "normalization_owned_by_this_split": (dataset.normalization.source_split_sha256
+                                              == contract.split_sha256),
+        "target_mass_conserved": all(c["relative_residual"] is not None
+                                     and c["relative_residual"] < 1e-3 for c in conservation),
+        "test_partition_untouched": set(batch.partitions) == {"train"},
+    }
+    report = {
+        "schema": "galfold.full_dr2.verification/v1",
+        "contract_version": FD.CONTRACT_VERSION,
+        "dataset": {"root": str(data), "synthetic": False,
+                    "galaxies_verified": sorted(complete),
+                    "partitions": {k: len(v) for k, v in partitions.items()},
+                    "split_membership_sha256": contract.split_sha256,
+                    "normalization_version": dataset.normalization.version},
+        "model": {"config": model_config.to_dict(),
+                  "parameters": sum(p.numel() for p in model.parameters()),
+                  "checksum_before": checksum_initial,
+                  "checksum_after_backward": checksum_after,
+                  "gradient_norm": grad_norm,
+                  "parameters_with_gradients": len(grads)},
+        "batch": {"size": len(batch.galaxy_ids), "galaxy_ids": list(batch.galaxy_ids),
+                  "image_shape": list(batch.images.shape),
+                  "target_shape": list(batch.target_prob.shape)},
+        "loss": {name: float(value.detach()) for name, value in losses.items()
+                 if torch.is_tensor(value) and value.numel() == 1},
+        "mass_conservation": conservation,
+        "checks": checks,
+        "passed": sum(1 for value in checks.values() if value is True),
+        "total": len(checks),
+        "invariants": {"optimizer_constructed": False, "optimizer_steps": 0,
+                       "training_performed": False, "partition_read": "train_only"},
+        "optimizer_steps": 0,
+        "training_performed": False,
+    }
+    _write_json(evidence / "verification.json", report)
+    print(json.dumps({"checks": checks, "passed": report["passed"],
+                      "total": report["total"],
+                      "checksum": checksum_initial, "grad_norm": grad_norm}, indent=1))
+    if not all(value is True for value in checks.values()):
+        raise FD.FullDR2Error("real-data verification failed: "
+                              f"{[k for k, v in checks.items() if v is not True]}")
+    return report
+
+
 # ---------------------------------------------------------------------- report
+def _verification_passed(evidence: Path) -> bool:
+    path = evidence / "verification.json"
+    if not path.exists():
+        return False
+    payload = json.loads(path.read_text())
+    return (payload.get("training_performed") is False
+            and payload.get("optimizer_steps") == 0
+            and all(value is True for value in (payload.get("checks") or {}).values()))
+
+
 def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
     inventory, split = load_evidence_inventory(evidence)
     coverage = FD.validate_inventory(inventory, split)
@@ -446,6 +577,7 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
         "no_renormalisation": all(not row["renormalised"]
                                   for row in reconciliation["per_galaxy"]),
         "real_data_galaxies_verified": len(ok_records) > 0,
+        "real_data_forward_backward_verified": _verification_passed(evidence),
         "no_training_performed": all(not row.get("training_performed")
                                      for row in acquisitions) and not
                                      any(row.get("training_performed") for row in inventory),
@@ -480,6 +612,15 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
         readiness["blockers"].append("some hosts unverified (metadata unavailable)")
     if data is not None:
         readiness["dataset_manifest_present"] = (data / "dataset_manifest.json").exists()
+    verification = evidence / "verification.json"
+    if verification.exists():
+        report = json.loads(verification.read_text())
+        readiness["real_data_verification"] = {
+            "galaxies": report["dataset"]["galaxies_verified"],
+            "model_parameter_checksum": report["model"]["checksum_before"],
+            "gradient_norm": report["model"]["gradient_norm"],
+            "optimizer_steps": report.get("optimizer_steps"),
+            "passed": report.get("passed"), "total": report.get("total")}
     _write_json(evidence / "readiness.json", readiness)
     print(json.dumps({k: readiness[k] for k in
                       ("checks", "passed", "total", "cohort", "partitions", "verdict")},
@@ -490,7 +631,7 @@ def stage_report(evidence: Path, data: Optional[Path]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------- driver
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Full TNG50-SKIRT DR2 acquisition pipeline")
-    ap.add_argument("stage", choices=("inventory", "acquire", "report"))
+    ap.add_argument("stage", choices=("inventory", "acquire", "verify", "report"))
     ap.add_argument("--evidence", type=Path, default=Path("docs/evidence/full_tng50_dr2"))
     ap.add_argument("--cache", type=Path, default=Path("/tmp/dr2_cache"))
     ap.add_argument("--data", type=Path, default=Path("/tmp/dr2_tensors"))
@@ -518,6 +659,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             stage_acquire(args.evidence, args.data, args.work, args.limit or 1,
                           [p.strip() for p in args.partitions.split(",") if p.strip()],
                           args.minute_budget)
+        elif args.stage == "verify":
+            stage_verify(args.evidence, args.data)
         else:
             stage_report(args.evidence, args.data)
     except (FD.FullDR2Error, CC.ContractError) as exc:
