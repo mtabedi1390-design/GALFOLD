@@ -26,9 +26,9 @@
   },
   "n_requested": 12,
   "n_processed": 12,
-  "n_validated": 9,
+  "n_validated": 12,
   "n_archive_sha256_matched": 12,
-  "n_mirror_x_dominant": 1,
+  "n_mirror_x_dominant": 12,
   "partitions": {
     "train": [
       198188,
@@ -54,69 +54,41 @@
     "2",
     "3"
   ],
-  "all_errors": {
-    "198188": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "486919": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "577719": [
-      "SubhaloPos not found in Header attrs; centroid used instead",
-      "IndexError: boolean index did not match indexed array along dimension 0; dimension is 420665 but corresponding boolean dimension is 420670"
-    ],
-    "628949": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "496186": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "541218": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "596660": [
-      "SubhaloPos not found in Header attrs; centroid used instead",
-      "IndexError: boolean index did not match indexed array along dimension 0; dimension is 281904 but corresponding boolean dimension is 281914"
-    ],
-    "645295": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "39": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "96794": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ],
-    "519720": [
-      "SubhaloPos not found in Header attrs; centroid used instead",
-      "IndexError: boolean index did not match indexed array along dimension 0; dimension is 323551 but corresponding boolean dimension is 323567"
-    ],
-    "642220": [
-      "SubhaloPos not found in Header attrs; centroid used instead"
-    ]
-  },
+  "all_errors": {},
   "checks": {
     "198188": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.4483873325466517,
+      "api_mass_stars_msun": 14341880720.401535,
+      "api_stellar_ppm": 0.4483873325466517,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.979853,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.986901,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "486919": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.04716571939002141,
+      "api_mass_stars_msun": 13819427221.730145,
+      "api_stellar_ppm": 0.04716571939002141,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.976841,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.976792,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "577719": {
       "genuine_count_matches_record": true,
@@ -124,42 +96,68 @@
       "genuine_mass_rel_diff": 0.0,
       "wind_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 2.376352396642247,
+      "api_mass_stars_msun": 25037053439.622086,
+      "api_stellar_ppm": 2.376352396642247,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 383820.49010924116,
+      "api_wind_ratio": 0.9888088488178957,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
-      "dr2_no_ctype": true
+      "dr2_no_ctype": true,
+      "independent_projection_mirror_x_min_corr": 0.992,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "628949": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.22901728610633615,
+      "api_mass_stars_msun": 13535591969.294361,
+      "api_stellar_ppm": 0.22901728610633615,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.977792,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.995134,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "496186": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.1401756369921166,
+      "api_mass_stars_msun": 87020372010.62888,
+      "api_stellar_ppm": 0.1401756369921166,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.959516,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.99149,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "541218": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.89703825123542,
+      "api_mass_stars_msun": 47760555063.478004,
+      "api_stellar_ppm": 0.89703825123542,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.886324,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.991167,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "596660": {
       "genuine_count_matches_record": true,
@@ -167,30 +165,50 @@
       "genuine_mass_rel_diff": 0.0,
       "wind_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 1.9940671415631306,
+      "api_mass_stars_msun": 16908621198.700914,
+      "api_stellar_ppm": 1.9940671415631306,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 900501.9191024506,
+      "api_wind_ratio": 1.0059876241611476,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
-      "dr2_no_ctype": true
+      "dr2_no_ctype": true,
+      "independent_projection_mirror_x_min_corr": 0.989709,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "645295": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.4071387301924015,
+      "api_mass_stars_msun": 8506037791.555949,
+      "api_stellar_ppm": 0.4071387301924015,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.992111,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.994814,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "39": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.10265050916861507,
+      "api_mass_stars_msun": 12505388249.18807,
+      "api_stellar_ppm": 0.10265050916861507,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.981308,
+      "independent_projection_mirror_x_min_corr": 0.981356,
       "best_transform_is_mirror_x_everywhere": true
     },
     "96794": {
@@ -198,11 +216,17 @@
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 1.0256973399766462,
+      "api_mass_stars_msun": 7056495423.678772,
+      "api_stellar_ppm": 1.0256973399766462,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.963184,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.993415,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "519720": {
       "genuine_count_matches_record": true,
@@ -210,20 +234,34 @@
       "genuine_mass_rel_diff": 0.0,
       "wind_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 3.1785758914780824,
+      "api_mass_stars_msun": 19307794508.414528,
+      "api_stellar_ppm": 3.1785758914780824,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 1402421.0215529967,
+      "api_wind_ratio": 1.0039907561134132,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
-      "dr2_no_ctype": true
+      "dr2_no_ctype": true,
+      "independent_projection_mirror_x_min_corr": 0.991614,
+      "best_transform_is_mirror_x_everywhere": true
     },
     "642220": {
       "genuine_count_matches_record": true,
       "wind_count_matches_record": true,
       "genuine_mass_rel_diff": 0.0,
       "catalogue_stellar_ppm": 0.7161122545698656,
+      "api_mass_stars_msun": 10651254797.756126,
+      "api_stellar_ppm": 0.7161122545698656,
+      "api_id_matches": true,
+      "api_snapshot": 99,
+      "api_wind_msun": 0.0,
+      "api_wind_ratio": null,
       "dr2_all_50_cells_present": true,
       "dr2_shapes_800": true,
       "dr2_no_ctype": true,
-      "independent_projection_mirror_x_min_corr": 0.992741,
-      "best_transform_is_mirror_x_everywhere": false
+      "independent_projection_mirror_x_min_corr": 0.998129,
+      "best_transform_is_mirror_x_everywhere": true
     }
   },
   "per_galaxy_files": "reacquisition/<subhalo_id>.json",

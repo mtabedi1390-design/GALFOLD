@@ -5,21 +5,31 @@
     "wind_count_matches_record": true,
     "genuine_mass_rel_diff": 0.0,
     "catalogue_stellar_ppm": 0.10265050916861507,
+    "api_mass_stars_msun": 12505388249.18807,
+    "api_stellar_ppm": 0.10265050916861507,
+    "api_id_matches": true,
+    "api_snapshot": 99,
+    "api_wind_msun": 0.0,
+    "api_wind_ratio": null,
     "dr2_all_50_cells_present": true,
     "dr2_shapes_800": true,
     "dr2_no_ctype": true,
-    "independent_projection_mirror_x_min_corr": 0.981308,
+    "independent_projection_mirror_x_min_corr": 0.981356,
     "best_transform_is_mirror_x_everywhere": true
   },
-  "duration_s": 16.9,
-  "errors": [
-    "SubhaloPos not found in Header attrs; centroid used instead"
-  ],
+  "duration_s": 15.2,
+  "errors": [],
   "cutout_download": {
     "status": "downloaded",
     "bytes": 11534336,
-    "sha256": "3d0f9fcf5e803fee8ee2d70d4b243e6e15c7cc686426b44b180210e1704bdf9a",
+    "sha256": "5318d482671e438cb027a2dfe367f4920ef31df7fc69385c9a6cff3e1ea97c1a",
     "attempts": null
+  },
+  "subhalo_metadata": {
+    "ok": true,
+    "id": 39,
+    "snap": 99,
+    "error": null
   },
   "particles": {
     "header": {
@@ -46,7 +56,13 @@
     "sft_min": 0.05756547674536705,
     "sft_max": 0.8134973049163818,
     "particle_ids_unique": true,
-    "box_kpc_from_header": 51668.14289932092
+    "box_kpc_from_header": 51668.14289932092,
+    "origin_source": "API subhalo metadata (pos_x, pos_y, pos_z)",
+    "periodic_wrap_max_kpc": 56.57424220652683,
+    "half_box_kpc": 25834.07144966046,
+    "wrap_within_half_box": true,
+    "wrap_checked": true,
+    "centroid_offset_kpc": 0.008453994270795942
   },
   "atlas_download": {
     "status": "downloaded",
@@ -95,91 +111,91 @@
   "projection": {
     "O1": {
       "corr_by_transform": {
-        "identity": 0.959867,
-        "mirror_x": 0.993615,
-        "mirror_y": 0.993245,
-        "rotate_180": 0.959777,
-        "transpose": 0.897241,
-        "transpose_mirror_x": 0.925207,
-        "transpose_mirror_y": 0.924887,
-        "anti_transpose": 0.897194
+        "identity": 0.95979,
+        "mirror_x": 0.993631,
+        "mirror_y": 0.993143,
+        "rotate_180": 0.959797,
+        "transpose": 0.897294,
+        "transpose_mirror_x": 0.925255,
+        "transpose_mirror_y": 0.924761,
+        "anti_transpose": 0.897091
       },
       "best_transform": "mirror_x",
-      "best_corr": 0.993615,
-      "mass_in_aperture_msun": 12503309009.433092,
-      "mass_deposited_msun": 12502788967.978888,
+      "best_corr": 0.993631,
+      "mass_in_aperture_msun": 12503255189.224834,
+      "mass_deposited_msun": 12502787937.128696,
       "recorded_corr_xmirror": 0.99999,
       "published_bunit": "Msun/pc2"
     },
     "O2": {
       "corr_by_transform": {
-        "identity": 0.840114,
-        "mirror_x": 0.984003,
-        "mirror_y": 0.98306,
-        "rotate_180": 0.839422,
-        "transpose": 0.777404,
-        "transpose_mirror_x": 0.883352,
-        "transpose_mirror_y": 0.884037,
-        "anti_transpose": 0.777713
+        "identity": 0.840023,
+        "mirror_x": 0.984072,
+        "mirror_y": 0.98287,
+        "rotate_180": 0.839219,
+        "transpose": 0.777142,
+        "transpose_mirror_x": 0.883129,
+        "transpose_mirror_y": 0.884115,
+        "anti_transpose": 0.777669
       },
       "best_transform": "mirror_x",
-      "best_corr": 0.984003,
+      "best_corr": 0.984072,
       "mass_in_aperture_msun": 12504798817.413149,
-      "mass_deposited_msun": 12504671613.409409,
+      "mass_deposited_msun": 12504671660.02436,
       "recorded_corr_xmirror": 0.999988,
       "published_bunit": "Msun/pc2"
     },
     "O3": {
       "corr_by_transform": {
-        "identity": 0.996603,
-        "mirror_x": 0.999025,
-        "mirror_y": 0.998536,
-        "rotate_180": 0.996254,
-        "transpose": 0.99384,
-        "transpose_mirror_x": 0.996105,
-        "transpose_mirror_y": 0.995775,
-        "anti_transpose": 0.993842
+        "identity": 0.996576,
+        "mirror_x": 0.999021,
+        "mirror_y": 0.998543,
+        "rotate_180": 0.996286,
+        "transpose": 0.993878,
+        "transpose_mirror_x": 0.996128,
+        "transpose_mirror_y": 0.995754,
+        "anti_transpose": 0.993808
       },
       "best_transform": "mirror_x",
-      "best_corr": 0.999025,
+      "best_corr": 0.999021,
       "mass_in_aperture_msun": 12505240418.07451,
-      "mass_deposited_msun": 12505187444.725899,
+      "mass_deposited_msun": 12505187476.662182,
       "recorded_corr_xmirror": 0.999995,
       "published_bunit": "Msun/pc2"
     },
     "O4": {
       "corr_by_transform": {
-        "identity": 0.717577,
-        "mirror_x": 0.981308,
-        "mirror_y": 0.980937,
-        "rotate_180": 0.717296,
-        "transpose": 0.714153,
-        "transpose_mirror_x": 0.97049,
-        "transpose_mirror_y": 0.970715,
-        "anti_transpose": 0.714034
+        "identity": 0.717415,
+        "mirror_x": 0.981356,
+        "mirror_y": 0.980794,
+        "rotate_180": 0.717103,
+        "transpose": 0.713946,
+        "transpose_mirror_x": 0.970339,
+        "transpose_mirror_y": 0.970755,
+        "anti_transpose": 0.713883
       },
       "best_transform": "mirror_x",
-      "best_corr": 0.981308,
+      "best_corr": 0.981356,
       "mass_in_aperture_msun": 12503097121.626865,
-      "mass_deposited_msun": 12502835416.371687,
+      "mass_deposited_msun": 12502833252.69088,
       "recorded_corr_xmirror": 0.999993,
       "published_bunit": "Msun/pc2"
     },
     "O5": {
       "corr_by_transform": {
-        "identity": 0.717577,
-        "mirror_x": 0.981308,
-        "mirror_y": 0.980937,
-        "rotate_180": 0.717296,
-        "transpose": 0.714034,
-        "transpose_mirror_x": 0.970715,
-        "transpose_mirror_y": 0.97049,
-        "anti_transpose": 0.714153
+        "identity": 0.717415,
+        "mirror_x": 0.981356,
+        "mirror_y": 0.980794,
+        "rotate_180": 0.717103,
+        "transpose": 0.713883,
+        "transpose_mirror_x": 0.970755,
+        "transpose_mirror_y": 0.970339,
+        "anti_transpose": 0.713946
       },
       "best_transform": "mirror_x",
-      "best_corr": 0.981308,
+      "best_corr": 0.981356,
       "mass_in_aperture_msun": 12503097121.626865,
-      "mass_deposited_msun": 12502835416.37167,
+      "mass_deposited_msun": 12502833252.690855,
       "recorded_corr_xmirror": 0.999993,
       "published_bunit": "Msun/pc2"
     }

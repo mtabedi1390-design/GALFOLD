@@ -6,20 +6,31 @@
     "genuine_mass_rel_diff": 0.0,
     "wind_mass_rel_diff": 0.0,
     "catalogue_stellar_ppm": 3.1785758914780824,
+    "api_mass_stars_msun": 19307794508.414528,
+    "api_stellar_ppm": 3.1785758914780824,
+    "api_id_matches": true,
+    "api_snapshot": 99,
+    "api_wind_msun": 1402421.0215529967,
+    "api_wind_ratio": 1.0039907561134132,
     "dr2_all_50_cells_present": true,
     "dr2_shapes_800": true,
-    "dr2_no_ctype": true
+    "dr2_no_ctype": true,
+    "independent_projection_mirror_x_min_corr": 0.991614,
+    "best_transform_is_mirror_x_everywhere": true
   },
-  "duration_s": 20.5,
-  "errors": [
-    "SubhaloPos not found in Header attrs; centroid used instead",
-    "IndexError: boolean index did not match indexed array along dimension 0; dimension is 323551 but corresponding boolean dimension is 323567"
-  ],
+  "duration_s": 18.8,
+  "errors": [],
   "cutout_download": {
     "status": "downloaded",
     "bytes": 16842752,
-    "sha256": "66a534fbcbb7b7f5f3618c9fde526f7e028fbc815ca97221d74e8ced29c67fdb",
+    "sha256": "6f401bfc48fee0e5e965caa0c2aa4f82c67f5e95f2c1caa716156c006b6d4fa5",
     "attempts": null
+  },
+  "subhalo_metadata": {
+    "ok": true,
+    "id": 519720,
+    "snap": 99,
+    "error": null
   },
   "particles": {
     "header": {
@@ -46,7 +57,13 @@
     "sft_min": -0.2496255338191986,
     "sft_max": 1.0,
     "particle_ids_unique": true,
-    "box_kpc_from_header": 51668.14289932092
+    "box_kpc_from_header": 51668.14289932092,
+    "origin_source": "API subhalo metadata (pos_x, pos_y, pos_z)",
+    "periodic_wrap_max_kpc": 570.2186059570013,
+    "half_box_kpc": 25834.07144966046,
+    "wrap_within_half_box": true,
+    "wrap_checked": true,
+    "centroid_offset_kpc": 1.023249621837389
   },
   "atlas_download": {
     "status": "downloaded",
@@ -92,7 +109,99 @@
       "Msun/pc2"
     ]
   },
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/cohort128_reacquire.py\", line 444, in audit_one\n    grid, mass_in, mass_deposited = cic_map(u, v, mass_msun[genuine], OUT_PIX, fov_kpc)\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/cohort128_reacquire.py\", line 137, in cic_map\n    x, y, mass = x[inside], y[inside], mass[inside]\n                                       ~~~~^^^^^^^^\nIndexError: boolean index did not match indexed array along dimension 0; dimension is 323551 but corresponding boolean dimension is 323567\n",
+  "projection": {
+    "O1": {
+      "corr_by_transform": {
+        "identity": 0.901638,
+        "mirror_x": 0.991614,
+        "mirror_y": 0.990373,
+        "rotate_180": 0.901929,
+        "transpose": 0.888914,
+        "transpose_mirror_x": 0.970585,
+        "transpose_mirror_y": 0.970331,
+        "anti_transpose": 0.888668
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.991614,
+      "mass_in_aperture_msun": 19272210817.838783,
+      "mass_deposited_msun": 19269594281.84025,
+      "recorded_corr_xmirror": 0.999989,
+      "published_bunit": "Msun/pc2"
+    },
+    "O2": {
+      "corr_by_transform": {
+        "identity": 0.975153,
+        "mirror_x": 0.997516,
+        "mirror_y": 0.995085,
+        "rotate_180": 0.976408,
+        "transpose": 0.933633,
+        "transpose_mirror_x": 0.945988,
+        "transpose_mirror_y": 0.946124,
+        "anti_transpose": 0.933829
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.997516,
+      "mass_in_aperture_msun": 19276408010.64398,
+      "mass_deposited_msun": 19275267398.919563,
+      "recorded_corr_xmirror": 0.999988,
+      "published_bunit": "Msun/pc2"
+    },
+    "O3": {
+      "corr_by_transform": {
+        "identity": 0.971183,
+        "mirror_x": 0.997063,
+        "mirror_y": 0.995111,
+        "rotate_180": 0.971303,
+        "transpose": 0.971115,
+        "transpose_mirror_x": 0.99513,
+        "transpose_mirror_y": 0.995952,
+        "anti_transpose": 0.970833
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.997063,
+      "mass_in_aperture_msun": 19267662809.419422,
+      "mass_deposited_msun": 19265627997.518467,
+      "recorded_corr_xmirror": 0.999987,
+      "published_bunit": "Msun/pc2"
+    },
+    "O4": {
+      "corr_by_transform": {
+        "identity": 0.955217,
+        "mirror_x": 0.997242,
+        "mirror_y": 0.995945,
+        "rotate_180": 0.955226,
+        "transpose": 0.953403,
+        "transpose_mirror_x": 0.991112,
+        "transpose_mirror_y": 0.991448,
+        "anti_transpose": 0.953471
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.997242,
+      "mass_in_aperture_msun": 19286163588.32111,
+      "mass_deposited_msun": 19285619913.4121,
+      "recorded_corr_xmirror": 0.99999,
+      "published_bunit": "Msun/pc2"
+    },
+    "O5": {
+      "corr_by_transform": {
+        "identity": 0.955217,
+        "mirror_x": 0.997242,
+        "mirror_y": 0.995945,
+        "rotate_180": 0.955226,
+        "transpose": 0.953471,
+        "transpose_mirror_x": 0.991448,
+        "transpose_mirror_y": 0.991112,
+        "anti_transpose": 0.953403
+      },
+      "best_transform": "mirror_x",
+      "best_corr": 0.997242,
+      "mass_in_aperture_msun": 19286163588.32111,
+      "mass_deposited_msun": 19285619913.412117,
+      "recorded_corr_xmirror": 0.99999,
+      "published_bunit": "Msun/pc2"
+    }
+  },
+  "validated": true,
   "partition": "test",
   "mass_tercile": 2
 }

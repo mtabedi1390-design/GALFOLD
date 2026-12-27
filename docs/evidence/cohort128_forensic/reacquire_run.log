@@ -1,31 +1,31 @@
 [train] 198188: re-acquiring
-[train] 198188: validated=True errors=1 (11.6s)
+[train] 198188: validated=True errors=0 (10.4s)
 [train] 486919: re-acquiring
-[train] 486919: validated=True errors=1 (9.6s)
+[train] 486919: validated=True errors=0 (8.7s)
 [train] 577719: re-acquiring
-[train] 577719: validated=None errors=2 (21.0s)
+[train] 577719: validated=True errors=0 (19.4s)
 [train] 628949: re-acquiring
-[train] 628949: validated=True errors=1 (20.0s)
+[train] 628949: validated=True errors=0 (18.9s)
 [val] 496186: re-acquiring
-[val] 496186: validated=True errors=1 (23.7s)
+[val] 496186: validated=True errors=0 (22.0s)
 [val] 541218: re-acquiring
-[val] 541218: validated=True errors=1 (21.0s)
+[val] 541218: validated=True errors=0 (21.7s)
 [val] 596660: re-acquiring
-[val] 596660: validated=None errors=2 (17.9s)
+[val] 596660: validated=True errors=0 (16.9s)
 [val] 645295: re-acquiring
-[val] 645295: validated=True errors=1 (19.7s)
+[val] 645295: validated=True errors=0 (18.5s)
 [test] 39: re-acquiring
-[test] 39: validated=True errors=1 (16.9s)
+[test] 39: validated=True errors=0 (15.2s)
 [test] 96794: re-acquiring
-[test] 96794: validated=True errors=1 (15.5s)
+[test] 96794: validated=True errors=0 (14.4s)
 [test] 519720: re-acquiring
-[test] 519720: validated=None errors=2 (20.5s)
+[test] 519720: validated=True errors=0 (18.8s)
 [test] 642220: re-acquiring
-[test] 642220: validated=True errors=1 (18.9s)
+[test] 642220: validated=True errors=0 (17.1s)
 {
  "n_requested": 12,
  "n_processed": 12,
- "n_validated": 9,
+ "n_validated": 12,
  "n_archive_sha256_matched": 12,
- "n_mirror_x_dominant": 1
+ "n_mirror_x_dominant": 12
 }
