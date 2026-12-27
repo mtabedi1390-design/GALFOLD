@@ -1,14 +1,14 @@
-acquire: 839 pending, limit 6
-[train] 7: attempt 1
-[7] ok (32.7s, 1.37 MB)
-[train] 8: attempt 1
-[8] ok (34.8s, 1.34 MB)
-[train] 9: attempt 1
-[9] ok (33.5s, 1.54 MB)
-[train] 10: attempt 1
-[10] ok (36.1s, 1.44 MB)
-[train] 11: attempt 1
-[11] ok (33.7s, 1.36 MB)
-[train] 12: attempt 1
-[12] ok (35.6s, 1.41 MB)
+acquire: 833 pending, limit 6
+[train] 13: attempt 1
+[13] ok (37.4s, 1.06 MB)
+[train] 14: attempt 1
+[14] ok (38.6s, 1.18 MB)
+[train] 15: attempt 1
+[15] ok (32.3s, 1.00 MB)
+[train] 16: attempt 1
+[16] ok (41.9s, 1.46 MB)
+[train] 17: attempt 1
+[17] ok (50.1s, 1.00 MB)
+[train] 18: attempt 1
+[18] ok (54.7s, 1.25 MB)
 acquired 6 new galaxies; 0 failed

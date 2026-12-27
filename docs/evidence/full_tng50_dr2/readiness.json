@@ -21,9 +21,9 @@
   "total": 14,
   "cohort": {
     "n_members": 1154,
-    "n_complete": 12,
-    "n_with_gaps": 1142,
-    "completeness_fraction": 0.010398613518197574
+    "n_complete": 18,
+    "n_with_gaps": 1136,
+    "completeness_fraction": 0.01559792027729636
   },
   "partitions": {
     "train": 845,
@@ -43,18 +43,24 @@
     9,
     10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
   ],
   "mass_accounting": {
-    "n_galaxies": 12,
-    "mass_weighted_out_of_domain_fraction": 0.03728518628540859,
-    "median_out_of_domain_fraction": 0.00798720151463006,
+    "n_galaxies": 18,
+    "mass_weighted_out_of_domain_fraction": 0.033745153012909805,
+    "median_out_of_domain_fraction": 0.005675607583545808,
     "max_out_of_domain_fraction": 0.07218831906119713,
     "count_gt_5pct": 2,
     "count_gt_10pct": 0,
     "count_gt_20pct": 0,
-    "max_abs_conservation_residual": 2.8870775857180003e-15,
-    "max_catalogue_relative_residual": 2.2220167323504736e-06,
+    "max_abs_conservation_residual": 3.0404606696526697e-15,
+    "max_catalogue_relative_residual": 3.0822243902708693e-06,
     "domain": {
       "extent_kpc": 80.0,
       "n_vox": 64,
@@ -71,7 +77,7 @@
   "training_performed": false,
   "verdict": "CONDITIONALLY READY",
   "blockers": [
-    "products complete for 12/1154 members"
+    "products complete for 18/1154 members"
   ],
   "dataset_manifest_present": true
 }

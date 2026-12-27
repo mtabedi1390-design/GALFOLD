@@ -9,25 +9,25 @@
     "z"
   ],
   "scale_mjy_sr": {
-    "u": 0.0032303991727530962,
-    "g": 0.01580953225493431,
-    "r": 0.03157240152359006,
-    "i": 0.04201153665781021,
-    "z": 0.050911784172058105
+    "u": 0.0021559382556006366,
+    "g": 0.010517873801290989,
+    "r": 0.02087160311639309,
+    "i": 0.02765866369009018,
+    "z": 0.03359333425760269
   },
   "centre": {
-    "u": 0.018328102078847608,
-    "g": 0.022213704954007225,
-    "r": 0.01838559974062067,
-    "i": 0.01774347562986177,
-    "z": 0.019745209990822615
+    "u": 0.010874856905877712,
+    "g": 0.01292138567494202,
+    "r": 0.009596483299714461,
+    "i": 0.009077742846453869,
+    "z": 0.010736401243294124
   },
   "spread": {
-    "u": 3.3499930673145406,
-    "g": 3.266678934062223,
-    "r": 3.2562567935250635,
-    "i": 3.2662987622229793,
-    "z": 3.283650457498073
+    "u": 3.513399912518528,
+    "g": 3.432201131313258,
+    "r": 3.424083746605039,
+    "i": 3.435148690955326,
+    "z": 3.446278080625366
   },
   "source_split_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
   "fit_partitions": [
@@ -35,7 +35,7 @@
   ],
   "unit_in": "MJy/sr",
   "unit_out": "dimensionless",
-  "n_images_fitted": 300,
+  "n_images_fitted": 450,
   "nan_policy": "non-finite values are replaced by 0 MJy/sr before the transform",
   "clip_policy": "no clipping; the transform is monotonic and unbounded negative values stay finite",
   "note": "statistics come from training galaxies only; validation and test input is transformed with these exact numbers"
