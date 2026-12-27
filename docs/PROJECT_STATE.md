@@ -488,7 +488,7 @@ source commit `c8b2777`, CI run `52101094718` (success).
   comparable to, the Cohort-128 hash `cb7cd759…`.
 - **Real acquisition.** 30 galaxies acquired through the Full-DR2 path (ids 1–18, 20–28,
   30–32; train partition), 5 views × 5 bands, genuine `PartType4` stars only, 13.14 GB of
-  atlases + 1.45 GB of cutouts transferred, 35.9 MB of tensors stored, no failures.
+  atlases + 1.45 GB of cutouts transferred, 35.2 MB of tensors stored, no failures.
 - **Mass accounting.** Catalogue reconciliation worst 4.49 × 10⁻⁶ (4.5 ppm); deposition
   conservation worst 3.45 × 10⁻¹⁵; target integral vs in-domain mass 1.5 × 10⁻⁹ (float32);
   out-of-domain fraction median 0.24 %, mass-weighted 2.94 %, max 7.22 %; 2/30 above 5 %,

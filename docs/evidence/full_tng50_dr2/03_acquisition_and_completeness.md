@@ -74,7 +74,7 @@ targets, none failed.
 | 32 | 1.614e+10 | 1.614e+10 | 0.01 % | 299 | 15.1 | 0.92 | 2.106 |
 
 Totals: 13.14 GB of atlases, 1.45 GB of particle cutouts, 35.2 MB of stored tensors.
-Wall-clock per galaxy 25–65 s (mean 35.6 s, median 33.7 s), including both downloads, the
+Wall-clock per galaxy 19–65 s (mean 35.6 s, median 33.7 s), including both downloads, the
 cutout read and the tensorisation. Genuine masses span 8.15 × 10⁹ – 3.95 × 10¹¹ M☉, i.e. the
 low-mass end of the catalogue that the twelve-galaxy audit had not reached.
 
