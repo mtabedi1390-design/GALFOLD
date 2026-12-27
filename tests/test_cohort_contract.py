@@ -222,6 +222,21 @@ def test_domain_is_fixed_and_out_of_box_mass_is_reported_not_folded():
     assert out["volume"].shape == (CC.TARGET_CONTRACT.n_vox,) * 3
 
 
+def test_boundary_particles_are_deposited_conservatively():
+    """A particle whose CIC stencil crosses a face must not leak mass out of the cube."""
+    half = CC.TARGET_CONTRACT.extent_kpc / 2.0
+    h = header()["HubbleParam"]                       # coords are comoving ckpc/h
+    coords = np.array([[half, 0.0, 0.0], [-half, half, -half], [0.0, 0.0, 0.0]]) * h
+    masses = np.array([1.0, 1.0, 1.0])
+    out = B.tensorise_particles(coords, masses, np.array([5.0, 5.0, 5.0]),
+                                np.array([1, 2, 3]), header(), np.zeros(3))
+    diag = out["target_diagnostics"]
+    assert diag["n_particles_in_domain"] == 3
+    assert abs(diag["relative_conservation_residual"]) < 1e-12
+    assert float(out["volume"].sum()) == pytest.approx(diag["in_domain_mass_msun"], rel=1e-12)
+    assert out["volume"].shape == (CC.TARGET_CONTRACT.n_vox,) * 3
+
+
 def test_voxelisation_is_deterministic_and_periodic():
     coords = np.array([[0.0, 0.0, 0.0], [4.0, 1.0, -2.0]])
     masses = np.array([1.0, 3.0])

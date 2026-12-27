@@ -39,11 +39,11 @@ from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 import numpy as np
 
 # --------------------------------------------------------------------- versions
-DATA_CONTRACT_VERSION = "cohort128-data/v1"
+DATA_CONTRACT_VERSION = "cohort128-data/v2"
 TENSOR_SCHEMA_VERSION = "cohort128-tensors/v1"
 PREPROCESSING_VERSION = "cohort128-preproc/asinh-robust/v1"
 VIEW_CONTRACT_VERSION = "cohort128-views/published-los-v1"
-TARGET_CONTRACT_VERSION = "cohort128-target/fov80-n64/v1"
+TARGET_CONTRACT_VERSION = "cohort128-target/fov80-n64/v2"
 
 # ------------------------------------------------------------------- identities
 SNAPSHOT = 99
@@ -306,7 +306,9 @@ class TargetContract:
     unit: str = "Msun"
     density_unit: str = "Msun/kpc^3"
     centering: str = "SubhaloPos"
-    boundary: str = "particles outside the cube are excluded and reported"
+    boundary: str = ("particles outside the cube are excluded and reported; CIC weights of "
+                     "particles whose stencil crosses a face are renormalised over the in-grid "
+                     "corners, so deposition is exactly conservative")
     version: str = TARGET_CONTRACT_VERSION
 
     @property
@@ -347,6 +349,14 @@ def voxelise(rel_kpc: np.ndarray, mass: np.ndarray, contract: TargetContract = T
     grid = np.zeros((n, n, n), dtype=np.float64)
     idx0 = np.floor(pos).astype(int)
     frac = pos - idx0
+
+    # CIC weights for the eight corners, then a boundary rule that keeps the deposition
+    # exactly conservative: a particle inside the cube whose stencil pokes through a face
+    # has the outside corners dropped and the surviving weights renormalised to one. No
+    # mass is invented, none is lost, and the whole cube is never rescaled to hide a
+    # deficit -- the aggregate residual is reported and is zero by construction.
+    contributions = []
+    total_weight = np.zeros(pos.shape[0], dtype=np.float64)
     for dx in (0, 1):
         for dy in (0, 1):
             for dz in (0, 1):
@@ -354,8 +364,14 @@ def voxelise(rel_kpc: np.ndarray, mass: np.ndarray, contract: TargetContract = T
                          (frac[:, 1] if dy else 1 - frac[:, 1]) * \
                          (frac[:, 2] if dz else 1 - frac[:, 2])
                 ix, iy, iz = idx0[:, 0] + dx, idx0[:, 1] + dy, idx0[:, 2] + dz
-                ok = ((ix >= 0) & (ix < n) & (iy >= 0) & (iy < n) & (iz >= 0) & (iz < n))
-                np.add.at(grid, (ix[ok], iy[ok], iz[ok]), (w * weight)[ok])
+                ok = (ix >= 0) & (ix < n) & (iy >= 0) & (iy < n) & (iz >= 0) & (iz < n)
+                contributions.append((ix, iy, iz, ok, weight))
+                total_weight += np.where(ok, weight, 0.0)
+    if pos.shape[0] and np.any(total_weight <= 0):
+        raise ContractError("a particle inside the cube has no in-grid CIC weight")
+    for ix, iy, iz, ok, weight in contributions:
+        keep = np.where(ok, weight / np.where(total_weight > 0, total_weight, 1.0), 0.0)
+        np.add.at(grid, (ix[ok], iy[ok], iz[ok]), (w * keep)[ok])
 
     in_domain = float(mass[inside].sum())
     deposited = float(grid.sum())
@@ -368,6 +384,9 @@ def voxelise(rel_kpc: np.ndarray, mass: np.ndarray, contract: TargetContract = T
         "deposited_mass_msun": deposited,
         "deposition_residual_msun": deposited - in_domain,
         "relative_conservation_residual": ((deposited - in_domain) / in_domain) if in_domain else None,
+        "boundary_rule": ("CIC weights of a particle whose stencil crosses a face are "
+                          "renormalised over the in-grid corners; deposition is exactly "
+                          "conservative and the cube is never rescaled"),
         "n_particles_in_domain": int(inside.sum()),
         "n_particles_out_of_domain": int((~inside).sum()),
         "voxel_kpc": contract.voxel_kpc,

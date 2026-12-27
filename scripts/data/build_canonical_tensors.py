@@ -384,7 +384,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     failures: List[Dict] = []
     for partition, sid in order:
         existing = done.get(sid)
-        if existing and existing.get("ok") and (root / "galaxies" / f"{sid}.npz").exists():
+        # a resumable artifact is only reusable when it was built under the current
+        # contracts; anything else is rebuilt rather than silently mixed in
+        if (existing and existing.get("ok")
+                and existing.get("data_contract_version") == CC.DATA_CONTRACT_VERSION
+                and existing.get("target_contract_version") == CC.TARGET_CONTRACT_VERSION
+                and (root / "galaxies" / f"{sid}.npz").exists()):
             continue
         if args.max_galaxies is not None and built >= args.max_galaxies:
             print("galaxy budget reached", flush=True)
@@ -402,6 +407,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             done[sid] = {k: record[k] for k in ("galaxy_id", "partition", "snapshot",
                                                 "tensor_sha256", "archive_sha256",
                                                 "npz_bytes", "ok")}
+            done[sid]["data_contract_version"] = CC.DATA_CONTRACT_VERSION
+            done[sid]["target_contract_version"] = CC.TARGET_CONTRACT_VERSION
             with manifest_path.open("a") as fh:
                 fh.write(json.dumps(done[sid]) + "\n")
                 fh.flush()

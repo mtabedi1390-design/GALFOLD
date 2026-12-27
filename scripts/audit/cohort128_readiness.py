@@ -442,7 +442,7 @@ def evaluate_loader(directory: Path = LOADER) -> Dict:
                      and target.get("n_vox") == 64 and target.get("renormalised") is False
                      and particles is not None
                      and (ok(particles, "conservation", "max_abs_relative_residual", default=1.0)
-                          < 1e-6), "blocking": True,
+                          <= 1e-9), "blocking": True,
              "evidence": "target_contract.json, particle_target_audit.json:conservation"},
             {"check": "the model input is attenuated u,g,r,i,z intensity in MJy/sr with the "
                       "frozen 2D transform applied exactly once",
