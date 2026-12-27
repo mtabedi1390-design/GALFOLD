@@ -1,0 +1,43 @@
+{
+  "schema": "galfold.training_readiness.provenance_verification/v1",
+  "counts": {
+    "train": 89,
+    "val": 21,
+    "test": 18
+  },
+  "checks": {
+    "manifest_split_sha_is_contract": true,
+    "manifest_n_expected_128": true,
+    "manifest_n_complete_128": true,
+    "validation_n_complete_128": true,
+    "validation_coverage_complete": true,
+    "membership_equals_split": true,
+    "partition_agrees_with_split": true,
+    "no_duplicate_target_tensors": true,
+    "no_image_shared_between_partitions": true,
+    "provenance_archive_hash_on_every_galaxy": true,
+    "provenance_split_sha_on_every_galaxy": true,
+    "five_views_every_galaxy": true,
+    "target_contract_is_current_everywhere": true,
+    "target_grid_64_cubed_float32": true,
+    "audit_and_validation_agree_on_partition": true,
+    "no_build_failures": true,
+    "per_galaxy_in_domain_sums_match": true
+  },
+  "violations": {
+    "partition_disagreements": [],
+    "duplicate_target_checksums": [],
+    "images_in_multiple_partitions": {},
+    "missing_archive_sha256": [],
+    "wrong_split_sha256": [],
+    "wrong_view_count": [],
+    "wrong_target_contract": []
+  },
+  "contract_versions": {
+    "data": "cohort128-data/v2",
+    "view": "cohort128-views/effective-operator-v2",
+    "target": "cohort128-target/fov80-n64/v2",
+    "normalisation": "cohort128-preproc/asinh-robust/v1"
+  },
+  "ok": true
+}

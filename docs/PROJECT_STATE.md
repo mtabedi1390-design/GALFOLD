@@ -393,3 +393,43 @@ source commit `c8b2777`, CI run `52101094718` (success).
   authorize a domain study. Recommendation: adopt.
 - **Blocker for any training run.** Written resolution of D1 plus acceptance criteria A1-A7 of
   `docs/evidence/view_domain_resolution/training_preparation_proposal.md`.
+
+## 2026-12-27 — Mission 4: target finalisation, training readiness, contract verification
+
+- **Verdict.** **CONDITIONALLY READY — BLOCKERS REMAIN**, one blocker: no canonical training
+  loop exists (`docs/evidence/training_readiness/08_adversarial_review_and_verdict.md`).
+  Scorecard data: `docs/evidence/training_readiness/scorecard.json` (9 of 10 READY conditions
+  pass; condition 10 fails on the missing loop).
+- **Target (Version 1).** In-domain intrinsic stellar mass per 1.25 kpc voxel, 64^3, 80 kpc cube,
+  genuine `PartType4` only, wind excluded by formation time, `SubhaloPos` centring, Msun/voxel,
+  out-of-cube mass excluded and accounted, never renormalised, never called total stellar mass.
+  Decision record (6 points) in `docs/evidence/training_readiness/01_target_definition_v1.md`;
+  condition D1 of mission 3 is now closed by definition.
+- **Reconciliation (all recomputed).** mass-weighted loss 9.8703%, max 27.2492% (galaxy 229933),
+  12 / 6 / 2 galaxies above 5 / 10 / 20%; genuine mass and particle counts equal the build
+  records (0.0 relative difference); out-of-domain fraction reconstructed to 1.06e-8; deposition
+  residual 7.76e-15. Full per-galaxy table: `mass_reconciliation.json`.
+- **Input contract (A-H).** Intensity never mass; dust/gas/DM excluded; camera once; parity once;
+  preprocessing train-only (2225 = 89x5x5 images); five bases mutually consistent; **per-view
+  voxel coverage 86.05-90.77%**, all-five coverage 70.46%, 282 voxels never covered; a tilted
+  80 kpc cube projects up to 69.3 kpc, so the image and cube are not mutually covering. Cause
+  attribution: projection and dust dominate, band third, truncation negligible in the median
+  galaxy. `simulation_view_contract_verified=true`, `geometry_verified=false` unchanged.
+- **Grid.** Independent 64^3 re-check on synthetic galaxies: max conservation residual 3.45e-15,
+  common-scale L1 vs 128^3 median 1.42% (max 2.44%), sub-voxel arrangements indistinguishable
+  (max difference 0.0). Two caveats recorded: the comparison smoother is sum-preserving but
+  sign-unstable (-2.7e-5 ringing), and the half-mass-radius estimator is quantised to 1.667 kpc
+  bins.
+- **Model.** Version 1 = `GCBPUModel` at `out_vox=64, image_size=100, image_channels=10`,
+  155 949 parameters, `lambda_proj=0`. New `src/galfold/canonical_adapter.py` bridges
+  `CanonicalDataset` to it (contract basis, plane operator once, natural-log mass) with 12 tests
+  including a backward pass. Seven findings recorded; the training entry point and the library
+  loop still train different models (blocker B1).
+- **Cohort.** Split recomputed: seed 2027, 89/21/18, sha `cb7cd759...ffdbe`; 11/11 split checks
+  and 17/17 provenance checks pass; no image shared across partitions; metadata gaps declared
+  (preprocessing version is global, not per sample; voxel count implied by shape).
+- **Tests.** `tests/test_view_geometry.py` module-mutation defect fixed (24 tests, +3 regression).
+  Suite: 614 passed / 18 skipped without torch; 853 passed / 4 skipped with torch 2.16.0. Mission
+  code: `tests/test_canonical_adapter.py` 12, `test_view_geometry` 24.
+- **Boundaries respected.** No training, no optimizer step, no GPU, no dataset regeneration, no
+  architecture/loss/camera/grid change, no `main` push, no stash dropped.

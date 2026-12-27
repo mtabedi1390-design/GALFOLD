@@ -1,0 +1,241 @@
+{
+  "schema": "galfold.training_readiness.scorecard/v1",
+  "mission": 4,
+  "title": "Scientific target finalization, training readiness and independent contract verification",
+  "verdict": "CONDITIONALLY READY \u2014 BLOCKERS REMAIN",
+  "training_performed": false,
+  "optimizer_steps": 0,
+  "gpu_reserved": false,
+  "dataset_regenerated": false,
+  "conditions": [
+    {
+      "condition": "target_defined_and_reconciled",
+      "result": "PASS"
+    },
+    {
+      "condition": "input_target_audit_A_H",
+      "result": "PASS"
+    },
+    {
+      "condition": "grid_64_validated_independently",
+      "result": "PASS"
+    },
+    {
+      "condition": "model_audit_version1_identified",
+      "result": "PASS"
+    },
+    {
+      "condition": "cohort_and_provenance_verified",
+      "result": "PASS"
+    },
+    {
+      "condition": "no_leakage_galaxy_level_split",
+      "result": "PASS"
+    },
+    {
+      "condition": "metadata_gaps_declared",
+      "result": "PASS_WITH_DECLARED_GAPS"
+    },
+    {
+      "condition": "losses_inspected_no_unverified_projection",
+      "result": "PASS"
+    },
+    {
+      "condition": "evaluation_protocol_with_baselines",
+      "result": "PASS"
+    },
+    {
+      "condition": "no_unresolved_critical_blocker",
+      "result": "FAIL"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "title": "no canonical training loop exists",
+      "detail": "galfold.training.train_model trains MultiviewCVAE3D on dict arrays; pilot_dr2.py trains a GCBPU-shaped model on a different dataset with log10 mass; canonical_adapter.py closes the data half (12 tests, including a backward pass) but nothing can iterate the canonical dataset, compute gcbp_objective, step an optimiser and checkpoint the result",
+      "closed_by": "next mission: implement the loop specified in 07_training_specification_v1.md and pass its CPU smoke run"
+    }
+  ],
+  "failure_classes": [
+    {
+      "class": "domain_truncation_as_total_mass",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "silent_renormalisation",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "intensity_treated_as_mass",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "unverified_projection_loss",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "double_parity_flip",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "absolute_orientation_claim",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "preprocessing_leakage",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "split_leakage",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "provenance_gap",
+      "severity": "medium",
+      "blocking": false
+    },
+    {
+      "class": "mass_convention_log10_vs_ln",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "configuration_drift_32cubed_defaults",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "wrong_model_identity",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "uncertainty_overclaim",
+      "severity": "medium",
+      "blocking": false
+    },
+    {
+      "class": "subvoxel_overreach",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "overfitting_false_generalisation",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "evaluation_without_baselines",
+      "severity": "high",
+      "blocking": false
+    },
+    {
+      "class": "dataset_drift",
+      "severity": "critical",
+      "blocking": false
+    },
+    {
+      "class": "operational_nondeterminism",
+      "severity": "medium",
+      "blocking": false
+    }
+  ],
+  "evidence": {
+    "target": {
+      "mass_weighted_out_of_domain_fraction": 0.09870261800886276,
+      "max_out_of_domain_fraction": 0.2724915903906654,
+      "count_gt_5pct": 12,
+      "count_gt_10pct": 6,
+      "count_gt_20pct": 2,
+      "max_abs_conservation_residual": 7.764419843133219e-15,
+      "claims_reproduced": {
+        "9.87pc_mass_weighted_lost": true,
+        "27.25pc_maximum": true,
+        "12_galaxies_over_5pc": true,
+        "6_galaxies_over_10pc": true,
+        "2_galaxies_over_20pc": true
+      }
+    },
+    "split": {
+      "ok": true,
+      "checks": 11,
+      "membership_sha256_recomputed": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+      "counts": {
+        "train": 89,
+        "val": 21,
+        "test": 18
+      },
+      "seed": 2027
+    },
+    "provenance": {
+      "ok": true,
+      "checks": 17,
+      "violations": {}
+    },
+    "metadata_gaps": [
+      "preprocessing_version"
+    ],
+    "resolution": {
+      "max_relative_residual_64": 3.449568878545262e-15,
+      "max_common_scale_l1": 0.024391995811434936,
+      "subvoxel_distinguishable": false
+    },
+    "coverage": {
+      "per_view_min": 0.8605,
+      "per_view_max": 0.9077,
+      "all_five": 0.7046,
+      "any_view": 0.9989,
+      "never_covered_voxels": 282
+    },
+    "tests": {
+      "no_torch": "614 passed, 18 skipped",
+      "with_torch_2_16_0": "853 passed, 4 skipped",
+      "canonical_adapter": 12,
+      "view_geometry": 24,
+      "mission3_three_files": {
+        "at_e9d2100": 53,
+        "now": 56
+      }
+    },
+    "files": [
+      "01_target_definition_v1.md",
+      "02_input_target_contract_audit.md",
+      "03_voxel_resolution_validation.md",
+      "04_model_implementation_audit.md",
+      "05_cohort_provenance_verification.md",
+      "06_test_and_ci_evidence.md",
+      "07_training_specification_v1.md",
+      "08_adversarial_review_and_verdict.md",
+      "geometry_coverage.txt",
+      "mass_reconciliation.json",
+      "metadata_exposure.json",
+      "provenance_verification.json",
+      "resolution_recheck.json",
+      "split_verification.json"
+    ]
+  },
+  "flags": {
+    "simulation_view_contract_verified": true,
+    "geometry_verified": false
+  },
+  "model": {
+    "version_1": "GCBPUModel",
+    "config": {
+      "out_vox": 64,
+      "image_size": 100,
+      "image_channels": 10,
+      "lambda_proj": 0.0
+    },
+    "parameters": 155949
+  },
+  "standing": "a successful audit is not permission to train; stop and wait for owner authorisation"
+}

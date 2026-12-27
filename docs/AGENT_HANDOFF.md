@@ -550,3 +550,37 @@ Mission report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; evidence
   losses, no cohort/split/reserved-galaxy change, no dataset overwrite, no `main` push.
 - **Next action.** Resolve D1 in writing, then prepare (not run) training per
   `training_preparation_proposal.md` acceptance criteria A1-A7.
+
+## 2026-12-27 — Mission 4: target finalisation, training readiness, contract verification
+
+- **Verdict:** `CONDITIONALLY READY — BLOCKERS REMAIN`. One blocker (B1): no canonical training
+  loop exists. `docs/evidence/training_readiness/` holds the nine-document package plus five JSON
+  artifacts, the coverage measurement and the pytest logs; `scorecard.json` is the machine-readable
+  version and `08_adversarial_review_and_verdict.md` carries the 18 failure classes and the 10
+  READY conditions (9 pass, condition 10 fails).
+- **New code (only additions, no redesign):** `src/galfold/canonical_adapter.py` (contract ->
+  `GCBPUModel`: camera basis from `camera_frame`, delivered plane flipped exactly once,
+  `target_prob` + natural-log `target_log_mass`, availability planes, metadata; refuses
+  `lambda_proj > 0` unless explicitly opted in) and `tests/test_canonical_adapter.py` (12 tests,
+  torch extra, executed in CI's torch job). Reproducible audits:
+  `scripts/audit/training_readiness.py` (split/provenance/mass/metadata) and
+  `scripts/audit/resolution_recheck.py` (synthetic 64^3 re-validation).
+- **Key numbers:** mass-weighted out-of-domain fraction 0.098703, max 0.272492 (229933), 12/6/2
+  above 5/10/20%, conserved to 7.76e-15; per-view voxel coverage 86.05-90.77% (all five 70.46%,
+  282 voxels never covered); 64^3 common-scale L1 vs 128^3 median 1.42%; GCBP-U 155 949
+  parameters, 13 s/step on 4 CPU threads at batch 2, ~2.6 GB peak.
+- **Model identity:** Version 1 is `GCBPUModel`; `MultiviewCVAE3D` (no camera input) is an
+  ablation only, and `pilot_dr2.py`'s legacy dataset/log10 path is not Version 1. The legacy log10
+  convention is incompatible with `volumes()` (natural log) - the adapter pins natural log.
+- **Tests:** 614 passed / 18 skipped without torch, 853 passed / 4 skipped with torch 2.16.0;
+  mission files 24 (`test_view_geometry`, was 21) + 12 (`test_canonical_adapter`). CI run
+  52130311734 (baseline `e9d2100`): the four executing jobs passed, eight manual-dispatch jobs
+  skipped; per-job test counts are not quoted because the job-log endpoint returns EOF.
+- **Next action:** authorise a training-preparation mission that implements the loop specified in
+  `07_training_specification_v1.md` and passes its CPU smoke run (2 galaxies, 20 steps, loss
+  decreases, checkpoint round-trips). Nothing else is missing from the specification.
+- **State hazards for the next agent:** only **one** stash exists (`stash@{0}`, the mission-4
+  bootstrap snapshot); the older pre-mission-3 stash referenced by earlier notes is gone (no
+  dangling stash commit exists in `git fsck`), so do not assume two. Local `torch 2.16.0+cu132`
+  lives only in the throwaway venv `/tmp/vci` (not in the repo). `lambda_proj` still defaults to
+  0.5 in `GCBPUConfig`; the adapter guard is what makes that safe.

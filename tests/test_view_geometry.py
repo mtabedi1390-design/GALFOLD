@@ -62,7 +62,7 @@ def test_basis_is_orthonormal_right_handed_and_invertible(view):
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_known_point_projections_and_pixel_axes(view):
-    x, y, n = VG.camera_frame = VG.frame_from_forward(VG.camera_forward(view))
+    x, y, n = VG.frame_from_forward(VG.camera_forward(view))
     centre = VG.pixel_coordinates(np.zeros((1, 3)), view)[0]
     along_x = VG.pixel_coordinates((x * 10.0)[None, :], view)[0]
     along_y = VG.pixel_coordinates((y * 10.0)[None, :], view)[0]
@@ -77,7 +77,6 @@ def test_known_point_projections_and_pixel_axes(view):
 
 
 def test_published_cross_view_relations_are_reproduced():
-    angles = {(a, b): VG.relations for a, b in ()} if False else None
     audit = VG.audit_bases()
     relations = audit["relations"]
     assert np.isclose(relations["O4.O5"]["dot"], -1.0, atol=1e-9)
@@ -189,3 +188,75 @@ def test_unresolved_fields_never_receive_invented_defaults():
         assert any(key in item for item in entry["unresolved"]), key
     assert entry["geometry_verified"] is False
     assert entry["depth_sign_status"].startswith("convention")
+
+
+# ---------------------------------------------------------------- test hygiene
+def _public_callables():
+    import inspect
+
+    return {name: obj for name, obj in vars(VG).items()
+            if inspect.isfunction(obj) or inspect.isclass(obj)}
+
+
+def test_geometry_module_is_not_mutated_by_the_tests():
+    """Running these tests must leave every public callable of the module intact.
+
+    An earlier version of the projection test assigned the frame tuple to
+    ``VG.camera_frame``, replacing a module-level function with a tuple for the rest of
+    the session. Any later test or audit that called the function then failed for a
+    reason unrelated to its subject, so the regression is pinned here.
+    """
+    before = dict(_public_callables())
+    for view in VIEWS:
+        test_known_point_projections_and_pixel_axes(view)
+        test_basis_is_orthonormal_right_handed_and_invertible(view)
+    test_published_cross_view_relations_are_reproduced()
+    after = dict(_public_callables())
+    assert set(before) == set(after)
+    for name, obj in before.items():
+        assert after[name] is obj, f"{name} was rebound by the tests"
+    # the tuple assigned to the module in the earlier version became an attribute; a
+    # module that never had that name must not silently gain it
+    assert not hasattr(VG, "camera_frame")
+    assert callable(VG.frame_from_forward) and callable(CC.camera_frame)
+
+
+def test_geometry_results_do_not_depend_on_call_order():
+    first = VG.basis_matrix("O3")
+    VG.audit_bases()
+    VG.compare_with_contract()
+    second = VG.basis_matrix("O3")
+    assert np.array_equal(first, second)
+    assert np.allclose(VG.frame_from_forward(VG.camera_forward("O5"))[2],
+                       VG.camera_forward("O5"))
+
+
+def test_independent_geometry_does_not_import_the_producer():
+    """The reconstruction must not depend on anything that produced the contract."""
+    import ast
+
+    source = (REPO / "scripts" / "audit" / "view_geometry.py").read_text()
+    tree = ast.parse(source)
+    module_imports = []
+    function_imports = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            module_imports.append(node.module)
+        elif isinstance(node, ast.Import):
+            module_imports.extend(alias.name for alias in node.names)
+    local_contract_imports = 0
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.col_offset > 0:
+            function_imports.append(node.module)
+            for alias in node.names:
+                if alias.name == "cohort_contract":
+                    local_contract_imports += 1
+                function_imports.append(f"{node.module}.{alias.name}")
+    for forbidden in ("galfold.camera", "galfold.camera_contract", "galfold.dr2",
+                      "galfold.dr2_r2", "galfold.gcbpu"):
+        assert forbidden not in module_imports
+        assert forbidden not in function_imports
+    # the shipped contract is imported only inside the comparison helper, never at module
+    # level, so the reconstruction itself cannot borrow the producer's numbers
+    assert "galfold.cohort_contract" not in module_imports
+    assert local_contract_imports == 1, "the contract is imported once, locally, for comparison"

@@ -1,0 +1,4 @@
+SKIPPED [1] tests/test_cinematic_inference.py:19: could not import 'PIL': No module named 'PIL'
+SKIPPED [1] tests/test_sensenova_international.py:10: keyring not installed (extra: model-mesh)
+SKIPPED [1] tests/test_gpu_smoke.py:58: CUDA not available
+SKIPPED [1] tests/test_leakage_control.py:109: raw DR2 atlas not present; the committed-evidence checks above ran

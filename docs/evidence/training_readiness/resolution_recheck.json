@@ -1,0 +1,445 @@
+{
+  "schema": "galfold.training_readiness.resolution_recheck/v1",
+  "grid": {
+    "n_vox": 64,
+    "extent_kpc": 80.0,
+    "voxel_kpc": 1.25,
+    "voxel_volume_kpc3": 1.953125,
+    "contract_version": "cohort128-target/fov80-n64/v2"
+  },
+  "protocol": {
+    "particles": "synthetic exponential disc + Hernquist bulge, N=2e5 per case",
+    "seeds": "numpy default_rng(2027), twelve cases spanning 3e8-1e11 Msun, 0.8-6 kpc scale length, 0/30/60/85 deg inclination",
+    "deposition": "cohort_contract.voxelise (CIC, in-cube weights renormalised)",
+    "comparison_grid": "gcd(64,128)=64 after Gaussian smoothing to a common scale",
+    "smoothing": "periodic Fourier Gaussian, comparison only; the stored target is raw",
+    "why_synthetic": "the real particles are assembled in CI; synthetic galaxies with known structure make the invariants falsifiable without regenerating any cohort artifact"
+  },
+  "mass_conservation": {
+    "max_relative_residual_64": 3.449568878545262e-15,
+    "median_relative_residual_64": 1.767016515957417e-16,
+    "tolerance": 1e-12,
+    "ok": true
+  },
+  "resolution_comparison": {
+    "max_relative_l1_raw_64_vs_downsampled_128": 0.058729914343273286,
+    "max_relative_l1_after_common_scale_smoothing": 0.024391995811434936,
+    "median_relative_l1_after_common_scale_smoothing": 0.014236756883318397,
+    "max_half_mass_radius_relative_difference": 0.0,
+    "note": "raw voxel-by-voxel agreement is expected to be poor and is not a quality metric; the comparison is only meaningful after both grids are smoothed to the same physical scale"
+  },
+  "smoothing": {
+    "sum_after_smoothing": 1.0000000000000002,
+    "sum_relative_error": 2.220446049250313e-16,
+    "minimum_value": -2.7007196177399853e-05,
+    "peak": 0.06317135954764795,
+    "kernel_width_ok": false
+  },
+  "sub_voxel": {
+    "voxel_kpc": 1.25,
+    "probe_separation_kpc": 0.15625,
+    "max_abs_voxel_difference": 0.0,
+    "relative_l1": 0.0,
+    "distinguishable_at_64": false,
+    "conclusion": "a 64^3 cube stores one number per 1.25 kpc voxel; arrangements inside a voxel are not recoverable, so sub-voxel structure and sub-voxel central density are not claimable properties"
+  },
+  "per_case": [
+    {
+      "case": 0,
+      "mass_msun": 331141529.9656476,
+      "scale_kpc": 2.806589264602441,
+      "inclination_deg": 30.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 330729258.76084036,
+        "in_domain_msun": 330729258.7608403,
+        "relative_residual": 1.8022186787680745e-16,
+        "out_of_domain_fraction": 0.0012450000000000004,
+        "n_particles_in_domain": 199751,
+        "n_particles_out_of_domain": 249
+      },
+      "conservation_128": {
+        "relative_residual": 1.8022186787680745e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.05829642992677655
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.017022858558972072,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 1,
+      "mass_msun": 14734284829.470633,
+      "scale_kpc": 2.1696338657726826,
+      "inclination_deg": 0.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 14719182187.520409,
+        "in_domain_msun": 14719182187.520433,
+        "relative_residual": -1.6845726828210088e-15,
+        "out_of_domain_fraction": 0.0010249999999999994,
+        "n_particles_in_domain": 199795,
+        "n_particles_out_of_domain": 205
+      },
+      "conservation_128": {
+        "relative_residual": -6.479125703157726e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.058729914343273286
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.01971879248129302,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 0.8333333333333334,
+        "128": 0.8333333333333334,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 2,
+      "mass_msun": 50451132264.46439,
+      "scale_kpc": 3.037374039575048,
+      "inclination_deg": 85.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 50389581883.1018,
+        "in_domain_msun": 50389581883.10171,
+        "relative_residual": 1.8168980760227834e-15,
+        "out_of_domain_fraction": 0.0012200000000000004,
+        "n_particles_in_domain": 199756,
+        "n_particles_out_of_domain": 244
+      },
+      "conservation_128": {
+        "relative_residual": 7.570408650094932e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.05176004982452326
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.01672335014014279,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 3,
+      "mass_msun": 689431533.0015532,
+      "scale_kpc": 3.6656357219088536,
+      "inclination_deg": 85.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 688349125.4947412,
+        "in_domain_msun": 688349125.4947411,
+        "relative_residual": 1.7318143531467592e-16,
+        "out_of_domain_fraction": 0.0015699999999999993,
+        "n_particles_in_domain": 199686,
+        "n_particles_out_of_domain": 314
+      },
+      "conservation_128": {
+        "relative_residual": -3.4636287062935185e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.04774568528863038
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.015253915107617044,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 4,
+      "mass_msun": 361885695.53209054,
+      "scale_kpc": 4.656060980363851,
+      "inclination_deg": 30.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 361225254.1377441,
+        "in_domain_msun": 361225254.1377448,
+        "relative_residual": -1.815075455049108e-15,
+        "out_of_domain_fraction": 0.0018249999999999991,
+        "n_particles_in_domain": 199635,
+        "n_particles_out_of_domain": 365
+      },
+      "conservation_128": {
+        "relative_residual": -3.3001371909983785e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.048229439987140535
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.013232834727530212,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 5,
+      "mass_msun": 1415035221.7908893,
+      "scale_kpc": 5.13609604197375,
+      "inclination_deg": 0.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 1411674513.1391373,
+        "in_domain_msun": 1411674513.1391358,
+        "relative_residual": 1.0133437001907412e-15,
+        "out_of_domain_fraction": 0.0023750000000000004,
+        "n_particles_in_domain": 199525,
+        "n_particles_out_of_domain": 475
+      },
+      "conservation_128": {
+        "relative_residual": 3.377812333969137e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.045342863620168324
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.01273969998655103,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 6,
+      "mass_msun": 2074542903.737153,
+      "scale_kpc": 1.3873511449788511,
+      "inclination_deg": 85.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 2073464141.427217,
+        "in_domain_msun": 2073464141.4272099,
+        "relative_residual": 3.449568878545262e-15,
+        "out_of_domain_fraction": 0.00052,
+        "n_particles_in_domain": 199896,
+        "n_particles_out_of_domain": 104
+      },
+      "conservation_128": {
+        "relative_residual": -1.2648419221332628e-15
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.05838610019683198
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.024391995811434936,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 0.8333333333333334,
+        "128": 0.8333333333333334,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 7,
+      "mass_msun": 1354339377.0691524,
+      "scale_kpc": 5.204605360269339,
+      "inclination_deg": 30.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 1351237939.895662,
+        "in_domain_msun": 1351237939.8956645,
+        "relative_residual": -1.7644455655232115e-15,
+        "out_of_domain_fraction": 0.002289999999999999,
+        "n_particles_in_domain": 199542,
+        "n_particles_out_of_domain": 458
+      },
+      "conservation_128": {
+        "relative_residual": -1.7644455655232116e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.05006481925496771
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.012423780100556657,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 8,
+      "mass_msun": 2741346801.397298,
+      "scale_kpc": 5.71721645635617,
+      "inclination_deg": 60.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 2733945165.0335264,
+        "in_domain_msun": 2733945165.0335255,
+        "relative_residual": 3.488271559369609e-16,
+        "out_of_domain_fraction": 0.0027,
+        "n_particles_in_domain": 199460,
+        "n_particles_out_of_domain": 540
+      },
+      "conservation_128": {
+        "relative_residual": 0.0
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.052900413784853995
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.011724753551223849,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 4.166666666666667,
+        "128": 4.166666666666667,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 9,
+      "mass_msun": 14902037618.638823,
+      "scale_kpc": 4.439573570340597,
+      "inclination_deg": 30.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 14873947277.727678,
+        "in_domain_msun": 14873947277.727688,
+        "relative_residual": -6.411709673290869e-16,
+        "out_of_domain_fraction": 0.0018850000000000006,
+        "n_particles_in_domain": 199623,
+        "n_particles_out_of_domain": 377
+      },
+      "conservation_128": {
+        "relative_residual": -2.5646838693163474e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.04911572890647137
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.013569610943815938,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 10,
+      "mass_msun": 4867469122.922662,
+      "scale_kpc": 4.7854743715820875,
+      "inclination_deg": 60.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 4857758522.022433,
+        "in_domain_msun": 4857758522.022432,
+        "relative_residual": 1.9631982777299652e-16,
+        "out_of_domain_fraction": 0.0019950000000000002,
+        "n_particles_in_domain": 199601,
+        "n_particles_out_of_domain": 399
+      },
+      "conservation_128": {
+        "relative_residual": -9.815991388649826e-16
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.04903774990041965
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.013016451275134447,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    },
+    {
+      "case": 11,
+      "mass_msun": 21869869175.720284,
+      "scale_kpc": 3.660264620237256,
+      "inclination_deg": 60.0,
+      "n_particles": 200000,
+      "conservation_64": {
+        "deposited_msun": 21835861529.152042,
+        "in_domain_msun": 21835861529.152058,
+        "relative_residual": -6.987949178065949e-16,
+        "out_of_domain_fraction": 0.0015549999999999989,
+        "n_particles_in_domain": 199689,
+        "n_particles_out_of_domain": 311
+      },
+      "conservation_128": {
+        "relative_residual": -1.0481923767098924e-15
+      },
+      "downsample_64_from_128": {
+        "relative_l1_vs_direct_64": 0.04997698292105859
+      },
+      "common_scale": {
+        "sigma_kpc": 2.0,
+        "relative_l1_after_smoothing": 0.014903902822820857,
+        "comparison_resolution": 64,
+        "voxel_kpc_at_comparison": 1.25
+      },
+      "half_mass_radius_kpc": {
+        "64": 2.5,
+        "128": 2.5,
+        "relative_difference": 0.0
+      }
+    }
+  ],
+  "claimable": [
+    "total in-domain stellar mass per galaxy (exact by construction)",
+    "mass distribution at scales >=~2 voxels (2.5 kpc)",
+    "half-mass radius to within a few percent",
+    "out-of-domain mass fraction and particle counts before/after clipping"
+  ],
+  "not_claimable": [
+    "sub-voxel structure or sub-voxel central density",
+    "the shape of the density profile inside 1.25 kpc",
+    "voxel-level agreement between a 64^3 reconstruction and a finer truth grid",
+    "anything about particles the cube excludes"
+  ],
+  "raw_target_unchanged": true
+}
