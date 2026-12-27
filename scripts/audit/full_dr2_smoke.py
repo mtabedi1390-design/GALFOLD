@@ -88,8 +88,8 @@ def hardware_report(device: str) -> Dict[str, Any]:
     }
 
 
-def measure_batch(trainer: Trainer, batch_size: int, partition: str = "train"
-                  ) -> Dict[str, Any]:
+def measure_batch(trainer: Trainer, batch_size: int, partition: str = "train",
+                  limit: Optional[int] = None) -> Dict[str, Any]:
     """Forward + backward on one real batch, timed, with no optimizer update."""
     model = trainer.model
     before = model_parameter_checksum(model)

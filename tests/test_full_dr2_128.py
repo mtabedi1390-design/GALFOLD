@@ -323,3 +323,29 @@ def test_the_smoke_run_reaches_its_update_target_and_measures_on_the_right_galax
     # the shape guard cannot refuse a cross-grid load; the provenance guard must
     assert "shapes_identical_by_construction" in source
     assert 'refused_by_128_model": contract_refused' in source
+
+
+def test_every_smoke_call_site_matches_the_helper_signatures():
+    """The dispatched job can only be debugged from its log, so check the call sites here."""
+    import ast
+    source = (REPO / "scripts" / "audit" / "full_dr2_smoke.py").read_text()
+    tree = ast.parse(source)
+    helpers = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name in {"measure_batch", "_refuse_cross_contract",
+                                                               "_peak_rss_mb", "_sha256"}:
+            args = [arg.arg for arg in node.args.args]
+            if node.args.kwarg is not None:
+                helpers[node.name] = None
+            else:
+                helpers[node.name] = set(args) | {arg.arg for arg in node.args.kwonlyargs}
+    assert helpers["measure_batch"] is not None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            accepted = helpers.get(node.func.id)
+            if accepted is None:
+                continue
+            for keyword in node.keywords:
+                assert keyword.arg in accepted, (
+                    f"{node.func.id}() is called with unknown keyword {keyword.arg!r}; "
+                    f"accepted: {sorted(accepted)}")
