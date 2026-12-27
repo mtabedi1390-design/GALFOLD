@@ -1,0 +1,128 @@
+{
+  "schema": "galfold.cohort128_forensic.dr2/v1",
+  "n_galaxies": 128,
+  "member_counts": {
+    "294": 128
+  },
+  "image_shapes": {
+    "(800, 800)": 128
+  },
+  "units_present": {
+    "(dimensionless)": 128,
+    "Gyr": 128,
+    "MJy/sr": 128,
+    "Msun/pc2": 128,
+    "Msun/yr/pc2": 128
+  },
+  "coverage": {
+    "attenuated": {
+      "cells_expected": 3200,
+      "cells_present": 3200,
+      "missing": {
+        "O1": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O2": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O3": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O4": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O5": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        }
+      }
+    },
+    "nodust": {
+      "cells_expected": 3200,
+      "cells_present": 3200,
+      "missing": {
+        "O1": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O2": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O3": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O4": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        },
+        "O5": {
+          "u": 0,
+          "g": 0,
+          "r": 0,
+          "i": 0,
+          "z": 0
+        }
+      }
+    },
+    "report_claim": "128/128 in all 25 cells for both dust treatments"
+  },
+  "stellar_mass_maps": {
+    "galaxies_without_all_five_views": [],
+    "n_stellar_mass_maps_values": {
+      "7": 128
+    }
+  },
+  "malformed_members": {
+    "n_galaxies": 0,
+    "detail": []
+  },
+  "duplicate_product_classes_per_archive": {
+    "median": 23.0,
+    "min": 23,
+    "max": 23
+  },
+  "zero_filling": {
+    "detected": false,
+    "argument": "absent products are recorded as absent in band_view_completeness and the readers skip them; no code path writes zeros for a missing member"
+  },
+  "wcs": {
+    "ctype_present": false,
+    "pixel_scale_kpc_assumed": 0.1,
+    "fov_kpc_assumed": 80.0,
+    "source": "frozen operational convention, not a FITS header value"
+  },
+  "independent_fits_reproduction": "NOT performed locally: archives were deleted after ingestion. See reacquisition_audit.json."
+}

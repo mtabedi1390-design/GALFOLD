@@ -1,0 +1,80 @@
+{
+  "schema": "galfold.cohort128_forensic.cross_pipeline/v1",
+  "per_view": {
+    "O1": {
+      "n_compared": 128,
+      "median_corr_xmirror": 0.999993,
+      "median_corr_direct": 0.9415965,
+      "n_xmirror_wins": 128,
+      "median_mass_ratio": 1.000012071,
+      "n_mass_ratio": 128
+    },
+    "O2": {
+      "n_compared": 128,
+      "median_corr_xmirror": 0.999993,
+      "median_corr_direct": 0.937649,
+      "n_xmirror_wins": 128,
+      "median_mass_ratio": 1.000014432,
+      "n_mass_ratio": 128
+    },
+    "O3": {
+      "n_compared": 128,
+      "median_corr_xmirror": 0.999993,
+      "median_corr_direct": 0.926273,
+      "n_xmirror_wins": 128,
+      "median_mass_ratio": 1.000016921,
+      "n_mass_ratio": 128
+    },
+    "O4": {
+      "n_compared": 128,
+      "median_corr_xmirror": 0.999993,
+      "median_corr_direct": 0.933527,
+      "n_xmirror_wins": 128,
+      "median_mass_ratio": 1.000015899,
+      "n_mass_ratio": 128
+    },
+    "O5": {
+      "n_compared": 128,
+      "median_corr_xmirror": 0.999993,
+      "median_corr_direct": 0.933527,
+      "n_xmirror_wins": 128,
+      "median_mass_ratio": 1.000015899,
+      "n_mass_ratio": 128
+    }
+  },
+  "reported": {
+    "median_corr_xmirror": 0.999993,
+    "median_corr_direct_range": [
+      0.926273,
+      0.941596
+    ],
+    "median_mass_ratio_range": [
+      1.000012,
+      1.000016
+    ],
+    "wins": "128/128"
+  },
+  "pixel_area": {
+    "value_counts": {
+      "10000.0": 640
+    },
+    "expected_pc2": 10000.0,
+    "applied_once": true,
+    "violations": []
+  },
+  "frozen_transform": {
+    "matrix": [
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "used_in_comparison": "ours[:, ::-1] (x-mirror) vs direct, both recorded per view",
+    "note": "the comparison is a consistency diagnostic, not observational validation"
+  },
+  "caveat": "both sides descend from the same TNG50 particles; agreement bounds implementation consistency, not reconstruction accuracy"
+}

@@ -214,7 +214,7 @@ jobs:
   cohort:
     # Manual dispatch only, independent of the single-pair job.
     name: Bounded TNG cohort acquisition (manual dispatch only, no GPU)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort_count != '' && !startsWith(inputs.cohort_count, '128') && !startsWith(inputs.cohort_count, 'forensic') }}
     permissions:
       contents: write
     uses: ./.github/workflows/tng-cohort.yml
@@ -604,6 +604,95 @@ jobs:
           if [ -f docs/evidence/r2_camera_audit/pytest_stage3d.log ]; then
             python scripts/ci/record_evidence.py docs/evidence/r2_camera_audit/pytest_stage3d.log docs/evidence/r2_camera_audit/pytest_stage3d.log
           fi
+
+  cohort128_forensic:
+    name: Cohort-128 forensic re-acquisition audit (manual dispatch only)
+    # Dispatched as cohort_count=forensic[:count_per_partition]. Lives in ci.yml because
+    # GitHub only accepts a dispatch by filename for workflows that also exist on the
+    # default branch, which this branch must not modify. No new workflow inputs.
+    if: ${{ github.event_name == 'workflow_dispatch' && startsWith(inputs.cohort_count, 'forensic') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Report runner disk
+        run: df -h / /home/runner 2>/dev/null || df -h /
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[tng,experiment,test]"
+          python -m pip install "numpy<2" "astropy==6.0.1" "h5py"
+      - name: Forensic audit tests
+        run: |
+          set -o pipefail
+          python -m pytest tests/test_cohort128_forensic.py -q 2>&1 | tee /tmp/forensic_pytest.log
+      - name: Mask the credential
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          test -n "${TNG_API_KEY:-}" || { echo "::error::TNG_API_KEY missing"; exit 2; }
+          echo "::add-mask::${TNG_API_KEY}"
+      - name: Offline forensic audit of the committed evidence
+        run: |
+          python scripts/audit/cohort128_forensic.py \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_offline.log
+      - name: Independent selection reproduction
+        env:
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          python scripts/audit/cohort128_reacquire.py --verify-selection --selection-only \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_selection.log
+      - name: Bounded re-acquisition of twelve galaxies
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          SPEC: ${{ inputs.cohort_count }}
+        run: |
+          set -o pipefail
+          PER="$(printf '%s' "$SPEC" | cut -d: -f2)"; PER="${PER:-4}"
+          case "$PER" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
+          echo "re-acquiring $((PER * 3)) galaxies (${PER} per partition)"
+          python scripts/audit/cohort128_reacquire.py \
+            --count "$PER" --seed 20261227 \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_reacquire.log
+      - name: Summarise and report disk
+        if: always()
+        run: |
+          df -h / /home/runner 2>/dev/null || df -h /
+          python -c "import json;d=json.load(open('docs/evidence/cohort128_forensic/reacquisition_audit.json'));print(json.dumps({k:d[k] for k in ('n_requested','n_processed','n_validated','n_archive_sha256_matched','n_mirror_x_dominant')},indent=1))" 2>/dev/null || echo "no reacquisition summary"
+      - name: Commit the forensic evidence to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/evidence/cohort128_forensic
+          cp /tmp/forensic_pytest.log docs/evidence/cohort128_forensic/forensic_pytest.log 2>/dev/null || true
+          cp /tmp/forensic_reacquire.log docs/evidence/cohort128_forensic/reacquire_run.log 2>/dev/null || true
+          cp /tmp/forensic_selection.log docs/evidence/cohort128_forensic/selection_reproduction.log 2>/dev/null || true
+          cp /tmp/forensic_offline.log docs/evidence/cohort128_forensic/offline_audit.log 2>/dev/null || true
+          git config user.email "actions@github.com"
+          git config user.name "galfold forensic bot"
+          git add docs/evidence/cohort128_forensic
+          if git diff --cached --quiet; then
+            echo "no evidence changes to commit"
+          else
+            git commit -m "evidence(cohort128_forensic): independent selection reproduction and 12-galaxy re-acquisition"
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 3; }
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::could not push forensic evidence after 5 attempts"
+          exit 4
+
 
   cohort128:
     name: Cohort-128 selection, acquisition and validation

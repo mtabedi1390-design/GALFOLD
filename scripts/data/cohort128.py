@@ -62,10 +62,12 @@ SELECTION_SEED = 2026
 # cannot drift.
 N_PIX = 800
 PIXEL_KPC = 0.1
-SELECTION_POLICY = ("deterministic stratified sample of the published DR2 catalogue by "
-                    "log-stellar-mass tercile, interior quantiles, reserved camera-audit "
-                    "galaxies excluded; the seed only breaks ties in the interior-quantile "
-                    "rounding, it does not randomise the selection")
+SELECTION_POLICY = (
+    "deterministic stratified sample of the published DR2 catalogue by log-stellar-mass "
+    "tercile: evenly spaced quantile positions including both tercile endpoints, with "
+    "the reserved camera-audit galaxies excluded; the algorithm uses catalogue "
+    "metadata only and takes no seed, so the selection cannot drift between runs"
+)
 
 
 # --------------------------------------------------------------------- selection
@@ -129,7 +131,15 @@ def select_cohort(catalogue: Sequence[Dict[str, float]], count: int = 128,
 
 
 def _interior_positions(n: int, want: int) -> List[int]:
-    """Evenly spaced positions strictly inside ``[0, n-1]``, deduplicated."""
+    """Evenly spaced positions across ``[0, n-1]``, deduplicated.
+
+    Note that the spacing ``round(i * (n - 1) / (want - 1))`` **anchors at both
+    endpoints**, so for ``want > 1`` the lightest and heaviest galaxy of the
+    tercile are always selected. The recorded policy text for the first cohort
+    called these "interior quantiles", which was inaccurate; the behaviour is
+    intentional (wider coverage) and is left unchanged so the committed cohort
+    stays valid. No seed enters this function.
+    """
     if want <= 0 or n <= 0:
         return []
     if want == 1:

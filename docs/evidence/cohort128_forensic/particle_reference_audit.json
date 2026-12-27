@@ -1,0 +1,82 @@
+{
+  "schema": "galfold.cohort128_forensic.particles/v1",
+  "populations": {
+    "genuine_star_particles": 110263350,
+    "genuine_star_mass_msun": 6419229476476.455,
+    "wind_particles": 2185,
+    "wind_mass_msun": 196203493.1802398,
+    "galaxies_with_wind": 40,
+    "reported": {
+      "genuine_stars_total": 110263350,
+      "wind_total": 2185,
+      "n_galaxies_with_wind_particles": 40
+    }
+  },
+  "classification_contract": {
+    "genuine": "GFM_StellarFormationTime > 0",
+    "wind": "GFM_StellarFormationTime <= 0",
+    "verified_in_source_code": true,
+    "source": "scripts/audit/r2_stage3_orchestrator.py process()",
+    "note": "the classification is checked in code and in the recorded formation_time_stats (negative formation times present exactly in the galaxies that report wind particles)",
+    "galaxies_with_formation_stats": 128
+  },
+  "units": {
+    "galaxies_with_complete_units": 128,
+    "issues": [],
+    "n_issues": 0,
+    "expected": "hubble, scale_factor, box_kpc derived as box_ckpch*a/h, mass_unit_msun, mass 1e10 Msun/h -> Msun via /h"
+  },
+  "catalogue_reconciliation_ppm": {
+    "n": 128,
+    "median": 0.581379538,
+    "max": 4.791400202249359,
+    "reported": {
+      "median": 0.58138,
+      "max": 4.7914
+    },
+    "uses_exact_masses": true,
+    "wind_handling": "the comparison is against the catalogue's genuine stellar mass field (mass_stars); wind mass is reconciled separately against windmass"
+  },
+  "projection": {
+    "retention_median": {
+      "O1": 0.9974575,
+      "O2": 0.9974985,
+      "O3": 0.997453,
+      "O4": 0.997611,
+      "O5": 0.997611
+    },
+    "retention_min": {
+      "O1": 0.785567,
+      "O2": 0.764729,
+      "O3": 0.766416,
+      "O4": 0.76151,
+      "O5": 0.76151
+    },
+    "conservation_residual_abs_max": {
+      "O1": 7.823358973737347e-05,
+      "O2": 8.100713440232536e-05,
+      "O3": 8.314112189836655e-05,
+      "O4": 8.431051887348716e-05,
+      "O5": 8.431051887426811e-05
+    },
+    "reported_retention": {
+      "O1": 0.99746,
+      "O2": 0.9975,
+      "O3": 0.99745,
+      "O4": 0.99761,
+      "O5": 0.99761
+    },
+    "reported_residual_max": 8.4e-05,
+    "mass_outside_fov_fraction_median": {
+      "O1": 0.0025425,
+      "O2": 0.0025015,
+      "O3": 0.002547,
+      "O4": 0.002389,
+      "O5": 0.002389
+    },
+    "renormalised": false,
+    "note": "retention is measured against the genuine-star total; the maps are not renormalised, so the missing mass fraction stays visible"
+  },
+  "decomposition_residual_max_msun": 0.000244140625,
+  "independent_raw_reproduction": "NOT performed locally: the per-galaxy cutouts were deleted after ingestion. See reacquisition_audit.json."
+}

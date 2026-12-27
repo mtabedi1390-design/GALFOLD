@@ -1,0 +1,184 @@
+{
+  "schema": "galfold.cohort128_forensic.provenance/v1",
+  "artifacts": {
+    "selection.json": {
+      "bytes": 61049,
+      "sha256": "54c9f924b975b6092996c849021e37bdfdaa6c61def93c8e07cd5f51b55976f0"
+    },
+    "manifest.jsonl": {
+      "bytes": 40220,
+      "sha256": "41f7085af7b811bf0c29af0870283496c30ac8220642a73c791f04ef052d7a18"
+    },
+    "split.json": {
+      "bytes": 3381,
+      "sha256": "5ba86fabe3e3e4ac1eea63d08cd6d1e9222d84fe0c707e00b30582db3bec3885"
+    },
+    "cohort_summary.json": {
+      "bytes": 7677,
+      "sha256": "4a0f8659f1a0508e8740c8dc742d76d88ab76915c15f4b55bb0f997d860528e0"
+    },
+    "README.md": {
+      "bytes": 8849,
+      "sha256": "330b3643c570311aa1c80849fbeaac3a28276b389955a84f10c0a869d8e589e9"
+    },
+    "run.log": {
+      "bytes": 2170,
+      "sha256": "730c9ea7f2810822920baa474a4732a5994e48ee5fc7ceb5ac5772aff75347e3"
+    }
+  },
+  "records": {
+    "n": 128,
+    "glob": "galaxies/*.json",
+    "checksum_of_record_set": "dcc7a14ae50cd49339e13db96d3888943ef1c0962ad2639953d1d8d0add4ddd6"
+  },
+  "chain": [
+    {
+      "link": "selection",
+      "source": "selection.json + baes24 catalogue",
+      "code": "scripts/data/cohort128.py:select_cohort",
+      "identity_key": "subhalo_id, snapshot 99, selected_ids_sha256",
+      "verified": "reproduced from the re-fetched catalogue in the re-acquisition audit; offline: ids unique and snapshots consistent",
+      "assumption": "the published catalogue is the intended DR2 sample"
+    },
+    {
+      "link": "subhalo identity",
+      "source": "TNG API cutout + atlas URLs",
+      "code": "galfold.cohort.product_url",
+      "identity_key": "filename TNG<subhalo_id>_* and cutout metadata id",
+      "verified": "record ids equal selection ids; re-acquisition re-checked identity",
+      "assumption": "no cross-galaxy substitution; checked by filename and metadata"
+    },
+    {
+      "link": "TNG acquisition",
+      "source": "raw cutout hdf5 (deleted after ingestion)",
+      "code": "scripts/audit/r2_stage3_orchestrator.py:download/cutout",
+      "identity_key": "per-galaxy record + manifest attempt lines",
+      "verified": "12 galaxies re-downloaded and re-derived in the re-acquisition audit",
+      "assumption": "the other 116 are attested only by their records"
+    },
+    {
+      "link": "PartType4 reference",
+      "source": "cutout PartType4 group",
+      "code": "r2_stage3_orchestrator.py:process",
+      "identity_key": "population counts and masses in the record",
+      "verified": "counts and masses re-derived from raw bytes for the 12 sampled galaxies",
+      "assumption": "no raw retention, so the remaining 116 are not re-derivable offline"
+    },
+    {
+      "link": "DR2 archive",
+      "source": "SKIRT atlas tarball",
+      "code": "cohort128.py:dr2_inventory",
+      "identity_key": "archive sha256 (128 distinct), member sha256 manifest",
+      "verified": "sha256 recomputed for the 12 sampled archives and matched",
+      "assumption": "archive bytes were deleted, so the other 116 rely on recorded digests"
+    },
+    {
+      "link": "FITS products",
+      "source": "atlas members",
+      "code": "cohort128.py:classify_member/dr2_inventory",
+      "identity_key": "member name -> (product, view, band, dust)",
+      "verified": "independent classifier re-read 12 archives: 50/50 cells, 800x800, no CTYPE",
+      "assumption": "units are as declared by BUNIT; no independent calibration"
+    },
+    {
+      "link": "derived reference maps",
+      "source": "CIC projection of genuine stars",
+      "code": "r2_stage3_orchestrator.py:project_cic + cohort128._downsample_to",
+      "identity_key": "map_sha256_80 per view + projection_matrix per view",
+      "verified": "independent CIC re-implementation compared against the published map; dihedral search recovered the frozen x-mirror",
+      "assumption": "frozen 0.1 kpc/pixel over 80 kpc; DR2 carries no WCS"
+    },
+    {
+      "link": "validation record",
+      "source": "galaxies/<id>.json",
+      "code": "cohort128.py:acquire_and_validate",
+      "identity_key": "record fields + archive sha256",
+      "verified": "schema uniform across 128 records; values reconciled in this audit",
+      "assumption": "records are the producer's output; only 12 were re-derived"
+    },
+    {
+      "link": "cohort summary",
+      "source": "cohort_summary.json",
+      "code": "cohort128.py:_summarise",
+      "identity_key": "counts, completeness, qa blocks",
+      "verified": "every headline statistic recomputed independently and matched",
+      "assumption": "the summary is derived from the records, not an independent source"
+    },
+    {
+      "link": "split membership",
+      "source": "split.json",
+      "code": "cohort128.py:make_split",
+      "identity_key": "membership_sha256",
+      "verified": "re-derived from seed + selection; sha256 identical",
+      "assumption": "tercile assignment depends on the catalogue mass field"
+    }
+  ],
+  "counts_reconciliation": {
+    "schema": "galfold.cohort128_forensic.counts/v1",
+    "reported": {
+      "candidates": 128,
+      "selected": 128,
+      "attempted": 128,
+      "distinct_validated": 128,
+      "duplicate_validated_ids": 0,
+      "incomplete_or_failed": 0,
+      "attempts_total": 163,
+      "retried_attempts": 35
+    },
+    "measured": {
+      "candidates": 128,
+      "selected": 128,
+      "attempted": 128,
+      "distinct_validated": 128,
+      "duplicate_validated_ids": 0,
+      "incomplete_or_failed": 0,
+      "attempts_total": 163,
+      "retried_attempts": 35
+    },
+    "match": {
+      "candidates": true,
+      "selected": true,
+      "attempted": true,
+      "distinct_validated": true,
+      "duplicate_validated_ids": true,
+      "incomplete_or_failed": true,
+      "attempts_total": true,
+      "retried_attempts": true
+    },
+    "reported_summary_counts": {
+      "acquired_and_validated": 128,
+      "attempted": 128,
+      "attempts_total": 163,
+      "candidates": 128,
+      "distinct_validated": 128,
+      "duplicate_validated_ids": 0,
+      "incomplete_or_failed": 0
+    },
+    "retry_analysis": {
+      "n_ids_retried": 27,
+      "attempts_on_retried_ids": 62,
+      "all_retried_ids_are_selected": true,
+      "retried_ids_recovered": 27,
+      "retried_ids_still_failing": [],
+      "max_attempts_per_id": 4
+    },
+    "consistency": {
+      "selection_equals_split_membership": true,
+      "attempted_equals_selected": true,
+      "validated_equals_selected": true,
+      "failed_ids": [],
+      "selection_ids_sha256": "70f381a8d0d3c31c01091983d455e3dd88bb4c4784f0d51fd8ee35bcf038b20c",
+      "recomputed_selection_ids_sha256": "c9c22d4ddf81fdf1575c3ba9e9a1477522832838316547e7d02a96e3b9ef3f30"
+    },
+    "verdict": "PASS"
+  },
+  "reproducible_from_committed_evidence": {
+    "summary_statistics": true,
+    "split_membership": true,
+    "selection_ids": "requires the catalogue (verified in CI, not offline)",
+    "raw_particle_values": false,
+    "raw_fits_values": false,
+    "why": "raw cutouts and archives were deleted after ingestion; the re-acquisition audit re-derives them for a bounded sample"
+  },
+  "self_reference_warning": "the cohort summary was produced from the same records this audit reads, so agreement is consistency, not independence; independence comes from the re-acquisition audit"
+}

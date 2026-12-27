@@ -1,0 +1,74 @@
+{
+  "schema": "galfold.cohort128_forensic.split/v1",
+  "committed": {
+    "counts": {
+      "test": 18,
+      "train": 89,
+      "val": 21
+    },
+    "seed": 2027,
+    "membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+    "recomputed_membership_sha256_of_committed_ids": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+    "tercile_composition": {
+      "test": {
+        "2": 6,
+        "1": 6,
+        "3": 6
+      },
+      "train": {
+        "3": 29,
+        "2": 30,
+        "1": 30
+      },
+      "val": {
+        "1": 7,
+        "2": 7,
+        "3": 7
+      }
+    }
+  },
+  "independent_recomputation": {
+    "same_membership": true,
+    "recomputed_membership_sha256": "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe",
+    "matches_committed": true,
+    "counts": {
+      "train": 89,
+      "val": 21,
+      "test": 18
+    }
+  },
+  "integrity": {
+    "n_ids_total": 128,
+    "n_unique_ids": 128,
+    "each_galaxy_in_exactly_one_partition": true,
+    "covers_all_validated": true,
+    "reserved_ids_present": [],
+    "galaxy_level": "membership is a list of subhalo ids, so all views, bands, dust variants and derived maps of a galaxy share one partition"
+  },
+  "tercile_definition": {
+    "property": "log10 stellar mass from the DR2 catalogue extract",
+    "source_field": "stellar_mass_catalogue -> mass_tercile",
+    "reported_counts": "43/43/42",
+    "recomputed_counts": {
+      "1": 43,
+      "2": 43,
+      "3": 42
+    },
+    "note": "balanced tercile counts do not imply balanced gas, SFR, size or morphology; only the mass tertile is stratified"
+  },
+  "leakage": {
+    "intensity_classes_are_disjoint_from_target_classes": true,
+    "n_galaxies_with_overlap": 0,
+    "target_products_present": {
+      "unknown": 2816,
+      "stellar_mass_map": 768
+    },
+    "input_set_declared": "broadband intensity images (u, g, r, i, z)",
+    "target_set_declared": "stellar-mass surface density, and the PartType4 mass distribution; never an image channel",
+    "skipped_test_gap": {
+      "test": "tests/test_leakage_control.py::test_model_input_manifest_excludes_every_target_map",
+      "reason_it_skips": "requires /workspace/galfold-data/.../skirt_atlas2, which no CI environment has",
+      "consequence": "the repository's only end-to-end leakage check never executes; the member-class separation above is the compensating evidence, and the re-acquisition audit re-checks it from raw archives"
+    }
+  }
+}

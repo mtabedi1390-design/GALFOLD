@@ -1,0 +1,61 @@
+{
+  "schema": "galfold.cohort128_forensic.training_interface/v1",
+  "static_findings": {
+    "cohort128_evidence_contains_tensors": false,
+    "evidence_artifact_types": [
+      ".json",
+      ".jsonl",
+      ".md",
+      ".log"
+    ],
+    "loader_builds_its_own_cache": true,
+    "target_includes_wind_particles": true,
+    "camera_is_oracle_from_particles": true,
+    "frozen_xmirror_used_by_loader": false,
+    "loader_split_function": true,
+    "loader_split_seed": 2026,
+    "cohort128_split_seed": 2027,
+    "images_self_normalised": true,
+    "intensity_units_preserved_in_cache": false,
+    "test_split_policy": true
+  },
+  "incompatibilities": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "what": "the existing loader re-selects its own cohort and re-splits it with assign_splits(seed=2026), ignoring the audited split.json (seed 2027, tercile-stratified)",
+      "why_it_matters": "a training run would use a different partition than the one audited, so the leakage guarantees would not apply",
+      "source": "scripts/data/build_cohort_cache.py, scripts/data/acquire_cohort.py:assign_splits"
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "what": "the mass target is built from all PartType4 masses; the audited reference separates genuine stars (SFT>0) from wind (SFT<=0)",
+      "why_it_matters": "target semantics differ from the validated physical reference",
+      "source": "src/galfold/dr2.py:build_example"
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "what": "view orientation comes from an oracle camera reconstructed from the particles' angular momentum, not from the frozen operational transform",
+      "why_it_matters": "the frozen contract [[-1,0],[0,1]] and the five fixed lines of sight are bypassed, so the audited geometry does not carry over",
+      "source": "src/galfold/dr2.py:angular_momentum_frame/rotation_for_view"
+    },
+    {
+      "id": "F4",
+      "severity": "material",
+      "what": "images are log-scaled and self-normalised per band inside the loader",
+      "why_it_matters": "per-image self-normalisation is leakage-free but is a different representation than the archived MJy/sr products",
+      "source": "src/galfold/dr2.py"
+    },
+    {
+      "id": "F5",
+      "severity": "material",
+      "what": "the cache target is a galaxy-adaptive box (box_radius_factor * r90) with n_vox=32, not the 80 kpc / 0.1 kpc-per-pixel aperture audited here",
+      "why_it_matters": "the retention and pixel-area analysis does not transfer as-is",
+      "source": "src/galfold/dr2.py:build_example"
+    }
+  ],
+  "can_consume_without_semantic_change": false,
+  "verdict": "FAIL"
+}
