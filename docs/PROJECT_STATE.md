@@ -368,3 +368,28 @@ source commit `c8b2777`, CI run `52101094718` (success).
 - **Next action.** A separate, explicitly authorised training-preparation mission; Gate F
   must reach PASS by evidence (independent geometry verification or a written decision to
   train under the documented view contract) before any training run.
+
+## 2026-12-27 — Mission 3: view-contract closure, domain and resolution
+
+- **Verdict.** **CONDITIONALLY READY — SCOPE DECISION REQUIRED**
+  (`docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`). Dimensions: math geometry PASS, simulation view
+  contract PASS, independent physical camera verification **UNVERIFIED**, domain compatibility
+  PASS, 80 kpc adequacy PASS, 64^3 adequacy PASS, target semantics PASS, cohort/split
+  preservation PASS, reproducibility/tests PASS.
+- **View contract.** Bases reconstructed independently from the published O1-O5 angles
+  (orthonormal 1.2e-16, det +1, right-handed, invertible); delivered plane = documented
+  projection composed with one 2D reflection applied once. Contract v2 is additive metadata.
+  `simulation_view_contract_verified=true`, `geometry_verified=false`, reported separately.
+- **Held-out parity.** 12 galaxies x 5 views, no tuning: mirror preferred in 59/60 pairs
+  (median 0.930 vs 0.789 unmorrored).
+- **Domain.** All-128 retention median 0.32%, p95 7.9%, max 27.25%; 2 galaxies above 20%.
+  Independent re-measurement matches the committed audit to 1.8e-15. Loss is distant halo and
+  satellites (200-1340 kpc) around compact half-mass radii (<=18.5 kpc): genuine extension, not
+  a bug. Cube and 80x80 aperture correspond within a few per cent in mass.
+- **Resolution.** 64^3 retained: mass exact, 2 kpc-smoothed agreement 0.85% vs 128^3 and 1.43%
+  vs 256^3, radii and axis ratios converged; central voxel 19% low (documented). No production
+  dataset regenerated.
+- **Open decision D1.** Adopt "in-domain stellar mass inside 80 kpc" as the official target, or
+  authorize a domain study. Recommendation: adopt.
+- **Blocker for any training run.** Written resolution of D1 plus acceptance criteria A1-A7 of
+  `docs/evidence/view_domain_resolution/training_preparation_proposal.md`.

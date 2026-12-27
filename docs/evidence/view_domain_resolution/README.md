@@ -12,6 +12,14 @@ target *before* any training authorization:
 
 Nothing here trains a model, instantiates an optimizer, or modifies the production dataset.
 
+## Verdict
+
+**CONDITIONALLY READY — SCOPE DECISION REQUIRED.** Eight of nine scorecard dimensions PASS;
+independent physical camera verification is UNVERIFIED and `geometry_verified` stays `false`.
+The condition is a definition decision (in-domain mass vs total stellar mass), not a technical
+defect. Full report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; proposal:
+`training_preparation_proposal.md`.
+
 ## Reading order
 
 | file | what it establishes |

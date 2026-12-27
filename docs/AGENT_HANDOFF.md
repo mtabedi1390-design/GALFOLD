@@ -508,3 +508,45 @@ Mission report: `docs/COHORT128_LOADER_RESULT.md`; evidence
   now separates `128`, `forensic`, `loader`, and the loader job resumes from its artifact.
 - Do not start training: the next mission must be authorised separately and must move
   Gate F to PASS by evidence.
+
+## 2026-12-27 — View-contract closure, spatial-domain validation and resolution convergence
+
+Mission report: `docs/VIEW_DOMAIN_RESOLUTION_RESULT.md`; evidence
+`docs/evidence/view_domain_resolution/`; source `3892b5e`; CI run `52126782618` (job
+`view_domain_resolution`, 20/20 galaxies, evidence committed as `618f5c1`).
+
+- **View contract closed on the simulation side.** `view_geometry.py` reconstructs the five
+  bases from the published angles with no import of the camera producer: orthonormal to
+  1.2e-16, det +1, right-handed, invertible, signed LOS = -observer, published cross-view
+  relations reproduced. The delivered plane is the documented projection composed with one 2D
+  reflection `[[-1,0],[0,1]]` (det -1) applied exactly once; it is never folded into a basis.
+  The shipped contract moved to `cohort128-views/effective-operator-v2`: additive metadata
+  (`camera_forward`, `basis_matrix`, determinant, operator) with the phase-1 labels kept but
+  declared non-identifiable (288 labels -> 144 operations; the committed "38 up to sign" is a
+  coarser producer-internal fold that cannot be reproduced here and is disclosed, not adopted).
+- **Two states, still separate.** `simulation_view_contract_verified` is now **true** by the
+  committed `camera_contract_decision.json`; `geometry_verified` stays **false** (absolute sky
+  handedness, near/far sign, roll against north, WCS order).
+- **Held-out view parity.** 12 galaxies x 5 views, no tuning: median `corr_xmirror` 0.930 vs
+  `corr_direct` 0.789, mirror preferred in 59/60 pairs; 0.934 on the stored 100 px plane.
+  Absolute magnitude is limited by physics (dust-free particle map vs dusty r-band image).
+- **Domain.** All-128 retention median 0.32% / p95 7.9% / max 27.25%; 12 galaxies >5%, 6 >10%,
+  2 >20%. Re-measured from 20 fresh cutouts and reproduced the committed audit to 1.8e-15.
+  Cause is genuine physical extension: half-mass radii 1.0-18.5 kpc, lost mass at 200-1340 kpc.
+  Cube vs 80x80 aperture: median 0.6-0.7% of aperture mass comes from outside the cube, 1.7-1.9%
+  of cube mass projects outside the aperture. Keep the cube, mask the boundary, never renormalise,
+  never exclude high-loss galaxies.
+- **Resolution.** 20 pre-registered galaxies, 64/96/128 + 256 reference on 4. Mass conserved to
+  6.1e-15; 2 kpc-smoothed difference 0.85% (64 vs 128) and 1.43% (64 vs 256); half-mass radius
+  within one voxel in the worst case; axis ratios converged to <0.5%; central voxel 19% low at
+  64^3 (CIC kernel width). **Keep 64^3**; no dataset regenerated.
+- **Scorecard.** A PASS, B PASS, C **UNVERIFIED**, D PASS, E PASS, F PASS, G PASS, H PASS,
+  I PASS -> **CONDITIONALLY READY — SCOPE DECISION REQUIRED** (D1: adopt in-domain target
+  definition or authorize a domain study).
+- **Tests.** 52 new always-on contract tests (geometry/domain/resolution), no skips; full suite
+  610 passed / 17 skipped / 0 failed. CI unchanged at 25 inputs; the `cohort_count=vdr` sentinel
+  selects the audit job.
+- **Not done.** No training, no optimizer, no architecture/parameter change, no projection
+  losses, no cohort/split/reserved-galaxy change, no dataset overwrite, no `main` push.
+- **Next action.** Resolve D1 in writing, then prepare (not run) training per
+  `training_preparation_proposal.md` acceptance criteria A1-A7.

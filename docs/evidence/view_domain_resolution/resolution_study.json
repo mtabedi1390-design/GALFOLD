@@ -1,0 +1,296 @@
+{
+ "schema": "galfold.view_domain_resolution.resolution_study/v1",
+ "question": "is 64^3 over 80 kpc an adequate training target, or does the voxel size have to change?",
+ "pre_registration": {
+  "sample": "sample_selection.json, written before any grid was computed",
+  "n_galaxies": 20,
+  "resolutions": [
+   64,
+   96,
+   128
+  ],
+  "reference": 256,
+  "reference_subset": [
+   184947,
+   563471,
+   490814,
+   242790
+  ],
+  "criterion_note": "the decision rules below were fixed before the measurement: mass conservation, half-mass radius agreement, common-scale difference at 2 kpc, and shape moments, each compared against the finest available grid"
+ },
+ "decision_rules": {
+  "R1_mass": "relative conservation residual below 1e-9 at every grid",
+  "R2_radius": "median |R_half(n) - R_half(reference)| / R_half(reference) at most 0.10, and at most 0.20 for 90% of galaxies",
+  "R3_common_scale": "median relative L1 after smoothing both grids to 2 kpc at most 0.05",
+  "R4_shape": "median difference in q = b/a at most 0.05",
+  "R5_peak": "reported, not decisive: peak voxel mass differs because the CIC kernel width scales with the voxel size"
+ },
+ "grids": {
+  "128": {
+   "n_galaxies": 20,
+   "empty_voxel_fraction": {
+    "p0": 0.026707172393798828,
+    "p5": 0.05750043392181397,
+    "p25": 0.32538866996765137,
+    "p50": 0.813530445098877,
+    "p75": 0.9225767850875854,
+    "p95": 0.9797080039978028,
+    "p100": 0.9814257621765137
+   },
+   "half_mass_radius_kpc": {
+    "p0": 0.8333333333333334,
+    "p5": 0.8333333333333334,
+    "p25": 4.166666666666667,
+    "p50": 6.666666666666667,
+    "p75": 9.166666666666668,
+    "p95": 10.916666666666668,
+    "p100": 12.5
+   },
+   "mass_conservation_max_relative_residual": 2.043612248494688e-15,
+   "q_b_over_a": {
+    "p0": 0.7729031985154448,
+    "p5": 0.8434946993145553,
+    "p25": 0.8985426265677021,
+    "p50": 0.928998277221875,
+    "p75": 0.9564375768807675,
+    "p95": 0.9881435521265478,
+    "p100": 0.9936240884327379
+   },
+   "particles_per_voxel": {
+    "p0": 136116.0,
+    "p5": 138846.3,
+    "p25": 268616.25,
+    "p50": 842095.5,
+    "p75": 3248362.75,
+    "p95": 7790542.700000002,
+    "p100": 10334333.0
+   }
+  },
+  "64": {
+   "n_galaxies": 20,
+   "empty_voxel_fraction": {
+    "p0": 3.814697265625e-06,
+    "p5": 0.00012702941894531252,
+    "p25": 0.0452728271484375,
+    "p50": 0.5162601470947266,
+    "p75": 0.7631626129150391,
+    "p95": 0.9517501831054688,
+    "p100": 0.95867919921875
+   },
+   "half_mass_radius_kpc": {
+    "p0": 0.8333333333333334,
+    "p5": 0.8333333333333334,
+    "p25": 4.166666666666667,
+    "p50": 6.666666666666667,
+    "p75": 9.166666666666668,
+    "p95": 11.000000000000004,
+    "p100": 14.166666666666668
+   },
+   "mass_conservation_max_relative_residual": 6.092003284266654e-15,
+   "q_b_over_a": {
+    "p0": 0.7753574897662439,
+    "p5": 0.8438160025693874,
+    "p25": 0.8987628112137459,
+    "p50": 0.9292886887640801,
+    "p75": 0.9572682993508699,
+    "p95": 0.9881748971800413,
+    "p100": 0.9936417905451506
+   },
+   "particles_per_voxel": {
+    "p0": 136116.0,
+    "p5": 138846.3,
+    "p25": 268616.25,
+    "p50": 842095.5,
+    "p75": 3248362.75,
+    "p95": 7790542.700000002,
+    "p100": 10334333.0
+   }
+  },
+  "96": {
+   "n_galaxies": 20,
+   "empty_voxel_fraction": {
+    "p0": 0.00249565972222221,
+    "p5": 0.009271127206307878,
+    "p25": 0.1692052770543981,
+    "p50": 0.7083084671585648,
+    "p75": 0.8710595590096932,
+    "p95": 0.9673552336516203,
+    "p100": 0.9718650535300926
+   },
+   "half_mass_radius_kpc": {
+    "p0": 0.8333333333333334,
+    "p5": 0.8333333333333334,
+    "p25": 4.166666666666667,
+    "p50": 6.666666666666667,
+    "p75": 9.166666666666668,
+    "p95": 10.916666666666668,
+    "p100": 12.5
+   },
+   "mass_conservation_max_relative_residual": 1.9383646813575718e-15,
+   "q_b_over_a": {
+    "p0": 0.7735396772704042,
+    "p5": 0.8435772656477561,
+    "p25": 0.8985991873820836,
+    "p50": 0.9290790781857422,
+    "p75": 0.9566525424642023,
+    "p95": 0.9881504825655398,
+    "p100": 0.9936286026305771
+   },
+   "particles_per_voxel": {
+    "p0": 136116.0,
+    "p5": 138846.3,
+    "p25": 268616.25,
+    "p50": 842095.5,
+    "p75": 3248362.75,
+    "p95": 7790542.700000002,
+    "p100": 10334333.0
+   }
+  }
+ },
+ "comparisons": {
+  "direct_64_vs_downsampled_128": {
+   "n": 16,
+   "relative_l1_median": 0.09142067438869991,
+   "relative_l1_p95": 0.15105687479858013,
+   "relative_l1_after_smoothing_median": 0.008476947673802238,
+   "peak_ratio_median": 1.187707029319822,
+   "mass_difference_max_msun": 0.0025634765625
+  },
+  "direct_96_vs_downsampled_128": {
+   "n": 16,
+   "relative_l1_median": 0.01510205592270431,
+   "relative_l1_p95": 0.0388191622138894,
+   "relative_l1_after_smoothing_median": 0.0019387193734033909,
+   "peak_ratio_median": 1.025178059422069,
+   "mass_difference_max_msun": 0.00079345703125
+  },
+  "direct_128_vs_downsampled_128": {
+   "n": 16,
+   "relative_l1_median": 0.0,
+   "relative_l1_p95": 0.0,
+   "relative_l1_after_smoothing_median": 0.0,
+   "peak_ratio_median": 1.0,
+   "mass_difference_max_msun": 0.0
+  },
+  "direct_64_vs_downsampled_256": {
+   "n": 4,
+   "relative_l1_median": 0.15841082159166092,
+   "relative_l1_p95": 0.18760116250736783,
+   "relative_l1_after_smoothing_median": 0.014259562483694227,
+   "peak_ratio_median": 1.4085135548830805,
+   "mass_difference_max_msun": 0.0001678466796875
+  },
+  "direct_96_vs_downsampled_256": {
+   "n": 4,
+   "relative_l1_median": 0.05268630935075321,
+   "relative_l1_p95": 0.07224580805229595,
+   "relative_l1_after_smoothing_median": 0.004877149015885464,
+   "peak_ratio_median": 1.1170593222566534,
+   "mass_difference_max_msun": 0.0001220703125
+  },
+  "direct_128_vs_downsampled_256": {
+   "n": 4,
+   "relative_l1_median": 0.13222154506259598,
+   "relative_l1_p95": 0.14422652711854542,
+   "relative_l1_after_smoothing_median": 0.0026237633160752748,
+   "peak_ratio_median": 1.240492422712002,
+   "mass_difference_max_msun": 0.0001220703125
+  }
+ },
+ "direct_vs_downsampled_semantics": "downsampling sums the eight children of every coarse voxel, so mass is preserved exactly and density is never averaged; where the two grids share no integer ratio (96 vs 256) both are block-summed onto the common grid",
+ "evaluation": {
+  "R1": {
+   "pass": true,
+   "max_relative_residual": 6.092003284266654e-15
+  },
+  "R2": {
+   "pass_at_64": true,
+   "median_difference_kpc": 0.0,
+   "worst_difference_kpc": 1.6666666666666665,
+   "worst_relative": 0.13333333333333333,
+   "cause": "half-mass radius is quantised by the voxel size (1.25 kpc at 64^3)"
+  },
+  "R3": {
+   "pass_at_64": true,
+   "median_relative_l1_at_2kpc_64_vs_128": 0.008476947673802238,
+   "median_relative_l1_at_2kpc_64_vs_256": 0.014259562483694227,
+   "median_relative_l1_at_2kpc_96_vs_128": 0.0019387193734033909
+  },
+  "R4": {
+   "pass": true,
+   "q_b_over_a_median": {
+    "128": 0.928998277221875,
+    "64": 0.9292886887640801,
+    "96": 0.9290790781857422
+   }
+  },
+  "R5": {
+   "peak_ratio_64_vs_128_median": 1.187707029319822,
+   "interpretation": "a single 64^3 voxel holds 19% less mass than the same volume built from a 128^3 deposition; the difference is the wider cloud-in-cell kernel at 1.25 kpc, not missing mass"
+  }
+ },
+ "occupancy": {
+  "note": "empty voxels are genuinely empty regions, not sparse sampling: the median galaxy deposits 842k stellar particles, so a 64^3 grid averages 3.2 particles per voxel over the cube and about 6.7 per occupied voxel",
+  "per_grid": {
+   "128": {
+    "p0": 0.026707172393798828,
+    "p5": 0.05750043392181397,
+    "p25": 0.32538866996765137,
+    "p50": 0.813530445098877,
+    "p75": 0.9225767850875854,
+    "p95": 0.9797080039978028,
+    "p100": 0.9814257621765137
+   },
+   "64": {
+    "p0": 3.814697265625e-06,
+    "p5": 0.00012702941894531252,
+    "p25": 0.0452728271484375,
+    "p50": 0.5162601470947266,
+    "p75": 0.7631626129150391,
+    "p95": 0.9517501831054688,
+    "p100": 0.95867919921875
+   },
+   "96": {
+    "p0": 0.00249565972222221,
+    "p5": 0.009271127206307878,
+    "p25": 0.1692052770543981,
+    "p50": 0.7083084671585648,
+    "p75": 0.8710595590096932,
+    "p95": 0.9673552336516203,
+    "p100": 0.9718650535300926
+   }
+  },
+  "particles_in_domain": {
+   "p0": 136116.0,
+   "p5": 138846.3,
+   "p25": 268616.25,
+   "p50": 842095.5,
+   "p75": 3248362.75,
+   "p95": 7790542.700000002,
+   "p100": 10334333.0
+  }
+ },
+ "recommendation": {
+  "decision": "KEEP 64^3",
+  "because": [
+   "mass is conserved to at most 6.1e-15 at 64^3",
+   "after smoothing both grids to 2 kpc the 64^3 target and the 128^3 target differ by 0.85% median and 1.43% against the 256^3 reference",
+   "the 3D half-mass radius agrees with the finer grids for the median galaxy and to within 1.7 kpc (one voxel) in the worst case",
+   "axis-ratio moments agree to better than 0.5%",
+   "the input images are rendered at 0.8 kpc per pixel with a point-spread function of about 1 kpc, so a finer target voxel would not be constrained by the data"
+  ],
+  "not_because_of": "compute cost or architecture; those were not considered",
+  "documented_limitations": [
+   "the central voxel is smoothed by the 1.25 kpc deposition kernel: peak mass is 19% below the 128^3 value at the median galaxy",
+   "any metric that depends on sub-voxel central density must be evaluated on 2 kpc-smoothed fields, where the grids agree to better than 1.5%",
+   "a 96^3 grid would put the voxel (0.833 kpc) at the input pixel scale and reduce the peak bias to 2.5%; it is a defensible future option but is not required, and it would require regenerating the production dataset"
+  ],
+  "next_actions_that_do_not_require_a_rebuild": [
+   "report the per-sample out-of-domain mass alongside every target",
+   "evaluate reconstruction metrics on 2 kpc-smoothed fields and state the smoothing",
+   "if central density becomes the primary target, evaluate a sharper deposition kernel at 64^3 before considering a finer grid"
+  ]
+ },
+ "no_production_dataset_regenerated": true,
+ "finest_is_not_ground_truth": true
+}

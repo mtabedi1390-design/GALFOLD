@@ -1,0 +1,1738 @@
+{
+ "schema": "galfold.view_domain_resolution.view_validation/v1",
+ "question": "does the independently reconstructed camera geometry reproduce the delivered DR2 reference maps on galaxies that took no part in establishing it?",
+ "sample": {
+  "n_galaxies": 12,
+  "n_pairs": 60,
+  "rule": "twelve galaxies from the frozen split, stratified by catalogue stellar mass across train/val/test, excluding the twelve already re-acquired and the ten reserved camera-audit galaxies; fixed in sample_selection.json before any diagnostic",
+  "tuning": "none: no angle, sign, roll or matrix was adjusted",
+  "partitions": {
+   "train": 6,
+   "val": 3,
+   "test": 3
+  },
+  "galaxy_ids": [
+   184947,
+   208812,
+   242790,
+   402556,
+   459558,
+   490814,
+   555815,
+   563471,
+   564825,
+   586066,
+   595661,
+   657139
+  ]
+ },
+ "quantities": {
+  "corr_direct": "intrinsic CIC map against the delivered r-band plane without mirroring",
+  "corr_xmirror": "the same map mirrored once, which is the pre-declared relation",
+  "corr_xmirror_stored_100px_plane": "the same comparison on the 100 x 100 stored plane",
+  "central_fraction": "mass or flux fraction inside 8 kpc",
+  "azimuthal": "m=1 amplitude of the surface brightness or surface density"
+ },
+ "results": {
+  "corr_xmirror": {
+   "min": 0.444613,
+   "p05": 0.50624225,
+   "median": 0.929694,
+   "max": 0.999545
+  },
+  "corr_direct": {
+   "median": 0.788751,
+   "max": 0.989166
+  },
+  "mirror_beats_direct": {
+   "fraction": 0.9833333333333333,
+   "n": 59
+  },
+  "stored_100px_plane": {
+   "min": 0.568185,
+   "median": 0.9344375
+  },
+  "central_fraction": {
+   "intrinsic_median": 0.5851925508620992,
+   "reference_median": 0.2921588404207648
+  },
+  "m1_amplitude": {
+   "intrinsic_median": 0.03725,
+   "reference_median": 0.051692
+  }
+ },
+ "interpretation": {
+  "identified": "the parity of the delivered plane: the mirrored intrinsic map matches the delivered image better than the unmirrored one in 59 of 60 held-out galaxy-view pairs",
+  "not_identified": "the absolute correlation magnitude is limited by physics, not geometry: the intrinsic map is a dust-free particle projection of stellar mass while the reference is a dust-attenuated SDSS r-band surface brightness, so the central fraction differs (0.59 against 0.29) and the map is more compact than the image",
+  "why_absolute_agreement_is_not_the_metric": "the same-pipeline cross-check already reached corr_xmirror >= 0.9999 and a mass ratio of 1.0000 on twelve galaxies times five views; this held-out test asks only whether the parity and the projection are the ones declared",
+  "no_observational_validation_claimed": true,
+  "lowest_pairs": [
+   {
+    "galaxy_id": 564825,
+    "view": "O3",
+    "corr_direct": 0.329612,
+    "corr_xmirror": 0.444613,
+    "corr_xmirror_stored_100px_plane": 0.585515,
+    "nodust_corr_direct": 0.726947,
+    "intrinsic_azimuthal": {
+     "m1_amplitude": 0.063336,
+     "m1_phase_rad": 0.756296
+    },
+    "reference_azimuthal": {
+     "m1_amplitude": 0.075333,
+     "m1_phase_rad": -2.876266
+    },
+    "intrinsic_signed_asymmetry": {
+     "x_asymmetry": 0.122685,
+     "y_asymmetry": -0.028566
+    },
+    "reference_signed_asymmetry": {
+     "x_asymmetry": -0.115691,
+     "y_asymmetry": 0.019235
+    },
+    "intrinsic_central_fraction": 0.5507235076873642,
+    "reference_central_fraction": 0.30688872686838753
+   },
+   {
+    "galaxy_id": 402556,
+    "view": "O5",
+    "corr_direct": 0.486217,
+    "corr_xmirror": 0.478239,
+    "corr_xmirror_stored_100px_plane": 0.621505,
+    "nodust_corr_direct": 0.865167,
+    "intrinsic_azimuthal": {
+     "m1_amplitude": 0.059149,
+     "m1_phase_rad": 1.907565
+    },
+    "reference_azimuthal": {
+     "m1_amplitude": 0.035588,
+     "m1_phase_rad": 2.205465
+    },
+    "intrinsic_signed_asymmetry": {
+     "x_asymmetry": 0.025658,
+     "y_asymmetry": -0.029453
+    },
+    "reference_signed_asymmetry": {
+     "x_asymmetry": -0.044996,
+     "y_asymmetry": -0.023185
+    },
+    "intrinsic_central_fraction": 0.46080869853596135,
+    "reference_central_fraction": 0.16619539356469243
+   },
+   {
+    "galaxy_id": 564825,
+    "view": "O4",
+    "corr_direct": 0.353622,
+    "corr_xmirror": 0.487494,
+    "corr_xmirror_stored_100px_plane": 0.618253,
+    "nodust_corr_direct": 0.67176,
+    "intrinsic_azimuthal": {
+     "m1_amplitude": 0.063325,
+     "m1_phase_rad": 0.557581
+    },
+    "reference_azimuthal": {
+     "m1_amplitude": 0.159173,
+     "m1_phase_rad": 2.566032
+    },
+    "intrinsic_signed_asymmetry": {
+     "x_asymmetry": 0.095002,
+     "y_asymmetry": -0.032831
+    },
+    "reference_signed_asymmetry": {
+     "x_asymmetry": -0.167182,
+     "y_asymmetry": -0.153004
+    },
+    "intrinsic_central_fraction": 0.584118145934802,
+    "reference_central_fraction": 0.3608287742615273
+   },
+   {
+    "galaxy_id": 586066,
+    "view": "O4",
+    "corr_direct": 0.298034,
+    "corr_xmirror": 0.507229,
+    "corr_xmirror_stored_100px_plane": 0.587742,
+    "nodust_corr_direct": 0.534402,
+    "intrinsic_azimuthal": {
+     "m1_amplitude": 0.025228,
+     "m1_phase_rad": -3.094372
+    },
+    "reference_azimuthal": {
+     "m1_amplitude": 0.044426,
+     "m1_phase_rad": -0.818065
+    },
+    "intrinsic_signed_asymmetry": {
+     "x_asymmetry": -0.006048,
+     "y_asymmetry": 0.042052
+    },
+    "reference_signed_asymmetry": {
+     "x_asymmetry": 0.054583,
+     "y_asymmetry": 0.061061
+    },
+    "intrinsic_central_fraction": 0.6397301531810697,
+    "reference_central_fraction": 0.2619936900067487
+   }
+  ]
+ },
+ "pairs": [
+  {
+   "galaxy_id": 184947,
+   "view": "O1",
+   "corr_direct": 0.71006,
+   "corr_xmirror": 0.894088,
+   "corr_xmirror_stored_100px_plane": 0.970495,
+   "nodust_corr_direct": 0.829861,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.040818,
+    "m1_phase_rad": 3.044815
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.072474,
+    "m1_phase_rad": 0.486981
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.000146,
+    "y_asymmetry": 0.038513
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.11115,
+    "y_asymmetry": -0.026494
+   },
+   "intrinsic_central_fraction": 0.8181852244546399,
+   "reference_central_fraction": 0.7952717161531834
+  },
+  {
+   "galaxy_id": 184947,
+   "view": "O2",
+   "corr_direct": 0.852984,
+   "corr_xmirror": 0.94201,
+   "corr_xmirror_stored_100px_plane": 0.972026,
+   "nodust_corr_direct": 0.895667,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.018872,
+    "m1_phase_rad": 0.572237
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.06456,
+    "m1_phase_rad": 2.419744
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.079728,
+    "y_asymmetry": 0.029186
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.029502,
+    "y_asymmetry": -0.027234
+   },
+   "intrinsic_central_fraction": 0.8077505560497528,
+   "reference_central_fraction": 0.7931826408185818
+  },
+  {
+   "galaxy_id": 184947,
+   "view": "O3",
+   "corr_direct": 0.96526,
+   "corr_xmirror": 0.984052,
+   "corr_xmirror_stored_100px_plane": 0.994339,
+   "nodust_corr_direct": 0.971194,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.018326,
+    "m1_phase_rad": -0.262952
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.017205,
+    "m1_phase_rad": 2.095723
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.062602,
+    "y_asymmetry": 0.057955
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.023223,
+    "y_asymmetry": 0.024661
+   },
+   "intrinsic_central_fraction": 0.7870475729654802,
+   "reference_central_fraction": 0.7804771580560124
+  },
+  {
+   "galaxy_id": 184947,
+   "view": "O4",
+   "corr_direct": 0.916838,
+   "corr_xmirror": 0.954083,
+   "corr_xmirror_stored_100px_plane": 0.988603,
+   "nodust_corr_direct": 0.964527,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.03725,
+    "m1_phase_rad": 0.217472
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.05064,
+    "m1_phase_rad": 2.430208
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.088772,
+    "y_asymmetry": 0.035011
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.015779,
+    "y_asymmetry": -0.00579
+   },
+   "intrinsic_central_fraction": 0.7772662663263239,
+   "reference_central_fraction": 0.763470387305868
+  },
+  {
+   "galaxy_id": 184947,
+   "view": "O5",
+   "corr_direct": 0.930146,
+   "corr_xmirror": 0.973855,
+   "corr_xmirror_stored_100px_plane": 0.992118,
+   "nodust_corr_direct": 0.964527,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.03725,
+    "m1_phase_rad": 2.92412
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.05593,
+    "m1_phase_rad": 0.459026
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.000564,
+    "y_asymmetry": 0.035011
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.098422,
+    "y_asymmetry": 0.007276
+   },
+   "intrinsic_central_fraction": 0.7772662663263241,
+   "reference_central_fraction": 0.7687558837691202
+  },
+  {
+   "galaxy_id": 208812,
+   "view": "O1",
+   "corr_direct": 0.53973,
+   "corr_xmirror": 0.571407,
+   "corr_xmirror_stored_100px_plane": 0.568185,
+   "nodust_corr_direct": 0.908462,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.005658,
+    "m1_phase_rad": 0.510808
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.013575,
+    "m1_phase_rad": -0.94476
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.023207,
+    "y_asymmetry": 0.048253
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.009277,
+    "y_asymmetry": 0.024521
+   },
+   "intrinsic_central_fraction": 0.4759392574318685,
+   "reference_central_fraction": 0.17793235665980617
+  },
+  {
+   "galaxy_id": 208812,
+   "view": "O2",
+   "corr_direct": 0.534307,
+   "corr_xmirror": 0.730167,
+   "corr_xmirror_stored_100px_plane": 0.728074,
+   "nodust_corr_direct": 0.691058,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.032052,
+    "m1_phase_rad": -2.807276
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.09936,
+    "m1_phase_rad": -0.482306
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.016532,
+    "y_asymmetry": 0.058458
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.115298,
+    "y_asymmetry": 0.104287
+   },
+   "intrinsic_central_fraction": 0.48172908052982694,
+   "reference_central_fraction": 0.20747097367711323
+  },
+  {
+   "galaxy_id": 208812,
+   "view": "O3",
+   "corr_direct": 0.546986,
+   "corr_xmirror": 0.655122,
+   "corr_xmirror_stored_100px_plane": 0.666363,
+   "nodust_corr_direct": 0.778156,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.00727,
+    "m1_phase_rad": 0.722987
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.025828,
+    "m1_phase_rad": -2.551051
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.023392,
+    "y_asymmetry": 0.030669
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.015051,
+    "y_asymmetry": 0.040383
+   },
+   "intrinsic_central_fraction": 0.4711775104318144,
+   "reference_central_fraction": 0.18667947584613567
+  },
+  {
+   "galaxy_id": 208812,
+   "view": "O4",
+   "corr_direct": 0.989166,
+   "corr_xmirror": 0.993945,
+   "corr_xmirror_stored_100px_plane": 0.994576,
+   "nodust_corr_direct": 0.988825,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.019566,
+    "m1_phase_rad": -1.74102
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.048637,
+    "m1_phase_rad": -1.02027
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.019466,
+    "y_asymmetry": 0.044458
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.039175,
+    "y_asymmetry": 0.063382
+   },
+   "intrinsic_central_fraction": 0.4074682291630883,
+   "reference_central_fraction": 0.24622713431507331
+  },
+  {
+   "galaxy_id": 208812,
+   "view": "O5",
+   "corr_direct": 0.989135,
+   "corr_xmirror": 0.993915,
+   "corr_xmirror_stored_100px_plane": 0.994541,
+   "nodust_corr_direct": 0.988825,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.019566,
+    "m1_phase_rad": -1.400573
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.049237,
+    "m1_phase_rad": -2.102028
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.021591,
+    "y_asymmetry": 0.044458
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.012865,
+    "y_asymmetry": 0.064862
+   },
+   "intrinsic_central_fraction": 0.4074682291630883,
+   "reference_central_fraction": 0.2461106614338388
+  },
+  {
+   "galaxy_id": 242790,
+   "view": "O1",
+   "corr_direct": 0.785412,
+   "corr_xmirror": 0.991995,
+   "corr_xmirror_stored_100px_plane": 0.998182,
+   "nodust_corr_direct": 0.785118,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.004372,
+    "m1_phase_rad": -2.936751
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.01908,
+    "m1_phase_rad": 0.953874
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.012018,
+    "y_asymmetry": 0.024328
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.022679,
+    "y_asymmetry": -0.006921
+   },
+   "intrinsic_central_fraction": 0.40590986583352373,
+   "reference_central_fraction": 0.3300729300343753
+  },
+  {
+   "galaxy_id": 242790,
+   "view": "O2",
+   "corr_direct": 0.758401,
+   "corr_xmirror": 0.990672,
+   "corr_xmirror_stored_100px_plane": 0.99683,
+   "nodust_corr_direct": 0.758935,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.021199,
+    "m1_phase_rad": 0.270446
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.016547,
+    "m1_phase_rad": -1.358232
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.046394,
+    "y_asymmetry": 0.018255
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.024154,
+    "y_asymmetry": 0.027382
+   },
+   "intrinsic_central_fraction": 0.41993991953480364,
+   "reference_central_fraction": 0.340572281502768
+  },
+  {
+   "galaxy_id": 242790,
+   "view": "O3",
+   "corr_direct": 0.921092,
+   "corr_xmirror": 0.991159,
+   "corr_xmirror_stored_100px_plane": 0.998918,
+   "nodust_corr_direct": 0.921052,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.016669,
+    "m1_phase_rad": 3.073767
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.030309,
+    "m1_phase_rad": 0.01593
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.009469,
+    "y_asymmetry": 0.012908
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.036188,
+    "y_asymmetry": -0.002597
+   },
+   "intrinsic_central_fraction": 0.4006129481272352,
+   "reference_central_fraction": 0.3342214365210193
+  },
+  {
+   "galaxy_id": 242790,
+   "view": "O4",
+   "corr_direct": 0.887566,
+   "corr_xmirror": 0.991103,
+   "corr_xmirror_stored_100px_plane": 0.998826,
+   "nodust_corr_direct": 0.888409,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.021177,
+    "m1_phase_rad": 1.40886
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.011838,
+    "m1_phase_rad": 1.299921
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.022298,
+    "y_asymmetry": 0.004095
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.010319,
+    "y_asymmetry": 0.019276
+   },
+   "intrinsic_central_fraction": 0.4137438487064026,
+   "reference_central_fraction": 0.33899402308020865
+  },
+  {
+   "galaxy_id": 242790,
+   "view": "O5",
+   "corr_direct": 0.888456,
+   "corr_xmirror": 0.991275,
+   "corr_xmirror_stored_100px_plane": 0.998986,
+   "nodust_corr_direct": 0.888409,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.021177,
+    "m1_phase_rad": 1.732733
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.02668,
+    "m1_phase_rad": 1.421786
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.01492,
+    "y_asymmetry": 0.004095
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.027595,
+    "y_asymmetry": 0.001698
+   },
+   "intrinsic_central_fraction": 0.41374384870640274,
+   "reference_central_fraction": 0.34022371842356336
+  },
+  {
+   "galaxy_id": 402556,
+   "view": "O1",
+   "corr_direct": 0.4866,
+   "corr_xmirror": 0.559415,
+   "corr_xmirror_stored_100px_plane": 0.60217,
+   "nodust_corr_direct": 0.812861,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.03124,
+    "m1_phase_rad": -2.983716
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.025783,
+    "m1_phase_rad": -1.316208
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.001045,
+    "y_asymmetry": 0.024785
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.001745,
+    "y_asymmetry": 0.02406
+   },
+   "intrinsic_central_fraction": 0.4910266872647769,
+   "reference_central_fraction": 0.18323693243114123
+  },
+  {
+   "galaxy_id": 402556,
+   "view": "O2",
+   "corr_direct": 0.929135,
+   "corr_xmirror": 0.959979,
+   "corr_xmirror_stored_100px_plane": 0.960637,
+   "nodust_corr_direct": 0.942295,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.054049,
+    "m1_phase_rad": 0.512191
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.058217,
+    "m1_phase_rad": -3.001874
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.080803,
+    "y_asymmetry": -0.005653
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.048346,
+    "y_asymmetry": 0.010876
+   },
+   "intrinsic_central_fraction": 0.39934000858345525,
+   "reference_central_fraction": 0.18073840528736262
+  },
+  {
+   "galaxy_id": 402556,
+   "view": "O3",
+   "corr_direct": 0.885272,
+   "corr_xmirror": 0.956081,
+   "corr_xmirror_stored_100px_plane": 0.959926,
+   "nodust_corr_direct": 0.911271,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.030327,
+    "m1_phase_rad": 2.866057
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.060659,
+    "m1_phase_rad": -0.332202
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.007834,
+    "y_asymmetry": 0.014489
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.073127,
+    "y_asymmetry": 0.024904
+   },
+   "intrinsic_central_fraction": 0.39188129673103866,
+   "reference_central_fraction": 0.17923612163095304
+  },
+  {
+   "galaxy_id": 402556,
+   "view": "O4",
+   "corr_direct": 0.826478,
+   "corr_xmirror": 0.952043,
+   "corr_xmirror_stored_100px_plane": 0.933566,
+   "nodust_corr_direct": 0.865167,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.059149,
+    "m1_phase_rad": 1.234027
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.031281,
+    "m1_phase_rad": 1.008768
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.050317,
+    "y_asymmetry": -0.029453
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.064698,
+    "y_asymmetry": -0.013195
+   },
+   "intrinsic_central_fraction": 0.4608086985359614,
+   "reference_central_fraction": 0.22042474459787137
+  },
+  {
+   "galaxy_id": 402556,
+   "view": "O5",
+   "corr_direct": 0.486217,
+   "corr_xmirror": 0.478239,
+   "corr_xmirror_stored_100px_plane": 0.621505,
+   "nodust_corr_direct": 0.865167,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.059149,
+    "m1_phase_rad": 1.907565
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.035588,
+    "m1_phase_rad": 2.205465
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.025658,
+    "y_asymmetry": -0.029453
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.044996,
+    "y_asymmetry": -0.023185
+   },
+   "intrinsic_central_fraction": 0.46080869853596135,
+   "reference_central_fraction": 0.16619539356469243
+  },
+  {
+   "galaxy_id": 459558,
+   "view": "O1",
+   "corr_direct": 0.951417,
+   "corr_xmirror": 0.999545,
+   "corr_xmirror_stored_100px_plane": 0.999549,
+   "nodust_corr_direct": 0.951458,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.017396,
+    "m1_phase_rad": 0.58719
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.014317,
+    "m1_phase_rad": 2.606939
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.106294,
+    "y_asymmetry": 0.038663
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.063043,
+    "y_asymmetry": 0.036962
+   },
+   "intrinsic_central_fraction": 0.8070881654312761,
+   "reference_central_fraction": 0.7888402795654181
+  },
+  {
+   "galaxy_id": 459558,
+   "view": "O2",
+   "corr_direct": 0.89641,
+   "corr_xmirror": 0.999299,
+   "corr_xmirror_stored_100px_plane": 0.99939,
+   "nodust_corr_direct": 0.896456,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.051962,
+    "m1_phase_rad": -3.043635
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.047906,
+    "m1_phase_rad": -0.124341
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.012514,
+    "y_asymmetry": 0.049438
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.129051,
+    "y_asymmetry": 0.046761
+   },
+   "intrinsic_central_fraction": 0.798399755005903,
+   "reference_central_fraction": 0.7778158715573207
+  },
+  {
+   "galaxy_id": 459558,
+   "view": "O3",
+   "corr_direct": 0.841792,
+   "corr_xmirror": 0.999192,
+   "corr_xmirror_stored_100px_plane": 0.999357,
+   "nodust_corr_direct": 0.841917,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.037697,
+    "m1_phase_rad": 0.110662
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.034988,
+    "m1_phase_rad": 3.073816
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.096879,
+    "y_asymmetry": 0.040154
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.00105,
+    "y_asymmetry": 0.038364
+   },
+   "intrinsic_central_fraction": 0.7971792352436932,
+   "reference_central_fraction": 0.7768626409651356
+  },
+  {
+   "galaxy_id": 459558,
+   "view": "O4",
+   "corr_direct": 0.741759,
+   "corr_xmirror": 0.999388,
+   "corr_xmirror_stored_100px_plane": 0.999393,
+   "nodust_corr_direct": 0.741869,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.045995,
+    "m1_phase_rad": -1.726084
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.042798,
+    "m1_phase_rad": -1.436063
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.074211,
+    "y_asymmetry": 0.085478
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.058386,
+    "y_asymmetry": 0.079546
+   },
+   "intrinsic_central_fraction": 0.8089155931882634,
+   "reference_central_fraction": 0.791965398654861
+  },
+  {
+   "galaxy_id": 459558,
+   "view": "O5",
+   "corr_direct": 0.741759,
+   "corr_xmirror": 0.999388,
+   "corr_xmirror_stored_100px_plane": 0.999393,
+   "nodust_corr_direct": 0.741869,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.045995,
+    "m1_phase_rad": -1.415509
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.042798,
+    "m1_phase_rad": -1.70553
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.065415,
+    "y_asymmetry": 0.085478
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.06955,
+    "y_asymmetry": 0.079546
+   },
+   "intrinsic_central_fraction": 0.8089155931882637,
+   "reference_central_fraction": 0.791965394220287
+  },
+  {
+   "galaxy_id": 490814,
+   "view": "O1",
+   "corr_direct": 0.957223,
+   "corr_xmirror": 0.989696,
+   "corr_xmirror_stored_100px_plane": 0.981061,
+   "nodust_corr_direct": 0.959414,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.016542,
+    "m1_phase_rad": -0.930647
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.040252,
+    "m1_phase_rad": -0.206915
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.050964,
+    "y_asymmetry": 0.069984
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.053541,
+    "y_asymmetry": 0.020903
+   },
+   "intrinsic_central_fraction": 0.5862669557893965,
+   "reference_central_fraction": 0.28714928789133226
+  },
+  {
+   "galaxy_id": 490814,
+   "view": "O2",
+   "corr_direct": 0.62453,
+   "corr_xmirror": 0.799467,
+   "corr_xmirror_stored_100px_plane": 0.763525,
+   "nodust_corr_direct": 0.725453,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.009411,
+    "m1_phase_rad": -0.167744
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.047151,
+    "m1_phase_rad": -1.489083
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.054948,
+    "y_asymmetry": 0.039057
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.054654,
+    "y_asymmetry": 0.062436
+   },
+   "intrinsic_central_fraction": 0.6102206433053445,
+   "reference_central_fraction": 0.2626611777681032
+  },
+  {
+   "galaxy_id": 490814,
+   "view": "O3",
+   "corr_direct": 0.64419,
+   "corr_xmirror": 0.986881,
+   "corr_xmirror_stored_100px_plane": 0.983112,
+   "nodust_corr_direct": 0.642983,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.010568,
+    "m1_phase_rad": -1.095417
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.043861,
+    "m1_phase_rad": -1.990517
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.029323,
+    "y_asymmetry": 0.044616
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.000798,
+    "y_asymmetry": 0.063867
+   },
+   "intrinsic_central_fraction": 0.5752100932981383,
+   "reference_central_fraction": 0.2951001928277501
+  },
+  {
+   "galaxy_id": 490814,
+   "view": "O4",
+   "corr_direct": 0.675024,
+   "corr_xmirror": 0.989517,
+   "corr_xmirror_stored_100px_plane": 0.987389,
+   "nodust_corr_direct": 0.673962,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.012865,
+    "m1_phase_rad": -2.38904
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.027964,
+    "m1_phase_rad": -2.125908
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.024595,
+    "y_asymmetry": 0.029652
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.003394,
+    "y_asymmetry": 0.042897
+   },
+   "intrinsic_central_fraction": 0.5419826558732401,
+   "reference_central_fraction": 0.24977697385397526
+  },
+  {
+   "galaxy_id": 490814,
+   "view": "O5",
+   "corr_direct": 0.675158,
+   "corr_xmirror": 0.989457,
+   "corr_xmirror_stored_100px_plane": 0.987296,
+   "nodust_corr_direct": 0.673962,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.012865,
+    "m1_phase_rad": -0.752552
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.02264,
+    "m1_phase_rad": -0.200483
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.043843,
+    "y_asymmetry": 0.029652
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.039877,
+    "y_asymmetry": 0.019699
+   },
+   "intrinsic_central_fraction": 0.5419826558732398,
+   "reference_central_fraction": 0.2501794798329549
+  },
+  {
+   "galaxy_id": 555815,
+   "view": "O1",
+   "corr_direct": 0.975711,
+   "corr_xmirror": 0.998352,
+   "corr_xmirror_stored_100px_plane": 0.999339,
+   "nodust_corr_direct": 0.97557,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.054648,
+    "m1_phase_rad": 0.993942
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.052994,
+    "m1_phase_rad": 2.150772
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.146273,
+    "y_asymmetry": 0.018529
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.0552,
+    "y_asymmetry": 0.012449
+   },
+   "intrinsic_central_fraction": 0.8780385697900026,
+   "reference_central_fraction": 0.8669909263217405
+  },
+  {
+   "galaxy_id": 555815,
+   "view": "O2",
+   "corr_direct": 0.928196,
+   "corr_xmirror": 0.997285,
+   "corr_xmirror_stored_100px_plane": 0.998378,
+   "nodust_corr_direct": 0.929386,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.074382,
+    "m1_phase_rad": 3.049538
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.065403,
+    "m1_phase_rad": 0.157453
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.014875,
+    "y_asymmetry": 0.047008
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.134283,
+    "y_asymmetry": 0.034656
+   },
+   "intrinsic_central_fraction": 0.8705267513735993,
+   "reference_central_fraction": 0.8585013146070254
+  },
+  {
+   "galaxy_id": 555815,
+   "view": "O3",
+   "corr_direct": 0.899168,
+   "corr_xmirror": 0.995621,
+   "corr_xmirror_stored_100px_plane": 0.99759,
+   "nodust_corr_direct": 0.899079,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.046936,
+    "m1_phase_rad": 0.45908
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.041595,
+    "m1_phase_rad": 2.526139
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.095606,
+    "y_asymmetry": 0.030655
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.007221,
+    "y_asymmetry": 0.017933
+   },
+   "intrinsic_central_fraction": 0.8659934699843753,
+   "reference_central_fraction": 0.8489606748902332
+  },
+  {
+   "galaxy_id": 555815,
+   "view": "O4",
+   "corr_direct": 0.604262,
+   "corr_xmirror": 0.994278,
+   "corr_xmirror_stored_100px_plane": 0.997014,
+   "nodust_corr_direct": 0.604254,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.065557,
+    "m1_phase_rad": -1.835816
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.054394,
+    "m1_phase_rad": -1.188964
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.068165,
+    "y_asymmetry": 0.109991
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.086942,
+    "y_asymmetry": 0.089397
+   },
+   "intrinsic_central_fraction": 0.8822599368938905,
+   "reference_central_fraction": 0.8702772926483318
+  },
+  {
+   "galaxy_id": 555815,
+   "view": "O5",
+   "corr_direct": 0.606535,
+   "corr_xmirror": 0.994034,
+   "corr_xmirror_stored_100px_plane": 0.996748,
+   "nodust_corr_direct": 0.604254,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.065557,
+    "m1_phase_rad": -1.305776
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.062206,
+    "m1_phase_rad": -1.73043
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.086743,
+    "y_asymmetry": 0.109991
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.068336,
+    "y_asymmetry": 0.101118
+   },
+   "intrinsic_central_fraction": 0.8822599368938907,
+   "reference_central_fraction": 0.86232111427314
+  },
+  {
+   "galaxy_id": 563471,
+   "view": "O1",
+   "corr_direct": 0.504868,
+   "corr_xmirror": 0.578635,
+   "corr_xmirror_stored_100px_plane": 0.648766,
+   "nodust_corr_direct": 0.678085,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.065301,
+    "m1_phase_rad": -0.483166
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.124031,
+    "m1_phase_rad": -2.061753
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.124767,
+    "y_asymmetry": 0.080075
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.104587,
+    "y_asymmetry": 0.137671
+   },
+   "intrinsic_central_fraction": 0.6781607406090224,
+   "reference_central_fraction": 0.2915972083819697
+  },
+  {
+   "galaxy_id": 563471,
+   "view": "O2",
+   "corr_direct": 0.726378,
+   "corr_xmirror": 0.940504,
+   "corr_xmirror_stored_100px_plane": 0.935309,
+   "nodust_corr_direct": 0.699938,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.039651,
+    "m1_phase_rad": -1.909751
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.070408,
+    "m1_phase_rad": -2.172433
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.012149,
+    "y_asymmetry": 0.072313
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.031673,
+    "y_asymmetry": 0.076569
+   },
+   "intrinsic_central_fraction": 0.6063855037391057,
+   "reference_central_fraction": 0.262010923192954
+  },
+  {
+   "galaxy_id": 563471,
+   "view": "O3",
+   "corr_direct": 0.860743,
+   "corr_xmirror": 0.907728,
+   "corr_xmirror_stored_100px_plane": 0.908027,
+   "nodust_corr_direct": 0.903333,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.036052,
+    "m1_phase_rad": -2.25731
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.084768,
+    "m1_phase_rad": -0.368
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.014985,
+    "y_asymmetry": 0.066231
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.114948,
+    "y_asymmetry": 0.056504
+   },
+   "intrinsic_central_fraction": 0.609659656973521,
+   "reference_central_fraction": 0.26042106104044976
+  },
+  {
+   "galaxy_id": 563471,
+   "view": "O4",
+   "corr_direct": 0.834078,
+   "corr_xmirror": 0.939618,
+   "corr_xmirror_stored_100px_plane": 0.929638,
+   "nodust_corr_direct": 0.820586,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.057167,
+    "m1_phase_rad": -2.764736
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.078429,
+    "m1_phase_rad": 0.313572
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.033906,
+    "y_asymmetry": 0.055317
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.134114,
+    "y_asymmetry": -0.00286
+   },
+   "intrinsic_central_fraction": 0.6160085929100764,
+   "reference_central_fraction": 0.29272047245955995
+  },
+  {
+   "galaxy_id": 563471,
+   "view": "O5",
+   "corr_direct": 0.769904,
+   "corr_xmirror": 0.907395,
+   "corr_xmirror_stored_100px_plane": 0.913047,
+   "nodust_corr_direct": 0.820586,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.057167,
+    "m1_phase_rad": -0.376857
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.085669,
+    "m1_phase_rad": 2.87976
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.130222,
+    "y_asymmetry": 0.055317
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.111553,
+    "y_asymmetry": -0.001946
+   },
+   "intrinsic_central_fraction": 0.6160085929100765,
+   "reference_central_fraction": 0.2808716123509793
+  },
+  {
+   "galaxy_id": 564825,
+   "view": "O1",
+   "corr_direct": 0.831268,
+   "corr_xmirror": 0.847027,
+   "corr_xmirror_stored_100px_plane": 0.894982,
+   "nodust_corr_direct": 0.92059,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.070196,
+    "m1_phase_rad": 2.325789
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.083184,
+    "m1_phase_rad": 0.691856
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.040207,
+    "y_asymmetry": -0.043884
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.078286,
+    "y_asymmetry": -0.055765
+   },
+   "intrinsic_central_fraction": 0.4333642165467462,
+   "reference_central_fraction": 0.27688629104712964
+  },
+  {
+   "galaxy_id": 564825,
+   "view": "O2",
+   "corr_direct": 0.79209,
+   "corr_xmirror": 0.808175,
+   "corr_xmirror_stored_100px_plane": 0.853556,
+   "nodust_corr_direct": 0.897644,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.068312,
+    "m1_phase_rad": 1.220956
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.063319,
+    "m1_phase_rad": 2.26268
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.065208,
+    "y_asymmetry": -0.05763
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.054832,
+    "y_asymmetry": -0.060075
+   },
+   "intrinsic_central_fraction": 0.44450266133281024,
+   "reference_central_fraction": 0.2767970607862905
+  },
+  {
+   "galaxy_id": 564825,
+   "view": "O3",
+   "corr_direct": 0.329612,
+   "corr_xmirror": 0.444613,
+   "corr_xmirror_stored_100px_plane": 0.585515,
+   "nodust_corr_direct": 0.726947,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.063336,
+    "m1_phase_rad": 0.756296
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.075333,
+    "m1_phase_rad": -2.876266
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.122685,
+    "y_asymmetry": -0.028566
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.115691,
+    "y_asymmetry": 0.019235
+   },
+   "intrinsic_central_fraction": 0.5507235076873642,
+   "reference_central_fraction": 0.30688872686838753
+  },
+  {
+   "galaxy_id": 564825,
+   "view": "O4",
+   "corr_direct": 0.353622,
+   "corr_xmirror": 0.487494,
+   "corr_xmirror_stored_100px_plane": 0.618253,
+   "nodust_corr_direct": 0.67176,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.063325,
+    "m1_phase_rad": 0.557581
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.159173,
+    "m1_phase_rad": 2.566032
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.095002,
+    "y_asymmetry": -0.032831
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.167182,
+    "y_asymmetry": -0.153004
+   },
+   "intrinsic_central_fraction": 0.584118145934802,
+   "reference_central_fraction": 0.3608287742615273
+  },
+  {
+   "galaxy_id": 564825,
+   "view": "O5",
+   "corr_direct": 0.355522,
+   "corr_xmirror": 0.507306,
+   "corr_xmirror_stored_100px_plane": 0.623586,
+   "nodust_corr_direct": 0.67176,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.063325,
+    "m1_phase_rad": 2.584012
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.143417,
+    "m1_phase_rad": 0.372299
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.042873,
+    "y_asymmetry": -0.032831
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.166006,
+    "y_asymmetry": -0.116668
+   },
+   "intrinsic_central_fraction": 0.584118145934802,
+   "reference_central_fraction": 0.34704788194441843
+  },
+  {
+   "galaxy_id": 586066,
+   "view": "O1",
+   "corr_direct": 0.911005,
+   "corr_xmirror": 0.91977,
+   "corr_xmirror_stored_100px_plane": 0.943987,
+   "nodust_corr_direct": 0.900448,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.027749,
+    "m1_phase_rad": -0.889918
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.049315,
+    "m1_phase_rad": -3.138817
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.047641,
+    "y_asymmetry": 0.043751
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.048982,
+    "y_asymmetry": 0.014567
+   },
+   "intrinsic_central_fraction": 0.4938851747237316,
+   "reference_central_fraction": 0.23536221809359256
+  },
+  {
+   "galaxy_id": 586066,
+   "view": "O2",
+   "corr_direct": 0.893401,
+   "corr_xmirror": 0.906066,
+   "corr_xmirror_stored_100px_plane": 0.927608,
+   "nodust_corr_direct": 0.873797,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.021651,
+    "m1_phase_rad": -1.590694
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.052744,
+    "m1_phase_rad": -0.315966
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.017349,
+    "y_asymmetry": 0.052175
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.084957,
+    "y_asymmetry": 0.03777
+   },
+   "intrinsic_central_fraction": 0.49642318330504,
+   "reference_central_fraction": 0.2255663064338625
+  },
+  {
+   "galaxy_id": 586066,
+   "view": "O3",
+   "corr_direct": 0.349735,
+   "corr_xmirror": 0.533715,
+   "corr_xmirror_stored_100px_plane": 0.598417,
+   "nodust_corr_direct": 0.518418,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.027605,
+    "m1_phase_rad": -2.660702
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.050328,
+    "m1_phase_rad": -0.852112
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.000477,
+    "y_asymmetry": 0.036898
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.057614,
+    "y_asymmetry": 0.042134
+   },
+   "intrinsic_central_fraction": 0.6187429435081219,
+   "reference_central_fraction": 0.2547596581580188
+  },
+  {
+   "galaxy_id": 586066,
+   "view": "O4",
+   "corr_direct": 0.298034,
+   "corr_xmirror": 0.507229,
+   "corr_xmirror_stored_100px_plane": 0.587742,
+   "nodust_corr_direct": 0.534402,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.025228,
+    "m1_phase_rad": -3.094372
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.044426,
+    "m1_phase_rad": -0.818065
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.006048,
+    "y_asymmetry": 0.042052
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.054583,
+    "y_asymmetry": 0.061061
+   },
+   "intrinsic_central_fraction": 0.6397301531810697,
+   "reference_central_fraction": 0.2619936900067487
+  },
+  {
+   "galaxy_id": 586066,
+   "view": "O5",
+   "corr_direct": 0.342511,
+   "corr_xmirror": 0.548973,
+   "corr_xmirror_stored_100px_plane": 0.611404,
+   "nodust_corr_direct": 0.534402,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.025228,
+    "m1_phase_rad": -0.04722
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.034093,
+    "m1_phase_rad": -2.660515
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.05841,
+    "y_asymmetry": 0.042052
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.042687,
+    "y_asymmetry": 0.039434
+   },
+   "intrinsic_central_fraction": 0.6397301531810701,
+   "reference_central_fraction": 0.27313055958115773
+  },
+  {
+   "galaxy_id": 595661,
+   "view": "O1",
+   "corr_direct": 0.667164,
+   "corr_xmirror": 0.798509,
+   "corr_xmirror_stored_100px_plane": 0.834395,
+   "nodust_corr_direct": 0.793051,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.086532,
+    "m1_phase_rad": -1.870071
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.138048,
+    "m1_phase_rad": -1.129731
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.064932,
+    "y_asymmetry": 0.102449
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.186193,
+    "y_asymmetry": 0.143297
+   },
+   "intrinsic_central_fraction": 0.32715872308101906,
+   "reference_central_fraction": 0.2031316692908834
+  },
+  {
+   "galaxy_id": 595661,
+   "view": "O2",
+   "corr_direct": 0.761061,
+   "corr_xmirror": 0.806883,
+   "corr_xmirror_stored_100px_plane": 0.863486,
+   "nodust_corr_direct": 0.879995,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.067613,
+    "m1_phase_rad": -1.035827
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.123331,
+    "m1_phase_rad": -1.694761
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.052615,
+    "y_asymmetry": 0.079595
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.019112,
+    "y_asymmetry": 0.155374
+   },
+   "intrinsic_central_fraction": 0.226595822270058,
+   "reference_central_fraction": 0.11486860506708542
+  },
+  {
+   "galaxy_id": 595661,
+   "view": "O3",
+   "corr_direct": 0.842002,
+   "corr_xmirror": 0.870383,
+   "corr_xmirror_stored_100px_plane": 0.902951,
+   "nodust_corr_direct": 0.892519,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.064576,
+    "m1_phase_rad": -1.924304
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.120137,
+    "m1_phase_rad": -1.665142
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.018894,
+    "y_asymmetry": 0.080133
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.001079,
+    "y_asymmetry": 0.145211
+   },
+   "intrinsic_central_fraction": 0.21116891111200972,
+   "reference_central_fraction": 0.10760456198607976
+  },
+  {
+   "galaxy_id": 595661,
+   "view": "O4",
+   "corr_direct": 0.578642,
+   "corr_xmirror": 0.817302,
+   "corr_xmirror_stored_100px_plane": 0.865029,
+   "nodust_corr_direct": 0.717241,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.03334,
+    "m1_phase_rad": -0.011782
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.081222,
+    "m1_phase_rad": -2.565409
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.072642,
+    "y_asymmetry": 0.014936
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.110408,
+    "y_asymmetry": 0.058101
+   },
+   "intrinsic_central_fraction": 0.3271849083457629,
+   "reference_central_fraction": 0.22064800930702766
+  },
+  {
+   "galaxy_id": 595661,
+   "view": "O5",
+   "corr_direct": 0.608162,
+   "corr_xmirror": 0.845433,
+   "corr_xmirror_stored_100px_plane": 0.867073,
+   "nodust_corr_direct": 0.717241,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.03334,
+    "m1_phase_rad": -3.129811
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.086319,
+    "m1_phase_rad": -0.567096
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.036397,
+    "y_asymmetry": 0.014936
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.139914,
+    "y_asymmetry": 0.060348
+   },
+   "intrinsic_central_fraction": 0.32718490834576297,
+   "reference_central_fraction": 0.21681490873069356
+  },
+  {
+   "galaxy_id": 657139,
+   "view": "O1",
+   "corr_direct": 0.803659,
+   "corr_xmirror": 0.874792,
+   "corr_xmirror_stored_100px_plane": 0.91154,
+   "nodust_corr_direct": 0.844017,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.061949,
+    "m1_phase_rad": -3.138708
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.069031,
+    "m1_phase_rad": 0.594978
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.047301,
+    "y_asymmetry": 0.043309
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.075112,
+    "y_asymmetry": -0.016102
+   },
+   "intrinsic_central_fraction": 0.7393598998817079,
+   "reference_central_fraction": 0.7019225961356349
+  },
+  {
+   "galaxy_id": 657139,
+   "view": "O2",
+   "corr_direct": 0.619909,
+   "corr_xmirror": 0.807237,
+   "corr_xmirror_stored_100px_plane": 0.873985,
+   "nodust_corr_direct": 0.73703,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.024585,
+    "m1_phase_rad": -1.394413
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.021642,
+    "m1_phase_rad": 0.596874
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.031133,
+    "y_asymmetry": 0.079732
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.031418,
+    "y_asymmetry": -0.000727
+   },
+   "intrinsic_central_fraction": 0.8041680396058963,
+   "reference_central_fraction": 0.7267721300484135
+  },
+  {
+   "galaxy_id": 657139,
+   "view": "O3",
+   "corr_direct": 0.849931,
+   "corr_xmirror": 0.87316,
+   "corr_xmirror_stored_100px_plane": 0.91624,
+   "nodust_corr_direct": 0.89003,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.062029,
+    "m1_phase_rad": -0.727736
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.067787,
+    "m1_phase_rad": -2.631392
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.077999,
+    "y_asymmetry": 0.080547
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.062381,
+    "y_asymmetry": 0.056246
+   },
+   "intrinsic_central_fraction": 0.7056457784468848,
+   "reference_central_fraction": 0.6693344743575522
+  },
+  {
+   "galaxy_id": 657139,
+   "view": "O4",
+   "corr_direct": 0.808352,
+   "corr_xmirror": 0.876465,
+   "corr_xmirror_stored_100px_plane": 0.920092,
+   "nodust_corr_direct": 0.849946,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.065386,
+    "m1_phase_rad": -0.349418
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.091139,
+    "m1_phase_rad": -2.488922
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": 0.098077,
+    "y_asymmetry": 0.054027
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": -0.075262,
+    "y_asymmetry": 0.093386
+   },
+   "intrinsic_central_fraction": 0.7212589958646456,
+   "reference_central_fraction": 0.6873290890854631
+  },
+  {
+   "galaxy_id": 657139,
+   "view": "O5",
+   "corr_direct": 0.804264,
+   "corr_xmirror": 0.87326,
+   "corr_xmirror_stored_100px_plane": 0.920602,
+   "nodust_corr_direct": 0.849946,
+   "intrinsic_azimuthal": {
+    "m1_amplitude": 0.065386,
+    "m1_phase_rad": -2.792174
+   },
+   "reference_azimuthal": {
+    "m1_amplitude": 0.082947,
+    "m1_phase_rad": -0.528397
+   },
+   "intrinsic_signed_asymmetry": {
+    "x_asymmetry": -0.054249,
+    "y_asymmetry": 0.054027
+   },
+   "reference_signed_asymmetry": {
+    "x_asymmetry": 0.102909,
+    "y_asymmetry": 0.072596
+   },
+   "intrinsic_central_fraction": 0.7212589958646457,
+   "reference_central_fraction": 0.6861712325913372
+  }
+ ]
+}
