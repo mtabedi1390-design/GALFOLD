@@ -887,6 +887,16 @@ jobs:
           repository: ${{ github.repository }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ steps.previous.outputs.run-id }}
+      - name: Restore previously built tensors so a re-dispatch resumes acquisition
+        if: ${{ steps.previous.outputs.run-id != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: full-dr2-tensors
+          path: /tmp/full_dr2_tensors
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.previous.outputs.run-id }}
       - name: Inventory — verify the catalogue, verify every host, derive the FoF split
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}

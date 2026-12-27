@@ -227,8 +227,9 @@ def summarise_record(record: Dict[str, Any], split_sha: str) -> Dict[str, Any]:
     populations = record.get("populations") or {}
     images = record.get("images") or {}
     member_audit = record.get("member_audit") or {}
+    diagnostics = record.get("target_diagnostics") or {}
     arrays = record.get("arrays") or {}
-    coverage = {view: images.get("coverage_by_view", {}).get(view) for view in CC.VIEWS}
+    coverage = {view: (images.get("inputs_by_view") or {}).get(view) for view in CC.VIEWS}
     return {
         "schema": "galfold.full_dr2.acquisition/v1",
         "subhalo_id": int(record["galaxy_id"]),
@@ -251,12 +252,20 @@ def summarise_record(record: Dict[str, Any], split_sha: str) -> Dict[str, Any]:
                           or (images.get("coverage_by_view") or {}).get(view)],
         "bands_present": list(CC.BANDS),
         "populations": populations,
+        "target_diagnostics": {key: diagnostics.get(key) for key in
+                               ("in_domain_mass_msun", "out_of_domain_mass_msun",
+                                "out_of_domain_fraction", "deposited_mass_msun",
+                                "deposition_residual_msun", "relative_conservation_residual",
+                                "n_particles_in_domain", "n_particles_out_of_domain",
+                                "n_voxels_occupied") if key in diagnostics},
         "genuine_mass_msun": populations.get("genuine_mass_msun"),
-        "in_domain_mass_msun": populations.get("in_domain_mass_msun"),
-        "out_of_domain_mass_msun": populations.get("out_of_domain_mass_msun"),
-        "n_particles_genuine": populations.get("n_particles_genuine"),
-        "n_particles_in_domain": populations.get("n_particles_in_domain"),
-        "relative_conservation_residual": populations.get("relative_conservation_residual"),
+        "in_domain_mass_msun": diagnostics.get("in_domain_mass_msun"),
+        "out_of_domain_mass_msun": diagnostics.get("out_of_domain_mass_msun"),
+        "out_of_domain_fraction": diagnostics.get("out_of_domain_fraction"),
+        "n_particles_genuine": populations.get("n_genuine"),
+        "n_particles_wind": populations.get("n_wind"),
+        "n_particles_in_domain": diagnostics.get("n_particles_in_domain"),
+        "relative_conservation_residual": diagnostics.get("relative_conservation_residual"),
         "catalogue": record.get("catalogue"),
         "units": record.get("units"),
         "member_audit": member_audit,

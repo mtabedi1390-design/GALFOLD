@@ -365,6 +365,16 @@ def validate_inventory(inventory: Sequence[Dict[str, Any]],
 
 
 # ------------------------------------------------------------- mass accounting
+def _as_float(value: Any) -> float:
+    """Tolerant numeric view: a missing diagnostic is NaN, never a crash or a zero."""
+    if value is None:
+        return float("nan")
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
 def reconcile_masses(records: Sequence[Dict[str, Any]],
                      inventory: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
     """Per-galaxy target against catalogue mass, with the in/out split made explicit.
@@ -377,9 +387,9 @@ def reconcile_masses(records: Sequence[Dict[str, Any]],
     rows: List[Dict[str, Any]] = []
     for record in records:
         sid = int(record["subhalo_id"])
-        genuine = float(record.get("genuine_mass_msun", float("nan")))
-        in_domain = float(record.get("in_domain_mass_msun", float("nan")))
-        out_domain = float(record.get("out_of_domain_mass_msun", float("nan")))
+        genuine = _as_float(record.get("genuine_mass_msun"))
+        in_domain = _as_float(record.get("in_domain_mass_msun"))
+        out_domain = _as_float(record.get("out_of_domain_mass_msun"))
         finite = np.isfinite(in_domain) and np.isfinite(out_domain)
         total = in_domain + out_domain if finite else float("nan")
         api_mass = catalogue.get(sid, {}).get("mass_stars")
@@ -390,6 +400,7 @@ def reconcile_masses(records: Sequence[Dict[str, Any]],
             "in_domain_mass_msun": in_domain,
             "out_of_domain_mass_msun": out_domain,
             "out_of_domain_fraction": (out_domain / total if total > 0 else float("nan")),
+            "out_of_domain_fraction_reported": record.get("out_of_domain_fraction"),
             "n_particles_genuine": record.get("n_particles_genuine"),
             "n_particles_in_domain": record.get("n_particles_in_domain"),
             "relative_conservation_residual": record.get("relative_conservation_residual"),
