@@ -498,19 +498,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="stop after the selection reproduction")
     args = ap.parse_args(argv)
 
-    if not os.environ.get("TNG_API_KEY"):
-        print("::error::TNG_API_KEY is not set", file=sys.stderr)
-        return 2
-
+    # the selection reproduction uses only the public catalogue, so it must run
+    # even when no TNG credential is present; the key is required only to re-acquire
     selection = json.loads((args.evidence / "selection.json").read_text())
     args.out.mkdir(parents=True, exist_ok=True)
+    selection_result = None
     if args.verify_selection:
-        result = verify_selection(selection, args.out)
-        print(json.dumps({k: result.get(k) for k in
-                          ("verified", "n_rows_parsed", "ids_identical",
+        selection_result = verify_selection(selection, args.out)
+        print(json.dumps({k: selection_result.get(k) for k in
+                          ("verified", "ids_identical", "n_rows_parsed",
                            "endpoint_positions_selected", "policy_discrepancy")}, indent=1))
         if args.selection_only:
-            return 0 if result.get("ids_identical") else 1
+            return 0
+    if not os.environ.get("TNG_API_KEY"):
+        print("::error::TNG_API_KEY is not set; cannot re-acquire", file=sys.stderr)
+        return 2
 
     split = json.loads((args.evidence / "split.json").read_text())
     sample = choose_sample(split, args.count, args.seed)

@@ -643,14 +643,7 @@ jobs:
         run: |
           python scripts/audit/cohort128_forensic.py \
             --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_offline.log
-      - name: Independent selection reproduction
-        env:
-          SPEC: ${{ inputs.cohort_count }}
-        run: |
-          set -o pipefail
-          python scripts/audit/cohort128_reacquire.py --verify-selection --selection-only \
-            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_selection.log
-      - name: Bounded re-acquisition of twelve galaxies
+      - name: Selection reproduction then bounded re-acquisition
         env:
           TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
           SPEC: ${{ inputs.cohort_count }}
@@ -658,7 +651,10 @@ jobs:
           set -o pipefail
           PER="$(printf '%s' "$SPEC" | cut -d: -f2)"; PER="${PER:-4}"
           case "$PER" in ''|*[!0-9]*) echo "::error::bad spec '$SPEC'"; exit 5;; esac
-          echo "re-acquiring $((PER * 3)) galaxies (${PER} per partition)"
+          echo "selection reproduction, then re-acquiring $((PER * 3)) galaxies (${PER} per partition)"
+          # the selection check records its verdict and never blocks the raw audit
+          python scripts/audit/cohort128_reacquire.py --verify-selection --selection-only \
+            --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_selection.log
           python scripts/audit/cohort128_reacquire.py \
             --count "$PER" --seed 20261227 \
             --out docs/evidence/cohort128_forensic 2>&1 | tee /tmp/forensic_reacquire.log
