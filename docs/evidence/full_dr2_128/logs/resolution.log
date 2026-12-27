@@ -1,17 +1,17 @@
 [train] 1: dual-grid audit
-[train] 1: AcquisitionError: HTTP 504
+[train] 1: ok
 [train] 2: dual-grid audit
 [train] 2: ok
 {
  "n_requested": 2,
- "n_audited": 1,
- "n_failed": 1,
- "mean_l1_relative_difference": 0.07222347721942526,
+ "n_audited": 2,
+ "n_failed": 0,
+ "mean_l1_relative_difference": 0.067371257907538,
  "max_l1_relative_difference": 0.07222347721942526,
- "median_occupied_fraction_64": 0.9690933227539062,
- "median_occupied_fraction_128": 0.6410536766052246,
- "median_particles_per_occupied_voxel_64": 12.169357822722228,
- "median_particles_per_occupied_voxel_128": 2.2995818912262616,
+ "median_occupied_fraction_64": 0.9825096130371094,
+ "median_occupied_fraction_128": 0.7253162860870361,
+ "median_particles_per_occupied_voxel_64": 18.376955872858915,
+ "median_particles_per_occupied_voxel_128": 3.0400015698879317,
  "max_abs_conservation_residual_64": 2.7369401469647794e-15,
  "max_abs_conservation_residual_128": 8.552937959264935e-16,
  "upsampling_used": false

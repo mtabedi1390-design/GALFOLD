@@ -1,6 +1,6 @@
 {
   "schema": "galfold.full_dr2.resolution_audit/v1",
-  "generated_utc": "2026-12-27T20:33:02Z",
+  "generated_utc": "2026-12-27T20:46:23Z",
   "split_membership_sha256": "bf9db1adbabd169696a05727f899ac9c493e0812c8e483d6b88939d930e253c8",
   "partition": "train",
   "pixel_scales": {
@@ -15,14 +15,14 @@
   },
   "aggregate": {
     "n_requested": 2,
-    "n_audited": 1,
-    "n_failed": 1,
-    "mean_l1_relative_difference": 0.07222347721942526,
+    "n_audited": 2,
+    "n_failed": 0,
+    "mean_l1_relative_difference": 0.067371257907538,
     "max_l1_relative_difference": 0.07222347721942526,
-    "median_occupied_fraction_64": 0.9690933227539062,
-    "median_occupied_fraction_128": 0.6410536766052246,
-    "median_particles_per_occupied_voxel_64": 12.169357822722228,
-    "median_particles_per_occupied_voxel_128": 2.2995818912262616,
+    "median_occupied_fraction_64": 0.9825096130371094,
+    "median_occupied_fraction_128": 0.7253162860870361,
+    "median_particles_per_occupied_voxel_64": 18.376955872858915,
+    "median_particles_per_occupied_voxel_128": 3.0400015698879317,
     "max_abs_conservation_residual_64": 2.7369401469647794e-15,
     "max_abs_conservation_residual_128": 8.552937959264935e-16,
     "upsampling_used": false
@@ -31,10 +31,75 @@
     {
       "subhalo_id": 1,
       "partition": "train",
-      "ok": false,
-      "error": "AcquisitionError: HTTP 504",
-      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_resolution.py\", line 166, in run_galaxy\n    dl = download(product_url(sid, \"cutout\"), cutout, retries=3, timeout=3600)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/GALFOLD/GALFOLD/src/galfold/cohort.py\", line 197, in download\n    raise AcquisitionError(f\"HTTP {exc.code}\") from None\ngalfold.cohort.AcquisitionError: HTTP 504\n",
-      "duration_s": 156.6
+      "ok": true,
+      "cutout": {
+        "status": "downloaded",
+        "bytes": 357826560,
+        "sha256": "7b6d94fa0bcd0cf708d29835fd7f052060bad3422300cc18c51b0276811b43bc"
+      },
+      "n_particles_total": 6880180,
+      "n_particles_genuine": 6880180,
+      "grids": {
+        "64": {
+          "target_contract": "cohort128-target/fov80-n64/v2",
+          "n_vox": 64,
+          "voxel_kpc": 1.25,
+          "in_domain_mass_msun": 368183076665.73566,
+          "out_of_domain_mass_msun": 26434047355.519436,
+          "out_of_domain_fraction": 0.0669865693767907,
+          "deposited_mass_msun": 368183076665.7366,
+          "relative_conservation_residual": 2.486608977362598e-15,
+          "n_particles_in_domain": 6418437,
+          "n_occupied_voxels": 261076,
+          "occupied_fraction": 0.9959259033203125,
+          "median_occupied_voxel_mass_msun": 131627.82695548772,
+          "max_occupied_voxel_mass_msun": 10717162640.7108,
+          "percent_occupied_voxels_below_one_particle": 0.0,
+          "particles_per_occupied_voxel": 24.584553922995603,
+          "r50_kpc": 7.153451963912248,
+          "r90_kpc": 27.747466100528893,
+          "concentration_r90_r50": 3.878891791055476,
+          "mass_within_2kpc": 75548929055.65982,
+          "mass_within_5kpc": 160947212790.80576,
+          "mass_within_2kpc_fraction": 0.20519392075222578,
+          "mass_within_5kpc_fraction": 0.43713908376328053,
+          "genuine_mass_msun": 394617124021.25525
+        },
+        "128": {
+          "target_contract": "full-dr2-target/fov80-n128/v1",
+          "n_vox": 128,
+          "voxel_kpc": 0.625,
+          "in_domain_mass_msun": 368183076665.73566,
+          "out_of_domain_mass_msun": 26434047355.519436,
+          "out_of_domain_fraction": 0.0669865693767907,
+          "deposited_mass_msun": 368183076665.73596,
+          "relative_conservation_residual": 8.288696591208661e-16,
+          "n_particles_in_domain": 6418437,
+          "n_occupied_voxels": 1697810,
+          "occupied_fraction": 0.8095788955688477,
+          "median_occupied_voxel_mass_msun": 23623.25994318661,
+          "max_occupied_voxel_mass_msun": 3406592666.1932845,
+          "percent_occupied_voxels_below_one_particle": 0.0,
+          "particles_per_occupied_voxel": 3.7804212485496023,
+          "r50_kpc": 7.1466228912682945,
+          "r90_kpc": 27.745706311968345,
+          "concentration_r90_r50": 3.882352089106017,
+          "mass_within_2kpc": 106664126741.30179,
+          "mass_within_5kpc": 160824832487.769,
+          "mass_within_2kpc_fraction": 0.28970404535496735,
+          "mass_within_5kpc_fraction": 0.4368066939529048,
+          "genuine_mass_msun": 394617124021.25525
+        }
+      },
+      "grid_comparison": {
+        "comparable": true,
+        "l1_relative_difference": 0.06251903859565076,
+        "max_abs_voxel_difference_msun": 1337464516.952156,
+        "central_8_voxel_l1_relative": 0.03570240044565351,
+        "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
+        "flat_upsampling_used": false
+      },
+      "duration_s": 28.2
     },
     {
       "subhalo_id": 2,
@@ -43,7 +108,7 @@
       "cutout": {
         "status": "downloaded",
         "bytes": 173211648,
-        "sha256": "33a04efe9ba5754832531d26df866741205882cc221b1cad0d0f36dd010064b7"
+        "sha256": "e2a19b4786275a7bc39ca9807ee2c2248bd34273eb84883317c4ed2bfac8ab4f"
       },
       "n_particles_total": 3329764,
       "n_particles_genuine": 3329764,
@@ -107,7 +172,7 @@
         "note": "the 128^3 cube is block-summed to 64^3 before comparison, so this isolates grid resolution from total mass",
         "flat_upsampling_used": false
       },
-      "duration_s": 89.8
+      "duration_s": 17.2
     }
   ],
   "targets": {

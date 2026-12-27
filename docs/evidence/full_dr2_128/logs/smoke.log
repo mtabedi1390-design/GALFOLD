@@ -2,7 +2,26 @@ Traceback (most recent call last):
   File "/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_smoke.py", line 408, in <module>
     sys.exit(main())
              ^^^^^^
-  File "/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_smoke.py", line 276, in main
-    measurements[f"batch_{size}"] = measure_batch(
-                                    ^^^^^^^^^^^^^^
-TypeError: measure_batch() got an unexpected keyword argument 'limit'
+  File "/home/runner/work/GALFOLD/GALFOLD/scripts/audit/full_dr2_smoke.py", line 324, in main
+    result = trainer.fit()
+             ^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 1014, in fit
+    evaluation = self.evaluate("val", limit=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 952, in evaluate
+    return evaluate_partition(self.model, self.dataset, self.model_config,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 712, in evaluate_partition
+    for batch in batcher.batches():
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 354, in batches
+    yield self.build(order[start:start + self.batch_size])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 329, in build
+    samples = [self.dataset.load(int(gid), partition=self.partition) for gid in galaxy_ids]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/canonical_training.py", line 329, in <listcomp>
+    samples = [self.dataset.load(int(gid), partition=self.partition) for gid in galaxy_ids]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/GALFOLD/GALFOLD/src/galfold/cohort_contract.py", line 913, in load
+    raise ContractError(f"galaxy {galaxy_id} is in the split but has no tensors")
+galfold.cohort_contract.ContractError: galaxy 485056 is in the split but has no tensors

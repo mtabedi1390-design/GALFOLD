@@ -29,9 +29,9 @@
       "lambda_proj": 0.0
     },
     "parameters": 155619,
-    "checksum_before": "85019bebcbecab02e618ab8a20de342a4740bb1d7ad22a7af4771fc5180a004a",
-    "checksum_after_backward": "85019bebcbecab02e618ab8a20de342a4740bb1d7ad22a7af4771fc5180a004a",
-    "gradient_norm": 19518.369140625,
+    "checksum_before": "b29faabe76769967f843ff74e74843ebcf22870484ca5572ad5cbf696b72476a",
+    "checksum_after_backward": "b29faabe76769967f843ff74e74843ebcf22870484ca5572ad5cbf696b72476a",
+    "gradient_norm": 4040.518798828125,
     "parameters_with_gradients": 48
   },
   "batch": {
@@ -57,8 +57,8 @@
   },
   "loss": {
     "shape": 0.7838881611824036,
-    "mass": 396.877685546875,
-    "total": 397.66156005859375
+    "mass": 84.23947143554688,
+    "total": 85.02336120605469
   },
   "mass_conservation": [
     {
