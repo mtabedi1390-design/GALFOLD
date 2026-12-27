@@ -375,3 +375,21 @@ def test_acquisition_can_be_restricted_to_named_galaxies():
     assert "galaxy_ids: Optional[Sequence[int]] = None" in source
     assert "if wanted is not None and sid not in wanted:" in source
     assert '"--galaxy-ids"' in source
+
+
+def test_the_smoke_measurement_detaches_before_asking_for_finiteness():
+    source = (REPO / "scripts" / "audit" / "full_dr2_smoke.py").read_text()
+    assert "np.isfinite(float(v.detach()))" in source
+    assert "np.isfinite(v) for k, v in losses.items()" not in source
+
+
+def test_the_workflow_never_passes_multiline_python_to_dash_c():
+    yaml = pytest.importorskip("yaml")
+    jobs = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text())["jobs"]
+    for name, job in jobs.items():
+        for step in job.get("steps", []):
+            script = step.get("run") or ""
+            for chunk in script.split('-c "')[1:]:
+                payload = chunk.split('"', 1)[0]
+                assert "\n" not in payload.strip(), (
+                    f"{name}: python -c gets a multi-line program, which is an indentation error")

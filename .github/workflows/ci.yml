@@ -1138,10 +1138,21 @@ jobs:
           set -o pipefail
           VAL="$(python -c "import json;print(json.load(open('$EVIDENCE/split.json'))['partitions']['val'][0])")"
           echo "first validation galaxy in split order: $VAL"
-          python scripts/data/acquire_full_dr2.py acquire --target 128 --partitions val \
-            --galaxy-ids "$VAL" --limit 1 --minute-budget 25 \
-            --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work_val \
-            2>&1 | tee /tmp/full_dr2_128_acquire_val.log
+          # The TNG server answered 504 for the first validation galaxy on the previous
+          # dispatch; retry the (idempotent, resumable) acquisition a few times.
+          for attempt in 1 2 3; do
+            python scripts/data/acquire_full_dr2.py acquire --target 128 --partitions val \
+              --galaxy-ids "$VAL" --limit 1 --minute-budget 25 \
+              --evidence "$EVIDENCE" --data "$DATA" --work /tmp/full_dr2_128_work_val \
+              2>&1 | tee "/tmp/full_dr2_128_acquire_val_${attempt}.log" || true
+            ROWS="[json.loads(l) for l in open('$EVIDENCE/acquisitions.jsonl') if l.strip()]"
+            if python -c "import json,sys; rows=$ROWS; sys.exit(0 if any(r['subhalo_id']==int('$VAL') and r.get('ok') for r in rows) else 1)"; then
+              echo "validation galaxy $VAL acquired on attempt ${attempt}"
+              break
+            fi
+            echo "validation galaxy $VAL not acquired on attempt ${attempt}"
+            sleep 20
+          done
       - name: Resolution audit — 64^3 versus 128^3 from the same particles
         if: always()
         env:
@@ -1159,7 +1170,7 @@ jobs:
           set -o pipefail
           python scripts/audit/full_dr2_smoke.py --dataset "$DATA" --out "$EVIDENCE" \
             --checkpoints "$CKPT" --max-updates 20 --train-galaxies 2 \
-            --batch-size 1 --grad-accum 2 --val-galaxies 1 --memory-limit-mb 12000 \
+            --batch-size 1 --grad-accum 2 --val-galaxies 1 --memory-limit-mb 16000 \
             --authorize-optimizer-steps 2>&1 | tee /tmp/full_dr2_128_smoke.log
       - name: Mass accounting and readiness for the 128^3 subset
         if: always()

@@ -133,7 +133,9 @@ def measure_batch(trainer: Trainer, batch_size: int, partition: str = "train",
         "weights_unchanged": before == after,
         "peak_rss_mb": _peak_rss_mb(),
         "peak_cuda_allocated_mb": round(peak_cuda, 1),
-        "finite_losses": all(np.isfinite(v) for k, v in losses.items()
+        # np.isfinite() on a tensor that requires grad raises, so detach first: this is the
+        # bug that made the first dispatched measurement pass record no numbers at all.
+        "finite_losses": all(np.isfinite(float(v.detach())) for k, v in losses.items()
                              if torch.is_tensor(v) and v.numel() == 1),
         "optimizer_steps": 0,
     }
