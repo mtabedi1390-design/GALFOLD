@@ -1,0 +1,9 @@
+{
+  "variant": "S",
+  "parameters": 2511443,
+  "model_size_mb": 10.045772,
+  "epochs_requested": 12,
+  "best_val_tv": 0.4006524384021759,
+  "wall_time_s": 215.8,
+  "s_per_epoch": 18.0
+}

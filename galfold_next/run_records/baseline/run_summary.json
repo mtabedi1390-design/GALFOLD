@@ -1,0 +1,9 @@
+{
+  "variant": "baseline",
+  "parameters": 394650,
+  "model_size_mb": 1.5786,
+  "epochs_requested": 12,
+  "best_val_tv": 0.3963228197474229,
+  "wall_time_s": 113.3,
+  "s_per_epoch": 9.4
+}

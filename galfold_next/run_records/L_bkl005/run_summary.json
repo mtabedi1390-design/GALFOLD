@@ -1,0 +1,33 @@
+{
+  "variant": "L",
+  "parameters": 13528387,
+  "label": "v-L ~13.5M",
+  "best_val_tv": 0.3189806066061321,
+  "train_config": {
+    "seed": 0,
+    "epochs": 40,
+    "batch_size": 8,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "beta_kl": 0.05,
+    "kl_warmup_frac": 0.25,
+    "w_spatial": 1.0,
+    "w_mass": 1.0,
+    "w_proj": 0.5,
+    "view_dropout_p": 0.1,
+    "grad_clip": 5.0,
+    "scheduler": "cosine",
+    "eval_every_epochs": 2,
+    "eval_samples": 3,
+    "early_stop_patience": 8,
+    "log_every_steps": 50,
+    "device": "cpu"
+  },
+  "wall_time_s": 3326.6,
+  "splits": {
+    "train": 445,
+    "validation": 95,
+    "test": 96
+  },
+  "dataset_identity": "9d1cf07e50a9eb7e"
+}

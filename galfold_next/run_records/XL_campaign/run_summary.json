@@ -1,0 +1,9 @@
+{
+ "variant": "XL",
+ "parameters": 24819443,
+ "epochs_requested": 400,
+ "best_val_tv": 0.2994558594728771,
+ "epochs_run": 142,
+ "s_per_epoch": 181.1,
+ "wall_time_s": 25711.1
+}
