@@ -1,0 +1,9 @@
+{
+ "variant": "L",
+ "parameters": 13528387,
+ "epochs_requested": 40,
+ "best_val_tv": 0.33366222585502425,
+ "epochs_run": 40,
+ "s_per_epoch": 100.1,
+ "wall_time_s": 4003.6
+}
