@@ -35,6 +35,7 @@ from torch import nn
 from .config import GeoLiftConfig
 from .contracts import ReasonerMode
 from .data import GalaxyNpzDataset, batch_collate
+from .evaluation import resize_maps, resize_volume
 from .particle import (HierarchicalParticleEncoder, ParticleTeacher,
                         volume_macro_particles)
 
@@ -81,7 +82,12 @@ class GeoLiftTrainer:
     def _losses(self, out: dict, batch: dict, teacher_states=None,
                 epoch: int = 0) -> tuple:
         cfg = self.cfg
-        target = batch["volume"].to(out["volume"].device).clamp(min=0)
+        # the target volume / observed maps live on the dataset grid (32^3);
+        # bring them to the model's decode grid mass-conservingly so every
+        # preset (smoke 16^3, cpu 32^3, kaggle_gpu 64^3) compares on the
+        # same grid without corrupting shapes or mass
+        target = resize_volume(batch["volume"].to(out["volume"].device),
+                               out["volume"].shape[-1]).clamp(min=0)
         tgt_frac = normalized_fraction(target).reshape(-1, cfg.target_grid ** 3)
         pred_frac = normalized_fraction(out["volume"]).reshape(-1, cfg.target_grid ** 3)
         lv = out["field"]["logvar_density"]
@@ -95,7 +101,8 @@ class GeoLiftTrainer:
         logmass = (((logM_pred - logM_tgt) / sigma).pow(2) + 2 * torch.log(sigma)).mean()
         kl = self.model.latent.kl(out["latent"])
         anneal = min(1.0, epoch / max(cfg.kl_anneal_epochs, 1e-9))
-        views_obs = batch["views_mass"].to(out["maps"].device)
+        views_obs = resize_maps(batch["views_mass"].to(out["maps"].device),
+                                out["maps"].shape[-1])
         num = (out["maps"] - views_obs).pow(2).mean(dim=(-2, -1))
         den = views_obs.pow(2).mean(dim=(-2, -1)) + 1e-12
         view = (num / den).mean()
