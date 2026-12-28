@@ -1,0 +1,8 @@
+{
+  "kernel_title": "GALFOLD GeoLift GPU Train",
+  "mode": "geolift_train",
+  "accelerator": "NvidiaTeslaT4",
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": []
+}

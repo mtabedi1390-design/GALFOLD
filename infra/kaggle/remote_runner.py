@@ -98,6 +98,31 @@ def checkout_repository(destination: Path) -> Path:
     return destination
 
 
+def find_npz_root() -> Path:
+    """Locate the attached TNG npz cohort under /kaggle/input.
+
+    Kaggle dataset attachments mount under /kaggle/input/<slug>; the
+    cohort may sit flat or one level down. Returns the directory holding
+    the .npz files; raises when no cohort is attached.
+    """
+    env_root = os.getenv("GEOLIFT_NPZ_ROOT", "").strip()
+    candidates = [Path(env_root)] if env_root else []
+    input_root = Path("/kaggle/input")
+    if input_root.is_dir():
+        candidates.extend(sorted(input_root.glob("*")))
+    for cand in candidates:
+        if cand.is_dir() and list(cand.glob("*.npz")):
+            return cand
+        for nested in sorted(cand.glob("*")) if cand.is_dir() else []:
+            if nested.is_dir() and list(nested.glob("*.npz")):
+                return nested
+    raise RuntimeError(
+        "no .npz cohort found under /kaggle/input (or $GEOLIFT_NPZ_ROOT); "
+        "attach the private TNG npz dataset to the kernel before submitting "
+        "the geolift_train mode."
+    )
+
+
 def main() -> int:
     output_dir = Path("/kaggle/working/galfold-run")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -156,6 +181,44 @@ def main() -> int:
     elif mode == "pytest":
         run_command([sys.executable, "-m", "pip", "install", ".", "pytest"], cwd=repository)
         run_command([sys.executable, "-m", "pytest", "-q"], cwd=repository)
+    elif mode == "geolift_train":
+        # GeoLift-HVAE-PR GPU training + held-out evaluation.
+        # The npz cohort is a Kaggle dataset attached to the kernel; its
+        # files surface under /kaggle/input (flat or nested) and are
+        # located here rather than hard-coded.
+        run_command([sys.executable, "-m", "pip", "install", ".", "pytest"], cwd=repository)
+        npz_root = find_npz_root()
+        train_out = output_dir / "geolift_run"
+        run_command(
+            [sys.executable, "scripts/experiments/geolift_train.py",
+             "--variant", "kaggle_gpu", "--root", str(npz_root),
+             "--out", str(train_out), "--device", "cuda"],
+            cwd=repository,
+        )
+        run_command(
+            [sys.executable, "scripts/experiments/geolift_evaluate.py",
+             "--ckpt", str(train_out / "checkpoint.pt"),
+             "--root", str(npz_root), "--split", "test",
+             "--out", str(output_dir / "geolift_eval_test.json"),
+             "--device", "cuda"],
+            cwd=repository,
+        )
+        summary = json.loads(
+            (train_out / "summary.json").read_text(encoding="utf-8")
+        )
+        evaluation = json.loads(
+            (output_dir / "geolift_eval_test.json").read_text(encoding="utf-8")
+        )
+        report["geolift_train"] = {
+            "final_epoch": summary.get("final_epoch"),
+            "split_sizes": summary.get("train_start", {}).get("split_sizes"),
+            "leak": summary.get("train_start", {}).get("leak"),
+            "epochs_done": evaluation.get("epochs_done"),
+            "steps": evaluation.get("steps"),
+            "eval_split": evaluation.get("split"),
+            "n_galaxies_evaluated": evaluation.get("n_galaxies"),
+            "eval_aggregate": evaluation.get("aggregate"),
+        }
     elif mode not in {"runtime_smoke", "compile", "gpu_smoke"}:
         raise ValueError(f"Unsupported run mode: {mode!r}")
     # runtime_smoke/compile/gpu_smoke already ran compileall above; the
