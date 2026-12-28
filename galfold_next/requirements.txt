@@ -1,0 +1,8 @@
+# GALFOLD-NEXT dependencies (verified: Python 3.12, CPU-only)
+torch>=2.2
+numpy>=1.26
+scipy>=1.11
+h5py>=3.10
+matplotlib>=3.8
+astropy>=5.0        # only for scripts/dr2_crosscheck.py (DR2 FITS images)
+pytest>=8           # tests
