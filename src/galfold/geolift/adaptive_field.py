@@ -236,17 +236,38 @@ class AdaptiveMassField:
         return m
 
     def extract_subvolume(self, box: Tuple[float, float], level: int = 8) -> np.ndarray:
-        """Dense array of a small box at a chosen octree level (subvolume)."""
+        """Dense array of ``box`` at a chosen octree level (subvolume).
+
+        Every leaf deposits its whole mass into the level-grid cell
+        containing its center (additive), so the extracted subvolume
+        conserves mass exactly under the same leaf-center-in-box
+        convention as :meth:`integrated_mass`. Leaves coarser than
+        ``level`` aggregate into their center cell instead of being
+        dropped; leaves finer than ``level`` are binned.
+        """
+        (x0, y0, z0), (x1, y1, z1) = box
         n = 1 << level
-        vol = np.zeros((n, n, n))
         ext = 2 * self.half_extent
+
+        def _lo(v):
+            return min(max(int(np.floor((v + self.half_extent) / ext * n)), 0), n)
+
+        def _hi(v):
+            return min(max(int(np.ceil((v + self.half_extent) / ext * n)), 0), n)
+        ix0, ix1 = _lo(x0), _hi(x1)
+        iy0, iy1 = _lo(y0), _hi(y1)
+        iz0, iz1 = _lo(z0), _hi(z1)
+        dims = (iz1 - iz0, iy1 - iy0, ix1 - ix0)
+        if min(dims) <= 0:
+            return np.zeros((0, 0, 0))
+        vol = np.zeros(dims)
         for c in self.cells:
-            if c.children is not None or c.depth < level:
+            if c.children is not None:
                 continue
-            gx = int((c.center[0] + self.half_extent) / ext * n)
-            gy = int((c.center[1] + self.half_extent) / ext * n)
-            gz = int((c.center[2] + self.half_extent) / ext * n)
-            if 0 <= gx < n and 0 <= gy < n and 0 <= gz < n:
+            gx = int((c.center[0] + self.half_extent) / ext * n) - ix0
+            gy = int((c.center[1] + self.half_extent) / ext * n) - iy0
+            gz = int((c.center[2] + self.half_extent) / ext * n) - iz0
+            if 0 <= gx < dims[2] and 0 <= gy < dims[1] and 0 <= gz < dims[0]:
                 vol[gz, gy, gx] += c.mass
         return vol
 
