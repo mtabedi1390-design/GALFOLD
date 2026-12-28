@@ -237,6 +237,7 @@ also limits spatial detail. There is no population-level or calibrated-
 uncertainty claim.
 
 
+
 ---
 
 ## Update 21 December 2026 — branch integration
@@ -313,3 +314,61 @@ CI without the `torch` extra.
 canonical galaxy inputs (§6 requirements), or — if data remains
 unavailable — raise the KL/capacity schedule and re-run the synthetic
 experiment at 64³ with GPU before any real-data claim.
+
+---
+
+## Update 29 December 2026 — GeoLift-HVAE-PR implemented and unit/integration-tested
+
+**TASK ID:** GEOLIFT-HVAE-PR full architecture implementation
+**STATUS:** partial (implementation + tests + CPU-synthetic training complete;
+real-data training and GPU execution blocked)
+**BRANCH:** `geolift/hvae-pr` (isolated; `main` untouched)
+
+**Commits:** `db3e9ad` (contracts/encoder/lifting) → `f69313f`
+(teacher/pairformer) → `bef136e` (latent/structure) → `5f3841a`
+(operators/residual/recycling) → `f266119` (adaptive field + integrated
+model) → `90656fe` (data/configs) → `7361908` (trainer/evaluation) →
+`4470267` (tests part 1) → `ec43815` (four defect fixes: evaluator/trainer)
+→ `3512d07` (adaptive_field fix) → `a748e8c` (tests part 2, E–H) →
+`0a5e936` (tests part 3, I–J + trainer/eval; suite complete) → `95f6f01`
+(training + evaluation CLIs, Kaggle `geolift_train` kernel mode) →
+this push: `docs/GEOLIFT_HVAE_PR_STATUS.md` + this handoff update.
+
+**TESTS AND RESULTS:** full repo suite 339 passed / 2 skipped (skips =
+real-cohort gates; no cohort present this session). Evidence classes used
+exactly per §21 of the brief; GPU-EXECUTED and REAL-DATA-TESTED are
+deliberately NOT claimed.
+
+**Execution evidence:** CPU-synthetic 12-epoch training through the real
+CLI (loss 337.8→14.3 monotonic, NLL 1.02→0.12, conservation O(1e-7));
+Student-only held-out evaluation (TV 0.549; mass head far from converged —
+smoke-scale sanity, not performance).
+
+**Defects fixed this session (each regression-tested):** batched
+`radial_profile`; `extract_subvolume` box/mass bug; trainer/evaluator
+target-grid vs npz-grid mismatch (the smoke/kaggle_gpu presets were
+un-runnable on the real cohort); 0-dim tensor slicing in
+`evaluate_dataset`.
+
+**UNVERIFIED ITEMS / exact blockers:**
+1. No Kaggle credential in this session → `geolift_train` GPU mode
+   implemented but unexecuted.
+2. The retained TNG npz cohort is not in this session's filesystem
+   (`tng_data/processed/` is empty; sandbox recycled; prior local
+   working tree lost) → no real-data training; no prior GeoLift training
+   metrics exist anywhere to retrieve (the prior branch commits are
+   source+tests only). The local GNL-XL campaign (different model
+   family) completed separately: best val TV 0.2995, test TV 0.3089 —
+   recorded for provenance, NOT claimed for GeoLift.
+3. Camera gauge (roll/parity/depth-sign) still unverified per
+   docs/CAMERA_FRAME_CONTRACT.md; RT/instrument operators UNSUPPORTED.
+
+**RISKS / LIMITATIONS:** single-seed CPU evidence; uncertainty probe not
+a validated calibration; smoke-scale mass head far from convergence.
+
+**NEXT TASK:** (a) provision Kaggle credential + attach the private TNG
+npz dataset, dispatch `run_mode=geolift_train`, record
+GPU-EXECUTED/TRAINED evidence; or (b) restore the npz cohort and run
+`--variant cpu_small` real-data training on CPU.
+
+**Full report:** `docs/GEOLIFT_HVAE_PR_STATUS.md`.
