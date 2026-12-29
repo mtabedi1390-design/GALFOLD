@@ -213,6 +213,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--resume", type=Path, default=None,
+                        help="verified R2 checkpoint to resume from at its saved epoch/window cursor")
     parser.add_argument("--authorize-run", action="store_true")
     args = parser.parse_args()
 
@@ -278,7 +280,7 @@ def main() -> int:
     inactive_count = sum(int(parameter_map[name].numel()) for name in missing)
 
     train_started = time.perf_counter()
-    fit = trainer.fit()
+    fit = trainer.fit(resume_from=args.resume)
     if args.device.startswith("cuda"):
         torch.cuda.synchronize()
     train_seconds = time.perf_counter() - train_started
@@ -390,6 +392,7 @@ def main() -> int:
         "seed": seed_record,
         "test_partition_read": False,
         "checkpoint": checkpoint.name,
+        "resumed_from": str(args.resume) if args.resume is not None else None,
         "checkpoint_bytes": checkpoint.stat().st_size,
         "checkpoint_sha256": checkpoint_sha,
         "repo_sha": provenance.get("repo_sha"),

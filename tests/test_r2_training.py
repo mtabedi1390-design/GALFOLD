@@ -42,6 +42,7 @@ from galfold.r2_training import (  # noqa: E402
     constant_mass_baseline_rows,
     evaluate_partition,
     load_checkpoint,
+    model_parameter_checksum,
     r2_model_config,
     r2_objective,
     save_checkpoint,
@@ -284,8 +285,7 @@ class TestTrainer:
         assert checkpoint.exists()
         fresh = R2OM3D(small_model_config())
         state = load_checkpoint(checkpoint, fresh, expected=trainer.provenance)
-        assert state["parameter_checksum"] == trainer.verify_batch()[
-            "parameter_checksum_before"] or True
+        assert state["parameter_checksum"] == model_parameter_checksum(fresh)
         checksum = sum(1 for _ in fresh.parameters())
         assert checksum == sum(1 for _ in model.parameters())
 
@@ -294,6 +294,43 @@ class TestTrainer:
                             small_model_config(), config, out_dir=tmp_path / "resume")
         resumed.load(checkpoint)
         assert resumed.counters["update"] == 2
+
+    def test_resume_continues_at_the_saved_window_without_replaying(self, tmp_path):
+        dataset = FakeDataset(n_train=4, n_val=1)
+        config = TrainConfig(
+            batch_size=1, grad_accum=1, lr=1e-3, epochs=1,
+            warmup_updates=1, eval_every_updates=100,
+            checkpoint_every_updates=2, seed=2027, device="cpu",
+            dtype="float32", max_updates=4, authorize_run=True,
+        )
+
+        # Reference: four consecutive optimizer updates from the same start.
+        torch.manual_seed(1234)
+        reference_model = R2OM3D(small_model_config())
+        reference = R2Trainer(reference_model, dataset, reference_model.config, config)
+        reference.fit()
+        reference_checksum = model_parameter_checksum(reference_model)
+
+        # Interrupted run: checkpoint after update 2, then resume with the same
+        # total update budget. The saved epoch-window cursor must skip the two
+        # already-consumed windows.
+        torch.manual_seed(1234)
+        partial_model = R2OM3D(small_model_config())
+        partial = R2Trainer(partial_model, dataset, partial_model.config, config,
+                            out_dir=tmp_path / "partial")
+        partial.fit(max_updates=2)
+        checkpoint = tmp_path / "partial" / "checkpoint.pt"
+        assert checkpoint.is_file()
+        assert partial.counters["update"] == 2
+        assert partial.counters["epoch_window_index"] == 2
+
+        resumed_model = R2OM3D(small_model_config())
+        resumed = R2Trainer(resumed_model, dataset, resumed_model.config, config,
+                            out_dir=tmp_path / "resumed")
+        result = resumed.fit(resume_from=checkpoint)
+        assert result["counters"]["optimizer_steps"] == 4
+        assert result["counters"]["update"] == 4
+        assert model_parameter_checksum(resumed_model) == reference_checksum
 
     def test_checkpoint_refuses_a_gcbpu_checkpoint(self, tmp_path):
         dataset = FakeDataset()

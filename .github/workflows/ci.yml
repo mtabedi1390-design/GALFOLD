@@ -173,7 +173,7 @@ jobs:
     # .[test,tng,model-mesh] only, so every torch test there skips. This job
     # installs the torch extra and then *asserts* that the GCBP-U tests ran
     # rather than skipped, so a silently-skipped suite cannot pass as green.
-    name: Python 3.11 — PyTorch GCBP-U tests (torch extra)
+    name: Python 3.11 — PyTorch GCBP-U and R2-OM3D tests (torch extra)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -194,6 +194,20 @@ jobs:
         run: |
           python -m pytest tests/test_gcbpu.py -q --junitxml=/tmp/gcbpu.xml
           python scripts/ci/check_gcbpu_run.py /tmp/gcbpu.xml
+      - name: Run R2-OM3D adapter and training tests with Torch enabled
+        run: |
+          python -m pytest tests/test_r2_adapter.py tests/test_r2_training.py -q --junitxml=/tmp/r2.xml
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          root = ET.parse("/tmp/r2.xml").getroot()
+          suites = [root] if root.tag == "testsuite" else root.findall(".//testsuite")
+          totals = {key: sum(int(suite.attrib.get(key, 0)) for suite in suites)
+                    for key in ("tests", "failures", "errors", "skipped")}
+          print("R2-OM3D JUnit totals:", totals)
+          if totals["tests"] == 0 or totals["failures"] or totals["errors"] or totals["skipped"]:
+              sys.exit("R2-OM3D Torch test gate failed or skipped")
+          PY
 
   acquire:
     # Manual dispatch only. Empty acquire_subhalo means normal CI, so pushes and

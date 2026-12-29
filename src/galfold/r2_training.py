@@ -589,8 +589,9 @@ class R2Trainer:
                 min_ratio=train_config.min_lr / train_config.lr))
         self.early = EarlyStopping(patience=train_config.patience,
                                    min_delta=train_config.min_delta)
-        self.counters = {"epoch": 0, "update": 0, "micro_batches": 0,
-                         "optimizer_steps": 0, "scheduler_steps": 0}
+        self.counters = {"epoch": 0, "epoch_window_index": 0, "update": 0,
+                         "micro_batches": 0, "optimizer_steps": 0,
+                         "scheduler_steps": 0}
         self.history: List[Dict[str, Any]] = []
         self.provenance = build_r2_provenance(dataset, model_config, repo=repo)
 
@@ -678,7 +679,12 @@ class R2Trainer:
     # -- training ------------------------------------------------------------
     def fit(self, resume_from: Optional[Path | str] = None,
             max_updates: Optional[int] = None) -> Dict[str, Any]:
-        """Run the training loop. Refuses to start without ``authorize_run``."""
+        """Run training and resume at the exact next gradient-accumulation window.
+
+        The checkpoint cursor is ``(epoch, epoch_window_index)``. A resumed
+        run skips windows already committed in that epoch, rather than
+        replaying them from the start of the epoch.
+        """
         cfg = self.train_config
         if not cfg.authorize_run:
             raise AuthorizationError(
@@ -687,7 +693,10 @@ class R2Trainer:
         limit = cfg.max_updates if max_updates is None else max_updates
         if limit is not None and limit < 0:
             raise PipelineError("max_updates must be non-negative")
-        start_epoch = self.counters["epoch"]
+
+        start_epoch = int(self.counters.get("epoch", 0))
+        resume_epoch = start_epoch
+        resume_window_index = int(self.counters.get("epoch_window_index", 0))
         if resume_from is not None:
             state = load_checkpoint(resume_from, self.model, self.optimizer, self.scheduler,
                                     expected=self.provenance)
@@ -695,12 +704,26 @@ class R2Trainer:
             self.early.load_state_dict(state["trainer"].get("early_stopping", {}))
             self.history = list(state["trainer"].get("history", []))
             start_epoch = int(self.counters.get("epoch", 0))
+            resume_epoch = start_epoch
+            resume_window_index = int(self.counters.get("epoch_window_index", 0))
+
+        # Re-dispatching a completed checkpoint with the same update budget is a
+        # no-op; it must not perform an extra optimizer step.
+        if limit is not None and int(self.counters.get("update", 0)) >= limit:
+            if self.out_dir is not None:
+                self.save(self.out_dir / "checkpoint.pt")
+            return {"history": self.history, "counters": dict(self.counters),
+                    "early_stopping": self.early.state_dict(), "stop_requested": False}
+
         stop_requested = False
         for epoch in range(start_epoch, cfg.epochs):
             self.counters["epoch"] = epoch
+            window_start = resume_window_index if epoch == resume_epoch else 0
             self.model.train()
             batcher = self.train_batcher(epoch=epoch)
-            for _window_index, micro_batches in batcher.windows(cfg.grad_accum):
+            for window_index, micro_batches in batcher.windows(cfg.grad_accum):
+                if window_index < window_start:
+                    continue
                 self.optimizer.zero_grad(set_to_none=True)
                 window_loss = 0.0
                 for batch in micro_batches:
@@ -718,7 +741,9 @@ class R2Trainer:
                 self.scheduler.step()
                 self.counters["scheduler_steps"] += 1
                 self.counters["update"] += 1
-                record = {"epoch": epoch, "update": self.counters["update"],
+                self.counters["epoch_window_index"] = window_index + 1
+                record = {"epoch": epoch, "epoch_window_index": window_index + 1,
+                          "update": self.counters["update"],
                           "train_loss": window_loss, "lr": lr_used}
                 if self.counters["update"] % cfg.eval_every_updates == 0:
                     evaluation = self.evaluate("val", limit=cfg.limit_val_galaxies)
@@ -738,12 +763,17 @@ class R2Trainer:
                     break
             if stop_requested:
                 break
+
+        if not stop_requested:
+            # Every configured epoch was consumed; the next valid resume point
+            # is the first window of the following epoch.
+            self.counters["epoch"] = cfg.epochs
+            self.counters["epoch_window_index"] = 0
         if self.out_dir is not None:
             self.save(self.out_dir / "checkpoint.pt")
         return {"history": self.history, "counters": dict(self.counters),
                 "early_stopping": self.early.state_dict(),
                 "stop_requested": stop_requested}
-
     # -- checkpoints ------------------------------------------------------
     def save(self, path: Path | str) -> Path:
         state = {"counters": dict(self.counters),
