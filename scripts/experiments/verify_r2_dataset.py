@@ -5,7 +5,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+import shutil
+import tempfile
+import zipfile
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 EXPECTED_SPLIT = "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe"
@@ -24,6 +27,38 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def materialize_dataset_root(root: Path, work_dir: Path | None = None) -> Path:
+    """Restore a Kaggle directory ZIP into a writable canonical dataset tree."""
+    root = root.resolve()
+    if (root / "galaxies").is_dir():
+        return root
+    archive = root / "galaxies.zip"
+    if not archive.is_file():
+        raise RuntimeError(f"canonical galaxies folder and galaxies.zip are both missing in {root}")
+    staging = (work_dir or (Path(tempfile.gettempdir()) / "galfold-r2-canonical-dataset")).resolve()
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True, exist_ok=True)
+    for name in ("dataset_manifest.json", "normalization.json", "galaxies.jsonl"):
+        source = root / name
+        if not source.is_file():
+            raise RuntimeError(f"canonical dataset sidecar missing: {source}")
+        shutil.copy2(source, staging / name)
+    with zipfile.ZipFile(archive, "r") as bundle:
+        members = bundle.infolist()
+        for member in members:
+            path = PurePosixPath(member.filename)
+            if path.is_absolute() or ".." in path.parts:
+                raise RuntimeError(f"unsafe path in galaxies.zip: {member.filename!r}")
+        has_prefix = any(PurePosixPath(m.filename).parts[:1] == ("galaxies",) for m in members if m.filename)
+        extraction_root = staging if has_prefix else (staging / "galaxies")
+        extraction_root.mkdir(parents=True, exist_ok=True)
+        bundle.extractall(extraction_root)
+    galaxy_dir = staging / "galaxies"
+    if not galaxy_dir.is_dir() or len(list(galaxy_dir.glob("*.npz"))) != 128:
+        raise RuntimeError("galaxies.zip did not materialize exactly 128 canonical NPZ tensors")
+    return staging
+
 def verify_dataset(root: Path) -> dict[str, Any]:
     import numpy as np
     import sys
@@ -32,7 +67,9 @@ def verify_dataset(root: Path) -> dict[str, Any]:
     sys.path.insert(0, str(repository / "src"))
     from galfold import cohort_contract as CC
 
-    root = root.resolve()
+    source_root = root.resolve()
+    materialized_root = Path(tempfile.gettempdir()) / "galfold-r2-canonical-dataset"
+    root = materialize_dataset_root(source_root, materialized_root)
     manifest_path = root / "dataset_manifest.json"
     if not manifest_path.is_file():
         raise RuntimeError(f"dataset_manifest.json missing in {root}")
@@ -135,6 +172,8 @@ def verify_dataset(root: Path) -> dict[str, Any]:
         "schema": "galfold.r2_dataset_verification/v1",
         "status": "passed",
         "dataset_root": str(root),
+        "source_dataset_root": str(source_root),
+        "dataset_materialized_from_zip": root != source_root,
         "data_contract_version": manifest.get("data_contract_version"),
         "source_view_contract_version": view_version,
         "split_membership_sha256": EXPECTED_SPLIT,

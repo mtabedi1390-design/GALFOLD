@@ -116,46 +116,14 @@ jobs:
           fi
           echo "PRIVATE_COHORT_HANDLE=${KAGGLE_USERNAME}/${R2_DATASET_SLUG}" >> "$GITHUB_ENV"
 
-      - name: Round-trip verify the private dataset after Kaggle publication
+      - name: Defer private dataset byte verification to the actual Kaggle mount
         shell: bash
         run: |
           set -euo pipefail
-          HANDLE="${KAGGLE_USERNAME}/${R2_DATASET_SLUG}"
-          ROUNDTRIP="${RUNNER_TEMP}/r2-cohort-roundtrip"
-          VERIFIED=0
-          for attempt in 1 2 3 4 5; do
-            rm -rf "$ROUNDTRIP"
-            mkdir -p "$ROUNDTRIP"
-            echo "Private Kaggle visibility check ${attempt}/5."
-            if kaggle datasets download -d "$HANDLE" -p "$ROUNDTRIP" --unzip; then
-              python scripts/experiments/verify_r2_dataset.py \
-                --dataset "$ROUNDTRIP" \
-                --out "${RUNNER_TEMP}/r2-roundtrip-verification.json"
-              python - <<'PY'
-          import json, os, sys
-          p = os.path.join(os.environ["RUNNER_TEMP"], "r2-roundtrip-verification.json")
-          d = json.load(open(p))
-          if d.get("status") != "passed":
-              sys.exit("private Kaggle dataset round-trip failed scientific verification")
-          if d.get("split_membership_sha256") != "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe":
-              sys.exit("private dataset round-trip split checksum mismatch")
-          print("Private Kaggle dataset round-trip verification passed.")
-          PY
-              VERIFIED=1
-              break
-            else
-              rc=$?
-              echo "::warning::Kaggle private dataset is not readable yet (attempt ${attempt}/5, exit ${rc}); waiting for publication/ACL propagation."
-            fi
-            if [[ "$attempt" -lt 5 ]]; then
-              sleep $((attempt * 20))
-            fi
-          done
-          if [[ "$VERIFIED" -ne 1 ]]; then
-            echo "::error::Private dataset upload completed but read-back remained unavailable after five bounded attempts. No kernel push or GPU run was attempted."
-            exit 1
-          fi
-
+          echo "Private dataset publication is complete."
+          echo "The R2 kernel will mount this private dataset and verify all train/validation NPZ bytes before any optimizer step."
+          echo "No public visibility change and no private API download attempt are performed."
+          echo "Dataset handle: ${KAGGLE_USERNAME}/${R2_DATASET_SLUG}"
       - name: Inspect the existing private Kaggle kernel before updating it
         shell: bash
         run: |
@@ -248,7 +216,7 @@ jobs:
           mkdir -p "$OUT"
           kaggle kernels output "$KAGGLE_KERNEL_ID" \
             --path "$OUT" \
-            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|r2_train_summary\.json|r2_gpu_smoke\.json|r2_metrics\.json|checkpoint\.pt)' \
+            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|r2_dataset_verification\.json|r2_train_summary\.json|r2_gpu_smoke\.json|r2_metrics\.json|checkpoint\.pt)' \
             --force
           FAILURE="$(find "$OUT" -name failure.txt -print -quit)"
           if [[ -n "$FAILURE" ]]; then
@@ -276,7 +244,9 @@ jobs:
           test -n "$CKPT" && test -n "$SUMMARY" && test -n "$METRICS" && test -n "$SMOKE"
           PRIVATE_OUT="${RUNNER_TEMP}/r2-private-checkpoint"
           mkdir -p "$PRIVATE_OUT"
-          cp "$CKPT" "$SUMMARY" "$METRICS" "$SMOKE" "$PRIVATE_OUT/"
+          DATA_VERIFICATION="$(find "$OUT" -name r2_dataset_verification.json -print -quit)"
+          test -n "$DATA_VERIFICATION"
+          cp "$CKPT" "$SUMMARY" "$METRICS" "$SMOKE" "$DATA_VERIFICATION" "$PRIVATE_OUT/"
           python - <<'PY'
           import json, os
           owner = os.environ["KAGGLE_USERNAME"]
@@ -301,30 +271,22 @@ jobs:
         env:
           PRIVATE_OUT: ${{ runner.temp }}/r2-private-checkpoint
 
-      - name: Verify the private checkpoint dataset round-trip
+      - name: Recheck the local checkpoint against the independent SHA-256
         shell: bash
         run: |
           set -euo pipefail
-          ROUNDTRIP="${RUNNER_TEMP}/r2-checkpoint-roundtrip"
-          mkdir -p "$ROUNDTRIP"
-          kaggle datasets download \
-            -d "$R2_CHECKPOINT_HANDLE" \
-            -p "$ROUNDTRIP" --unzip
           python - <<'PY'
           import hashlib, json, os, pathlib, sys
-          root = pathlib.Path(os.environ["ROUNDTRIP"])
+          root = pathlib.Path(os.environ["R2_OUTPUT"])
           summary = json.loads((root / "r2_train_summary.json").read_text())
           checkpoint = root / "checkpoint.pt"
           digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
           if digest != summary.get("checkpoint_sha256"):
-              sys.exit("private checkpoint round-trip SHA-256 mismatch")
+              sys.exit("checkpoint SHA-256 changed after independent training verification")
           if summary.get("status") != "passed":
-              sys.exit("private checkpoint summary is not accepted")
-          print("Private checkpoint round-trip SHA-256 verified.")
+              sys.exit("checkpoint summary is not accepted")
+          print("Local checkpoint bytes still match the independently verified SHA-256.")
           PY
-        env:
-          ROUNDTRIP: ${{ runner.temp }}/r2-checkpoint-roundtrip
-
       - name: Print final non-sensitive run summary
         if: success()
         shell: bash

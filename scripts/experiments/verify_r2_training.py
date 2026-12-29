@@ -32,6 +32,7 @@ def verify(output_dir: Path, expected_commit: str, min_updates: int = 50) -> dic
     manifest_path = find_one(output_dir, "run_manifest.json")
     summary_path = find_one(output_dir, "r2_train_summary.json")
     smoke_path = find_one(output_dir, "r2_gpu_smoke.json")
+    data_verification_path = find_one(output_dir, "r2_dataset_verification.json")
     metrics_path = find_one(output_dir, "r2_metrics.json")
     checkpoint_path = find_one(output_dir, "checkpoint.pt")
 
@@ -39,6 +40,7 @@ def verify(output_dir: Path, expected_commit: str, min_updates: int = 50) -> dic
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     smoke = json.loads(smoke_path.read_text(encoding="utf-8"))
+    data_verification = json.loads(data_verification_path.read_text(encoding="utf-8"))
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
 
     reasons = []
@@ -63,6 +65,14 @@ def verify(output_dir: Path, expected_commit: str, min_updates: int = 50) -> dic
         reasons.append("GPU hardware identity is missing")
     if summary.get("status") != "passed":
         reasons.append(f"R2 training status={summary.get('status')!r}")
+    if data_verification.get("status") != "passed":
+        reasons.append("mounted private dataset did not pass the canonical data verifier")
+    if data_verification.get("split_membership_sha256") != EXPECTED_SPLIT:
+        reasons.append("mounted private dataset verifier split checksum mismatch")
+    if data_verification.get("train_val_tensors_verified") != {"train": 89, "val": 21}:
+        reasons.append("mounted private dataset verifier did not validate all train/validation tensors")
+    if data_verification.get("test_partition_read") is not False:
+        reasons.append("mounted private dataset verifier read the Test partition")
     if summary.get("parameter_count") != EXPECTED_PARAMETERS:
         reasons.append(f"parameter count is not {EXPECTED_PARAMETERS}")
     counters = summary.get("counters") or {}
@@ -130,6 +140,7 @@ def verify(output_dir: Path, expected_commit: str, min_updates: int = 50) -> dic
         "parameter_count": summary.get("parameter_count"),
         "optimizer_steps": updates,
         "split_membership_sha256": summary.get("split_membership_sha256"),
+        "mounted_dataset_verification": data_verification,
         "test_partition_read": summary.get("test_partition_read"),
         "checkpoint_sha256": actual_checkpoint_sha,
         "checkpoint_bytes": checkpoint_path.stat().st_size,

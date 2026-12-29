@@ -169,6 +169,18 @@ def main() -> int:
             if len(matches) != 1:
                 raise RuntimeError(f"canonical dataset manifest not found for {handle!r}")
             dataset_dir = matches[0]
+        verification_path = output_dir / "r2_dataset_verification.json"
+        run_command([
+            sys.executable, "scripts/experiments/verify_r2_dataset.py",
+            "--dataset", str(dataset_dir),
+            "--out", str(verification_path),
+        ], cwd=repository)
+        verification = json.loads(verification_path.read_text(encoding="utf-8"))
+        if verification.get("status") != "passed" or verification.get("test_partition_read") is not False:
+            raise RuntimeError("private Kaggle-mounted canonical dataset failed the fail-closed R2 verification")
+        # Kaggle may mount --dir-mode zip directories as galaxies.zip. The
+        # verifier materializes and validates that archive into /kaggle/working.
+        dataset_dir = Path(verification["dataset_root"])
         train_out = output_dir / "r2_training"
         run_command([
             sys.executable, "scripts/experiments/r2_train.py",
