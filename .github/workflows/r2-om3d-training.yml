@@ -112,9 +112,7 @@ jobs:
           if kaggle datasets create -p cohort --dir-mode zip; then
             echo "Created the private canonical dataset."
           else
-            echo "Dataset may already exist; attempting a version update."
-            kaggle datasets version -p cohort --dir-mode zip \
-              -m "R2-OM3D canonical Cohort-128 ${GITHUB_SHA}"
+            echo "::notice::Dataset creation did not create a new handle; preserving the existing private dataset without attempting a new version."
           fi
           echo "PRIVATE_COHORT_HANDLE=${KAGGLE_USERNAME}/${R2_DATASET_SLUG}" >> "$GITHUB_ENV"
 
