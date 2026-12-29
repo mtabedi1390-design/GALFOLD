@@ -122,22 +122,41 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          HANDLE="${KAGGLE_USERNAME}/${R2_DATASET_SLUG}"
           ROUNDTRIP="${RUNNER_TEMP}/r2-cohort-roundtrip"
-          mkdir -p "$ROUNDTRIP"
-          kaggle datasets download \
-            -d "${KAGGLE_USERNAME}/${R2_DATASET_SLUG}" \
-            -p "$ROUNDTRIP" --unzip
-          python scripts/experiments/verify_r2_dataset.py \
-            --dataset "$ROUNDTRIP" \
-            --out "${RUNNER_TEMP}/r2-roundtrip-verification.json"
-          python - <<'PY'
-          import json, os
+          VERIFIED=0
+          for attempt in 1 2 3 4 5; do
+            rm -rf "$ROUNDTRIP"
+            mkdir -p "$ROUNDTRIP"
+            echo "Private Kaggle visibility check ${attempt}/5."
+            if kaggle datasets download -d "$HANDLE" -p "$ROUNDTRIP" --unzip; then
+              python scripts/experiments/verify_r2_dataset.py \
+                --dataset "$ROUNDTRIP" \
+                --out "${RUNNER_TEMP}/r2-roundtrip-verification.json"
+              python - <<'PY'
+          import json, os, sys
           p = os.path.join(os.environ["RUNNER_TEMP"], "r2-roundtrip-verification.json")
           d = json.load(open(p))
-          assert d["status"] == "passed"
-          assert d["split_membership_sha256"] == "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe"
+          if d.get("status") != "passed":
+              sys.exit("private Kaggle dataset round-trip failed scientific verification")
+          if d.get("split_membership_sha256") != "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe":
+              sys.exit("private dataset round-trip split checksum mismatch")
           print("Private Kaggle dataset round-trip verification passed.")
           PY
+              VERIFIED=1
+              break
+            else
+              rc=$?
+              echo "::warning::Kaggle private dataset is not readable yet (attempt ${attempt}/5, exit ${rc}); waiting for publication/ACL propagation."
+            fi
+            if [[ "$attempt" -lt 5 ]]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          if [[ "$VERIFIED" -ne 1 ]]; then
+            echo "::error::Private dataset upload completed but read-back remained unavailable after five bounded attempts. No kernel push or GPU run was attempted."
+            exit 1
+          fi
 
       - name: Inspect the existing private Kaggle kernel before updating it
         shell: bash
