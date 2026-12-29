@@ -15,5 +15,5 @@ validation_every_updates: 10
 checkpoint_every_updates: 25
 branch_isolation: research/r2-om3d-cohort128-training
 merge_to_main: forbidden
-retry: 2
-reason: bounded private Kaggle dataset read-back retry after publication
+retry: 3
+reason: verify private dataset bytes from the Kaggle kernel mount before optimizer steps
