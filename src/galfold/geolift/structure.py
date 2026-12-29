@@ -21,23 +21,58 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
+import numpy as np
 import torch
 from torch import nn
 
 POS_DIM = 6  # normalized (rx, ry, rz) child-in-parent + one-hot octant
 
 
+CHILD_OCTANT_ORDER = "k -> (axis0, axis1, axis2) = ((k>>0)&1, (k>>1)&1, (k>>2)&1)"
+
+
+def blocked_to_grid(blocked: torch.Tensor, L_parent: int, s: int) -> torch.Tensor:
+    """Re-layout parent-major child masses onto the true C-order grid.
+
+    ``blocked``: (B, L_parent^3 * s^3) with child k of parent p at index
+    p * s^3 + k and octant (axis0, axis1, axis2) = ((k>>0)&1, (k>>1)&1,
+    (k>>2)&1) (for s = 2). Returns (B, (s L_parent)^3) in C-order so that
+    every child sits at its true position inside its parent.
+    """
+    B = blocked.shape[0]
+    L, S = L_parent, s
+    # the S^3 child index decomposes (MSB->LSB) as (c2, c1, c0) because
+    # CHILD_OCTANT_ORDER puts axis0 in the least-significant bit
+    b = blocked.view(B, L, L, L, S, S, S)            # parent (a0,a1,a2), child (c2,c1,c0)
+    g = b.permute(0, 1, 6, 2, 5, 3, 4)               # interleave: a0 c0 a1 c1 a2 c2
+    return g.reshape(B, (L * S) ** 3)
+
+
+def grid_to_blocked(grid: torch.Tensor, L_parent: int, s: int) -> torch.Tensor:
+    """Inverse of :func:`blocked_to_grid`."""
+    B = grid.shape[0]
+    L, S = L_parent, s
+    g = grid.view(B, L, S, L, S, L, S).permute(0, 1, 3, 5, 6, 4, 2)
+    return g.reshape(B, L ** 3 * S ** 3)
+
+
 def _child_pos(L_parent: int, L_child: int, device) -> torch.Tensor:
-    """Positional encoding of every child cell within its parent cell."""
+    """Positional encoding of every child cell, in parent-major (blocked) order.
+
+    Row p * s^3 + k describes child k of parent p; the octant offsets follow
+    ``CHILD_OCTANT_ORDER``. The first three components are the child-centre
+    position inside the parent (array-axis order), the last three a scaled
+    integer offset.
+    """
     s = L_child // L_parent
-    lin = torch.arange(L_child ** 3, device=device)
-    z = lin // (L_child * L_child); y = (lin // L_child) % L_child; x = lin % L_child
-    rx = ((x % s).float() + 0.5) / s; ry = ((y % s).float() + 0.5) / s
-    rz = ((z % s).float() + 0.5) / s
-    ox = 2 * (x % s) + (s - 1); oy = 2 * (y % s) + (s - 1); oz = 2 * (z % s) + (s - 1)
-    # octant one-hot-ish scaled coords in [0, 1] (works for any s)
-    return torch.stack([rx, ry, rz, ox / (2 * s - 1 + 1e-9),
-                         oy / (2 * s - 1 + 1e-9), oz / (2 * s - 1 + 1e-9)], dim=1)
+    n_child = s ** 3
+    k = torch.arange(n_child, device=device)
+    # axis a is the a-th base-s digit of k (axis0 fastest) -> matches blocked_to_grid
+    bits = [(k // (s ** a)) % s for a in range(3)]   # axis0, axis1, axis2 offsets
+    r = [(bits[a].float() + 0.5) / s for a in range(3)]
+    o = [bits[a].float() for a in range(3)]
+    return torch.stack([r[0], r[1], r[2], o[0] / max(s - 1, 1), o[1] / max(s - 1, 1),
+                        o[2] / max(s - 1, 1)], dim=1)
 
 
 class SplitHead(nn.Module):
@@ -56,7 +91,7 @@ class SplitHead(nn.Module):
         s = L_child // L_parent
         n_child = s ** 3
         rep = torch.repeat_interleave(parent_feat, n_child, dim=1)  # (B, C_L, C)
-        pos = _child_pos(L_parent, L_child, rep.device).unsqueeze(0).expand(B, -1, -1)
+        pos = _child_pos(L_parent, L_child, rep.device).repeat(P, 1).unsqueeze(0).expand(B, -1, -1)  # parent-major
         logits = self.net(torch.cat([rep, child_feat, pos], dim=-1))  # (B, L_child^3, 1)
         logits = logits.view(B, P, n_child)
         return torch.softmax(logits, dim=-1)
@@ -70,10 +105,15 @@ class StructureModule(nn.Module):
         self.root_head = nn.Sequential(nn.LayerNorm(latent_channels),
                                         nn.Linear(latent_channels, hidden), nn.SiLU(),
                                         nn.Linear(hidden, 2))  # log Mtot, log sigma
+        # prior-informed init: log10(M*/Msun) ~ 10.5 (TNG50 Atlas range 9.8-12), log sigma = 0
+        with torch.no_grad():
+            self.root_head[-1].bias.copy_(torch.tensor([10.5 * float(np.log(10.0)), 0.0]))
         self.split = SplitHead(2 * latent_channels, hidden)
         self.uncert = nn.Sequential(nn.LayerNorm(latent_channels),
                                      nn.Linear(latent_channels, hidden), nn.SiLU(),
                                      nn.Linear(hidden, 1))
+        with torch.no_grad():  # normalised per-cell fractions are ~1e-4: start with sigma ~ 1e-4
+            self.uncert[-1].bias.fill_(-16.0)
         self.report = {"component": "mass_conserving_field_decoder"}
 
     @staticmethod
@@ -120,10 +160,12 @@ class StructureModule(nn.Module):
             parent_feat = root_feat if cur == 1 else feats[cur]
             frac = self.split(parent_feat, feats[L], cur, L)
             B = mass.shape[0]
-            mass = (mass.view(B, cur ** 3, 1) * frac).reshape(B, L ** 3)
+            mass = blocked_to_grid((mass.view(B, cur ** 3, 1) * frac).reshape(B, -1), cur, L // cur)
             hierarchy.append({"L": L, "frac": frac, "mass": mass})
             cur = L
-        unc = self.uncert(out["mu_f"]).squeeze(-1)  # (B, fine^3) log-var
+        # density log-variance: head on the posterior mean plus the posterior's own
+        # (channel-mean) log-variance, so recycling's variance updates reach the output
+        unc = self.uncert(out["mu_f"]).squeeze(-1) + 0.5 * out["logvar_f"].mean(dim=-1)
         field = MassField(masses=mass, log_total=logM, log_sigma_total=log_sigmaM,
                           hierarchy=hierarchy, fine_grid=fine,
                           logvar_density=unc, half_extent=half_extent,
@@ -141,11 +183,14 @@ class MassField(dict):
     """Mass-field container with conservation audit utilities."""
 
     def __init__(self, masses, log_total, log_sigma_total, hierarchy, fine_grid,
-                 logvar_density, half_extent, features=None, refined_to=None):
+                 logvar_density, half_extent, features=None, refined_to=None,
+                 features_refined=None, logvar_density_fine=None):
         super().__init__(masses=masses, log_total=log_total,
                          log_sigma_total=log_sigma_total, hierarchy=hierarchy,
                          fine_grid=fine_grid, logvar_density=logvar_density,
                          half_extent=half_extent, features=features,
+                         features_refined=features_refined if features_refined is not None else features,
+                         logvar_density_fine=logvar_density_fine if logvar_density_fine is not None else logvar_density,
                          refined_to=refined_to or fine_grid)
 
     @property
@@ -158,7 +203,7 @@ class MassField(dict):
         return self["masses"] / cell_vol
 
     def conservation_error(self) -> torch.Tensor:
-        """Max |sum(children) - parent| over every recorded split level."""
+        """Max |sum(children) - parent| over every split, relative to the total mass."""
         err = torch.zeros((), device=self["masses"].device)
         parent = torch.exp(self["log_total"])[:, None]
         for step in self["hierarchy"]:
@@ -169,7 +214,8 @@ class MassField(dict):
             child_sum = (parent.view(parent.shape[0], -1, 1) * step["frac"]).sum(dim=-1)
             err = torch.maximum(err, (child_sum - parent.reshape(child_sum.shape)).abs().max())
             parent = (parent.view(parent.shape[0], -1, 1) * step["frac"]).reshape(parent.shape[0], -1)
-        return err
+        total = self["masses"].sum(dim=-1).max().abs().clamp(min=1e-30)
+        return err / total
 
     def to_dict(self) -> dict:
         return dict(self)
@@ -193,6 +239,10 @@ class MassConservingRefinement(nn.Module):
         masses = field["masses"]
         feats = field["features"]  # (B, fine^3, C) at the latent fine level
         B, N = masses.shape
+        hierarchy = list(field["hierarchy"])
+        child_feat = field["features"]
+        lv = field["logvar_density"]  # (B, fine^3) at the latent fine level
+        lv_refined = lv
         while cur < target_grid:
             nxt = cur * 2
             if feats is None:
@@ -200,14 +250,17 @@ class MassConservingRefinement(nn.Module):
             child_feat = StructureModule._interp_to(feats, fine, nxt)
             parent_feat = StructureModule._pool_to(child_feat, nxt, cur)
             frac = self.split(parent_feat, child_feat, cur, nxt)
-            masses = (masses.unsqueeze(-1) * frac).reshape(B, nxt ** 3)
+            masses = blocked_to_grid((masses.unsqueeze(-1) * frac).reshape(B, -1), cur, nxt // cur)
+            hierarchy.append({"L": nxt, "frac": frac, "mass": masses})
+            lv_refined = StructureModule._interp_to(lv.unsqueeze(-1), fine, nxt).squeeze(-1)
             cur = nxt
         new = MassField(masses=masses, log_total=field["log_total"],
                         log_sigma_total=field["log_sigma_total"],
-                        hierarchy=field["hierarchy"] + [],
-                        fine_grid=fine, logvar_density=field["logvar_density"],
+                        hierarchy=hierarchy,
+                        fine_grid=fine, logvar_density=lv_refined,
+                        logvar_density_fine=field["logvar_density"],
                         half_extent=field["half_extent"], features=feats,
-                        refined_to=cur)
+                        features_refined=child_feat, refined_to=cur)
         return new
 
     def efficiency_report(self) -> dict:
