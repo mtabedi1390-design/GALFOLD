@@ -168,13 +168,13 @@ class GeometryAwareLifting(nn.Module):
             sampled.append(s)
         sampled = torch.stack(sampled, dim=1)  # (B, V, N, C)
         g_in = torch.cat([sampled, geo.unsqueeze(2).expand(-1, -1, N, -1),
-                          vmask.unsqueeze(-1).unsqueeze(1).expand(-1, -1, N, -1),
-                          quality.unsqueeze(-1).unsqueeze(1).expand(-1, -1, N, -1),
-                          support.unsqueeze(-1).unsqueeze(1).expand(-1, V, N, -1) / V], dim=-1)  # C + 18 + 3
+                          vmask.unsqueeze(-1).unsqueeze(-1).expand(-1, -1, N, -1),
+                          quality.unsqueeze(-1).unsqueeze(-1).expand(-1, -1, N, -1),
+                          support.unsqueeze(-1).unsqueeze(-1).expand(-1, V, N, -1) / V], dim=-1)  # C + 18 + 3
         if self.gate is not None:
-            gate = torch.sigmoid(self.gate(g_in)) * vmask.unsqueeze(-1).unsqueeze(1) * quality.unsqueeze(-1).unsqueeze(1)
+            gate = torch.sigmoid(self.gate(g_in)) * vmask.unsqueeze(-1).unsqueeze(-1) * quality.unsqueeze(-1).unsqueeze(-1)
         else:  # plain validity weights (used where only the splat is needed)
-            gate = vmask.unsqueeze(-1).unsqueeze(1).expand_as(sampled).to(sampled.dtype) * quality.unsqueeze(-1).unsqueeze(1)
+            gate = vmask.unsqueeze(-1).unsqueeze(-1).expand_as(sampled).to(sampled.dtype) * quality.unsqueeze(-1).unsqueeze(-1)
         gate = gate / gate.sum(dim=1, keepdim=True).clamp(min=1e-6)  # normalised over valid views
         fused = (gate * sampled).sum(dim=1)
         var = (gate * (sampled - fused.unsqueeze(1)) ** 2).sum(dim=1).mean(dim=-1, keepdim=True)
