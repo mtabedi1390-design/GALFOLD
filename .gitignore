@@ -65,3 +65,6 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# local job registry (run history, not source)
+.galfold/

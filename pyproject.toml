@@ -25,7 +25,10 @@ Repository = "https://github.com/mtabedi1390-design/GALFOLD"
 
 [project.optional-dependencies]
 tng = ["h5py>=3.8"]
-test = ["pytest>=7"]
+# PyYAML is a real test dependency: the lifecycle tests parse
+# .github/workflows/kaggle-runner.yml to assert the no-idle invariants
+# (no cron trigger, bounded polling, spec-derived session cap).
+test = ["pytest>=7", "pyyaml>=6"]
 # Optional agent-infrastructure extras (never required by the science package):
 # - experiment: FITS input for scripts/experiments/m1_5_cvae_baseline.py
 # - model-mesh: OS credential-store access for src/galfold/providers/

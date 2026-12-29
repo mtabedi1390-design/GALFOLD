@@ -5,6 +5,24 @@ version tags of the form `vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added — On-demand compute lifecycle layer
+
+- `src/galfold/job_runtime.py`: bounded job specs (12 h session-aware
+  validation), monotonic deadline with finalization reserve, atomic
+  fsync-verified checkpoints, terminal-only state machine, and a finalize
+  order that writes `job_report.json` only after the checkpoint re-hashes
+  clean.
+- `scripts/kaggle/job_lifecycle.py` (validate/plan/record/report/
+  resume-plan) and `scripts/kaggle/verify_job_artifacts.py` (re-hashes
+  downloaded checkpoints, enforces `failure.txt` semantics).
+- `infra/kaggle/job_runner.py` + `infra/kaggle/jobs/*.json`: one GPU session
+  per job, real model path, resume from a mounted checkpoint, exit on
+  terminal state (which releases the GPU).
+- Workflow `operation=job` with spec-derived session cap and poll budget;
+  `push:` trigger removed so committing a file can no longer start a GPU run.
+- `docs/ON_DEMAND_COMPUTE_LIFECYCLE.md` (inspected Kaggle behaviour, bounds,
+  resume, executed-vs-planned).
+
 ### Added — M1.6 PyTorch probabilistic reconstruction line
 
 - Independent 10-question cVAE audit with four reproducible probes
