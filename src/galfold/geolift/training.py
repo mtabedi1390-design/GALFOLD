@@ -1,29 +1,34 @@
-"""GeoLift-HVAE-PR training pipeline (staged, loss-decomposed, logged).
+"""GeoLift-HVAE-PR training pipeline (v2): curriculum, validation, resume, AMP.
 
-Loss components (each logged independently; ablatable):
+Curriculum (epoch-staged, all stages train the *integrated* model):
 
-- ``nll``: per-cell Gaussian NLL of the predicted density fraction against
-  the normalized target, with the predicted per-cell log-variance
-  (uncertainty-aware; the inverse problem is not uniquely identifiable);
-- ``logmass``: Gaussian NLL of predicted log-total-mass vs target (the
-  only absolute-scale term);
-- ``kl``: hierarchical latent KL with epoch-annealed weight;
-- ``view``: projection-consistency: predicted field projected along the
-  three volume axes vs the observed mass maps (relative MSE, mass
-  modality only);
-- ``teacher``: posterior distillation toward the Teacher hierarchy
-  fractions (training only, TEACHER_ASSISTED mode);
-- ``resid_stab``: penalizes residual growth across recycling iterations;
-- ``conservation``: monitored, never penalized — exact by construction.
+* ``teacher_assisted`` (epochs < ``teacher_epochs``): TEACHER_ASSISTED mode —
+  the reasoner receives privileged Teacher Single/Pair states; losses:
+  density NLL, log-mass NLL, hierarchical KL, projection consistency,
+  hierarchy split NLL (teacher child fractions), latent distillation, and
+  student-state distillation (a parallel STUDENT forward is pulled toward
+  the teacher-assisted reasoner states — the Student *learns to stand
+  alone* while still privileged);
+* ``student`` (epochs < teacher_epochs + distill_epochs``): STUDENT mode with
+  teacher *targets* only (labels, never inputs) + state distillation;
+* ``refinement`` (later epochs): STUDENT mode, recycling stability active.
 
-Deterministic seeds, JSONL event log, checkpoints (model+optimizer+config+
-history), resume support. Teacher states come from the Particle Teacher
-(CIC-volume macro-particle surrogate on the retained npz cohort; the raw
-cutouts are not retained — see the honest-data-status note in the report).
+Every epoch runs a validation pass in STUDENT mode (no teacher, no HDF5)
+and keeps the best checkpoint by validation TV distance. Checkpoints store
+model / optimizer / scheduler / RNG / epoch / step / best metric and are
+resumable. Mixed precision (fp16 autocast + GradScaler) is used on CUDA;
+mass splits, softmax fractions, KL, NLL and all mass sums run in fp32
+(autocast disabled inside the decoder).
+
+Modality: projected surface mass in, intrinsic stellar mass density out —
+never optical intensity.
 """
 from __future__ import annotations
 
 import json
+import math
+import os
+import platform
 import time
 from pathlib import Path
 from typing import Dict, Optional
@@ -34,165 +39,308 @@ from torch import nn
 
 from .config import GeoLiftConfig
 from .contracts import ReasonerMode
-from .data import GalaxyNpzDataset, batch_collate
-from .evaluation import resize_maps, resize_volume
-from .particle import (HierarchicalParticleEncoder, ParticleTeacher,
-                        volume_macro_particles)
+from .data import SyntheticNativePopulation, batch_collate, dataset_info
+from .evaluation import calibration_report, resize_volume
+from .recycling import resize_maps_mass_conserving
+from .particle import HierarchicalParticleEncoder, ParticleTeacher, volume_macro_particles
 
 
 def normalized_fraction(volume: torch.Tensor) -> torch.Tensor:
     v = volume.clamp(min=0)
-    return v / (v.sum(dim=(-3, -2, -1), keepdim=True) + 1e-12)
+    return v / (v.sum(dim=(-3, -2, -1), keepdim=True) + 1e-30)
 
 
-def nll_density(pred_frac: torch.Tensor, target_frac: torch.Tensor,
-                logvar: torch.Tensor) -> torch.Tensor:
-    """Per-cell Gaussian NLL between normalized fields with predicted var."""
-    var = torch.exp(logvar).clamp(min=1e-6)
+def nll_density(pred_frac: torch.Tensor, target_frac: torch.Tensor, logvar: torch.Tensor) -> torch.Tensor:
+    """Gaussian NLL between normalised density fields under the predicted variance."""
+    var = torch.exp(logvar).clamp(min=1e-10)
     mse = (pred_frac - target_frac).pow(2)
     return (0.5 * (mse / var + logvar + float(np.log(2 * np.pi)))).mean()
 
 
 class GeoLiftTrainer:
-    def __init__(self, model, dataset_root: str, cfg: GeoLiftConfig,
-                 out_dir: str, device: str = "cpu"):
-        self.model = model
-        self.cfg = cfg
-        self.dataset_root = dataset_root
-        self.device = device
-        self.out = Path(out_dir)
-        self.out.mkdir(parents=True, exist_ok=True)
+    def __init__(self, model, cfg: GeoLiftConfig, out_dir: str, device: str = "cpu",
+                 train_ds=None, val_ds=None, teacher_levels: Optional[dict] = None):
+        self.model, self.cfg, self.device = model, cfg, device
+        self.out = Path(out_dir); self.out.mkdir(parents=True, exist_ok=True)
         self.events_path = self.out / "events.jsonl"
-        torch.manual_seed(cfg.seed)
-        np.random.seed(cfg.seed)
-        self.teacher_encoder = HierarchicalParticleEncoder(
-            half_extent=cfg.half_extent, levels=(cfg.coarse, cfg.fine),
-            grid=cfg.grid)
-        self.teacher = ParticleTeacher(self.teacher_encoder)
+        torch.manual_seed(cfg.seed); np.random.seed(cfg.seed)
+        self.train_ds = train_ds
+        self.val_ds = val_ds
+        # hierarchy / refinement targets at every decoded split level plus the first
+        # sparse level (the decoded grid itself), so the learned splits are supervised
+        # wherever the particles resolve the level
+        levels = tuple(sorted({cfg.coarse, cfg.fine, 2 * cfg.fine, int(cfg.target_grid)}))
+        self.teacher = ParticleTeacher(HierarchicalParticleEncoder(
+            half_extent=cfg.half_extent, levels=(cfg.coarse, cfg.fine), grid=cfg.grid,
+            refinement_levels=tuple(teacher_levels or levels)))
+        self.edges = model.edge_set()
+        self.coords = model.cell_coords()
         self.history: Dict[str, list] = {}
+        self.step = 0
+        self.epoch = 0
+        self.best = {"metric": float("inf"), "epoch": -1, "step": -1}
+        self.opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+        self.sched = torch.optim.lr_scheduler.OneCycleLR(
+            self.opt, max_lr=cfg.lr, total_steps=max(1, cfg.epochs * 1000), pct_start=0.1) if cfg.one_cycle else None
+        self.scaler = torch.amp.GradScaler("cuda", enabled=(device.startswith("cuda") and cfg.amp))
+        self.use_cuda = device.startswith("cuda")
+        self.amp = self.use_cuda and cfg.amp
+        self._rng_state = None
 
+    # ---- logging ------------------------------------------------------------------
     def _log(self, rec: dict):
         rec = {"t": round(time.time(), 3), **rec}
         with self.events_path.open("a") as fh:
             fh.write(json.dumps(rec) + "\n")
         for k, v in rec.items():
-            if isinstance(v, (int, float)):
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
                 self.history.setdefault(k, []).append(v)
 
-    def _losses(self, out: dict, batch: dict, teacher_states=None,
-                epoch: int = 0) -> tuple:
+    # ---- teacher states ------------------------------------------------------------
+    def _teacher_states(self, batch):
         cfg = self.cfg
-        # the target volume / observed maps live on the dataset grid (32^3);
-        # bring them to the model's decode grid mass-conservingly so every
-        # preset (smoke 16^3, cpu 32^3, kaggle_gpu 64^3) compares on the
-        # same grid without corrupting shapes or mass
-        target = resize_volume(batch["volume"].to(out["volume"].device),
-                               out["volume"].shape[-1]).clamp(min=0)
-        tgt_frac = normalized_fraction(target).reshape(-1, cfg.target_grid ** 3)
-        pred_frac = normalized_fraction(out["volume"]).reshape(-1, cfg.target_grid ** 3)
+        if "particles" in batch:
+            return self.teacher.supervise_batch(list(batch["particles"]), edges=self.edges, cell_coords=self.coords)
+        if "volume" in batch and cfg.surrogate_teacher:
+            pbs = volume_macro_particles(batch["volume"].numpy(), cfg.half_extent)
+            return self.teacher.supervise_batch(pbs, edges=self.edges, cell_coords=self.coords)
+        return None
+
+    def _model_kwargs(self, batch):
+        kw = {"view_mask": batch.get("view_mask"), "band_ids": batch.get("band_ids"),
+              "band_mask": batch.get("band_mask")}
+        if "view_bases" in batch:
+            kw["view_bases"] = batch["view_bases"]
+        return kw
+
+    # ---- losses ----------------------------------------------------------------------
+    def _losses(self, out: dict, batch: dict, teacher_states, epoch: int, stage: str,
+                teacher_singles: Optional[torch.Tensor] = None) -> tuple:
+        cfg = self.cfg
+        target = resize_volume_mass_conserving(batch["volume"].to(out["volume"].device), out["volume"].shape[-1]).clamp(min=0)
+        tgt_frac = normalized_fraction(target)
+        pred_frac = normalized_fraction(out["volume"])
         lv = out["field"]["logvar_density"]
-        if lv.shape[1] != pred_frac.shape[1]:
-            lv = torch.nn.functional.interpolate(
-                lv.unsqueeze(1), size=cfg.target_grid ** 3, mode="linear").squeeze(1)
-        nll = nll_density(pred_frac, tgt_frac, lv)
-        logM_pred = out["field"]["log_total"]
+        if lv.shape[-1] != pred_frac.reshape(pred_frac.shape[0], -1).shape[1]:
+            lv = torch.nn.functional.interpolate(lv.unsqueeze(1), size=pred_frac.reshape(pred_frac.shape[0], -1).shape[1], mode="linear").squeeze(1)
+        nll = nll_density(pred_frac.reshape(pred_frac.shape[0], -1), tgt_frac.reshape(tgt_frac.shape[0], -1), lv)
+        logM_pred = out["field"]["log_total"]; log_sigma = out["field"]["log_sigma_total"]
         logM_tgt = torch.log(target.sum(dim=(-3, -2, -1)).clamp(min=1.0))
-        sigma = out["field"]["log_sigma_total"].exp().clamp(min=1e-3, max=10.0)
+        sigma = log_sigma.exp().clamp(min=1e-3, max=10.0)
         logmass = (((logM_pred - logM_tgt) / sigma).pow(2) + 2 * torch.log(sigma)).mean()
         kl = self.model.latent.kl(out["latent"])
         anneal = min(1.0, epoch / max(cfg.kl_anneal_epochs, 1e-9))
-        views_obs = resize_maps(batch["views_mass"].to(out["maps"].device),
-                                out["maps"].shape[-1])
-        num = (out["maps"] - views_obs).pow(2).mean(dim=(-2, -1))
-        den = views_obs.pow(2).mean(dim=(-2, -1)) + 1e-12
-        view = (num / den).mean()
+        views_obs = resize_maps_mass_conserving(batch["views_mass"].to(out["maps"].device), out["maps"].shape[-1])
+        vm = batch.get("view_mask")
+        num = (out["maps"] - views_obs).pow(2).mean(dim=(-2, -1)); den = views_obs.pow(2).mean(dim=(-2, -1)) + 1e-12
+        rel = num / den
+        view = rel.mean()
         teacher = torch.zeros((), device=nll.device)
+        hier = torch.zeros((), device=nll.device)
         if teacher_states is not None:
-            teacher = self.model.latent.teacher_distillation(
-                out["latent"], teacher_states.latent_targets)
-        hist = out.get("diagnostics", {}).get("recycling") or []
+            teacher = self.model.latent.teacher_distillation(out["latent"], teacher_states.latent_targets)
+            hier = self.model.supervised_split_levels(out, teacher_states, max_level=cfg.max_supervised_split_level)
+        distill = torch.zeros((), device=nll.device)
+        if teacher_singles is not None:
+            distill = (out["reasoner_singles"] - teacher_singles.detach()).pow(2).mean()
+        refiner = torch.zeros((), device=nll.device); gate = torch.zeros((), device=nll.device)
+        if teacher_states is not None and "refinement_targets" in dir(teacher_states):
+            rs = self.model.refiner_supervision(out, teacher_states)
+            refiner, gate = rs["split_nll"], rs["gate_bce"]
+        hist = self.model.diagnostics.get("recycling") or []
         resid_stab = torch.zeros((), device=nll.device)
-        if len(hist) > 1:
-            grows = torch.tensor([h["resid_abs_mean"] for h in hist],
-                                   device=nll.device, dtype=nll.dtype)
+        if len(hist) > 1 and stage == "refinement":
+            grows = torch.tensor([h["resid_abs_mean"] for h in hist], device=nll.device, dtype=nll.dtype)
             resid_stab = (grows[1:] - grows[:-1]).clamp(min=0).mean()
-        total = (cfg.w_nll * nll + cfg.w_logmass * logmass +
-                  cfg.w_kl * anneal * kl + cfg.w_view * view +
-                  cfg.w_teacher * teacher + cfg.w_resid_stab * resid_stab)
-        parts = {"loss": float(total.detach()),
-                 "nll": float(nll.detach()), "logmass": float(logmass.detach()),
-                 "kl": float(kl.detach()), "view_rel_mse": float(view.detach()),
-                 "teacher": float(teacher.detach()),
+        total = (cfg.w_nll * nll + cfg.w_logmass * logmass + cfg.w_kl * anneal * kl +
+                 cfg.w_view * view + cfg.w_teacher * teacher + cfg.w_hier * hier +
+                 cfg.w_distill * distill + cfg.w_resid_stab * resid_stab +
+                 cfg.w_refiner * refiner + cfg.w_refiner * gate)
+        parts = {"loss": float(total.detach()), "nll": float(nll.detach()), "logmass": float(logmass.detach()),
+                 "kl": float(kl.detach()), "view_rel_mse": float(view.detach()), "teacher": float(teacher.detach()),
+                 "hier_nll": float(hier.detach()), "distill": float(distill.detach()),
+                 "refiner_split_nll": float(refiner.detach()), "refiner_gate_bce": float(gate.detach()),
                  "resid_stab": float(resid_stab.detach()),
                  "conservation_err": float(out["conservation_error"].detach()),
-                 "log_mass_pred": float(logM_pred.mean().detach()),
-                 "log_mass_tgt": float(logM_tgt.mean().detach())}
+                 "log_mass_err": float((logM_pred - logM_tgt).abs().mean().detach())}
         return total, parts
 
-    def train(self, epochs: Optional[int] = None, quiet: bool = False):
+    def _stage(self, epoch: int) -> str:
+        if epoch < self.cfg.teacher_epochs:
+            return "teacher_assisted"
+        if epoch < self.cfg.teacher_epochs + self.cfg.distill_epochs:
+            return "student"
+        return "refinement"
+
+    # ---- one optimisation step --------------------------------------------------------
+    def train_step(self, batch: dict, epoch: int) -> dict:
+        cfg = self.cfg
+        stage = self._stage(epoch)
+        self.model.train()
+        images = batch["images"].to(self.device, non_blocking=True)
+        observed = batch["views_mass"].to(self.device, non_blocking=True)
+        kw = self._model_kwargs(batch)
+        # Teacher *targets* (hierarchy fractions, child fractions, total mass) are labels
+        # and stay available in every stage; only the privileged Teacher *inputs* into the
+        # reasoner are restricted to the teacher-assisted stage.
+        teacher_states = self._teacher_states(batch) if cfg.use_teacher else None
+        # the model owns autocast placement (fp16 only in encoder/lifting/reasoner)
+        self.model.amp_dtype = torch.float16 if self.amp else None
+        if stage == "teacher_assisted":
+            out_t = self.model(images, observed=observed, teacher_states=teacher_states,
+                               mode=ReasonerMode.TEACHER_ASSISTED, use_sample=cfg.use_sample, **kw)
+            out = self.model(images, observed=observed, teacher_states=None,
+                             mode=ReasonerMode.STUDENT, use_sample=cfg.use_sample, **kw)
+            # privileged branch: full losses; student branch: its own losses + distillation
+            # toward the teacher-assisted reasoner states (detach: the target is fixed)
+            loss, parts = self._losses(out_t, batch, teacher_states, epoch, stage)
+            loss_s, parts_s = self._losses(out, batch, teacher_states, epoch, stage,
+                                           teacher_singles=out_t["reasoner_singles"])
+            # geometric pair-state distillation (student pairs -> teacher-assisted pairs)
+            distill_pairs = (out["pairs"] - out_t["pairs"].detach()).pow(2).mean()
+            parts["distill_pairs"] = float(distill_pairs.detach())
+            loss = loss + 0.5 * loss_s + cfg.w_distill * distill_pairs
+            parts = {**parts, "student_loss": parts_s["loss"], "student_nll": parts_s["nll"]}
+        else:
+            out = self.model(images, observed=observed, teacher_states=None,
+                             mode=ReasonerMode.STUDENT, use_sample=cfg.use_sample, **kw)
+            loss, parts = self._losses(out, batch, teacher_states, epoch, stage)
+        self.opt.zero_grad(set_to_none=True)
+        self.scaler.scale(loss).backward()
+        self.scaler.unscale_(self.opt)
+        gn = nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
+        self.scaler.step(self.opt); self.scaler.update()
+        if self.sched is not None:
+            self.sched.step()
+        self.step += 1
+        parts["grad_norm"] = float(gn.detach()) if torch.is_tensor(gn) else float(gn)
+        parts["stage"] = stage
+        return parts
+
+    # ---- epochs -----------------------------------------------------------------------
+    def run_epoch(self, epoch: int, quiet: bool = False) -> dict:
+        cfg = self.cfg
+        ds = self.train_ds
+        order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed + epoch)).tolist()
+        agg: Dict[str, float] = {}; n = 0
+        t0 = time.time()
+        for bi in range(0, len(order), cfg.batch_size):
+            batch = batch_collate([ds[i] for i in order[bi:bi + cfg.batch_size]])
+            parts = self.train_step(batch, epoch)
+            n += 1
+            for k, v in parts.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    agg[k] = agg.get(k, 0.0) + v
+            if self.step % cfg.log_every == 0 and not quiet:
+                self._log({"event": "step", "step": self.step, "epoch": epoch, **{k: v for k, v in parts.items() if k != "stage"}, "stage": parts["stage"]})
+        ep = {k: v / n for k, v in agg.items() if k != "stage"}
+        ep.update({"event": "epoch", "epoch": epoch, "stage": self._stage(epoch),
+                   "samples_per_s": n * cfg.batch_size / max(time.time() - t0, 1e-6),
+                   "gpu_mem_alloc_mb": torch.cuda.memory_allocated() / 2**20 if self.use_cuda else 0.0,
+                   "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2**20 if self.use_cuda else 0.0})
+        self._log(ep)
+        return ep
+
+    @torch.no_grad()
+    def validate(self) -> dict:
+        if self.val_ds is None or len(self.val_ds) == 0:
+            return {}  # no validation galaxies in this split (log nothing, keep last checkpoint)
+        self.model.eval()
+        rows = []
+        for bi in range(0, len(self.val_ds), self.cfg.batch_size):
+            batch = batch_collate([self.val_ds[i] for i in range(bi, min(bi + self.cfg.batch_size, len(self.val_ds)))])
+            images = batch["images"].to(self.device)
+            out = self.model.infer_student(images, observed=batch["views_mass"].to(self.device), **self._model_kwargs(batch))
+            rows.append(evaluate_batch(out, batch, self.cfg.half_extent))
+        return aggregate_rows(rows)
+
+    def train(self, epochs: Optional[int] = None, quiet: bool = False, time_budget_s: Optional[float] = None,
+              max_steps: Optional[int] = None) -> dict:
         cfg = self.cfg
         epochs = epochs or cfg.epochs
-        max_files = cfg.max_files or None
-        ds = GalaxyNpzDataset(self.dataset_root, split="train", seed=cfg.seed,
-                               max_files=max_files)
-        opt = torch.optim.AdamW(self.model.parameters(), lr=cfg.lr,
-                                 weight_decay=cfg.weight_decay)
-        self._log({"event": "train_start", "n_train": len(ds),
-                  "split_sizes": ds.split_sizes(),
-                  "leak": ds.leak_report(),
-                  "convention_err_max": max(ds.convention_errors or [0.0])})
-        step = 0
-        for epoch in range(epochs):
-            self.model.train()
-            order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed + epoch))
-            ep = {"epoch": epoch}
-            n_batches = 0
-            for bi in range(0, len(order), cfg.batch_size):
-                idx = order[bi:bi + cfg.batch_size].tolist()
-                batch = batch_collate([ds[i] for i in idx])
-                images = batch["images"].to(self.device)
-                observed = batch["views_mass"].to(self.device)
-                teacher_states = None
-                if cfg.use_teacher:
-                    pbs = volume_macro_particles(
-                        batch["volume"].numpy(), half_extent=cfg.half_extent)
-                    if isinstance(pbs, dict) and "singles" in pbs:
-                        teacher_states = pbs
-                    else:
-                        teacher_states = self.teacher.supervise_batch(pbs)
-                out = self.model(images, teacher_states=teacher_states,
-                                  observed=observed,
-                                  mode=ReasonerMode.TEACHER_ASSISTED if teacher_states else ReasonerMode.STUDENT,
-                                  use_sample=cfg.use_sample)
-                total, parts = self._losses(out, batch, teacher_states, epoch)
-                opt.zero_grad(set_to_none=True)
-                total.backward()
-                nn.utils.clip_grad_norm_(self.model.parameters(), 5.0)
-                opt.step()
-                step += 1
-                n_batches += 1
-                for k, v in parts.items():
-                    ep.setdefault(k, 0.0)
-                    ep[k] += v
-                if step % cfg.log_every == 0 and not quiet:
-                    self._log({"event": "step", "step": step, **parts})
-            for k in list(ep.keys()):
-                if k != "epoch":
-                    ep[k] = ep[k] / max(n_batches, 1)
-            ep["event"] = "epoch"
-            self._log(ep)
-        self.save_checkpoint(epochs, step)
-        return self.history
+        t_start = time.time()
+        self._log({"event": "train_start", "config": cfg.__dict__, "n_train": len(self.train_ds),
+                   "n_val": len(self.val_ds) if self.val_ds is not None else 0,
+                   "data_info": dataset_info(self.train_ds), "stage_plan": {
+                       "teacher_epochs": cfg.teacher_epochs, "distill_epochs": cfg.distill_epochs},
+                   "torch": torch.__version__, "cuda": torch.cuda.is_available(),
+                   "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+                   "python": platform.python_version(), "params": self.model.parameter_count()["total"]})
+        stopped = "epochs"
+        for epoch in range(self.epoch, epochs):
+            self.epoch = epoch
+            ep = self.run_epoch(epoch, quiet=quiet)
+            val = self.validate()
+            self._log({"event": "validation", "epoch": epoch, **val})
+            key = val.get("val_tv", float("inf"))
+            improved = val and key < self.best["metric"]
+            if improved:
+                self.best = {"metric": float(key), "epoch": epoch, "step": self.step}
+                self.save_checkpoint("best")
+            self.save_checkpoint("last")
+            if time_budget_s is not None and time.time() - t_start > time_budget_s:
+                stopped = "time_budget"; break
+            if max_steps is not None and self.step >= max_steps:
+                stopped = "max_steps"; break
+        self._log({"event": "train_end", "epochs_done": self.epoch + 1, "steps": self.step, "stopped": stopped,
+                   "best": self.best, "wall_s": time.time() - t_start})
+        return {"history": self.history, "best": self.best, "steps": self.step, "stopped": stopped}
 
-    def save_checkpoint(self, epochs_done: int, steps: int):
-        torch.save({"model": self.model.state_dict(),
-                    "config": self.cfg.__dict__,
-                    "epochs_done": epochs_done, "steps": steps,
-                    "history": self.history},
-                   self.out / "checkpoint.pt")
+    # ---- checkpoints ---------------------------------------------------------------------
+    def save_checkpoint(self, tag: str = "last"):
+        torch.save({"model": self.model.state_dict(), "optimizer": self.opt.state_dict(),
+                    "scheduler": self.sched.state_dict() if self.sched else None,
+                    "scaler": self.scaler.state_dict(), "epoch": self.epoch, "step": self.step,
+                    "best": self.best, "config": self.cfg.__dict__,
+                    "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()}},
+                   self.out / f"checkpoint_{tag}.pt")
 
-    @staticmethod
-    def load_checkpoint(model, path) -> dict:
+    def load_checkpoint(self, path, tag_resume: bool = True) -> dict:
         ck = torch.load(path, map_location="cpu", weights_only=False)
-        model.load_state_dict(ck["model"])
+        self.model.load_state_dict(ck["model"])
+        if tag_resume and "optimizer" in ck:
+            self.opt.load_state_dict(ck["optimizer"])
+            if self.sched is not None and ck.get("scheduler"):
+                self.sched.load_state_dict(ck["scheduler"])
+            self.scaler.load_state_dict(ck.get("scaler", {}))
+            self.epoch = int(ck.get("epoch", -1)) + 1
+            self.step = int(ck.get("step", 0))
+            self.best = ck.get("best", self.best)
+            if ck.get("rng"):
+                torch.set_rng_state(ck["rng"]["torch"]); np.random.set_state(ck["rng"]["numpy"])
         return ck
+
+
+def evaluate_batch(out: dict, batch: dict, half_extent: float) -> dict:
+    """Per-batch Student metrics on the mass modality (dict of floats)."""
+    vol_pred = out["volume"].detach()
+    vol_tgt = resize_volume_mass_conserving(batch["volume"].to(vol_pred.device), vol_pred.shape[-1]).clamp(min=0)
+    views_obs = resize_maps_mass_conserving(batch["views_mass"].to(out["maps"].device), out["maps"].shape[-1])
+    p = normalized_fraction(vol_pred); t = normalized_fraction(vol_tgt)
+    tv = 0.5 * (p - t).abs().sum(dim=(-3, -2, -1))
+    mass_rel = (vol_pred.sum(dim=(-3, -2, -1)) - vol_tgt.sum(dim=(-3, -2, -1))).abs() / vol_tgt.sum(dim=(-3, -2, -1)).clamp(min=1e-30)
+    rel = ((out["maps"] - views_obs).pow(2).mean(dim=(-2, -1)) / (views_obs.pow(2).mean(dim=(-2, -1)) + 1e-12)).mean(dim=1)
+    pf = p.reshape(p.shape[0], -1); tf = t.reshape(t.shape[0], -1)
+    lv = out["field"]["logvar_density"]
+    if lv.shape[-1] != pf.shape[1]:
+        lv = torch.nn.functional.interpolate(lv.unsqueeze(1), size=pf.shape[1], mode="linear").squeeze(1)
+    cal = calibration_report(pf, tf, lv)
+    err = (pf - tf).abs()
+    sig = torch.exp(0.5 * lv)
+    cov = {f"coverage_{k}sigma": float((err <= k * sig).float().mean()) for k in (1, 2, 3)}
+    rows = {"tv": tv.cpu(), "mass_rel_err": mass_rel.cpu(), "view_rel_mse": rel.cpu(),
+            "conservation_err": out["conservation_error"].detach().cpu().reshape(1).expand(vol_pred.shape[0]).clone(),
+            "calibration_ece": torch.tensor(cal["ece"], device=pf.device).expand(vol_pred.shape[0]).clone(),
+            "unc_mean": sig.mean(dim=1).cpu()}
+    rows = {k: v for k, v in rows.items()}
+    rows.update({k: torch.full((vol_pred.shape[0],), v, device=pf.device).cpu() for k, v in cov.items()})
+    return rows
+
+
+def aggregate_rows(rows: list) -> dict:
+    keys = rows[0].keys()
+    return {f"val_{k}": float(torch.cat([r[k] for r in rows]).float().mean()) for k in keys}
+
+
+def resize_volume_mass_conserving(vol: torch.Tensor, out_grid: int) -> torch.Tensor:
+    return resize_volume(vol, out_grid)
