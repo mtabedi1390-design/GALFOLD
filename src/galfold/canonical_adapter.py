@@ -113,7 +113,7 @@ def documented_plane_images(sample, dataset) -> np.ndarray:
 def mass_convention() -> Dict[str, str]:
     """The mass convention this adapter emits, stated once."""
     return {
-        "target_prob": "unit-sum mass fraction over the 64^3 cube",
+        "target_prob": "unit-sum mass fraction over the 64^3 cube, (z, y, x) axis order",
         "target_log_mass": "natural logarithm of the in-domain stellar mass in Msun",
         "inverse": "GCBPUModel.volumes() multiplies prob by exp(log_mass)",
         "not_log10": ("the legacy pilot trained on log10 mass and read it back with "
@@ -158,7 +158,7 @@ def to_gcbpu_inputs(sample, dataset, config, view_order: Sequence[str] = VIEW_OR
         raise ValueError(f"config.image_channels {config.image_channels} does not match the "
                          f"adapter output {images.shape[1]} (bands plus availability)")
 
-    mass = np.asarray(sample.target_mass, dtype=np.float64)
+    mass = np.asarray(sample.target_mass, dtype=np.float64)      # stored (x, y, z), Msun
     if mass.shape != (config.out_vox,) * 3:
         raise ValueError(f"target shape {mass.shape} does not match out_vox {config.out_vox}")
     if not np.isfinite(mass).all():
@@ -166,7 +166,15 @@ def to_gcbpu_inputs(sample, dataset, config, view_order: Sequence[str] = VIEW_OR
     if mass.sum() <= 0:
         raise ValueError("target has zero in-domain mass; a normalised distribution is undefined")
     total = float(mass.sum())
-    prob = mass / total
+    # Axis-order bridge, fixed on the R2 training branch: the canonical cube is
+    # stored in (x, y, z) axis order (TargetContract.axis_order) while
+    # GCBPUModel builds volumes in (z, y, x) axis order (galfold.gcbpu.voxel_centres
+    # flattens a (D, H, W) mesh). Feeding the stored array untransposed compares
+    # every prediction against the wrong voxel: a silent axis transposition that
+    # no shape check can catch (it is cubic). The transpose relabels array axes
+    # only; it never rotates the cube. Proven by
+    # test_target_axis_order_matches_the_model_volume_convention.
+    prob = np.ascontiguousarray(mass.transpose(2, 1, 0)) / total
 
     meta = dict(getattr(sample, "metadata", {}) or {})
     diagnostics = dict(meta.get("target_diagnostics") or {})
@@ -207,6 +215,7 @@ def to_gcbpu_inputs(sample, dataset, config, view_order: Sequence[str] = VIEW_OR
             "data_contract": CC.DATA_CONTRACT_VERSION,
             "split_membership_sha256": CC.SPLIT_SHA256,
             "image_plane_operator_applied_here": "exactly once (delivered plane -> documented)",
+            "target_axis_transform": "stored (x, y, z) -> model (z, y, x) via transpose(2, 1, 0)",
             "mass_convention": mass_convention(),
         },
     }
