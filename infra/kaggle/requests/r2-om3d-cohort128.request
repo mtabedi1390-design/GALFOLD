@@ -1,0 +1,17 @@
+request: authorized
+experiment: R2-OM3D Cohort-128 real-data training
+model_parameters: 6011522
+dataset: private canonical Cohort-128 tensors
+split_sha256: cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe
+train_galaxies: 89
+validation_galaxies: 21
+test_partition_access: forbidden
+optimizer_updates: 50
+batch_size: 1
+gradient_accumulation: 2
+seed: 2027
+precision: float32
+validation_every_updates: 10
+checkpoint_every_updates: 25
+branch_isolation: research/r2-om3d-cohort128-training
+merge_to_main: forbidden
