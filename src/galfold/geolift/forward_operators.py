@@ -125,3 +125,93 @@ class InstrumentOperator(_UnsupportedOperator):
 def operator_states() -> dict:
     return {name: (c.state.value, c.input_modality.value, c.output_modality.value)
             for name, c in CONTRACTS.items()}
+
+
+# ---------------------------------------------------------------------------
+# General-camera operators (v2): arbitrary orthographic cameras, exact
+# mass conservation, mass outside the field of view reported (never dropped).
+# ---------------------------------------------------------------------------
+from .geometry import axis_basis, project_volume as _project_volume, random_bases  # noqa: E402
+
+
+class OrthographicCameraProjection:
+    """Intrinsic 3D mass -> intrinsic projected surface mass for *any* camera.
+
+    ``bases``: (V, 3, 3) [u v n] column bases (shared) or (B, V, 3, 3)
+    (per sample). Each map is a differentiable, mass-conserving bilinear
+    splat of the voxel masses (see ``geometry.project_volume``). For
+    ``axis_basis(k)`` with ``n_pix == G`` and ``image_half_extent == half_extent``
+    the map equals ``volume.sum(axis=k)`` exactly (npz convention).
+    """
+
+    contract = CONTRACTS["mass_projection"]
+
+    def __init__(self, bases=None, n_pix: Optional[int] = None, image_half_extent: Optional[float] = None,
+                 half_extent: float = 16.13):
+        self.bases = bases if bases is None else torch.as_tensor(bases, dtype=torch.float32)
+        self.n_pix, self.image_half_extent, self.half_extent = n_pix, image_half_extent, half_extent
+        self.last_meta = {}
+
+    def __call__(self, volume: torch.Tensor, bases=None) -> torch.Tensor:
+        """volume (B, G, G, G) -> maps (B, V, n_pix, n_pix); outside mass in ``last_meta``."""
+        b = self.bases if bases is None else torch.as_tensor(bases, dtype=torch.float32, device=volume.device)
+        if b.dim() == 2:
+            b = b.unsqueeze(0)
+        shared = b.shape[0] == 1
+        V = b.shape[1] if shared or b.shape[0] > 1 else b.shape[0]
+        maps, outside = [], []
+        for v in range(b.shape[1] if b.dim() == 4 else b.shape[0]):
+            rows, outs = [], []
+            for i in range(volume.shape[0]):
+                basis = b[0, v] if (b.dim() == 4 and shared) else (b[i, v] if b.dim() == 4 else b[v])
+                img, out = _project_volume(volume[i], basis.to(volume.device), self.n_pix,
+                                           self.image_half_extent, self.half_extent)
+                rows.append(img); outs.append(out)
+            maps.append(torch.stack(rows)); outside.append(torch.stack(outs))
+        maps = torch.stack(maps, dim=1)
+        self.last_meta = {"input": Modality.STELLAR_MASS_DENSITY_3D.value,
+                          "output": Modality.PROJECTED_SURFACE_MASS_2D.value,
+                          "mass_conservative": True,
+                          "mass_outside_fov": torch.stack(outside, dim=1).detach()}
+        return maps
+
+
+class RadiativeTransferEmulator:
+    """Validation-gated scaffold for a SKIRT-compatible differentiable RT operator.
+
+    A concrete emulator must (i) be trained on SKIRT outputs from the
+    training split only and (ii) pass ``validate`` on *held-out* SKIRT
+    galaxies, bands and views. Until ``validation`` is recorded with a
+    passing report, the contract state is UNSUPPORTED and calling the
+    operator raises :class:`CapabilityError` — a mass projection is never
+    silently substituted for RT intensity.
+    """
+
+    contract = CONTRACTS["radiative_transfer"]
+
+    def __init__(self):
+        self.validation: Optional[dict] = None
+
+    @property
+    def state(self) -> CapabilityState:
+        return CapabilityState.SUPPORTED_VALIDATED if (self.validation and self.validation.get("passed")) \
+            else CapabilityState.UNSUPPORTED
+
+    def validate(self, held_out_report: dict) -> dict:
+        required = ("n_heldout_galaxies", "n_heldout_bands", "n_heldout_views", "max_rel_err", "passed")
+        missing = [k for k in required if k not in held_out_report]
+        if missing:
+            raise ValueError(f"validation report missing {missing}")
+        if held_out_report["n_heldout_galaxies"] < 1 or held_out_report["n_heldout_views"] < 1:
+            raise ValueError("held-out validation needs at least one galaxy and one view")
+        self.validation = dict(held_out_report)
+        return self.validation
+
+    def __call__(self, *a, **kw):
+        raise CapabilityError(
+            "radiative_transfer emulator is UNSUPPORTED: no held-out SKIRT validation exists "
+            f"(state={self.state.value}). Mass projections are not RT intensities.")
+
+
+class InstrumentOperatorV2(_UnsupportedOperator):
+    contract = CONTRACTS["instrument"]
