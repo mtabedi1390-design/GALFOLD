@@ -1,0 +1,330 @@
+name: R2-OM3D Cohort-128 real-data training
+
+# GPU execution is gated by this single explicit request-file change.
+# Ordinary pushes and CI never start a Kaggle GPU session.
+on:
+  push:
+    branches:
+      - research/r2-om3d-cohort128-training
+    paths:
+      - infra/kaggle/requests/r2-om3d-cohort128.request
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: galfold-r2-om3d-cohort128-training
+  cancel-in-progress: false
+
+jobs:
+  publish-and-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME || 'tahaabedi' }}
+      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+      R2_DATASET_SLUG: galfold-r2-cohort128-canonical
+      R2_CHECKPOINT_SLUG: galfold-r2-cohort128-checkpoint
+      KERNEL_TIMEOUT_SECONDS: '5400'
+      KERNEL_POLL_INTERVAL_SECONDS: '45'
+      KERNEL_POLL_MAX_ATTEMPTS: '130'
+
+    steps:
+      - name: Checkout the exact research commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install GALFOLD and Kaggle CLI
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check -e .
+          python -m pip install --disable-pip-version-check kaggle six
+
+      - name: Validate credentials and authoritative kernel handle
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${KAGGLE_API_TOKEN:-}" ]]; then
+            echo "::error::Missing GitHub Actions secret KAGGLE_API_TOKEN."
+            exit 1
+          fi
+          echo "::add-mask::${KAGGLE_API_TOKEN}"
+          if [[ -z "${KAGGLE_KERNEL_ID:-}" || "${KAGGLE_KERNEL_ID}" != */* ]]; then
+            echo "::error::KAGGLE_KERNEL_ID must be username/kernel-slug."
+            exit 1
+          fi
+          echo "Kaggle credentials are present and masked; values are not printed."
+
+      - name: Download the previously verified canonical tensor artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cohort128-canonical-tensors
+          repository: ${{ github.repository }}
+          run-id: '52101094718'
+          github-token: ${{ github.token }}
+          path: cohort
+
+      - name: Verify the actual Cohort-128 tensors before publication
+        run: |
+          set -euo pipefail
+          python scripts/experiments/verify_r2_dataset.py \
+            --dataset cohort \
+            --out "${RUNNER_TEMP}/r2-source-dataset-verification.json"
+          python - <<'PY'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "r2-source-dataset-verification.json")
+          d = json.load(open(p))
+          print("source dataset verified:", {
+              "split": d["split_membership_sha256"],
+              "counts": d["partition_counts"],
+              "train_val_tensors": d["train_val_tensors_verified"],
+              "test_partition_read": d["test_partition_read"],
+          })
+          PY
+
+      - name: Publish the private canonical Kaggle dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          owner = os.environ["KAGGLE_USERNAME"]
+          slug = os.environ["R2_DATASET_SLUG"]
+          meta = {
+              "title": "GALFOLD canonical Cohort-128 tensors for R2-OM3D",
+              "id": f"{owner}/{slug}",
+              "licenses": [{"name": "other"}],
+              "isPrivate": True,
+          }
+          with open("cohort/dataset-metadata.json", "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          PY
+          if kaggle datasets create -p cohort --dir-mode zip; then
+            echo "Created the private canonical dataset."
+          else
+            echo "Dataset may already exist; attempting a version update."
+            kaggle datasets version -p cohort --dir-mode zip \
+              -m "R2-OM3D canonical Cohort-128 ${GITHUB_SHA}"
+          fi
+          echo "PRIVATE_COHORT_HANDLE=${KAGGLE_USERNAME}/${R2_DATASET_SLUG}" >> "$GITHUB_ENV"
+
+      - name: Round-trip verify the private dataset after Kaggle publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROUNDTRIP="${RUNNER_TEMP}/r2-cohort-roundtrip"
+          mkdir -p "$ROUNDTRIP"
+          kaggle datasets download \
+            -d "${KAGGLE_USERNAME}/${R2_DATASET_SLUG}" \
+            -p "$ROUNDTRIP" --unzip
+          python scripts/experiments/verify_r2_dataset.py \
+            --dataset "$ROUNDTRIP" \
+            --out "${RUNNER_TEMP}/r2-roundtrip-verification.json"
+          python - <<'PY'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "r2-roundtrip-verification.json")
+          d = json.load(open(p))
+          assert d["status"] == "passed"
+          assert d["split_membership_sha256"] == "cb7cd759ca94d61d3ad6dd5fb15409f53550c3423a64f586bd3f0c67287ffdbe"
+          print("Private Kaggle dataset round-trip verification passed.")
+          PY
+
+      - name: Inspect the existing private Kaggle kernel before updating it
+        shell: bash
+        run: |
+          set -euo pipefail
+          BACKUP="${RUNNER_TEMP}/kernel-backup"
+          mkdir -p "$BACKUP"
+          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m; then
+            echo "::error::Could not inspect the existing kernel; refusing to overwrite it."
+            exit 1
+          fi
+          python scripts/kaggle/summarize_kernel_backup.py \
+            --dir "$BACKUP" --out "${RUNNER_TEMP}/kernel-backup-summary.json"
+          python - <<'PY'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "kernel-backup-summary.json")
+          d = json.load(open(p))
+          print("Existing kernel structure inspected:", d.get("structure"))
+          if d.get("is_private") not in (True, "true", "True"):
+              raise SystemExit("The existing GALFOLD runner kernel is not private; refusing to push.")
+          PY
+
+      - name: Build the R2-OM3D runner payload with the one private dataset mounted
+        shell: bash
+        run: |
+          set -euo pipefail
+          PAYLOAD="${RUNNER_TEMP}/galfold-r2-om3d-kernel"
+          HANDLE="${KAGGLE_USERNAME}/${R2_DATASET_SLUG}"
+          python scripts/kaggle/build_payload.py \
+            --config infra/kaggle/submit.json \
+            --template infra/kaggle/remote_runner.py \
+            --output "$PAYLOAD" \
+            --commit "${GITHUB_SHA}" \
+            --mode r2_train \
+            --extra-dataset-source "$HANDLE"
+          echo "R2_PAYLOAD=${PAYLOAD}" >> "$GITHUB_ENV"
+
+      - name: Submit the exact R2-OM3D commit to the private Kaggle GPU kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACCELERATOR="$(python -c 'import json; print(json.load(open("infra/kaggle/submit.json", encoding="utf-8")).get("accelerator", "NvidiaTeslaT4"))')"
+          kaggle kernels push \
+            --path "$R2_PAYLOAD" \
+            --accelerator "$ACCELERATOR" \
+            --timeout "$KERNEL_TIMEOUT_SECONDS"
+          echo "Kaggle accepted the R2-OM3D payload; waiting for terminal state."
+
+      - name: Wait for bounded remote completion and collect kernel logs
+        shell: bash
+        run: |
+          set -euo pipefail
+          RAW="${RUNNER_TEMP}/kernel-status.txt"
+          STATE="unknown"
+          for attempt in $(seq 1 "$KERNEL_POLL_MAX_ATTEMPTS"); do
+            set +e
+            kaggle kernels status "$KAGGLE_KERNEL_ID" > "$RAW" 2>&1
+            rc=$?
+            set -e
+            STATE="$(python scripts/kaggle/parse_kernel_status.py \
+              --cli-output "$(cat "$RAW")" --cli-exit "$rc")"
+            echo "[poll ${attempt}/${KERNEL_POLL_MAX_ATTEMPTS}] state=${STATE}"
+            if [[ "$STATE" == "complete" ]]; then
+              break
+            fi
+            if [[ "$STATE" == "error" || "$STATE" == "cancelled" ]]; then
+              kaggle kernels logs "$KAGGLE_KERNEL_ID" \
+                > "${RUNNER_TEMP}/kernel-logs.txt" 2>&1 || true
+              tail -c 5000 "${RUNNER_TEMP}/kernel-logs.txt" || true
+              echo "::error::Remote R2-OM3D kernel ended in state ${STATE}."
+              exit 1
+            fi
+            sleep "$KERNEL_POLL_INTERVAL_SECONDS"
+          done
+          if [[ "$STATE" != "complete" ]]; then
+            kaggle kernels logs "$KAGGLE_KERNEL_ID" \
+              > "${RUNNER_TEMP}/kernel-logs.txt" 2>&1 || true
+            tail -c 5000 "${RUNNER_TEMP}/kernel-logs.txt" || true
+            echo "::error::Remote R2-OM3D kernel did not complete within the bounded poll budget."
+            exit 1
+          fi
+          kaggle kernels logs "$KAGGLE_KERNEL_ID" \
+            > "${RUNNER_TEMP}/kernel-logs.txt" 2>&1 || true
+          echo "Remote Kaggle kernel reached terminal COMPLETE."
+
+      - name: Download and independently verify the R2 training outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/r2-output"
+          mkdir -p "$OUT"
+          kaggle kernels output "$KAGGLE_KERNEL_ID" \
+            --path "$OUT" \
+            --file-pattern '(runtime_report\.json|run_manifest\.json|failure\.txt|r2_train_summary\.json|r2_gpu_smoke\.json|r2_metrics\.json|checkpoint\.pt)' \
+            --force
+          FAILURE="$(find "$OUT" -name failure.txt -print -quit)"
+          if [[ -n "$FAILURE" ]]; then
+            echo "::error::Remote runner emitted failure.txt:"
+            head -c 4000 "$FAILURE"
+            exit 1
+          fi
+          python scripts/experiments/verify_r2_training.py \
+            --output-dir "$OUT" \
+            --expected-commit "$GITHUB_SHA" \
+            --min-updates 50 \
+            > "${RUNNER_TEMP}/r2-acceptance.json"
+          cat "${RUNNER_TEMP}/r2-acceptance.json"
+          echo "R2_OUTPUT=${OUT}" >> "$GITHUB_ENV"
+
+      - name: Publish the verified checkpoint and reports to a private Kaggle dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$R2_OUTPUT"
+          CKPT="$(find "$OUT" -name checkpoint.pt -print -quit)"
+          SUMMARY="$(find "$OUT" -name r2_train_summary.json -print -quit)"
+          METRICS="$(find "$OUT" -name r2_metrics.json -print -quit)"
+          SMOKE="$(find "$OUT" -name r2_gpu_smoke.json -print -quit)"
+          test -n "$CKPT" && test -n "$SUMMARY" && test -n "$METRICS" && test -n "$SMOKE"
+          PRIVATE_OUT="${RUNNER_TEMP}/r2-private-checkpoint"
+          mkdir -p "$PRIVATE_OUT"
+          cp "$CKPT" "$SUMMARY" "$METRICS" "$SMOKE" "$PRIVATE_OUT/"
+          python - <<'PY'
+          import json, os
+          owner = os.environ["KAGGLE_USERNAME"]
+          slug = os.environ["R2_CHECKPOINT_SLUG"]
+          meta = {
+              "title": "GALFOLD R2-OM3D Cohort-128 trained checkpoint",
+              "id": f"{owner}/{slug}",
+              "licenses": [{"name": "other"}],
+              "isPrivate": True,
+          }
+          with open(os.path.join(os.environ["PRIVATE_OUT"], "dataset-metadata.json"), "w", encoding="utf-8") as f:
+              json.dump(meta, f, indent=2)
+          PY
+          HANDLE="${KAGGLE_USERNAME}/${R2_CHECKPOINT_SLUG}"
+          if kaggle datasets create -p "$PRIVATE_OUT" --dir-mode zip; then
+            echo "Created the private R2 checkpoint dataset."
+          else
+            kaggle datasets version -p "$PRIVATE_OUT" --dir-mode zip \
+              -m "R2-OM3D step-50 checkpoint ${GITHUB_SHA}"
+          fi
+          echo "R2_CHECKPOINT_HANDLE=${HANDLE}" >> "$GITHUB_ENV"
+        env:
+          PRIVATE_OUT: ${{ runner.temp }}/r2-private-checkpoint
+
+      - name: Verify the private checkpoint dataset round-trip
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROUNDTRIP="${RUNNER_TEMP}/r2-checkpoint-roundtrip"
+          mkdir -p "$ROUNDTRIP"
+          kaggle datasets download \
+            -d "$R2_CHECKPOINT_HANDLE" \
+            -p "$ROUNDTRIP" --unzip
+          python - <<'PY'
+          import hashlib, json, os, pathlib, sys
+          root = pathlib.Path(os.environ["ROUNDTRIP"])
+          summary = json.loads((root / "r2_train_summary.json").read_text())
+          checkpoint = root / "checkpoint.pt"
+          digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+          if digest != summary.get("checkpoint_sha256"):
+              sys.exit("private checkpoint round-trip SHA-256 mismatch")
+          if summary.get("status") != "passed":
+              sys.exit("private checkpoint summary is not accepted")
+          print("Private checkpoint round-trip SHA-256 verified.")
+          PY
+        env:
+          ROUNDTRIP: ${{ runner.temp }}/r2-checkpoint-roundtrip
+
+      - name: Print final non-sensitive run summary
+        if: success()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "r2-acceptance.json")
+          d = json.load(open(p))
+          print(json.dumps({
+              "passed": d["passed"],
+              "commit": d["checked_out_commit"],
+              "gpu": d["gpu"],
+              "parameter_count": d["parameter_count"],
+              "optimizer_steps": d["optimizer_steps"],
+              "split": d["split_membership_sha256"],
+              "test_partition_read": d["test_partition_read"],
+              "checkpoint_sha256": d["checkpoint_sha256"],
+              "private_checkpoint_dataset": os.environ.get("R2_CHECKPOINT_HANDLE"),
+          }, indent=2))
+          PY

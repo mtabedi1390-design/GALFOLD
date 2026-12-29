@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke", "job"}
+ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke", "r2_train", "job"}
 KERNEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*$")
 DATASET_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -133,6 +133,17 @@ def main(argv=None) -> int:
             raise SystemExit(f"invalid dataset handle {handle!r}; want owner/slug")
         if handle not in dataset_sources:
             dataset_sources.append(handle)
+
+    run_config["dataset_sources"] = list(dataset_sources)
+    if mode == "r2_train":
+        # R2 training accepts exactly one canonical Cohort-128 tensor dataset.
+        # The handle is injected into the private kernel configuration and is
+        # also mounted by Kaggle through kernel-metadata.json.
+        if len(dataset_sources) != 1:
+            raise SystemExit(
+                "r2_train requires exactly one dataset source: the private canonical Cohort-128 tensors"
+            )
+        run_config["r2_dataset_handle"] = dataset_sources[0]
 
     if args.output.exists():
         shutil.rmtree(args.output)

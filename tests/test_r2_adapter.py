@@ -239,12 +239,18 @@ class TestGeometricConsistency:
         assert np.allclose(sampled, expected_uv, atol=2.0 / (n - 1)), \
             "the model must sample the image at the projection of the voxel that holds the mass"
 
-    def test_delivered_plane_is_flipped_once_per_view(self):
+    def test_ingested_canonical_plane_is_not_flipped_again(self):
         sample = FakeSample()
-        planes = documented_plane_images(sample, FakeDataset())
+        dataset = FakeDataset()
+        planes = documented_plane_images(sample, dataset)
         assert planes.shape == (4, 5, IMAGE, IMAGE)
-        raw = np.asarray(FakeDataset().model_input(sample, "O1"))
-        assert np.allclose(planes[0], raw[:, :, ::-1])
+        raw = np.asarray(dataset.model_input(sample, "O1"))
+        # The canonical tensor builder already applied the frozen x-mirror at
+        # ingestion. R2 must consume the stored frame unchanged.
+        assert np.allclose(planes[0], raw)
+        assert not np.allclose(planes[0], raw[:, :, ::-1])
+        inputs = to_r2_inputs(sample, r2_config(), dataset=dataset)
+        assert inputs["metadata"]["image_transform_applied_by_adapter"] is False
 
     def test_model_forward_through_the_adapter_on_real_shapes(self):
         model = R2OM3D(r2_config()).eval()

@@ -128,6 +128,9 @@ R2_CONTRACT_KEYS = (
     "normalization_version",
     "data_contract",
     "view_contract",
+    "dataset_manifest_view_contract",
+    "dataset_image_plane_transform",
+    "dataset_transform_applied_at",
     "target_contract",
     "adapter_sha256",
     "model_config",
@@ -326,6 +329,9 @@ def build_r2_provenance(dataset: Any, model_config: R2OM3DConfig,
     split_sha = (getattr(dataset, "split_sha", None)
                  or (contract.split_sha256 if contract is not None else CC.SPLIT_SHA256))
     target = getattr(contract, "target", CC.TARGET_CONTRACT)
+    manifest = getattr(dataset, "manifest", {}) or {}
+    input_contract = manifest.get("input_contract") or {}
+    camera_contract = manifest.get("camera_contract") or {}
     config_dict = model_config.to_dict()
     return {
         "dataset": getattr(contract, "name", "cohort128"),
@@ -337,6 +343,10 @@ def build_r2_provenance(dataset: Any, model_config: R2OM3DConfig,
         "normalization_source_split_sha256": getattr(normalization, "source_split_sha256", None),
         "data_contract": data_contract,
         "view_contract": CC.VIEW_CONTRACT_VERSION,
+        "dataset_manifest_view_contract": manifest.get("view_contract_version"),
+        "dataset_image_plane_transform": input_contract.get("image_plane_transform"),
+        "dataset_transform_applied_at": input_contract.get("transform_applied_at"),
+        "camera_geometry_verified": bool(camera_contract.get("geometry_verified", False)),
         "target_contract": target.version,
         "target_extent_kpc": target.extent_kpc,
         "target_n_vox": target.n_vox,

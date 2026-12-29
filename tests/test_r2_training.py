@@ -343,7 +343,7 @@ class TestControlsAndEvaluation:
         for index, gid in enumerate(batch.galaxy_ids):
             donor = mapping[gid]
             donor_images = dataset.normalization.apply(
-                dataset.load(donor).input_images["O1"])[:, :, ::-1]
+                dataset.load(donor).input_images["O1"])
             assert np.allclose(batch.images[index, 0].numpy(), donor_images, atol=1e-6)
 
     def test_image_free_control_preserves_cameras_and_band_masks(self):

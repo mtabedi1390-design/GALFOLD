@@ -123,7 +123,7 @@ def main() -> int:
 
     repository = checkout_repository(Path("/kaggle/working/GALFOLD"))
     mode = RUN_CONFIG.get("mode", "runtime_smoke")
-    if mode in {"runtime_smoke", "compile", "gpu_smoke"}:
+    if mode in {"runtime_smoke", "compile", "gpu_smoke", "r2_train"}:
         run_command([sys.executable, "-m", "compileall", "-q", "src"], cwd=repository)
     if mode == "gpu_smoke":
         run_command([sys.executable, "-m", "pip", "install", "."], cwd=repository)
@@ -156,7 +156,48 @@ def main() -> int:
     elif mode == "pytest":
         run_command([sys.executable, "-m", "pip", "install", ".", "pytest"], cwd=repository)
         run_command([sys.executable, "-m", "pytest", "-q"], cwd=repository)
-    elif mode not in {"runtime_smoke", "compile", "gpu_smoke"}:
+    elif mode == "r2_train":
+        run_command([sys.executable, "-m", "pip", "install", "."], cwd=repository)
+        handle = str(RUN_CONFIG.get("r2_dataset_handle") or "")
+        if handle.count("/") != 1:
+            raise RuntimeError("r2_train requires one owner/slug canonical dataset handle")
+        dataset_slug = handle.split("/", 1)[1]
+        dataset_dir = Path("/kaggle/input") / dataset_slug
+        if not (dataset_dir / "dataset_manifest.json").is_file():
+            candidates = list(Path("/kaggle/input").glob("*/dataset_manifest.json"))
+            matches = [p.parent for p in candidates if p.parent.name == dataset_slug]
+            if len(matches) != 1:
+                raise RuntimeError(f"canonical dataset manifest not found for {handle!r}")
+            dataset_dir = matches[0]
+        train_out = output_dir / "r2_training"
+        run_command([
+            sys.executable, "scripts/experiments/r2_train.py",
+            "--dataset", str(dataset_dir),
+            "--out", str(train_out),
+            "--max-updates", "50",
+            "--batch-size", "1",
+            "--grad-accum", "2",
+            "--eval-every-updates", "10",
+            "--checkpoint-every-updates", "25",
+            "--seed", "2027",
+            "--device", "cuda",
+            "--authorize-run",
+        ], cwd=repository)
+        summary_path = train_out / "r2_train_summary.json"
+        if not summary_path.is_file():
+            raise RuntimeError("R2 training returned without r2_train_summary.json")
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        if summary.get("status") != "passed":
+            raise RuntimeError("R2 training acceptance failed: " + str(summary.get("reasons")))
+        report["r2_training"] = {
+            "status": summary.get("status"),
+            "parameter_count": summary.get("parameter_count"),
+            "optimizer_steps": (summary.get("counters") or {}).get("optimizer_steps"),
+            "checkpoint_sha256": summary.get("checkpoint_sha256"),
+            "split_membership_sha256": summary.get("split_membership_sha256"),
+            "test_partition_read": summary.get("test_partition_read"),
+        }
+    elif mode not in {"runtime_smoke", "compile", "gpu_smoke", "r2_train"}:
         raise ValueError(f"Unsupported run mode: {mode!r}")
     # runtime_smoke/compile/gpu_smoke already ran compileall above; the
     # gpu_smoke branch additionally executed the functional smoke test.
@@ -166,7 +207,7 @@ def main() -> int:
         ["git", "rev-parse", "HEAD"], cwd=str(repository), text=True
     ).strip()
     report["source_compile"] = (
-        "passed" if mode in {"runtime_smoke", "compile", "gpu_smoke"}
+        "passed" if mode in {"runtime_smoke", "compile", "gpu_smoke", "r2_train"}
         else "not_requested"
     )
     report["status"] = "passed"

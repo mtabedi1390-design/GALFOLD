@@ -87,8 +87,7 @@ def r2_camera_matrices(view_order: Sequence[str] = R2_VIEW_ORDER) -> torch.Tenso
 
     Rows stay ``(pixel_x, pixel_y, camera_forward)``; columns are reordered to
     ``(z, y, x)`` so that ``R @ (z, y, x)`` equals the contract's world->camera
-    transform. The image handed to the encoder must be the documented-plane
-    plane (delivered flip undone once, as in :func:`documented_plane_images`).
+    transform. The image handed to the encoder is already in the canonical tensor frame; the frozen image-plane transform was applied once at ingestion.
     """
     if list(view_order) != list(R2_VIEW_ORDER):
         raise ValueError(f"view_order must be the R2 contract order {list(R2_VIEW_ORDER)}, "
@@ -115,23 +114,25 @@ def r2_camera_matrices(view_order: Sequence[str] = R2_VIEW_ORDER) -> torch.Tenso
 
 def documented_plane_images(sample, dataset,
                             view_order: Sequence[str] = R2_VIEW_ORDER) -> np.ndarray:
-    """Normalised ``(V, C, H, W)`` model images in the documented projection frame.
+    """Return canonical (V, C, H, W) planes without applying another flip.
 
-    The stored tensor is the delivered DR2 plane, i.e. the documented projection
-    composed with ``[[-1, 0], [0, 1]]``; the flip is undone here and nowhere
-    else (it is an involution — a second application mirrors the galaxy back).
+    scripts/data/build_canonical_tensors.py applies the frozen image-plane
+    operator [[-1, 0], [0, 1]] exactly once while ingesting delivered DR2 FITS
+    products. CanonicalDataset tensors are therefore already in the canonical
+    model-input frame. Applying an additional horizontal flip here would undo
+    that correction and silently put pixels in a different frame from the
+    camera matrices. This function deliberately performs no spatial transform.
     """
     planes = []
     for view in view_order:
         normalised = np.asarray(dataset.model_input(sample, view), dtype=np.float32)
-        planes.append(np.ascontiguousarray(np.flip(normalised, axis=-1)))
+        planes.append(np.ascontiguousarray(normalised))
     stacked = np.stack(planes, axis=0)
     if stacked.ndim != 4:
         raise ValueError(f"expected (V, C, H, W), got {stacked.shape}")
     if not np.isfinite(stacked).all():
         raise ValueError("model images contain non-finite values")
     return stacked
-
 
 def target_volume_model_axes(mass: np.ndarray) -> np.ndarray:
     """Stored ``(x, y, z)`` target cube -> model ``(z, y, x)`` axis order.
@@ -230,6 +231,8 @@ def to_r2_inputs(sample, config,
             "exclusion_reason": ("O5 is antipodal to O4 and is retained by the dataset as a "
                                  "control; the R2 architecture contract fixes the model input "
                                  "at O1-O4"),
+            "image_frame_contract": "canonical tensor frame; frozen 2D image-plane transform applied exactly once at ingestion",
+            "image_transform_applied_by_adapter": False,
             "camera_convention": ("contract basis rows (pixel_x, pixel_y, camera_forward); "
                                   f"columns permuted {camera_permutation()} to (z, y, x) "
                                   "for R2's lifting"),
