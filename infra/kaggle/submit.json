@@ -1,5 +1,5 @@
 {
-  "kernel_title": "GALFOLD GeoLift GPU Training — Synthetic Tier",
+  "kernel_title": "GALFOLD Remote GPU Runner",
   "mode": "geolift_train",
   "accelerator": "NvidiaTeslaT4",
   "enable_gpu": true,
