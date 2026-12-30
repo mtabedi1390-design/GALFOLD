@@ -23,7 +23,9 @@ torch = pytest.importorskip("torch", reason="PyTorch is required for the GeoLift
 import h5py  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-FAKE_MASS_MSUN = 60 * 8.5e-4 * 1e10 / 0.6774  # the fake cutout's total stellar mass in Msun
+# Seven of the 60 PartType4 entries are wind-phase; catalogue/API stellar mass
+# must match the 53 genuine stars (SFT>0), not the all-PartType4 sum.
+FAKE_MASS_MSUN = 53 * 8.5e-4 * 1e10 / 0.6774
 
 
 def _load_acquirer():
@@ -111,7 +113,7 @@ def test_acquisition_end_to_end_with_fake_endpoint(tmp_path, monkeypatch):
     monkeypatch.setattr(acq, "fetch_cutout", fake_fetch)
     monkeypatch.setattr(acq, "verify_authentication", lambda key: {"http_status": 200, "simulation": "TNG50-1"})
     monkeypatch.setattr(acq, "validate_subhalo", lambda sid, key: {
-        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 60 * 8.5e-4, "api_metadata_complete": True})
+        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 53 * 8.5e-4, "api_metadata_complete": True})
     monkeypatch.setenv("TNG_API_KEY", "unit-test-key")
     out, raw = tmp_path / "ds", tmp_path / "raw"
     rc = acq.main(["--out", str(out), "--raw-dir", str(raw), "--cohort-size", "4"])
@@ -160,7 +162,7 @@ def test_mass_inconsistent_galaxy_is_excluded(tmp_path, monkeypatch):
     monkeypatch.setattr(acq, "verify_authentication", lambda key: {"http_status": 200})
     # the catalogue reports a stellar mass 30% above the cutout: inconsistent -> excluded, never published
     monkeypatch.setattr(acq, "validate_subhalo", lambda sid, key: {
-        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 60 * 8.5e-4, "api_metadata_complete": True})
+        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 53 * 8.5e-4, "api_metadata_complete": True})
     monkeypatch.setattr(acq, "fetch_cutout", lambda sid, dest, key: (_write_fake_cutout(dest, sid),
                                                                      {"http_status": 200, "bytes": 1, "attempts": 1})[1])
     monkeypatch.setenv("TNG_API_KEY", "unit-test-key")
@@ -178,7 +180,7 @@ def test_completeness_verification_detects_corruption(tmp_path, monkeypatch):
     monkeypatch.setattr(acq.C, "fetch_catalogue", lambda cache: cat)
     monkeypatch.setattr(acq, "verify_authentication", lambda key: {"http_status": 200})
     monkeypatch.setattr(acq, "validate_subhalo", lambda sid, key: {
-        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 60 * 8.5e-4, "api_metadata_complete": True})
+        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 53 * 8.5e-4, "api_metadata_complete": True})
     monkeypatch.setattr(acq, "fetch_cutout", lambda sid, dest, key: (_write_fake_cutout(dest, sid),
                                                                      {"http_status": 200, "bytes": 1, "attempts": 1})[1])
     monkeypatch.setenv("TNG_API_KEY", "unit-test-key")
@@ -260,6 +262,11 @@ def test_validate_subhalo_tolerates_official_key_styles(monkeypatch):
     r = acq.validate_subhalo(1, "k")
     assert r["snap"] == 99 and r["len_stars_api"] == 5 and r["mass_stars_api_1e10Msun_per_h"] == 0.01
     assert r["api_metadata_complete"]
+    # Actual documented flattened API payload uses lowercase top-level keys.
+    docs["/TNG50-1/snapshots/99/subhalos/5/"] = {"snap": 99, "len_stars": 5, "mass_stars": 0.01}
+    r = acq.validate_subhalo(5, "k")
+    assert r["snap"] == 99 and r["len_stars_api"] == 5
+    assert r["mass_stars_api_1e10Msun_per_h"] == 0.01 and r["api_metadata_complete"]
     docs["/TNG50-1/snapshots/99/subhalos/2/"] = {"id": 2}  # no metadata: not rejected, recorded as incomplete
     r = acq.validate_subhalo(2, "k")
     assert r["api_metadata_complete"] is False and r["mass_stars_api_1e10Msun_per_h"] is None
@@ -269,3 +276,15 @@ def test_validate_subhalo_tolerates_official_key_styles(monkeypatch):
     docs["/TNG50-1/snapshots/99/subhalos/4/"] = {"snap": 99, "len_STARS": 0, "mass_STARS": 0.0}
     with pytest.raises(ValueError, match="no stellar particles"):
         acq.validate_subhalo(4, "k")
+
+
+def test_validate_subhalo_rejects_nonfinite_or_nonpositive_api_stellar_mass(monkeypatch):
+    acq = _load_acquirer()
+    docs = {}
+    monkeypatch.setattr(acq, "_get_json", lambda path, key: docs[path])
+    for mass in (0.0, -0.1, float("nan"), float("inf")):
+        docs["/TNG50-1/snapshots/99/subhalos/8/"] = {
+            "snap": 99, "len_stars": 5, "mass_stars": mass,
+        }
+        with pytest.raises(ValueError, match="invalid API stellar mass"):
+            acq.validate_subhalo(8, "k")
