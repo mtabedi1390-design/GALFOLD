@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -155,9 +156,13 @@ def validate_subhalo(subhalo_id: int, key: str) -> dict:
     if n_stars is not None and int(n_stars) <= 0:
         raise ValueError(f"subhalo {subhalo_id} has no stellar particles")
     res = d.get("results") or {}
-    mass = d.get("mass_STARS", res.get("mass_stars"))  # 1e10 Msun / h
+    mass = d.get("mass_stars", d.get("mass_STARS", res.get("mass_stars")))  # 1e10 Msun / h
+    if mass is not None:
+        mass = float(mass)
+        if not math.isfinite(mass) or mass <= 0:
+            raise ValueError(f"subhalo {subhalo_id} has invalid API stellar mass")
     return {"snap": snap, "len_stars_api": (int(n_stars) if n_stars is not None else None),
-            "mass_stars_api_1e10Msun_per_h": (float(mass) if mass is not None else None),
+            "mass_stars_api_1e10Msun_per_h": mass,
             "api_metadata_complete": None not in (snap, n_stars, mass)}
 
 
@@ -385,17 +390,26 @@ def main(argv=None) -> int:
         #    catalogue value [Msun] (always available, independent of the API metadata);
         #    (b) against the API subhalo mass when the API provides it.
         h = float(conv["h"])
+        # PartType4 contains both genuine stars and wind-phase cells. The Atlas
+        # stellar_mass and TNG API mass_stars refer to genuine stellar mass, so
+        # comparisons must use the SFT>0 converted mass, not the all-PartType4
+        # diagnostic total. Keep the latter separately for wind accounting.
         mass_all_msun = float(raw_rec["mass_all_1e10Msun_per_h"]) * 1e10 / h
+        mass_genuine_msun = float(conv["total_mass_msun"])
+        mass_genuine_1e10Msun_per_h = mass_genuine_msun * h / 1e10
         m_cat = float(row["stellar_mass"])
-        rel_err_cat = abs(mass_all_msun - m_cat) / m_cat if m_cat > 0 else None
+        if not math.isfinite(m_cat) or m_cat <= 0:
+            raise ValueError(f"subhalo {sid} has invalid Atlas stellar_mass")
+        rel_err_cat = abs(mass_genuine_msun - m_cat) / m_cat
         mass_api = sub.get("mass_stars_api_1e10Msun_per_h")
-        rel_err_api = (abs(float(raw_rec["mass_all_1e10Msun_per_h"]) - float(mass_api)) / float(mass_api)
-                       if mass_api is not None and mass_api > 0 else None)
-        consistent = (rel_err_cat is None or rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG) and \
+        rel_err_api = (abs(mass_genuine_1e10Msun_per_h - float(mass_api)) / float(mass_api)
+                       if mass_api is not None else None)
+        consistent = rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG and \
                      (rel_err_api is None or rel_err_api <= MASS_CONSISTENCY_TOL)
         rec_g = {"status": "acquired" if consistent else "failed", **rec, **sub, **raw_rec,
                  **{k2: conv[k2] for k2 in ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256")},
-                 "mass_all_msun": mass_all_msun, "mass_genuine_1e10Msun_per_h": float(conv["total_mass_msun"]) * h / 1e10,
+                 "mass_all_msun": mass_all_msun, "mass_genuine_msun": mass_genuine_msun,
+                 "mass_genuine_1e10Msun_per_h": mass_genuine_1e10Msun_per_h,
                  "mass_consistency_rel_err_catalog": rel_err_cat, "mass_consistency_rel_err_api": rel_err_api,
                  "mass_consistency_rel_err": rel_err_cat, "mass_consistent": consistent,
                  "catalog_stellar_mass_msun": m_cat, "catalog_half_mass_radius_kpc": row.get("half_mass_radius")}
