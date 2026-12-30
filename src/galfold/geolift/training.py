@@ -30,6 +30,7 @@ import math
 import os
 import platform
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -80,8 +81,14 @@ class GeoLiftTrainer:
         self.epoch = 0
         self.best = {"metric": float("inf"), "epoch": -1, "step": -1}
         self.opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+        # Size the one-cycle schedule from the REAL number of optimiser steps
+        # (epochs x steps per epoch). A placeholder total makes the run end
+        # mid-warmup with the learning rate never annealed.
+        steps_per_epoch = max(1, math.ceil(len(train_ds) / max(1, int(cfg.batch_size)))) if train_ds is not None else 1000
+        self.steps_per_epoch = steps_per_epoch
+        self.total_steps = max(1, int(cfg.epochs) * steps_per_epoch)
         self.sched = torch.optim.lr_scheduler.OneCycleLR(
-            self.opt, max_lr=cfg.lr, total_steps=max(1, cfg.epochs * 1000), pct_start=0.1) if cfg.one_cycle else None
+            self.opt, max_lr=cfg.lr, total_steps=self.total_steps, pct_start=0.1) if cfg.one_cycle else None
         self.scaler = torch.amp.GradScaler("cuda", enabled=(device.startswith("cuda") and cfg.amp))
         self.use_cuda = device.startswith("cuda")
         self.amp = self.use_cuda and cfg.amp
@@ -182,7 +189,7 @@ class GeoLiftTrainer:
         return "refinement"
 
     # ---- one optimisation step --------------------------------------------------------
-    def train_step(self, batch: dict, epoch: int) -> dict:
+    def train_step(self, batch: dict, epoch: int, teacher_states=None) -> dict:
         cfg = self.cfg
         stage = self._stage(epoch)
         self.model.train()
@@ -191,8 +198,13 @@ class GeoLiftTrainer:
         kw = self._model_kwargs(batch)
         # Teacher *targets* (hierarchy fractions, child fractions, total mass) are labels
         # and stay available in every stage; only the privileged Teacher *inputs* into the
-        # reasoner are restricted to the teacher-assisted stage.
-        teacher_states = self._teacher_states(batch) if cfg.use_teacher else None
+        # reasoner are restricted to the teacher-assisted stage. ``teacher_states`` may
+        # carry states prefetched for this batch by run_epoch (identical by construction:
+        # they depend only on the cached particles and the fixed edge set, never on RNG).
+        if cfg.use_teacher and teacher_states is None:
+            teacher_states = self._teacher_states(batch)
+        elif not cfg.use_teacher:
+            teacher_states = None
         # the model owns autocast placement (fp16 only in encoder/lifting/reasoner)
         self.model.amp_dtype = torch.float16 if self.amp else None
         if stage == "teacher_assisted":
@@ -246,20 +258,41 @@ class GeoLiftTrainer:
         order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed + epoch)).tolist()
         agg: Dict[str, float] = {}; n = 0
         t0 = time.time()
-        for bi in range(0, len(order), cfg.batch_size):
-            batch = batch_collate([ds[i] for i in order[bi:bi + cfg.batch_size]])
-            parts = self.train_step(batch, epoch)
-            n += 1
-            for k, v in parts.items():
-                if isinstance(v, (int, float)) and not isinstance(v, bool):
-                    agg[k] = agg.get(k, 0.0) + v
-            if self.step % cfg.log_every == 0 and not quiet:
-                self._log({"event": "step", "step": self.step, "epoch": epoch, **{k: v for k, v in parts.items() if k != "stage"}, "stage": parts["stage"]})
-            # periodic recovery checkpoint (wall-clock cadence) so a terminated runtime resumes here
-            if time.time() - self._last_ckpt_t >= self.checkpoint_every_s:
-                self.save_checkpoint("last"); self._last_ckpt_t = time.time()
-                self._log({"event": "checkpoint", "tag": "last", "step": self.step, "epoch": epoch,
-                           "wall_s": round(time.time() - getattr(self, "_t_start", time.time()), 1)})
+        # One batch ahead: collate + Teacher states (CPU/numpy) overlap the GPU
+        # step of the previous batch. Pure function of the cached particles, so
+        # results are bit-identical to the serial path and RNG order is untouched.
+        prefetch = bool(getattr(cfg, "prefetch_teacher", True)) and cfg.use_teacher and len(order) > cfg.batch_size
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prefetch") if prefetch else None
+
+        def prepare(slice_):
+            b = batch_collate([ds[i] for i in slice_])
+            return b, self._teacher_states(b)
+
+        try:
+            pending = pool.submit(prepare, order[0:cfg.batch_size]) if pool else None
+            for bi in range(0, len(order), cfg.batch_size):
+                if pending is not None:
+                    batch, states = pending.result()
+                else:
+                    batch = batch_collate([ds[i] for i in order[bi:bi + cfg.batch_size]])
+                    states = None
+                nxt = bi + cfg.batch_size
+                pending = pool.submit(prepare, order[nxt:nxt + cfg.batch_size]) if (pool and nxt < len(order)) else None
+                parts = self.train_step(batch, epoch, teacher_states=states)
+                n += 1
+                for k, v in parts.items():
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
+                        agg[k] = agg.get(k, 0.0) + v
+                if self.step % cfg.log_every == 0 and not quiet:
+                    self._log({"event": "step", "step": self.step, "epoch": epoch, **{k: v for k, v in parts.items() if k != "stage"}, "stage": parts["stage"]})
+                # periodic recovery checkpoint (wall-clock cadence) so a terminated runtime resumes here
+                if time.time() - self._last_ckpt_t >= self.checkpoint_every_s:
+                    self.save_checkpoint("last"); self._last_ckpt_t = time.time()
+                    self._log({"event": "checkpoint", "tag": "last", "step": self.step, "epoch": epoch,
+                               "wall_s": round(time.time() - getattr(self, "_t_start", time.time()), 1)})
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=False, cancel_futures=True)
         ep = {k: v / n for k, v in agg.items() if k != "stage"}
         ep.update({"event": "epoch", "epoch": epoch, "stage": self._stage(epoch),
                    "samples_per_s": n * cfg.batch_size / max(time.time() - t0, 1e-6),
@@ -293,6 +326,8 @@ class GeoLiftTrainer:
                    "torch": torch.__version__, "cuda": torch.cuda.is_available(),
                    "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
                    "python": platform.python_version(), "params": self.model.parameter_count()["total"],
+                   "steps_per_epoch": self.steps_per_epoch, "one_cycle_total_steps": self.total_steps,
+                   "time_budget_s": time_budget_s, "epochs_requested": epochs,
                    "dataset_manifest": dict(self.dataset_manifest), "run_metadata": dict(self.run_metadata)})
         stopped = "epochs"
         self._t_start = t_start

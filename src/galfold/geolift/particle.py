@@ -32,10 +32,17 @@ STUDENT mode.
 """
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
+
+# Per-galaxy Teacher encoding is numpy bincount work (GIL released inside
+# numpy), so a batch of galaxies is encoded on a small thread pool. Kaggle GPU
+# sessions expose 4 cores; GEOLIFT_TEACHER_THREADS overrides the pool size.
+TEACHER_THREADS = max(1, min(4, int(os.environ.get("GEOLIFT_TEACHER_THREADS", os.cpu_count() or 1))))
 
 from .contracts import TeacherStatus
 
@@ -287,7 +294,12 @@ class ParticleTeacher:
         """Stack per-galaxy states into batched arrays (B, ...)."""
         if isinstance(batches, ParticleBatch):
             batches = [batches]
-        states = [self.encoder.encode(b, edges=edges, cell_coords=cell_coords) for b in batches]
+        n_threads = min(TEACHER_THREADS, len(batches))
+        if n_threads > 1:
+            with ThreadPoolExecutor(max_workers=n_threads, thread_name_prefix="teacher") as pool:
+                states = list(pool.map(lambda b: self.encoder.encode(b, edges=edges, cell_coords=cell_coords), batches))
+        else:
+            states = [self.encoder.encode(b, edges=edges, cell_coords=cell_coords) for b in batches]
         singles = {L: np.stack([st["singles"][L] for st in states]) for L in states[0]["singles"]}
         targets = {L: np.stack([st["latent_targets"][L] for st in states]) for L in states[0]["latent_targets"]}
         refine = {}
