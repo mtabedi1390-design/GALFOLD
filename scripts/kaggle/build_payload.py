@@ -71,7 +71,8 @@ def main(argv=None) -> int:
     # pass-through training controls for the geolift_train mode (scalars only)
     for key in ("time_budget_s", "n_galaxies", "epochs", "max_particles", "run_tests", "n_views",
                 "half_extent_kpc", "batch_size", "lr", "width", "grid", "image_size",
-                "expect_data_tier", "resume_from_attached"):
+                "expect_data_tier", "resume_from_attached", "direct_tng_acquisition",
+                "cohort_size", "cohort_seed", "acquisition_workers"):
         if key in config and isinstance(config[key], (int, float, bool, str)):
             run_config[key] = config[key]
 
