@@ -10,5 +10,5 @@
   "purpose": "Short end-to-end probe of the direct-TNG path on the dedicated kernel (secret, API, acquisition, validation, full architecture forward/backward on GPU, evaluation) before the full cohort",
   "transport": "direct-kaggle-tng-api",
   "note": "Probe only: 8 galaxies, 1-2 epochs. Its numbers are not a training result.",
-  "dispatch_revision": "direct-kaggle-probe-v1"
+  "dispatch_revision": "direct-kaggle-probe-v2"
 }
