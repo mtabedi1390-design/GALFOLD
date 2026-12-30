@@ -92,3 +92,50 @@ Diagnostics artifact: every run uploads `galfold-kaggle-diagnostics-<run id>`
 structural backup summary). It contains no credentials and no notebook
 source. See `docs/KAGGLE_GPU_RUNNER_AUDIT.md` for the full control-plane
 contract and test evidence.
+
+## Direct TNG acquisition and real-data training (`tng-acquire.yml`)
+
+The dedicated kernel `tahaabedi/galfold-geolift-hvae-pr-v2` acquires the TNG
+cohort **itself** and trains in the same runtime; GitHub Actions never handles
+the TNG key. Pushing a file under `infra/tng/requests/` runs that request on
+the exact pushed commit (a manual dispatch names the file). The existing
+`notebooktng` kernel is never touched, and the dedicated kernel is only ever
+**updated in place** after the workflow proves, through the official CLI, that
+the authenticated account owns it and that the pulled kernel is a private
+python-script kernel with the expected handle (`CREATE_KERNEL=false`).
+
+Prerequisite (one time, Kaggle web UI only): the notebook secret
+`TNG_API_KEY` must be attached to the dedicated kernel (**Add-ons →
+Secrets**). The kernel records only whether the secret is present.
+
+A request (`cohort_size`, `seed`, `acquisition_workers`, optional overrides,
+`expected_split`) is merged into `infra/kaggle/geolift_train_direct_tng.json`
+by `scripts/kaggle/merge_request_config.py`; the base config carries the
+profile. Key controls:
+
+| key | meaning |
+| --- | --- |
+| `acquisition_workers`, `request_interval_s` | bounded parallel TNG requests and a process-wide lower bound between request starts |
+| `storage_dtype` | on-disk dtype of the canonical float datasets (`float32` = raw TNG precision; readers upcast to float64) |
+| `cohort_location` | `tmp` keeps the HDF5 cohort on the ephemeral disk (`/kaggle/tmp`, not part of the 20 GB saved output); every manifest, SHA-256 and validation result is saved as kernel output |
+| `time_budget_s` | `null` derives the training budget from `kernel_run_timeout_seconds` minus the measured acquisition time and `kernel_reserve_s`; a number is an upper bound |
+| `budget_from_throughput` | measure a few genuine optimiser steps and one validation pass, then size the epoch count, the curriculum and the one-cycle LR schedule so they complete inside the budget |
+| `eval_max_galaxies` | `0` evaluates the entire test split |
+| `cache_budget_gib` | RAM budget of the in-domain star cache (float32 in RAM, float64 for the Teacher); the run fails closed above it |
+
+Cohort rule: mass-stratified ranks over the public TNG50-SKIRT Atlas catalogue
+(selection only; no SKIRT data). A primary that fails download or validation
+is replaced by the nearest unused spare in mass rank (each spare at most
+once); the manifest records every rejection with its cause and every
+substitution with its outcome, and the run fails closed if the cohort cannot
+be filled. Splits are exact (`800/100/100` for 1,000 galaxies), deterministic
+and galaxy-identity based with zero overlap.
+
+A green run additionally requires `scripts/kaggle/verify_real_data_evidence.py`
+to accept the kernel's `runtime_report.json`: real-data tier, exactly N
+acquired galaxies with zero unfilled slots, N SHA-256 verifications, exact
+leak-free splits, at least one full epoch of finite-gradient optimiser steps,
+a finite final training loss, the parameter count, a strictly reloading best
+checkpoint and a held-out evaluation over the whole test split. Because the
+Actions log requires sign-in, the workflow also publishes the kernel log tail,
+`failure.txt` and compact evidence as workflow annotations.
