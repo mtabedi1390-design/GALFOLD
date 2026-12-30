@@ -99,6 +99,12 @@ class GeoLiftTrainer:
         self.checkpoint_saves = 0
         self.grad_nonfinite_skipped = 0
         self.grad_finite_steps = 0
+        # batches of the CURRENT epoch already optimised when a periodic checkpoint
+        # is written mid-epoch (0 at epoch boundaries); a resumed run continues the
+        # interrupted epoch at exactly this offset instead of dropping its remainder
+        self._epoch_batches_done = 0
+        self._resume_batch_offset = 0
+        self.resumed_mid_epoch = None
         self.dataset_manifest: Dict[str, object] = {}   # set by the CLI (tier, counts, manifest hash)
         self.run_metadata: Dict[str, object] = {}        # git commit, software versions, host
         self.resume_from: Optional[str] = None
@@ -258,6 +264,12 @@ class GeoLiftTrainer:
         order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed + epoch)).tolist()
         agg: Dict[str, float] = {}; n = 0
         t0 = time.time()
+        self._epoch_batches_done = 0
+        # A run resumed from a mid-epoch checkpoint continues the SAME permutation at
+        # the first batch that was not yet optimised (no step is repeated or dropped).
+        skip = self._resume_batch_offset if (self.resumed_mid_epoch == epoch) else 0
+        self._resume_batch_offset = 0
+        self.resumed_mid_epoch = None
         # One batch ahead: collate + Teacher states (CPU/numpy) overlap the GPU
         # step of the previous batch. Pure function of the cached particles, so
         # results are bit-identical to the serial path and RNG order is untouched.
@@ -269,8 +281,9 @@ class GeoLiftTrainer:
             return b, self._teacher_states(b)
 
         try:
-            pending = pool.submit(prepare, order[0:cfg.batch_size]) if pool else None
-            for bi in range(0, len(order), cfg.batch_size):
+            start = min(skip * cfg.batch_size, len(order))
+            pending = pool.submit(prepare, order[start:start + cfg.batch_size]) if pool else None
+            for bi in range(start, len(order), cfg.batch_size):
                 if pending is not None:
                     batch, states = pending.result()
                 else:
@@ -280,6 +293,7 @@ class GeoLiftTrainer:
                 pending = pool.submit(prepare, order[nxt:nxt + cfg.batch_size]) if (pool and nxt < len(order)) else None
                 parts = self.train_step(batch, epoch, teacher_states=states)
                 n += 1
+                self._epoch_batches_done += 1
                 for k, v in parts.items():
                     if isinstance(v, (int, float)) and not isinstance(v, bool):
                         agg[k] = agg.get(k, 0.0) + v
@@ -289,12 +303,14 @@ class GeoLiftTrainer:
                 if time.time() - self._last_ckpt_t >= self.checkpoint_every_s:
                     self.save_checkpoint("last"); self._last_ckpt_t = time.time()
                     self._log({"event": "checkpoint", "tag": "last", "step": self.step, "epoch": epoch,
+                               "epoch_batches_done": self._epoch_batches_done,
                                "wall_s": round(time.time() - getattr(self, "_t_start", time.time()), 1)})
         finally:
             if pool is not None:
                 pool.shutdown(wait=False, cancel_futures=True)
         ep = {k: v / n for k, v in agg.items() if k != "stage"}
         ep.update({"event": "epoch", "epoch": epoch, "stage": self._stage(epoch),
+                   "batches": n, "resumed_from_batch": skip,
                    "samples_per_s": n * cfg.batch_size / max(time.time() - t0, 1e-6),
                    "gpu_mem_alloc_mb": torch.cuda.memory_allocated() / 2**20 if self.use_cuda else 0.0,
                    "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2**20 if self.use_cuda else 0.0})
@@ -334,6 +350,7 @@ class GeoLiftTrainer:
         for epoch in range(self.epoch, epochs):
             self.epoch = epoch
             ep = self.run_epoch(epoch, quiet=quiet)
+            self._epoch_batches_done = 0  # the epoch is complete: the next checkpoint is an epoch boundary
             val = self.validate()
             self._log({"event": "validation", "epoch": epoch, **val})
             key = val.get("val_tv", float("inf"))
@@ -358,6 +375,8 @@ class GeoLiftTrainer:
         payload = {"model": self.model.state_dict(), "optimizer": self.opt.state_dict(),
                    "scheduler": self.sched.state_dict() if self.sched else None,
                    "scaler": self.scaler.state_dict(), "epoch": self.epoch, "step": self.step,
+                   # > 0 only for a periodic checkpoint written mid-epoch
+                   "epoch_batches_done": int(self._epoch_batches_done),
                    "best": self.best, "config": self.cfg.__dict__,
                    "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()},
                    "dataset_manifest": dict(self.dataset_manifest), "run_metadata": dict(self.run_metadata),
@@ -374,8 +393,19 @@ class GeoLiftTrainer:
             self.opt.load_state_dict(ck["optimizer"])
             if self.sched is not None and ck.get("scheduler"):
                 self.sched.load_state_dict(ck["scheduler"])
+                # the restored schedule (sized from the calibrated plan) is authoritative
+                self.total_steps = int(self.sched.total_steps)
             self.scaler.load_state_dict(ck.get("scaler", {}))
-            self.epoch = int(ck.get("epoch", -1)) + 1
+            done = int(ck.get("epoch_batches_done", 0) or 0)
+            if done > 0:
+                # periodic mid-epoch checkpoint: continue this epoch at the first
+                # batch that was not optimised yet (same deterministic permutation)
+                self.epoch = int(ck.get("epoch", -1))
+                self._resume_batch_offset = done
+                self.resumed_mid_epoch = self.epoch
+            else:
+                self.epoch = int(ck.get("epoch", -1)) + 1
+            self._epoch_batches_done = 0
             self.step = int(ck.get("step", 0))
             self.best = ck.get("best", self.best)
             if ck.get("rng"):
