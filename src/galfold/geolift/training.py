@@ -86,6 +86,15 @@ class GeoLiftTrainer:
         self.use_cuda = device.startswith("cuda")
         self.amp = self.use_cuda and cfg.amp
         self._rng_state = None
+        # recovery / integrity bookkeeping
+        self.checkpoint_every_s = float(getattr(cfg, "checkpoint_every_s", 300))
+        self._last_ckpt_t = time.time()
+        self.checkpoint_saves = 0
+        self.grad_nonfinite_skipped = 0
+        self.grad_finite_steps = 0
+        self.dataset_manifest: Dict[str, object] = {}   # set by the CLI (tier, counts, manifest hash)
+        self.run_metadata: Dict[str, object] = {}        # git commit, software versions, host
+        self.resume_from: Optional[str] = None
 
     # ---- logging ------------------------------------------------------------------
     def _log(self, rec: dict):
@@ -206,14 +215,27 @@ class GeoLiftTrainer:
                              mode=ReasonerMode.STUDENT, use_sample=cfg.use_sample, **kw)
             loss, parts = self._losses(out, batch, teacher_states, epoch, stage)
         self.opt.zero_grad(set_to_none=True)
+        if not torch.isfinite(loss):
+            # a non-finite loss never reaches the weights; it is counted and reported
+            self.grad_nonfinite_skipped += 1
+            parts["grad_norm"] = float("nan"); parts["step_skipped"] = 1.0; parts["stage"] = stage
+            return parts
         self.scaler.scale(loss).backward()
         self.scaler.unscale_(self.opt)
         gn = nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
-        self.scaler.step(self.opt); self.scaler.update()
-        if self.sched is not None:
-            self.sched.step()
+        finite = bool(torch.isfinite(gn)) if torch.is_tensor(gn) else (gn == gn)
+        if finite:
+            self.scaler.step(self.opt); self.scaler.update()
+            if self.sched is not None:
+                self.sched.step()
+            self.grad_finite_steps += 1
+        else:
+            # skip the optimiser step on non-finite gradients; keep the run alive and auditable
+            self.opt.zero_grad(set_to_none=True)
+            self.grad_nonfinite_skipped += 1
         self.step += 1
         parts["grad_norm"] = float(gn.detach()) if torch.is_tensor(gn) else float(gn)
+        parts["grad_finite"] = float(finite); parts["step_skipped"] = 0.0 if finite else 1.0
         parts["stage"] = stage
         return parts
 
@@ -233,6 +255,11 @@ class GeoLiftTrainer:
                     agg[k] = agg.get(k, 0.0) + v
             if self.step % cfg.log_every == 0 and not quiet:
                 self._log({"event": "step", "step": self.step, "epoch": epoch, **{k: v for k, v in parts.items() if k != "stage"}, "stage": parts["stage"]})
+            # periodic recovery checkpoint (wall-clock cadence) so a terminated runtime resumes here
+            if time.time() - self._last_ckpt_t >= self.checkpoint_every_s:
+                self.save_checkpoint("last"); self._last_ckpt_t = time.time()
+                self._log({"event": "checkpoint", "tag": "last", "step": self.step, "epoch": epoch,
+                           "wall_s": round(time.time() - getattr(self, "_t_start", time.time()), 1)})
         ep = {k: v / n for k, v in agg.items() if k != "stage"}
         ep.update({"event": "epoch", "epoch": epoch, "stage": self._stage(epoch),
                    "samples_per_s": n * cfg.batch_size / max(time.time() - t0, 1e-6),
@@ -265,8 +292,10 @@ class GeoLiftTrainer:
                        "teacher_epochs": cfg.teacher_epochs, "distill_epochs": cfg.distill_epochs},
                    "torch": torch.__version__, "cuda": torch.cuda.is_available(),
                    "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
-                   "python": platform.python_version(), "params": self.model.parameter_count()["total"]})
+                   "python": platform.python_version(), "params": self.model.parameter_count()["total"],
+                   "dataset_manifest": dict(self.dataset_manifest), "run_metadata": dict(self.run_metadata)})
         stopped = "epochs"
+        self._t_start = t_start
         for epoch in range(self.epoch, epochs):
             self.epoch = epoch
             ep = self.run_epoch(epoch, quiet=quiet)
@@ -288,12 +317,20 @@ class GeoLiftTrainer:
 
     # ---- checkpoints ---------------------------------------------------------------------
     def save_checkpoint(self, tag: str = "last"):
-        torch.save({"model": self.model.state_dict(), "optimizer": self.opt.state_dict(),
-                    "scheduler": self.sched.state_dict() if self.sched else None,
-                    "scaler": self.scaler.state_dict(), "epoch": self.epoch, "step": self.step,
-                    "best": self.best, "config": self.cfg.__dict__,
-                    "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()}},
-                   self.out / f"checkpoint_{tag}.pt")
+        """Recovery-complete checkpoint: weights, optimizer, scheduler, scaler, epoch/step, config,
+        dataset manifest hash, run metadata (commit, software), RNG state and wall time."""
+        self.checkpoint_saves += 1
+        payload = {"model": self.model.state_dict(), "optimizer": self.opt.state_dict(),
+                   "scheduler": self.sched.state_dict() if self.sched else None,
+                   "scaler": self.scaler.state_dict(), "epoch": self.epoch, "step": self.step,
+                   "best": self.best, "config": self.cfg.__dict__,
+                   "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()},
+                   "dataset_manifest": dict(self.dataset_manifest), "run_metadata": dict(self.run_metadata),
+                   "resume_from": self.resume_from, "saved_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "checkpoint_format": 2}
+        tmp = self.out / f"checkpoint_{tag}.pt.tmp"
+        torch.save(payload, tmp)
+        tmp.replace(self.out / f"checkpoint_{tag}.pt")  # atomic: never a half-written checkpoint
 
     def load_checkpoint(self, path, tag_resume: bool = True) -> dict:
         ck = torch.load(path, map_location="cpu", weights_only=False)
