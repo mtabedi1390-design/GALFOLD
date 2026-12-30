@@ -73,4 +73,4 @@ jobs:
         if: success() && (github.event_name != 'workflow_dispatch' || inputs.chain_training == true)
         env:
           GH_TOKEN: "${{ github.token }}"
-        run: gh workflow run kaggle-runner.yml --ref "$GITHUB_REF" -f git_ref="$GITHUB_SHA" -f config="$TRAIN_CONFIG" -f operation=submit -f expected_commit="$GITHUB_SHA"
+        run: gh workflow run kaggle-runner.yml --ref "$GITHUB_REF_NAME" -f git_ref="$GITHUB_SHA" -f config="$TRAIN_CONFIG" -f operation=submit -f expected_commit="$GITHUB_SHA"
