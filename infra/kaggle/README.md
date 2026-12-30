@@ -139,3 +139,27 @@ a finite final training loss, the parameter count, a strictly reloading best
 checkpoint and a held-out evaluation over the whole test split. Because the
 Actions log requires sign-in, the workflow also publishes the kernel log tail,
 `failure.txt` and compact evidence as workflow annotations.
+
+#### Request-bound gate and operations
+
+* The evidence gate is bound to the **request**: `--cohort-size` is the
+  request's `cohort_size` (cross-checked against the merged config before any
+  push), so an 8-galaxy probe can never be accepted as the 1,000-galaxy run and
+  the full cohort can never pass with fewer galaxies than requested.
+* `min_epochs_evidence` (request, default `1`) is the minimum number of full
+  optimiser epochs the evidence must contain. Production requests set it from
+  measured throughput so a probe-sized schedule cannot pass as production.
+* `resume_dataset_id` (request, or the `resume_dataset_id` dispatch input)
+  attaches a private Kaggle dataset holding `geolift_checkpoint_last.pt` and
+  `geolift_events.jsonl`; the kernel resumes weights, optimizer, one-cycle
+  schedule, scaler, RNG, epoch/step and the event log from it and continues the
+  plan sized by the first session (it never re-calibrates). A periodic
+  checkpoint written mid-epoch resumes that epoch at the first batch not yet
+  optimised; no step is repeated or dropped.
+* `publish_resume_dataset: true` (request) publishes the recovery checkpoint of
+  a run that stopped on its wall-clock budget before completing the planned
+  epochs as `<owner>/galfold-geolift-hvae-pr-v2-resume`; completed schedules
+  publish nothing.
+* `operation=collect` (dispatch) downloads and verifies the evidence of the
+  kernel's latest run without pushing (for a run that outlives the Actions
+  job's wait window).

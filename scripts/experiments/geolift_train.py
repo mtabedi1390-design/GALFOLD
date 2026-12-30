@@ -245,7 +245,11 @@ def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, 
         cfg.teacher_epochs = max(1, min(cfg.teacher_epochs, int(round(cfg.teacher_epochs * epochs_eff / plan))))
         cfg.distill_epochs = max(0, min(cfg.distill_epochs, epochs_eff - cfg.teacher_epochs))
     if trainer.sched is not None:
-        trainer.total_steps = max(trainer.step + 1, epochs_eff * steps_per_epoch)
+        # The calibration steps above were real optimiser steps that already
+        # advanced the schedule. The one-cycle horizon must therefore cover
+        # those steps PLUS every remaining step of the sized plan, otherwise
+        # OneCycleLR raises once the run steps past its total_steps.
+        trainer.total_steps = trainer.step + epochs_eff * steps_per_epoch
         trainer.sched = torch.optim.lr_scheduler.OneCycleLR(
             trainer.opt, max_lr=cfg.lr, total_steps=trainer.total_steps, pct_start=0.1)
         for _ in range(trainer.step):
@@ -333,6 +337,7 @@ def main(argv=None):
     trainer.dataset_manifest = dataset_manifest(info, args, train_ds)
     trainer.run_metadata = run_metadata()
     resume_path = args.resume_from or ((out / "checkpoint_last.pt") if args.resume and (out / "checkpoint_last.pt").exists() else None)
+    resumed_plan = None
     if resume_path and Path(resume_path).exists():
         ck = torch.load(resume_path, map_location="cpu", weights_only=False)
         prior = (ck.get("dataset_manifest") or {}).get("manifest_sha256")
@@ -346,14 +351,29 @@ def main(argv=None):
             shutil.copyfile(prior_events, out / "events.jsonl")  # history continues (append)
         trainer.load_checkpoint(str(out / "checkpoint_last.pt"))
         trainer.resume_from = str(resume_path)
+        # The training plan (epoch count, curriculum split) was sized by the FIRST
+        # session's throughput calibration and the one-cycle LR schedule in the
+        # checkpoint was built for it. A resumed session continues that exact plan
+        # (optimizer, scheduler and RNG state are restored above); it never
+        # re-calibrates, which would rebuild the schedule with a shorter horizon.
+        plan = ck.get("config") or {}
+        for key in ("epochs", "teacher_epochs", "distill_epochs"):
+            if key in plan:
+                setattr(cfg, key, int(plan[key]))
+        resumed_plan = {"resumed": True, "resumed_from": str(resume_path), "resumed_step": int(trainer.step),
+                        "resumed_epoch": int(trainer.epoch), "resumed_mid_epoch_at_batch": int(trainer._resume_batch_offset),
+                        "planned_epochs": int(cfg.epochs), "planned_teacher_epochs": int(cfg.teacher_epochs),
+                        "planned_distill_epochs": int(cfg.distill_epochs), "one_cycle_total_steps": int(trainer.total_steps)}
+        print(f"[geolift] resume: step={trainer.step} epoch={trainer.epoch} mid_epoch_batch={trainer._resume_batch_offset} "
+              f"planned_epochs={cfg.epochs} total_steps={trainer.total_steps}", flush=True)
     print(f"[geolift] device={device} gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else None} "
           f"params={model.parameter_count()['total']} data={info.get('tier', info.get('dataset_class'))} "
           f"n_train={len(train_ds)} n_val={len(val_ds)} n_test={len(test_ds)}", flush=True)
     split_report = {"train": dataset_info(train_ds), "validation": dataset_info(val_ds) if val_ds is not None else None,
                     "test": dataset_info(test_ds) if test_ds is not None else None}
-    calibration = None
+    calibration = resumed_plan
     train_budget = args.time_budget_s
-    if args.budget_from_throughput and args.time_budget_s:
+    if args.budget_from_throughput and args.time_budget_s and resumed_plan is None:
         t_cal = time.time()
         calibration = calibrate_budget(trainer, cfg, args.time_budget_s, args.eval_reserve_s)
         print("[geolift] budget calibration: " + json.dumps({k: v for k, v in calibration.items()

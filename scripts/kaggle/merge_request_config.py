@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -35,9 +36,22 @@ REQUEST_OVERRIDES = ("cohort_size", "cohort_seed", "acquisition_workers", "reque
                      "storage_dtype", "min_free_gib", "time_budget_s", "kernel_run_timeout_seconds",
                      "epochs", "eval_max_galaxies", "run_tests", "n_galaxies", "cache_budget_gib",
                      "budget_from_throughput", "eval_reserve_s", "kernel_reserve_s")
+DATASET_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*$")
 
 
-def merge(base: dict, request: dict) -> dict:
+def _resume_dataset(request: dict, override: str | None) -> str | None:
+    """The private Kaggle dataset holding a prior run's recovery checkpoint, if any."""
+    value = (override or "").strip() or str(request.get("resume_dataset_id") or "").strip()
+    if not value:
+        return None
+    if not DATASET_ID_RE.fullmatch(value):
+        raise ValueError(f"resume_dataset_id must be an owner/slug Kaggle dataset handle, got {value!r}")
+    if value.split("/")[1] == "notebooktng":
+        raise ValueError("notebooktng is never a resume dataset")
+    return value
+
+
+def merge(base: dict, request: dict, resume_dataset: str | None = None) -> dict:
     if not isinstance(base, dict) or not isinstance(request, dict):
         raise ValueError("base config and request must be JSON objects")
     merged = dict(base)
@@ -51,6 +65,12 @@ def merge(base: dict, request: dict) -> dict:
     merged["mode"] = "geolift_train"
     merged["direct_tng_acquisition"] = True
     merged["expect_data_tier"] = "tng50_raw_cutout"
+    dataset = _resume_dataset(request, resume_dataset)
+    if dataset is not None:
+        # attach exactly the resume dataset; the kernel resumes from the
+        # geolift_checkpoint_last.pt it contains (never restart from zero)
+        merged["dataset_sources"] = [dataset]
+        merged["resume_from_attached"] = True
     if not merged.get("enable_gpu", True):
         raise ValueError("the direct TNG profile requires enable_gpu=true")
     if not 1 <= merged["cohort_size"] <= 2000:
@@ -74,11 +94,14 @@ def main(argv=None) -> int:
     ap.add_argument("--base", required=True, type=Path)
     ap.add_argument("--request", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--resume-dataset", default=None,
+                    help="owner/slug of a private Kaggle dataset holding a prior run's recovery "
+                         "checkpoint (overrides request.resume_dataset_id)")
     args = ap.parse_args(argv)
     try:
         base = json.loads(args.base.read_text(encoding="utf-8"))
         request = json.loads(args.request.read_text(encoding="utf-8"))
-        merged = merge(base, request)
+        merged = merge(base, request, resume_dataset=args.resume_dataset)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
@@ -86,7 +109,8 @@ def main(argv=None) -> int:
     args.out.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: merged.get(k) for k in ("mode", "cohort_size", "cohort_seed", "acquisition_workers",
                                                    "time_budget_s", "kernel_run_timeout_seconds", "epochs",
-                                                   "storage_dtype", "expected_split")}, indent=2))
+                                                   "storage_dtype", "expected_split", "dataset_sources",
+                                                   "resume_from_attached")}, indent=2))
     return 0
 
 
