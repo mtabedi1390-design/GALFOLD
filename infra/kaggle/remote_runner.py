@@ -403,6 +403,13 @@ def main() -> int:
             direct_validation = json.loads(
                 (acquisition_root / "dataset_validation.json").read_text(encoding="utf-8")
             )
+            # Preserve compact, inspectable evidence in Kaggle kernel outputs.
+            # The HDF5 cohort itself remains inside this Kaggle runtime/input.
+            shutil.copy2(acquisition_root / "manifest.json", output_dir / "direct_tng_manifest.json")
+            shutil.copy2(
+                acquisition_root / "dataset_validation.json",
+                output_dir / "direct_tng_validation.json",
+            )
             direct_acquisition = {
                 "location": str(acquisition_root),
                 "requested": direct_manifest.get("requested"),
