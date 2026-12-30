@@ -63,7 +63,13 @@ sys.path.insert(0, str(REPO / "src"))
 
 from galfold import cohort as C  # noqa: E402
 from galfold.adapters.tng_raw import convert_raw_cutout  # noqa: E402
-from galfold.geolift.particle import in_box  # noqa: E402
+# Do not import galfold.geolift here: that package initializer loads PyTorch.
+# The acquisition host is intentionally CPU/lightweight; this geometric mask
+# is the same strict cubic-domain predicate as geolift.particle.in_box.
+def in_box(coords, extent):
+    import numpy as np
+    return np.all(np.abs(coords) < extent, axis=1)
+
 from galfold.schema import GENUINE_STAR_FILTER, SCHEMA_VERSION  # noqa: E402
 
 CUTOUT_FIELDS = "Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs"
