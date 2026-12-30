@@ -22,8 +22,10 @@ import h5py
 import numpy as np
 
 from ..schema import (
+    GENUINE_STAR_FILTER,
     SCHEMA_NAME,
     SCHEMA_VERSION,
+    SUPPORTED_SCHEMA_VERSIONS,
     CanonicalParticleCatalog,
     CosmologyMetadata,
     Provenance,
@@ -76,7 +78,7 @@ class CanonicalHDF5Adapter:
         attrs = handle.attrs
         if _text(attrs["schema_name"], "schema_name") != SCHEMA_NAME:
             raise ValueError("Unsupported HDF5 schema_name.")
-        if _text(attrs["schema_version"], "schema_version") != SCHEMA_VERSION:
+        if _text(attrs["schema_version"], "schema_version") not in SUPPORTED_SCHEMA_VERSIONS:
             raise ValueError("Unsupported HDF5 schema_version.")
         transformations_raw = attrs["transformations"]
         if isinstance(transformations_raw, bytes):
@@ -159,11 +161,22 @@ class CanonicalHDF5Adapter:
                     raise ValueError(f"Non-positive particle mass in rows {start}:{stop}.")
                 yield chunk_xyz, chunk_mass, chunk_ids
 
-    def load_catalog(self) -> CanonicalParticleCatalog:
-        """Materialize only the selected particle fields into canonical arrays."""
+    def load_catalog(self, require_genuine_stars: bool = False) -> CanonicalParticleCatalog:
+        """Materialize the selected particle fields into canonical arrays.
+
+        ``require_genuine_stars=True`` (the scientific default for stellar-mass
+        targets) fails closed unless the file carries ``stellar_formation_time``
+        with every value > 0 and the ``genuine_star_filter`` root attribute.
+        """
         with h5py.File(self.path, "r") as handle:
             provenance, transformations = self._metadata(handle)
             xyz, mass, ids = self._validate_datasets(handle)
+            sft_ds = handle.get("stellar_formation_time")
+            if sft_ds is not None and (not isinstance(sft_ds, h5py.Dataset) or sft_ds.ndim != 1
+                                       or sft_ds.shape[0] != xyz.shape[0]):
+                raise ValueError("stellar_formation_time must be an aligned (N,) dataset.")
+            gsf = handle.attrs.get("genuine_star_filter")
+            gsf = _text(gsf, "genuine_star_filter") if gsf is not None else None
             coordinate_chunks: list[np.ndarray] = []
             mass_chunks: list[np.ndarray] = []
             id_chunks: list[np.ndarray] = []
@@ -185,7 +198,11 @@ class CanonicalHDF5Adapter:
                 particle_type=_text(handle.attrs["particle_type"], "particle_type"),
                 provenance=provenance,
                 particle_ids=np.concatenate(id_chunks) if ids is not None else None,
-                metadata={"transformations": transformations},
+                metadata={"transformations": transformations,
+                          "wind_phase_excluded": int(handle.attrs.get("wind_phase_excluded", -1)),
+                          "n_raw_particles": int(handle.attrs.get("n_raw_particles", -1))},
+                stellar_formation_time=(np.asarray(sft_ds[:], dtype=np.float64) if sft_ds is not None else None),
+                genuine_star_filter=gsf if sft_ds is not None else None,
             )
-        catalog.validate()
+        catalog.validate(require_genuine_stars=require_genuine_stars)
         return catalog
