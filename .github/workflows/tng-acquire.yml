@@ -1,95 +1,105 @@
-name: GALFOLD TNG cohort acquisition
+name: GALFOLD direct Kaggle TNG acquisition and training
+
+# GitHub is only the control plane. The TNG API is called from inside the
+# private Kaggle notebook so HDF5 cutouts never transit through Actions.
 on:
   push:
     paths: ['infra/tng/requests/**']
   workflow_dispatch:
     inputs:
-      chain_training: {description: 'Train after publication', required: false, type: boolean, default: true}
+      request_file:
+        description: 'TNG cohort request JSON'
+        required: false
+        type: string
+        default: 'infra/tng/requests/cohort-200.json'
+
 permissions:
   contents: read
   actions: write
+
+# A new request intentionally cancels any older Actions-side acquisition.
+# The replacement job only dispatches the direct-Kaggle kernel run.
 concurrency:
   group: galfold-tng-acquire
-  cancel-in-progress: false
+  cancel-in-progress: true
+
 jobs:
-  acquire:
+  dispatch-kaggle:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 15
+    env:
+      KAGGLE_API_TOKEN: \${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: \${{ vars.KAGGLE_KERNEL_ID }}
+      GH_TOKEN: \${{ github.token }}
+      REQUEST_FILE: \${{ github.event_name == 'workflow_dispatch' && inputs.request_file || '' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate request and credentials
-        env:
-          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
-        run: |
-          set -euo pipefail
-          test -n "${TNG_API_KEY:-}" || { echo '::error::Missing TNG_API_KEY'; exit 1; }
-          test -n "${KAGGLE_API_TOKEN:-}" || { echo '::error::Missing KAGGLE_API_TOKEN'; exit 1; }
-          test -n "${KAGGLE_KERNEL_ID:-}" || { echo '::error::Missing KAGGLE_KERNEL_ID (used only to resolve the Kaggle owner)'; exit 1; }
-          OWNER="${KAGGLE_KERNEL_ID%%/*}"
-          test -n "$OWNER" && test "$OWNER" != "$KAGGLE_KERNEL_ID"
-          REQ="$(find infra/tng/requests -maxdepth 1 -name '*.json' -type f | sort | tail -1)"
-          test -n "$REQ" || { echo '::error::No TNG request JSON'; exit 1; }
-          read -r COHORT_SIZE SEED TRAIN_CONFIG < <(python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(int(d.get("cohort_size",200)),int(d.get("seed",20261228)),d.get("train_config","infra/kaggle/geolift_train_cutout.json"))' "$REQ")
-          test "$COHORT_SIZE" -ge 1 -a "$COHORT_SIZE" -le 2000; test -f "$TRAIN_CONFIG"
-          printf 'COHORT_SIZE=%s\nSEED=%s\nTRAIN_CONFIG=%s\n' "$COHORT_SIZE" "$SEED" "$TRAIN_CONFIG" >> "$GITHUB_ENV"
-          printf 'KAGGLE_OWNER=%s\n' "$OWNER" >> "$GITHUB_ENV"
-          printf 'TRAIN_KERNEL_ID=%s/galfold-geolift-hvae-pr-v2\n' "$OWNER" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - name: Install dependencies
-        run: python -m pip install --disable-pip-version-check h5py numpy requests kaggle
-      - name: Compile acquisition and runner control code
-        run: python -m py_compile scripts/data/acquire_tng_cohort.py scripts/kaggle/build_payload.py scripts/kaggle/verify_runtime_report.py
-      - name: Acquire genuine stars
-        env:
-          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
-        run: |
-          set -euo pipefail
-          OUT="$RUNNER_TEMP/tng50-cutouts"; RAW="$RUNNER_TEMP/tng50-raw"; mkdir -p "$OUT" "$RAW"
-          set +e; python scripts/data/acquire_tng_cohort.py --out "$OUT" --raw-dir "$RAW" --cohort-size "$COHORT_SIZE" --seed "$SEED"; RC=$?; set -e
-          case "$RC" in 0) ;; 3) echo '::error::TNG_API_KEY unavailable'; exit 1;; 4) echo '::error::TNG authentication rejected'; exit 1;; 5) echo '::error::Dataset validation or full-cohort gate failed'; exit 1;; *) echo "::error::Acquisition exit $RC"; exit 1;; esac
-      - name: Publish private Kaggle dataset
-        env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
-          KAGGLE_TNG_DATASET_ID: ${{ vars.KAGGLE_TNG_DATASET_ID }}
-        run: |
-          set -euo pipefail
-          OUT="$RUNNER_TEMP/tng50-cutouts"; DID="${KAGGLE_OWNER}/galfold-tng50-cutouts-${GITHUB_RUN_ID}"
-          # A fresh unique dataset is created per acquisition. Never version an
-          # existing dataset of unknown visibility. Kaggle's documented default
-          # is PRIVATE; the --public flag is intentionally never used.
-          python -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); (p/"dataset-metadata.json").write_text(json.dumps({"title":"GALFOLD TNG50-1 genuine-star cutouts","id":sys.argv[2],"licenses":[{"name":"other"}]}))' "$OUT" "$DID"
-          kaggle datasets create --path "$OUT" --dir-mode skip --keep-tabular
-          kaggle datasets files "$DID" --page-size 200 --csv > "$RUNNER_TEMP/published-files.csv"
-          python - "$RUNNER_TEMP/published-files.csv" "$COHORT_SIZE" <<'PY'
-          import csv, sys
-          path, expected = sys.argv[1], int(sys.argv[2])
-          with open(path, newline="", encoding="utf-8-sig") as f:
-              rows = list(csv.reader(f))
-          names = [cell.strip() for row in rows[1:] for cell in row if cell.strip().lower().endswith(".hdf5")]
-          text = "\n".join(cell for row in rows for cell in row)
-          required = ("manifest.json", "dataset_info.json", "dataset_validation.json")
-          if len(set(names)) != expected:
-              raise SystemExit(f"Published HDF5 file count {len(set(names))} != expected {expected}")
-          missing = [name for name in required if name not in text]
-          if missing:
-              raise SystemExit("Dataset missing required evidence files: " + ", ".join(missing))
-          print(f"Verified published cutouts: {len(set(names))}/{expected}; evidence metadata present.")
-          PY
-          echo "DATASET_ID=$DID" >> "$GITHUB_ENV"; echo "Created fresh Kaggle dataset without --public (Kaggle default visibility is private)."
-      - name: Upload evidence
-        if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: galfold-tng-acquisition-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/tng50-cutouts/dataset_validation.json
-          if-no-files-found: ignore
-      - name: Dispatch real-data Kaggle training
-        if: success() && (github.event_name != 'workflow_dispatch' || inputs.chain_training == true)
-        env:
-          GH_TOKEN: "${{ github.token }}"
-        run: gh workflow run kaggle-runner.yml --ref "$GITHUB_REF_NAME" -f git_ref="$GITHUB_SHA" -f config="$TRAIN_CONFIG" -f operation=submit -f expected_commit="$GITHUB_SHA" -f kernel_id="$TRAIN_KERNEL_ID" -f create_kernel=true -f tng_dataset_id="$DATASET_ID"
+          python-version: '3.11'
+      - name: Validate direct-Kaggle request and locate dedicated kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "\${KAGGLE_API_TOKEN:-}" || { echo '::error::Missing KAGGLE_API_TOKEN'; exit 1; }
+          test -n "\${KAGGLE_KERNEL_ID:-}" || { echo '::error::Missing KAGGLE_KERNEL_ID'; exit 1; }
+          if [[ -n "\${REQUEST_FILE:-}" ]]; then
+            REQ="$REQUEST_FILE"
+          else
+            REQ="$(find infra/tng/requests -maxdepth 1 -name '*.json' -type f | sort | tail -1)"
+          fi
+          test -f "$REQ" || { echo "::error::Request file not found: $REQ"; exit 1; }
+          read -r COHORT_SIZE SEED TRAIN_CONFIG WORKERS < <(
+            python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(int(d.get("cohort_size",200)),int(d.get("seed",20261228)),d.get("train_config","infra/kaggle/geolift_train_direct_tng.json"),int(d.get("acquisition_workers",4)))' "$REQ"
+          )
+          test "$COHORT_SIZE" -ge 1 -a "$COHORT_SIZE" -le 2000
+          test "$WORKERS" -ge 1 -a "$WORKERS" -le 8
+          test -f "$TRAIN_CONFIG"
+          python - "$TRAIN_CONFIG" "$COHORT_SIZE" "$SEED" "$WORKERS" <<'PY'
+          import json, sys
+          cfg = json.load(open(sys.argv[1], encoding="utf-8"))
+          if cfg.get("direct_tng_acquisition") is not True:
+              raise SystemExit("Training config must enable direct_tng_acquisition=true")
+          if cfg.get("expect_data_tier") != "tng50_raw_cutout":
+              raise SystemExit("Training config must require tng50_raw_cutout")
+          if int(cfg.get("cohort_size", -1)) != int(sys.argv[2]):
+              raise SystemExit("Request/config cohort_size mismatch")
+          if int(cfg.get("cohort_seed", -1)) != int(sys.argv[3]):
+              raise SystemExit("Request/config seed mismatch")
+          if int(cfg.get("acquisition_workers", -1)) != int(sys.argv[4]):
+              raise SystemExit("Request/config worker-count mismatch")
+          print("Direct Kaggle acquisition config validated; no TNG credential is handled by GitHub Actions.")
+          PY
+          OWNER="\${KAGGLE_KERNEL_ID%%/*}"
+          test -n "$OWNER" && test "$OWNER" != "$KAGGLE_KERNEL_ID"
+          TARGET_KERNEL="$OWNER/galfold-geolift-hvae-pr-v2"
+          python -m pip install --disable-pip-version-check --quiet kaggle
+          SLUG="\${TARGET_KERNEL##*/}"
+          kaggle kernels list --mine --search "$SLUG" --page-size 200 --csv > "$RUNNER_TEMP/kernels.csv"
+          CREATE_KERNEL="$(python - "$RUNNER_TEMP/kernels.csv" "$TARGET_KERNEL" <<'PY'
+          import csv,sys
+          path,wanted=sys.argv[1],sys.argv[2].lower()
+          with open(path,newline="",encoding="utf-8-sig") as f:
+              rows=list(csv.DictReader(f))
+          if not rows and not any("ref" in line for line in open(path,encoding="utf-8-sig")):
+              raise SystemExit("Kaggle kernel search returned no recognizable schema; refusing to create/update.")
+          exists=any((row.get("ref") or "").strip().lower()==wanted for row in rows)
+          print("false" if exists else "true")
+          PY
+          )"
+          printf 'COHORT_SIZE=%s\nSEED=%s\nTRAIN_CONFIG=%s\nACQUISITION_WORKERS=%s\n' "$COHORT_SIZE" "$SEED" "$TRAIN_CONFIG" "$WORKERS" >> "$GITHUB_ENV"
+          printf 'TARGET_KERNEL=%s\nCREATE_KERNEL=%s\n' "$TARGET_KERNEL" "$CREATE_KERNEL" >> "$GITHUB_ENV"
+          echo "Target direct-Kaggle kernel resolved; create_kernel=$CREATE_KERNEL"
+      - name: Dispatch direct Kaggle acquisition and training
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run kaggle-runner.yml \
+            --ref "$GITHUB_REF_NAME" \
+            -f git_ref="$GITHUB_SHA" \
+            -f config="$TRAIN_CONFIG" \
+            -f operation=submit \
+            -f expected_commit="$GITHUB_SHA" \
+            -f kernel_id="$TARGET_KERNEL" \
+            -f create_kernel="$CREATE_KERNEL"
+          echo "::notice title=Direct Kaggle dispatch::TNG acquisition and GeoLift training were delegated to $TARGET_KERNEL. No TNG cutout was downloaded by GitHub Actions."
