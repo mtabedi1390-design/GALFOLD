@@ -76,15 +76,16 @@ jobs:
           test -n "$OWNER" && test "$OWNER" != "$KAGGLE_KERNEL_ID"
           TARGET_KERNEL="$OWNER/galfold-geolift-hvae-pr-v2"
           python -m pip install --disable-pip-version-check --quiet kaggle
-          SLUG="${TARGET_KERNEL##*/}"
-          kaggle kernels list --mine --search "$SLUG" --page-size 200 --csv > "$RUNNER_TEMP/kernels.csv"
+          kaggle kernels list --mine --page-size 200 --csv > "$RUNNER_TEMP/kernels.csv"
           CREATE_KERNEL="$(python - "$RUNNER_TEMP/kernels.csv" "$TARGET_KERNEL" <<'PY'
           import csv,sys
           path,wanted=sys.argv[1],sys.argv[2].lower()
           with open(path,newline="",encoding="utf-8-sig") as f:
-              rows=list(csv.DictReader(f))
-          if not rows and not any("ref" in line for line in open(path,encoding="utf-8-sig")):
-              raise SystemExit("Kaggle kernel search returned no recognizable schema; refusing to create/update.")
+              reader=csv.DictReader(f)
+              fields=[name.strip().lower() for name in (reader.fieldnames or [])]
+              if "ref" not in fields:
+                  raise SystemExit("Kaggle kernels list returned no recognizable CSV ref column; refusing to create/update.")
+              rows=list(reader)
           exists=any((row.get("ref") or "").strip().lower()==wanted for row in rows)
           print("false" if exists else "true")
           PY
