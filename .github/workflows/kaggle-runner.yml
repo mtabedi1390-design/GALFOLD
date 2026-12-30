@@ -45,6 +45,19 @@ on:
         required: false
         type: string
         default: 'infra/kaggle/submit.json'
+      kernel_id:
+        description: 'Optional dedicated Kaggle kernel handle; defaults to KAGGLE_KERNEL_ID'
+        required: false
+        type: string
+      create_kernel:
+        description: 'Create a new private kernel only when the exact slug is absent'
+        required: false
+        type: boolean
+        default: false
+      tng_dataset_id:
+        description: 'Private TNG dataset to attach for this run'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -59,8 +72,9 @@ jobs:
     timeout-minutes: 120
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
-      KAGGLE_TNG_DATASET_ID: ${{ vars.KAGGLE_TNG_DATASET_ID }}
+      KAGGLE_KERNEL_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.kernel_id != '' && inputs.kernel_id || vars.KAGGLE_KERNEL_ID }}
+      KAGGLE_TNG_DATASET_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.tng_dataset_id != '' && inputs.tng_dataset_id || vars.KAGGLE_TNG_DATASET_ID }}
+      CREATE_KERNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.create_kernel || false }}
       KAGGLE_CONFIG: ${{ github.event_name == 'workflow_dispatch' && inputs.config || 'infra/kaggle/submit.json' }}
       RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
       RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
@@ -224,31 +238,51 @@ jobs:
           REQUESTED_COMMIT="$(git rev-parse HEAD)"
           echo "Requested commit: ${REQUESTED_COMMIT}"
 
-          # Pre-push content preservation: pull the existing kernel first.
-          # If this fails (e.g. a web-created kernel that was never
-          # "Save & Run"-ed), stop instead of overwriting blind.
-          BACKUP="$RUNNER_TEMP/kernel-backup"
-          mkdir -p "$BACKUP"
-          PULL_LOG="$RUNNER_TEMP/pull_out.txt"
-          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
-            echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
-            sleep 30
-            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
-              echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
-              exit 1
+          # Existing kernels are always pulled before update. A new kernel
+          # may be created only after an exact owner-scoped slug lookup proves
+          # that it does not already exist. We never repurpose notebooktng.
+          if [[ "${CREATE_KERNEL:-false}" == "true" ]]; then
+            SLUG="${KAGGLE_KERNEL_ID##*/}"
+            kaggle kernels list --mine --search "$SLUG" --page-size 200 --csv \
+              > "$RUNNER_TEMP/kernel-search.csv"
+            python - "$RUNNER_TEMP/kernel-search.csv" "$KAGGLE_KERNEL_ID" <<'PY'
+          import csv, sys
+          path, wanted = sys.argv[1], sys.argv[2].lower()
+          with open(path, newline="", encoding="utf-8-sig") as f:
+              reader = csv.DictReader(f)
+              if not reader.fieldnames or "ref" not in reader.fieldnames:
+                  raise SystemExit("Cannot verify Kaggle kernel search schema; refusing creation.")
+              rows = list(reader)
+          if any((row.get("ref") or "").strip().lower() == wanted for row in rows):
+              raise SystemExit("Target Kaggle kernel already exists; refusing to overwrite it.")
+          print("Exact dedicated kernel slug is absent; creation is permitted.")
+          PY
+            echo "Creating a new private dedicated GeoLift kernel."
+          else
+            # Pre-push content preservation: pull the existing kernel first.
+            BACKUP="$RUNNER_TEMP/kernel-backup"
+            mkdir -p "$BACKUP"
+            PULL_LOG="$RUNNER_TEMP/pull_out.txt"
+            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
+              echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
+              sleep 30
+              if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
+                echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
+                exit 1
+              fi
+              echo "::notice::Pre-push pull succeeded on retry."
             fi
-            echo "::notice::Pre-push pull succeeded on retry."
+            python scripts/kaggle/summarize_kernel_backup.py \
+              --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
+            echo "Existing kernel to be updated (content not printed; public repo):"
+            cat "$RUNNER_TEMP/kernel-backup-summary.json"
+            printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
+            import json, sys
+            d = json.load(open(sys.argv[1]))
+            keep = ("title", "kernel_type", "language", "is_private", "structure")
+            print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+            ' "$RUNNER_TEMP/kernel-backup-summary.json")"
           fi
-          python scripts/kaggle/summarize_kernel_backup.py \
-            --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
-          echo "Existing kernel to be updated (content not printed; public repo):"
-          cat "$RUNNER_TEMP/kernel-backup-summary.json"
-          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
-          import json, sys
-          d = json.load(open(sys.argv[1]))
-          keep = ("title", "kernel_type", "language", "is_private", "structure")
-          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
-          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
 
           PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
           MODE_ARGS=()

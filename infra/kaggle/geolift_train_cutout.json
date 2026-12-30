@@ -1,4 +1,5 @@
 {
+  "kernel_title": "GALFOLD GeoLift HVAE PR v2",
   "mode": "geolift_train",
   "accelerator": "NvidiaTeslaT4",
   "enable_gpu": true,

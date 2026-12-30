@@ -1,0 +1,6 @@
+{
+  "cohort_size": 200,
+  "seed": 20261228,
+  "train_config": "infra/kaggle/geolift_train_cutout.json",
+  "purpose": "Initial full TNG50-1 snapshot-99 genuine-star cohort for GeoLift-HVAE-PR v2"
+}

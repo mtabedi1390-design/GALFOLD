@@ -63,11 +63,13 @@ sys.path.insert(0, str(REPO / "src"))
 
 from galfold import cohort as C  # noqa: E402
 from galfold.adapters.tng_raw import convert_raw_cutout  # noqa: E402
-from galfold.geolift.data import HALF_EXTENT_KPC  # noqa: E402
 from galfold.geolift.particle import in_box  # noqa: E402
 from galfold.schema import GENUINE_STAR_FILTER, SCHEMA_VERSION  # noqa: E402
 
 CUTOUT_FIELDS = "Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs"
+# Kept in sync with galfold.geolift.data.HALF_EXTENT_KPC; duplicated here
+# so the acquisition host does not need to install the full PyTorch stack.
+HALF_EXTENT_KPC = 16.13
 TRAINING_HALF_EXTENT_KPC = 24.0
 MASS_CONSISTENCY_TOL = 0.02  # |M_cutout - M_api| / M_api (when the API provides the mass)
 MASS_CONSISTENCY_TOL_CATALOG = 0.05  # |M_cutout - M_catalogue| / M_catalogue (public Atlas catalogue)
@@ -267,7 +269,8 @@ def _summary(values: List[float]) -> dict:
             "mean": float(v.mean())}
 
 
-def verify_completeness(out: Path, manifest: dict, key: str) -> dict:
+def verify_completeness(out: Path, manifest: dict, key: str,
+                        expected_count: int | None = None) -> dict:
     """Reload every acquired catalog under the strict schema; hashes, counts, no credential."""
     import hashlib
 
@@ -291,6 +294,15 @@ def verify_completeness(out: Path, manifest: dict, key: str) -> dict:
             problems.append(f"{sid}: sha256 differs from manifest")
     if manifest["acquired"] != len(acq):
         problems.append("manifest acquired count differs from galaxy records")
+    if expected_count is not None:
+        if int(manifest.get("requested", -1)) != int(expected_count):
+            problems.append("manifest requested count differs from expected cohort size")
+        if len(manifest.get("galaxies", {})) != int(expected_count):
+            problems.append("manifest galaxy-record count differs from expected cohort size")
+        if int(manifest.get("acquired", -1)) != int(expected_count):
+            problems.append("acquired galaxy count differs from expected cohort size")
+        if int(manifest.get("failed", 0)) != 0:
+            problems.append("one or more galaxies failed acquisition")
     # credential containment: byte search of every output file; result is a boolean only
     key_bytes = key.encode("utf-8")
     leaked = any(key_bytes in p.read_bytes() for p in out.iterdir() if p.is_file() and p.suffix != ".hdf5")
@@ -333,7 +345,8 @@ def main(argv=None) -> int:
     catalogue = C.fetch_catalogue(cache)
     rows = select_cohort(catalogue, args.cohort_size, args.seed)
     print(f"catalogue={len(catalogue)} selected={len(rows)} filter={GENUINE_STAR_FILTER}", flush=True)
-    manifest: Dict[str, dict] = {"requested": len(rows), "acquired": 0, "failed": 0, "galaxies": {}}
+    manifest: Dict[str, dict] = {"requested": len(rows), "cohort_size_requested": int(args.cohort_size),
+                                 "acquired": 0, "failed": 0, "galaxies": {}}
     failures: Dict[str, int] = {}
     t0 = time.time()
     for k, row in enumerate(rows):
@@ -449,7 +462,12 @@ def main(argv=None) -> int:
         print(json.dumps({"acquired": 0, "failed": manifest["failed"], "failure_classes": failures}), flush=True)
         return 2
     # 8. completeness verification before publication
-    ver = verify_completeness(args.out, manifest, key)
+    ver = verify_completeness(args.out, manifest, key, expected_count=len(rows))
+    if len(rows) != int(args.cohort_size):
+        ver["problems"].append(
+            f"catalogue supplied only {len(rows)} rows for requested cohort size {args.cohort_size}"
+        )
+        ver["passed"] = False
     validation = {"passed": ver["passed"], "problems": ver["problems"], "galaxies_checked": ver["galaxies_checked"],
                   "credential_in_outputs": ver["credential_in_outputs"], "schema_version": ver["schema_version"],
                   "genuine_star_filter": ver["genuine_star_filter"], "content_declaration": CONTENT_DECLARATION,

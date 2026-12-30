@@ -288,3 +288,30 @@ def test_validate_subhalo_rejects_nonfinite_or_nonpositive_api_stellar_mass(monk
         }
         with pytest.raises(ValueError, match="invalid API stellar mass"):
             acq.validate_subhalo(8, "k")
+
+
+
+def test_partial_cohort_fails_closed_even_when_some_galaxies_are_valid(tmp_path, monkeypatch):
+    acq = _load_acquirer()
+    catalogue = [{"subhalo_id": i, "stellar_mass": FAKE_MASS_MSUN} for i in range(2)]
+    monkeypatch.setattr(acq.C, "fetch_catalogue", lambda cache: catalogue)
+    monkeypatch.setattr(acq, "verify_authentication", lambda key: {"http_status": 200})
+    monkeypatch.setattr(acq, "validate_subhalo", lambda sid, key: {
+        "snap": 99, "len_stars_api": 60,
+        "mass_stars_api_1e10Msun_per_h": 53 * 8.5e-4,
+        "api_metadata_complete": True,
+    })
+    monkeypatch.setattr(acq, "fetch_cutout", lambda sid, dest, key: (
+        _write_fake_cutout(dest, sid), {"http_status": 200, "bytes": 1, "attempts": 1}
+    )[1])
+    monkeypatch.setenv("TNG_API_KEY", "unit-test-key")
+    out = tmp_path / "ds"
+    rc = acq.main([
+        "--out", str(out), "--raw-dir", str(tmp_path / "raw"), "--cohort-size", "3"
+    ])
+    assert rc == 5
+    info = json.loads((out / "dataset_info.json").read_text())
+    validation = json.loads((out / "dataset_validation.json").read_text())
+    assert info["acquired"] == 2 and info["failed"] == 0
+    assert validation["passed"] is False
+    assert any("requested cohort size 3" in p for p in validation["problems"])

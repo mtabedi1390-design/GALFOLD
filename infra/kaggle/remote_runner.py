@@ -1,6 +1,7 @@
 """Single-file Kaggle entrypoint. build_payload.py injects RUN_CONFIG before upload."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -177,6 +178,47 @@ def find_resume_checkpoint(input_root: Path) -> Path | None:
     return None
 
 
+def validate_tng_cohort(root: Path) -> dict[str, Any]:
+    """Verify the complete immutable cohort and every HDF5 checksum before training."""
+    manifest_path = root / "manifest.json"
+    validation_path = root / "dataset_validation.json"
+    if not manifest_path.is_file() or not validation_path.is_file():
+        raise RuntimeError("TNG cohort requires manifest.json and dataset_validation.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    validation = json.loads(validation_path.read_text(encoding="utf-8"))
+    expected = int(manifest.get("requested", -1))
+    records = manifest.get("galaxies") or {}
+    files = sorted(p for p in root.glob("*.hdf5") if p.stem.isdigit())
+    acquired = {sid: rec for sid, rec in records.items()
+                if rec.get("status") in ("acquired", "cached")}
+    if expected < 1 or manifest.get("acquired") != expected or manifest.get("failed") != 0:
+        raise RuntimeError(
+            f"incomplete TNG cohort manifest: requested={expected}, "
+            f"acquired={manifest.get('acquired')}, failed={manifest.get('failed')}"
+        )
+    if len(records) != expected or len(acquired) != expected or len(files) != expected:
+        raise RuntimeError(
+            f"TNG cohort count mismatch: records={len(records)}, acquired_records={len(acquired)}, "
+            f"HDF5_files={len(files)}, expected={expected}"
+        )
+    if validation.get("passed") is not True or validation.get("galaxies_checked") != expected:
+        raise RuntimeError("dataset_validation.json does not certify the complete expected cohort")
+    checked = 0
+    for path in files:
+        rec = acquired.get(path.stem)
+        if rec is None or not rec.get("sha256"):
+            raise RuntimeError(f"missing acquired manifest record or SHA-256 for {path.name}")
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1 << 20), b""):
+                digest.update(block)
+        if digest.hexdigest() != rec["sha256"]:
+            raise RuntimeError(f"SHA-256 mismatch for {path.name}")
+        checked += 1
+    return {"requested": expected, "acquired": expected, "hdf5_files": len(files),
+            "sha256_verified": checked, "dataset_validation_passed": True}
+
+
 def pretrain_validation(tier: str, root: str | None, repository: Path) -> dict[str, Any]:
     """Runtime facts verified BEFORE training: GPU, CUDA/PyTorch, memory, data mount,
     HDF5 readability, loader throughput, mixed-precision support, checkpoint dir, budget."""
@@ -205,6 +247,8 @@ def pretrain_validation(tier: str, root: str | None, repository: Path) -> dict[s
         files = sorted(Path(root).glob("*.hdf5" if tier == "tng50_raw_cutout" else "*.npz"))
         v["data_files"] = len(files)
         v["dataset_mount_exists"] = Path(root).is_dir()
+        if tier == "tng50_raw_cutout":
+            v["cohort_manifest_validation"] = validate_tng_cohort(Path(root))
         try:
             import h5py
             with h5py.File(files[0], "r") as fh:
