@@ -35,6 +35,7 @@ class GeoLiftConfig:
     grad_clip: float = 5.0
     one_cycle: bool = False
     surrogate_teacher: bool = True # voxel-surrogate Teacher when no particles exist (labelled)
+    checkpoint_every_s: float = 300.0  # wall-clock cadence of recovery checkpoints
     max_supervised_split_level: int = 6  # particles resolve <= 64^3 cells (TNG50 sampling)
 
     # loss weights

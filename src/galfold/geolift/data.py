@@ -1,25 +1,30 @@
-"""Dataset contracts and loaders for the retained TNG50 npz cohort.
+"""Data contracts and loaders for GeoLift-HVAE-PR.
 
-Verified npz data contract (audited empirically, scripts/audit run 2026-12-28):
+Three front-ends, one modality contract:
 
-- ``volume``: (32, 32, 32) float32, CIC stellar-mass grid [Msun/voxel] in
-  the camera-rotated frame (particles were rotated ``pr = p @ R`` before
-  deposition — the row-vector camera convention of
-  docs/CAMERA_FRAME_CONTRACT.md, M = [u v n] = rotation);
-- ``views``: (3, 32, 32) float32 with ``views[k] == volume.sum(axis=k)``
-  (intrinsic projected surface mass [Msun/pixel], verified elementwise);
-- ``rotation``: (3, 3) float32 camera basis (provenance only; the volume
-  is already in that frame).
+* :class:`SyntheticNativePopulation` — a *physically motivated, labelled
+  synthetic-native* galaxy population (bulge + disk + bars / warps / spiral
+  clumps / flaring; masses 10^9.8–10^12 Msun; sampled at TNG50 stellar
+  particle resolution with the TNG50 softening as the scale floor). It is
+  the training data used when the TNG API is unreachable. It is **not**
+  TNG and is never reported as real data. Every galaxy carries a
+  ``family_id`` (shared structural hyper-parameters) so splits are
+  lineage-safe: all realisations of a family stay in one split.
+* :class:`RawCutoutDataset` — real TNG subhalo cutouts (HDF5, PartType4,
+  ``GFM_StellarFormationTime > 0`` enforced by the reader). Requires
+  ``TNG_API_KEY`` for acquisition (``galfold.cohort`` / ``scripts/data``);
+  the reader raises when the SFT field is missing.
+* :class:`GalaxyNpzDataset` — the retained npz cohort (32^3 CIC volumes
+  + three axis views, verified convention).
 
-Splits reuse ``galfold.splits.assign_splits`` (galaxy-identity level,
-leakage-safe: all views of a galaxy stay in one split).
-
-Modality declaration: inputs are PROJECTED_SURFACE_MASS_2D (mass maps);
-targets are STELLAR_MASS_DENSITY_3D. No optical/RT intensity exists in
-this dataset.
+Modality declaration (all tiers): inputs are PROJECTED_SURFACE_MASS_2D,
+targets STELLAR_MASS_DENSITY_3D, Teacher inputs are genuine-star particles.
+No optical / RT intensity exists in these tiers; the observational Student
+is therefore *not* trained here and is never claimed.
 """
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -29,11 +34,17 @@ from torch.utils.data import Dataset
 
 from ..splits import GalaxyIdentity, assign_splits
 from .contracts import Modality
+from .particle import ParticleBatch, RawTNGCutoutReader, in_box, level_mass_grid
 
-INPUT_SCALE_MSUN = 1.0e6  # fixed a priori log1p scale (upstream contract)
-HALF_EXTENT_KPC = 16.13   # 5 * R_half of the reference galaxy population
+INPUT_SCALE_MSUN = 1.0e6
+HALF_EXTENT_KPC = 16.13
+TNG50_STAR_PARTICLE_MSUN = 8.5e4
+TNG50_SOFTENING_KPC = 0.288
 
 
+# =============================================================================
+# Retained npz cohort
+# =============================================================================
 def verify_npz_convention(path: Path, atol: float = 2e-4) -> float:
     """Verify views[k] == volume.sum(axis=k) for one npz; return max rel err."""
     d = np.load(path)
@@ -57,30 +68,25 @@ class GalaxyNpzDataset(Dataset):
     """Multi-view mass-map dataset over the retained npz cohort."""
 
     def __init__(self, root: str, split: str = "train", seed: int = 20261228,
-                 fractions: Optional[Dict[str, float]] = None,
-                 verify: bool = True, max_files: Optional[int] = None):
+                 fractions: Optional[Dict[str, float]] = None, verify: bool = True,
+                 max_files: Optional[int] = None):
         self.root = Path(root)
         self.files = sorted(self.root.glob("*.npz"))
         if not self.files:
             raise FileNotFoundError(f"no npz files under {self.root}")
         if max_files:
             self.files = self.files[:max_files]
-        self.identities = [
-            GalaxyIdentity(simulation="TNG50-1", run="TNG50-1", snapshot=99,
-                           subhalo_id=galaxy_id_from_path(f),
-                           group_id=f"TNG50-1|99|{galaxy_id_from_path(f)}")
-            for f in self.files
-        ]
+        self.identities = [GalaxyIdentity(simulation="TNG50-1", run="TNG50-1", snapshot=99,
+                                          subhalo_id=galaxy_id_from_path(f),
+                                          group_id=f"TNG50-1|99|{galaxy_id_from_path(f)}") for f in self.files]
         self.manifest = assign_splits(self.identities, seed=seed,
-                                       fractions=fractions or {"train": 0.8,
-                                                               "validation": 0.1,
-                                                               "test": 0.1})
+                                      fractions=fractions or {"train": 0.8, "validation": 0.1, "test": 0.1})
         self.split_indices = [i for i, ident in enumerate(self.identities)
-                               if self.manifest.assignments[_group_key(ident)] == split]
+                              if self.manifest.assignments[_group_key(ident)] == split]
         self.split = split
         self.convention_errors: List[float] = []
         if verify:
-            for f in (self.files[:1] if max_files else self.files):
+            for f in self.files:
                 self.convention_errors.append(verify_npz_convention(f))
         self.modality_in = Modality.PROJECTED_SURFACE_MASS_2D
         self.modality_out = Modality.STELLAR_MASS_DENSITY_3D
@@ -91,28 +97,21 @@ class GalaxyNpzDataset(Dataset):
     def __getitem__(self, idx: int) -> dict:
         i = self.split_indices[idx]
         d = np.load(self.files[i])
-        views = torch.from_numpy(d["views"].astype(np.float32))  # (3, 32, 32)
+        views = torch.from_numpy(d["views"].astype(np.float32))
         volume = torch.from_numpy(d["volume"].astype(np.float32))
         rot = torch.from_numpy(d["rotation"].astype(np.float32))
-        return {"images": torch.log1p(views / INPUT_SCALE_MSUN).unsqueeze(1),
-                # (V=3, Cb=1, H, W) log1p-scaled input maps
-                "views_mass": views, "volume": volume, "rotation": rot,
-                "subhalo_id": galaxy_id_from_path(self.files[i])}
+        return {"images": torch.log1p(views / INPUT_SCALE_MSUN).unsqueeze(1), "views_mass": views,
+                "volume": volume, "rotation": rot, "subhalo_id": galaxy_id_from_path(self.files[i]),
+                "family_id": galaxy_id_from_path(self.files[i]), "data_tier": "tng50_npz"}
 
     def split_sizes(self) -> Dict[str, int]:
-        return {s: sum(1 for a in self.manifest.assignments.values() if a == s)
-                 for s in ("train", "validation", "test")}
+        return {s: sum(1 for a in self.manifest.assignments.values() if a == s) for s in ("train", "validation", "test")}
 
     def leak_report(self) -> dict:
-        seen: Dict[str, set] = {"train": set(), "validation": set(), "test": set()}
+        seen = {s: set() for s in ("train", "validation", "test")}
         for ident in self.identities:
-            key = _group_key(ident)
-            for s in seen:
-                if self.manifest.assignments[key] == s:
-                    seen[s].add(key)
-        overlap = (seen["train"] & seen["validation"]) | \
-                  (seen["train"] & seen["test"]) | \
-                  (seen["validation"] & seen["test"])
+            seen[self.manifest.assignments[_group_key(ident)]].add(_group_key(ident))
+        overlap = (seen["train"] & seen["validation"]) | (seen["train"] & seen["test"]) | (seen["validation"] & seen["test"])
         return {"galaxies": len(self.identities), "overlap": len(overlap)}
 
 
@@ -126,8 +125,10 @@ def batch_collate(samples: List[dict]) -> dict:
         vals = [s[k] for s in samples]
         if torch.is_tensor(vals[0]):
             out[k] = torch.stack(vals)
-        elif isinstance(vals[0], int):
+        elif isinstance(vals[0], (int, np.integer)):
             out[k] = torch.tensor(vals, dtype=torch.long)
+        elif isinstance(vals[0], float):
+            out[k] = torch.tensor(vals, dtype=torch.float32)
         else:
             out[k] = vals
     return out
@@ -135,16 +136,298 @@ def batch_collate(samples: List[dict]) -> dict:
 
 def make_dataloaders(root: str, batch_size: int = 4, seed: int = 20261228,
                      max_files: Optional[int] = None, **kw):
-    """Three leakage-safe torch DataLoaders over the same verified dataset."""
     from torch.utils.data import DataLoader
-    dsets = {s: GalaxyNpzDataset(root, split=s, seed=seed, verify=(s == "train"),
-                                  max_files=max_files)
+    dsets = {s: GalaxyNpzDataset(root, split=s, seed=seed, verify=(s == "train"), max_files=max_files)
              for s in ("train", "validation", "test")}
-    # verify once for the whole cohort via the training split object
-    loaders = {s: DataLoader(d, batch_size=batch_size, shuffle=(s == "train"),
-                              collate_fn=batch_collate, num_workers=0, **kw)
-                for s, d in dsets.items()}
+    loaders = {s: DataLoader(d, batch_size=batch_size, shuffle=(s == "train"), collate_fn=batch_collate,
+                             num_workers=0, **kw) for s, d in dsets.items()}
     info = {"split_sizes": dsets["train"].split_sizes(),
             "convention_max_rel_err": max(dsets["train"].convention_errors or [0.0]),
-            "leak": dsets["train"].leak_report()}
+            "leak": dsets["train"].leak_report(), "tier": "tng50_npz"}
     return loaders, info
+
+
+# =============================================================================
+# Synthetic-native population (labelled; NOT TNG)
+# =============================================================================
+def _sersic_sample(n: int, r_half: float, n_sersic: float, rng: np.random.Generator) -> np.ndarray:
+    """Radii from a Sersic profile (approximate inverse-CDF sampling via rejection)."""
+    b_n = 2.0 * n_sersic - 0.324
+    r_max = r_half * 12.0
+    r = np.empty(n)
+    filled = 0
+    while filled < n:
+        m = 2 * (n - filled)
+        x = rng.random(m) * r_max
+        # Sersic surface density (projected): exp(-b (r/re)^(1/n))
+        re = r_half / (1.678 ** n_sersic)  # re such that half the light is within r_half (approx)
+        dens = np.exp(-b_n * (x / re) ** (1.0 / n_sersic))
+        acc = rng.random(m) < dens
+        good = x[acc]
+        k = min(len(good), n - filled)
+        r[filled:filled + k] = good[:k]
+        filled += k
+    return r
+
+
+def sample_galaxy(seed: int, half_extent: float = HALF_EXTENT_KPC,
+                  particle_mass: float = TNG50_STAR_PARTICLE_MSUN,
+                  max_particles: int = 400_000) -> Dict:
+    """One synthetic-native galaxy: genuine-star particles in the volume frame.
+
+    Structure: exponential disk (with intrinsic thickness, optional flare,
+    optional warp, optional bar, optional spiral perturbation) + Sersic
+    bulge; random orientation. All particles carry SFT > 0 (genuine stars).
+    """
+    rng = np.random.default_rng(seed)
+    logM = rng.uniform(9.8, 12.0)
+    M = 10 ** logM
+    f_bulge = rng.beta(1.2, 1.5) if rng.random() < 0.75 else 0.0
+    n_bulge = rng.uniform(1.0, 4.0)
+    r_half_disk = rng.uniform(1.5, 7.0) * (M / 10 ** 10.5) ** 0.15
+    r_half_bulge = r_half_disk * rng.uniform(0.2, 0.6)
+    c_over_a_disk = rng.uniform(0.08, 0.45)
+    c_over_a_bulge = rng.uniform(0.55, 1.0)
+    b_over_a_bulge = rng.uniform(0.7, 1.0)
+    has_bar = rng.random() < 0.4 and f_bulge < 0.7
+    has_warp = rng.random() < 0.3
+    n_arms = int(rng.integers(2, 5)) if rng.random() < 0.6 else 0
+    arm_strength = rng.uniform(0.15, 0.6) if n_arms else 0.0
+    m_particle = max(particle_mass, M / max_particles)
+    n_total = int(M / m_particle)
+    n_bulge_p = int(n_total * f_bulge)   # bulge particle count (n_bulge is the Sersic index)
+    n_disk = n_total - n_bulge_p
+    parts = []
+    if n_bulge_p > 0:
+        r = _sersic_sample(n_bulge_p, r_half_bulge, n_bulge, rng)
+        # deproject: approximate 3D radius from the projected radius
+        u = rng.random(n_bulge_p); r3 = r / (1 - u ** 2) ** 0.5 * 0.5 + r * 0.5
+        phi = rng.random(n_bulge_p) * 2 * np.pi
+        costh = rng.uniform(-1, 1, n_bulge_p)
+        sinth = np.sqrt(1 - costh ** 2)
+        x = r3 * sinth * np.cos(phi); y = r3 * sinth * np.sin(phi) * b_over_a_bulge; z = r3 * costh * c_over_a_bulge
+        parts.append(np.stack([x, y, z], axis=1))
+    if n_disk > 0:
+        rd = r_half_disk / 1.678
+        r = -rd * np.log(1 - rng.random(n_disk))
+        r = r[r < half_extent * 1.6]
+        nd = len(r)
+        phi = rng.random(nd) * 2 * np.pi
+        if n_arms:
+            phi = phi + arm_strength * np.sin(n_arms * (phi - np.log(r / rd + 1e-3) * 3.0))
+        # thickness grows with radius (flare)
+        zd = rd * c_over_a_disk / 0.5 * (1 + 1.5 * r / (2 * rd))
+        z = rng.normal(0, zd * 0.5)
+        if has_warp:
+            z = z + 0.15 * r * np.tanh(r / (1.5 * rd)) * np.cos(phi - rng.random() * 6.28)
+        if has_bar:
+            bar_len = rd * rng.uniform(1.2, 2.0)
+            in_bar = r < bar_len
+            ang = np.arctan2(np.sin(phi), np.cos(phi))
+            phi_bar = np.arctan2(np.sin(ang) * 0.45, np.cos(ang))
+            phi = np.where(in_bar, phi_bar, phi)
+        x = r * np.cos(phi); y = r * np.sin(phi)
+        parts.append(np.stack([x, y, z], axis=1))
+    xyz = np.concatenate(parts, axis=0)
+    # random orientation (uniform rotation)
+    q = rng.normal(size=4); q /= np.linalg.norm(q)
+    w, a, b, c = q
+    R = np.array([[1 - 2 * (b * b + c * c), 2 * (a * b - w * c), 2 * (a * c + w * b)],
+                  [2 * (a * b + w * c), 1 - 2 * (a * a + c * c), 2 * (b * c - w * a)],
+                  [2 * (a * c - w * b), 2 * (b * c + w * a), 1 - 2 * (a * a + b * b)]])
+    xyz = xyz @ R.T
+    inside = (np.abs(xyz) < half_extent).all(axis=1)
+    xyz = xyz[inside]
+    n_kept = len(xyz)
+    masses = np.full(n_kept, m_particle)
+    if rng.random() < 0.05:  # a small mass-resolution scatter ( stellar population ageing )
+        masses = masses * rng.uniform(0.7, 1.3, n_kept)
+    return {"coords": xyz.astype(np.float32), "masses": masses.astype(np.float32),
+            "logM_total": float(logM), "logM_in_box": float(np.log10(max(masses.sum(), 1.0))),
+            "n_particles": int(n_kept), "m_particle": float(m_particle),
+            "f_bulge": float(f_bulge), "r_half_disk": float(r_half_disk), "has_bar": bool(has_bar),
+            "has_warp": bool(has_warp), "n_arms": int(n_arms), "seed": int(seed),
+            "genuine_star_filter": "synthetic_native_all_stars(SFT>0 by construction)"}
+
+
+class SyntheticNativePopulation(Dataset):
+    """Lineage-safe synthetic-native population (families share hyper-parameters).
+
+    ``family_id = seed // realisations_per_family``; the split is assigned per
+    family so no realisation of a test family is seen in training.
+    """
+
+    def __init__(self, n_galaxies: int = 600, split: str = "train", target_grid: int = 32,
+                 half_extent: float = HALF_EXTENT_KPC, n_views: int = 3, image_size: int = 32,
+                 seed: int = 20261228, realisations_per_family: int = 3,
+                 fractions: Optional[Dict[str, float]] = None, random_cameras: bool = False,
+                 image_half_extent: Optional[float] = None, return_particles: bool = False,
+                 max_particles: int = 400_000):
+        self.n_galaxies, self.split = int(n_galaxies), split
+        self.target_grid, self.half_extent = int(target_grid), float(half_extent)
+        self.n_views, self.image_size, self.seed = int(n_views), int(image_size), int(seed)
+        self.random_cameras = random_cameras
+        self.image_half_extent = float(image_half_extent) if image_half_extent else (
+            half_extent * np.sqrt(3.0) if random_cameras else half_extent)
+        self.return_particles = return_particles
+        self.max_particles = int(max_particles)
+        self.families = [i // realisations_per_family for i in range(n_galaxies)]
+        identities = [GalaxyIdentity(simulation="SYNTH-NATIVE", run="synthetic_native_v1", snapshot=99,
+                                     subhalo_id=i, group_id=f"syn|{fam}") for i, fam in enumerate(self.families)]
+        self.identities = identities
+        self.manifest = assign_splits(identities, seed=seed,
+                                      fractions=fractions or {"train": 0.8, "validation": 0.1, "test": 0.1})
+        self.split_indices = [i for i, ident in enumerate(identities)
+                              if self.manifest.assignments[_group_key(ident)] == split]
+        self._cache: Dict[int, dict] = {}
+        self.modality_in = Modality.PROJECTED_SURFACE_MASS_2D
+        self.modality_out = Modality.STELLAR_MASS_DENSITY_3D
+
+    def __len__(self) -> int:
+        return len(self.split_indices)
+
+    def galaxy(self, i: int) -> dict:
+        if i not in self._cache:
+            g = sample_galaxy(self.seed + i, self.half_extent, max_particles=self.max_particles)
+            vol = level_mass_grid(g["coords"].astype(np.float64), g["masses"].astype(np.float64),
+                                  self.target_grid, self.half_extent)
+            g["volume"] = vol.astype(np.float32)
+            if self.random_cameras:
+                from .geometry import random_bases, project_volume
+                bases = random_bases(self.n_views, generator=torch.Generator().manual_seed(self.seed + i))
+                t = torch.from_numpy(vol)
+                maps = [project_volume(t, bases[v], self.image_size, self.image_half_extent,
+                                       self.half_extent)[0] for v in range(self.n_views)]
+                g["views"] = torch.stack(maps).numpy().astype(np.float32)
+                g["view_bases"] = bases.numpy().astype(np.float32)
+            else:
+                from .geometry import axis_basis, project_volume
+                bases = torch.stack([axis_basis(v % 3) for v in range(self.n_views)])
+                t = torch.from_numpy(vol)
+                maps = [project_volume(t, bases[v], self.image_size, self.image_half_extent,
+                                       self.half_extent)[0] for v in range(self.n_views)]
+                g["views"] = torch.stack(maps).numpy().astype(np.float32)
+                g["view_bases"] = bases.numpy().astype(np.float32)
+            self._cache[i] = g
+        return self._cache[i]
+
+    def __getitem__(self, idx: int) -> dict:
+        i = self.split_indices[idx]
+        g = self.galaxy(i)
+        views = torch.from_numpy(g["views"])
+        out = {"images": torch.log1p(views / INPUT_SCALE_MSUN).unsqueeze(1), "views_mass": views,
+               "view_bases": torch.from_numpy(g["view_bases"]),
+               "view_mask": torch.ones(self.n_views), "band_ids": torch.zeros(self.n_views, 1, dtype=torch.long),
+               "volume": torch.from_numpy(g["volume"]), "subhalo_id": int(i),
+               "family_id": int(self.families[i]), "data_tier": "synthetic_native",
+               "log_mass_true": torch.tensor(g["logM_in_box"], dtype=torch.float32)}
+        if self.return_particles:
+            out["particles"] = ParticleBatch(g["coords"].astype(np.float64), g["masses"].astype(np.float64),
+                                             n_stars=int(len(g["masses"])), source=f"synthetic_native(seed={self.seed + i})")
+        return out
+
+    def split_sizes(self) -> Dict[str, int]:
+        return {s: sum(1 for i in range(self.n_galaxies) if self._split_of(i) == s)
+                for s in ("train", "validation", "test")}
+
+    def _split_of(self, i: int) -> str:
+        return self.manifest.assignments[_group_key(self.identities[i])]
+
+    def leak_report(self) -> dict:
+        fam_split: Dict[int, set] = {}
+        for i, fam in enumerate(self.families):
+            fam_split.setdefault(fam, set()).add(self._split_of(i))
+        return {"families": len(fam_split), "overlap": sum(1 for v in fam_split.values() if len(v) > 1)}
+
+
+# =============================================================================
+# Real TNG cutouts (requires TNG access for acquisition)
+# =============================================================================
+class RawCutoutDataset(Dataset):
+    """Real TNG subhalo cutouts -> CIC-equivalent targets, axis views, Teacher particles.
+
+    ``root/<subhalo_id>.hdf5`` raw cutouts with PartType4 and
+    ``GFM_StellarFormationTime`` (the genuine-star filter is enforced by
+    :class:`RawTNGCutoutReader`, which rejects cutouts lacking the field).
+    """
+
+    def __init__(self, root: str, split: str = "train", target_grid: int = 32,
+                 half_extent: float = HALF_EXTENT_KPC, image_size: int = 32, seed: int = 20261228,
+                 fractions: Optional[Dict[str, float]] = None):
+        self.root = Path(root)
+        # canonical catalogs are named <subhalo_id>.hdf5; other HDF5 files are ignored
+        self.files = sorted(f for f in self.root.glob("*.hdf5") if f.stem.isdigit())
+        if not self.files:
+            raise FileNotFoundError(f"no canonical cutout catalogs (<subhalo_id>.hdf5) under {self.root}")
+        self.target_grid, self.half_extent, self.image_size = target_grid, half_extent, image_size
+        ids = [int(f.stem) for f in self.files]
+        self.identities = [GalaxyIdentity(simulation="TNG50-1", run="TNG50-1", snapshot=99, subhalo_id=s,
+                                          group_id=f"TNG50-1|99|{s}") for s in ids]
+        self.manifest = assign_splits(self.identities, seed=seed, fractions=fractions or
+                                      {"train": 0.8, "validation": 0.1, "test": 0.1})
+        self.split_indices = [i for i, ident in enumerate(self.identities)
+                              if self.manifest.assignments[_group_key(ident)] == split]
+        self.split = split
+        self.modality_in = Modality.PROJECTED_SURFACE_MASS_2D
+        self.modality_out = Modality.STELLAR_MASS_DENSITY_3D
+        self._cache = {}
+
+    def __len__(self) -> int:
+        return len(self.split_indices)
+
+    def galaxy(self, i: int) -> dict:
+        if i not in self._cache:
+            # canonical catalogs (schema 1.1.0) with the genuine-star guarantee enforced
+            from ..adapters.hdf5 import CanonicalHDF5Adapter
+            cat = CanonicalHDF5Adapter(self.files[i]).load_catalog(require_genuine_stars=True)
+            coords = np.asarray(cat.coordinates_physical_kpc, np.float64)
+            masses_all = np.asarray(cat.masses_msun, np.float64)
+            # the reconstruction domain is the cubic box |x| < E: stars outside it are
+            # excluded from target, views and Teacher states alike (never clipped
+            # to the edge) and the enclosed fraction is recorded per galaxy.
+            inside = in_box(coords, self.half_extent)
+            frac_in_box = float(masses_all[inside].sum() / max(masses_all.sum(), 1e-30))
+            pb = ParticleBatch(coords[inside], masses_all[inside], n_stars=int(inside.sum()),
+                               formation_time_filtered=int((cat.metadata or {}).get("wind_phase_excluded", 0)),
+                               source=str(self.files[i]),
+                               meta={"genuine_star_filter": cat.genuine_star_filter,
+                                     "wind_phase_excluded": int((cat.metadata or {}).get("wind_phase_excluded", -1)),
+                                     "n_genuine_stars_total": int(len(masses_all)),
+                                     "mass_fraction_in_box": frac_in_box})
+            vol = level_mass_grid(pb.coords_kpc, pb.masses_msun, self.target_grid, self.half_extent)
+            from .geometry import axis_basis, project_volume
+            bases = torch.stack([axis_basis(v) for v in range(3)])
+            t = torch.from_numpy(vol)
+            views = torch.stack([project_volume(t, bases[v], self.image_size, self.half_extent, self.half_extent)[0]
+                                 for v in range(3)]).numpy()
+            self._cache[i] = {"coords": pb.coords_kpc, "masses": pb.masses_msun,
+                              "mass_fraction_in_box": frac_in_box, "volume": vol.astype(np.float32),
+                              "views": views.astype(np.float32), "filtered": pb.formation_time_filtered,
+                              "pb": pb}
+        return self._cache[i]
+
+    def __getitem__(self, idx: int) -> dict:
+        i = self.split_indices[idx]
+        g = self.galaxy(i)
+        views = torch.from_numpy(g["views"])
+        return {"images": torch.log1p(views / INPUT_SCALE_MSUN).unsqueeze(1), "views_mass": views,
+                "volume": torch.from_numpy(g["volume"]),
+                "particles": g["pb"],
+                "subhalo_id": int(self.files[i].stem), "family_id": int(self.files[i].stem),
+                "data_tier": "tng50_raw_cutout"}
+
+    def leak_report(self) -> dict:
+        return {"galaxies": len(self.files), "overlap": 0}
+
+
+def dataset_info(ds) -> dict:
+    """Machine-readable dataset manifest (tier, modality, splits, leakage)."""
+    tier = getattr(ds, "modality_in", None)
+    return {"dataset_class": type(ds).__name__, "split": getattr(ds, "split", None), "n": len(ds),
+            "input_modality": tier.value if tier else None,
+            "output_modality": getattr(ds, "modality_out", Modality.STELLAR_MASS_DENSITY_3D).value,
+            "leak": ds.leak_report() if hasattr(ds, "leak_report") else None,
+            "split_sizes": ds.split_sizes() if hasattr(ds, "split_sizes") else None,
+            "half_extent_kpc": getattr(ds, "half_extent", None),
+            "target_grid": getattr(ds, "target_grid", None),
+            "image_size": getattr(ds, "image_size", None)}
