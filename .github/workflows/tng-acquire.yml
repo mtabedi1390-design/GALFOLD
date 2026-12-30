@@ -1,0 +1,76 @@
+name: GALFOLD TNG cohort acquisition
+on:
+  push:
+    paths: ['infra/tng/requests/**']
+  workflow_dispatch:
+    inputs:
+      chain_training: {description: 'Train after publication', required: false, type: boolean, default: true}
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: galfold-tng-acquire
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate request and credentials
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+          KAGGLE_TNG_DATASET_ID: ${{ vars.KAGGLE_TNG_DATASET_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${TNG_API_KEY:-}" || { echo '::error::Missing TNG_API_KEY'; exit 1; }
+          test -n "${KAGGLE_API_TOKEN:-}" || { echo '::error::Missing KAGGLE_API_TOKEN'; exit 1; }
+          test -n "${KAGGLE_KERNEL_ID:-}" || test -n "${KAGGLE_TNG_DATASET_ID:-}" || exit 1
+          REQ="$(find infra/tng/requests -maxdepth 1 -name '*.json' -type f | sort | tail -1)"
+          test -n "$REQ" || { echo '::error::No TNG request JSON'; exit 1; }
+          read -r COHORT_SIZE SEED TRAIN_CONFIG < <(python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(int(d.get("cohort_size",200)),int(d.get("seed",20261228)),d.get("train_config","infra/kaggle/geolift_train_cutout.json"))' "$REQ")
+          test "$COHORT_SIZE" -ge 1 -a "$COHORT_SIZE" -le 2000; test -f "$TRAIN_CONFIG"
+          printf 'COHORT_SIZE=%s\nSEED=%s\nTRAIN_CONFIG=%s\n' "$COHORT_SIZE" "$SEED" "$TRAIN_CONFIG" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check h5py numpy kaggle
+      - name: Acquire genuine stars
+        env:
+          TNG_API_KEY: ${{ secrets.TNG_API_KEY }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/tng50-cutouts"; RAW="$RUNNER_TEMP/tng50-raw"; mkdir -p "$OUT" "$RAW"
+          set +e; python scripts/data/acquire_tng_cohort.py --out "$OUT" --raw-dir "$RAW" --cohort-size "$COHORT_SIZE" --seed "$SEED"; RC=$?; set -e
+          case "$RC" in 0) ;; 3) echo '::error::TNG_API_KEY unavailable'; exit 1;; 4) echo '::error::TNG authentication rejected'; exit 1;; 5) echo '::error::Dataset validation failed'; exit 1;; *) echo "::error::Acquisition exit $RC"; exit 1;; esac
+      - name: Publish private Kaggle dataset
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+          KAGGLE_TNG_DATASET_ID: ${{ vars.KAGGLE_TNG_DATASET_ID }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/tng50-cutouts"; OWNER="${KAGGLE_KERNEL_ID%%/*}"; DID="${KAGGLE_TNG_DATASET_ID:-${OWNER}/galfold-tng50-cutouts}"
+          python -c 'import json,pathlib,sys; p=pathlib.Path(sys.argv[1]); (p/"dataset-metadata.json").write_text(json.dumps({"title":"GALFOLD TNG50-1 genuine-star cutouts","id":sys.argv[2],"licenses":[{"name":"other"}]}))' "$OUT" "$DID"
+          if kaggle datasets files "$DID" --page-size 1 >/dev/null 2>&1; then kaggle datasets version --path "$OUT" --dir-mode skip -m "TNG cohort run ${GITHUB_RUN_ID}"; else kaggle datasets create --path "$OUT" --dir-mode skip; fi
+          kaggle datasets files "$DID" --page-size 500 > "$RUNNER_TEMP/published-files.txt"
+          for f in manifest.json dataset_info.json dataset_validation.json; do grep -q "$f" "$RUNNER_TEMP/published-files.txt" || { echo "::error::Missing uploaded $f"; exit 1; }; done
+          echo "DATASET_ID=$DID" >> "$GITHUB_ENV"; echo "Verified private dataset publication: $DID"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: galfold-tng-acquisition-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/tng50-cutouts/manifest.json
+            ${{ runner.temp }}/tng50-cutouts/dataset_info.json
+            ${{ runner.temp }}/tng50-cutouts/dataset_validation.json
+            ${{ runner.temp }}/published-files.txt
+          if-no-files-found: ignore
+      - name: Dispatch real-data Kaggle training
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.chain_training == true)
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: gh workflow run kaggle-runner.yml --ref "$GITHUB_REF" -f git_ref="$GITHUB_SHA" -f config="$TRAIN_CONFIG" -f operation=submit -f expected_commit="$GITHUB_SHA"
