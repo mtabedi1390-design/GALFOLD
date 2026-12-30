@@ -1,0 +1,459 @@
+#!/usr/bin/env python3
+"""Acquire a TNG50-1 snapshot-99 stellar-particle cohort as canonical catalogs.
+
+Runs where ``TNG_API_KEY`` is available (GitHub Actions secret). The key is read
+from the environment only, sent as an ``api-key`` header, never written to disk,
+never printed, never placed in a URL, a manifest or a command-line argument.
+
+Pipeline (fail-closed at every stage):
+
+1. ``verify_authentication`` — one authenticated metadata request. An
+   authentication rejection (401/403) stops the run immediately (exit 4)
+   before any cutout is requested.
+2. ``validate_subhalo`` — the subhalo must exist in TNG50-1 at snapshot 99 and
+   contain stars; its API stellar mass is recorded for the consistency check.
+3. ``fetch_cutout`` — resumable download of
+   ``/api/TNG50-1/snapshots/99/subhalos/{id}/cutout.hdf5?stars=Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs``.
+   Every failure is classified by HTTP cause (401/403 authentication, 404
+   missing object, 429 rate limit, 5xx server, transport) — never assumed to
+   be an invalid key.
+4. ``validate_raw_cutout`` — readable HDF5, PartType4 with the required fields,
+   finite coordinates, positive masses, SFT in [0, 1].
+5. ``convert_raw_cutout`` — genuine stars only (``GFM_StellarFormationTime > 0``;
+   wind-phase particles removed), centred on the median genuine star, physical
+   units from the snapshot header (x_kpc = x_ckpc/h / h, M = m_1e10Msun/h * 1e10/h).
+6. Mass consistency — the cutout's total stellar mass must agree with the API
+   subhalo stellar mass (the genuine-star mass is lower by the wind-phase mass).
+7. Enclosed mass fractions of the reconstruction domain (|x| < E for the
+   training half-extent and the reference 16.13 kpc) per galaxy.
+8. ``verify_completeness`` — every acquired catalog reloads under the strict
+   schema (``require_genuine_stars=True``), hashes match the manifest, counts
+   agree, no credential value appears in any output file (byte search; only
+   the boolean result is reported), and the content declaration confirms that
+   the dataset contains *intrinsic stellar particle catalogs only* — no
+   projected maps, no SKIRT images, no synthetic data.
+
+Cohort: mass-stratified selection from the public TNG50-SKIRT Atlas catalogue
+(Baes et al. 2024), deterministic ranks, independent of the seed.
+
+Outputs (flat dataset directory): ``<subhalo_id>.hdf5`` per galaxy,
+``manifest.json`` (per-galaxy record), ``dataset_info.json`` (provenance),
+``dataset_validation.json`` (validation + enclosed-fraction statistics),
+``dataset-metadata.json`` (written by the workflow).
+
+Exit codes: 0 success; 2 nothing acquired; 3 no key; 4 authentication rejected;
+5 completeness verification failed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Optional
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
+
+from galfold import cohort as C  # noqa: E402
+from galfold.adapters.tng_raw import convert_raw_cutout  # noqa: E402
+from galfold.geolift.data import HALF_EXTENT_KPC  # noqa: E402
+from galfold.geolift.particle import in_box  # noqa: E402
+from galfold.schema import GENUINE_STAR_FILTER, SCHEMA_VERSION  # noqa: E402
+
+CUTOUT_FIELDS = "Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs"
+TRAINING_HALF_EXTENT_KPC = 24.0
+MASS_CONSISTENCY_TOL = 0.02  # |M_cutout - M_api| / M_api (when the API provides the mass)
+MASS_CONSISTENCY_TOL_CATALOG = 0.05  # |M_cutout - M_catalogue| / M_catalogue (public Atlas catalogue)
+
+CONTENT_DECLARATION = {
+    "content_class": "intrinsic_stellar_particle_catalogs",
+    "particle_type": "PartType4 (stars), GFM_StellarFormationTime > 0 only",
+    "contains": {"intrinsic_particle_distribution": True, "projected_mass_maps": False,
+                 "skirt_images": False, "synthetic_observations": False,
+                 "synthetic_particles": False, "dark_matter": False},
+}
+
+
+class HttpFailure(RuntimeError):
+    def __init__(self, status: int, url_path: str, body: str):
+        self.status, self.url_path, self.body = status, url_path, body[:200]
+        super().__init__(f"HTTP {status} for {url_path}: {self.body}")
+
+
+def classify(status: int) -> str:
+    if status in (401, 403):
+        return "authentication_rejected"
+    if status == 404:
+        return "object_not_found"
+    if status == 429:
+        return "rate_limited"
+    if status >= 500:
+        return "server_error"
+    return f"http_{status}"
+
+
+def _get_json(path: str, key: str, timeout: int = 120) -> dict:
+    """Authenticated GET of an API JSON resource (key in header only)."""
+    url = f"{C.API}{path}"
+    req = urllib.request.Request(url, headers={"api-key": key, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", "replace")
+        raise HttpFailure(exc.code, path, body) from None
+
+
+def verify_authentication(key: str) -> dict:
+    """One authenticated request; raises HttpFailure on rejection (never retries)."""
+    sim = _get_json("/TNG50-1/", key)
+    name = sim.get("name") or sim.get("simulation") or "TNG50-1"
+    if str(name) != "TNG50-1":
+        raise RuntimeError(f"unexpected simulation metadata: {name!r}")
+    return {"http_status": 200, "simulation": "TNG50-1", "snapshots_listed": isinstance(sim.get("snapshots"), list)}
+
+
+def select_cohort(catalogue: List[dict], n: int, seed: int, n_bins: int = 8) -> List[dict]:
+    """Mass-stratified, deterministic cohort: evenly spaced ranks in stellar mass.
+
+    Ranks ``floor((k + 1/2) * len(rows) / n)`` over the mass-sorted catalogue
+    are strictly increasing for ``n <= len(rows)`` (spacing >= 1), so the
+    cohort is unique and spans the whole mass range without seed-dependent
+    gaps. ``seed`` is kept in the signature for manifest reproducibility.
+    """
+    rows = [r for r in catalogue if r["stellar_mass"] == r["stellar_mass"]]
+    rows.sort(key=lambda r: r["stellar_mass"])
+    if n >= len(rows):
+        picked = list(rows)
+    else:
+        picked = [rows[int((k + 0.5) * len(rows) / n)] for k in range(n)]
+    picked.sort(key=lambda r: r["subhalo_id"])
+    return picked
+
+
+def validate_subhalo(subhalo_id: int, key: str) -> dict:
+    """Subhalo must exist at snapshot 99 of TNG50-1 and contain stars.
+
+    The official subhalo JSON uses ``snap`` and the ``len_STARS`` / ``mass_STARS``
+    keys (capitalised suffixes); other API versions use ``snapnum`` / ``results``.
+    Missing metadata never rejects a galaxy — the snapshot identity is already
+    fixed by the endpoint path — but it is recorded so the consistency check
+    states what it could verify.
+    """
+    path = f"/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/"
+    d = _get_json(path, key)
+    snap = d.get("snap", d.get("snapnum"))
+    if snap is not None and int(snap) != int(C.SNAPSHOT):
+        raise ValueError(f"subhalo {subhalo_id} is not at snapshot {C.SNAPSHOT}")
+    n_stars = d.get("len_STARS", d.get("len_stars"))
+    if n_stars is not None and int(n_stars) <= 0:
+        raise ValueError(f"subhalo {subhalo_id} has no stellar particles")
+    res = d.get("results") or {}
+    mass = d.get("mass_STARS", res.get("mass_stars"))  # 1e10 Msun / h
+    return {"snap": snap, "len_stars_api": (int(n_stars) if n_stars is not None else None),
+            "mass_stars_api_1e10Msun_per_h": (float(mass) if mass is not None else None),
+            "api_metadata_complete": None not in (snap, n_stars, mass)}
+
+
+def fetch_cutout(subhalo_id: int, dest: Path, key: str, retries: int = 5,
+                 chunk: int = 1 << 20) -> dict:
+    """Resumable download of one raw cutout; returns a per-request record."""
+    url = f"{C.API}/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/cutout.hdf5?stars={CUTOUT_FIELDS}"
+    path = f"/api/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/cutout.hdf5"
+    part = dest.with_name(dest.name + ".part")
+    last = None
+    attempt = 0
+    for attempt in range(retries):
+        have = part.stat().st_size if part.exists() else 0
+        headers = {"api-key": key}
+        if have:
+            headers["Range"] = f"bytes={have}-"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=600) as resp:
+                total = resp.headers.get("Content-Length")
+                expected = (int(total) + have) if total else None
+                with part.open("ab" if have else "wb") as fh:
+                    while True:
+                        blk = resp.read(chunk)
+                        if not blk:
+                            break
+                        fh.write(blk)
+            if expected is not None and part.stat().st_size < expected:
+                raise OSError(f"short read {part.stat().st_size}/{expected}")
+            part.replace(dest)
+            return {"http_status": 200, "bytes": dest.stat().st_size, "attempts": attempt + 1}
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")
+            last = HttpFailure(exc.code, path, body)
+            if exc.code in (401, 403, 404):
+                break  # not retryable: authentication or missing object
+            time.sleep(min(60, 2 ** attempt * 5))
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            last = exc
+            time.sleep(min(60, 2 ** attempt * 5))
+    rec = {"http_status": getattr(last, "status", None), "attempts": attempt + 1}
+    rec["failure"] = classify(last.status) if isinstance(last, HttpFailure) else f"transport:{type(last).__name__}"
+    rec["detail"] = str(last)[:200] if last is not None else "unknown"
+    return rec
+
+
+def validate_raw_cutout(path: Path) -> dict:
+    """Structural validation of a raw cutout before conversion (fail-closed)."""
+    import h5py
+    import numpy as np
+
+    with h5py.File(path, "r") as fh:
+        if "PartType4" not in fh or "Header" not in fh:
+            raise ValueError("cutout lacks PartType4 or Header")
+        grp = fh["PartType4"]
+        missing = [f for f in CUTOUT_FIELDS.split(",") if f not in grp]
+        if missing:
+            raise ValueError(f"cutout lacks fields {missing}")
+        n = int(grp["Coordinates"].shape[0])
+        if n == 0:
+            raise ValueError("cutout has zero stellar particles")
+        x = np.asarray(grp["Coordinates"][:: max(1, n // 5000)])
+        m = np.asarray(grp["Masses"], np.float64)  # all particles: the mass budget is checked exactly
+        s = np.asarray(grp["GFM_StellarFormationTime"], np.float64)
+    if not (np.isfinite(x).all() and np.isfinite(m).all() and np.isfinite(s).all()):
+        raise ValueError("non-finite values in the cutout")
+    if not (m > 0).all():
+        raise ValueError("non-positive stellar masses in the cutout")
+    if s.min() < 0.0 or s.max() > 1.0:
+        raise ValueError("GFM_StellarFormationTime outside [0, 1] (scale factor expected)")
+    wind = s <= 0.0
+    return {"n_raw": n, "sft_min": float(s.min()), "sft_max": float(s.max()), "hdf5_readable": True,
+            "mass_all_1e10Msun_per_h": float(m.sum()), "n_wind_phase_raw": int(wind.sum()),
+            "mass_wind_phase_1e10Msun_per_h": float(m[wind].sum())}
+
+
+def enclosed_fractions(canon_path: Path, half_extents=(TRAINING_HALF_EXTENT_KPC, HALF_EXTENT_KPC)) -> dict:
+    """Enclosed genuine-star mass fraction of the cubic domains |x| < E."""
+    import h5py
+    import numpy as np
+
+    with h5py.File(canon_path, "r") as fh:
+        x = np.asarray(fh["Coordinates_physical_kpc"])
+        m = np.asarray(fh["Masses_Msun"])
+    total = float(m.sum())
+    out = {}
+    for E in half_extents:
+        out[f"mass_fraction_in_box_{E:g}kpc"] = float(m[in_box(x, E)].sum() / max(total, 1e-30))
+    r = np.linalg.norm(x, axis=1)
+    order = np.argsort(r)
+    cum = np.cumsum(m[order]) / max(total, 1e-30)
+    out["r_half_genuine_kpc"] = float(r[order][int(np.searchsorted(cum, 0.5))]) if len(r) else None
+    return out
+
+
+def _summary(values: List[float]) -> dict:
+    import numpy as np
+
+    v = np.array([x for x in values if x == x], dtype=np.float64)
+    if v.size == 0:
+        return {"n": 0}
+    return {"n": int(v.size), "min": float(v.min()), "median": float(np.median(v)), "max": float(v.max()),
+            "mean": float(v.mean())}
+
+
+def verify_completeness(out: Path, manifest: dict, key: str) -> dict:
+    """Reload every acquired catalog under the strict schema; hashes, counts, no credential."""
+    import hashlib
+
+    from galfold.adapters.hdf5 import CanonicalHDF5Adapter
+
+    problems = []
+    acq = {k: g for k, g in manifest["galaxies"].items() if g.get("status") in ("acquired", "cached")}
+    for sid, g in acq.items():
+        p = out / f"{sid}.hdf5"
+        if not p.exists():
+            problems.append(f"{sid}: file missing"); continue
+        try:
+            cat = CanonicalHDF5Adapter(p).load_catalog(require_genuine_stars=True)
+            if not cat.genuine_stars_proven or not (cat.stellar_formation_time > 0).all():
+                problems.append(f"{sid}: genuine-star contract not proven")
+            if int(cat.masses_msun.shape[0]) != int(g.get("n_genuine_stars", -1)):
+                problems.append(f"{sid}: star count differs from manifest")
+        except Exception as exc:  # fail-closed: unreadable or invalid catalogs are reported
+            problems.append(f"{sid}: {type(exc).__name__}")
+        if g.get("sha256") and g["sha256"] != C._sha256(p):
+            problems.append(f"{sid}: sha256 differs from manifest")
+    if manifest["acquired"] != len(acq):
+        problems.append("manifest acquired count differs from galaxy records")
+    # credential containment: byte search of every output file; result is a boolean only
+    key_bytes = key.encode("utf-8")
+    leaked = any(key_bytes in p.read_bytes() for p in out.iterdir() if p.is_file() and p.suffix != ".hdf5")
+    leaked = leaked or any(key_bytes in p.read_bytes() for p in out.iterdir() if p.suffix == ".hdf5")
+    if leaked:
+        problems.append("credential value found in an output file")
+    return {"passed": not problems, "problems": problems, "galaxies_checked": len(acq),
+            "credential_in_outputs": bool(leaked), "schema_version": SCHEMA_VERSION,
+            "genuine_star_filter": GENUINE_STAR_FILTER}
+
+
+def _write_json(path: Path, obj) -> None:
+    path.write_text(json.dumps(obj, indent=1, default=float))
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", required=True, type=Path, help="dataset directory (flat)")
+    ap.add_argument("--raw-dir", required=True, type=Path, help="scratch for raw cutouts")
+    ap.add_argument("--cohort-size", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=20261228)
+    args = ap.parse_args(argv)
+    key = os.environ.get("TNG_API_KEY", "").strip()
+    if not key:
+        print("TNG_API_KEY is not set in this environment (nothing attempted).", flush=True)
+        return 3
+    args.out.mkdir(parents=True, exist_ok=True)
+    args.raw_dir.mkdir(parents=True, exist_ok=True)
+    # 1. authentication is verified before anything else; a rejection stops the run
+    try:
+        auth = verify_authentication(key)
+    except HttpFailure as exc:
+        print(json.dumps({"stage": "authentication", "http_status": exc.status, "failure": classify(exc.status)}), flush=True)
+        return 4
+    except Exception as exc:
+        print(json.dumps({"stage": "authentication", "failure": f"transport:{type(exc).__name__}"}), flush=True)
+        return 4
+    print(json.dumps({"stage": "authentication", **auth}), flush=True)
+    cache = args.raw_dir / "catalogue.txt"
+    catalogue = C.fetch_catalogue(cache)
+    rows = select_cohort(catalogue, args.cohort_size, args.seed)
+    print(f"catalogue={len(catalogue)} selected={len(rows)} filter={GENUINE_STAR_FILTER}", flush=True)
+    manifest: Dict[str, dict] = {"requested": len(rows), "acquired": 0, "failed": 0, "galaxies": {}}
+    failures: Dict[str, int] = {}
+    t0 = time.time()
+    for k, row in enumerate(rows):
+        sid = int(row["subhalo_id"])
+        dest = args.out / f"{sid}.hdf5"
+        if dest.exists():
+            manifest["galaxies"][str(sid)] = {"status": "cached"}
+            manifest["acquired"] += 1
+            continue
+        # 2. the subhalo must be a valid snapshot-99 galaxy with stars
+        try:
+            sub = validate_subhalo(sid, key)
+        except HttpFailure as exc:
+            failures[classify(exc.status)] = failures.get(classify(exc.status), 0) + 1
+            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "validate_subhalo",
+                                              "http_status": exc.status, "failure": classify(exc.status)}
+            manifest["failed"] += 1
+            print(f"[{k + 1}/{len(rows)}] {sid}: subhalo validation FAILED {classify(exc.status)} "
+                  f"(HTTP {exc.status})", flush=True)
+            if classify(exc.status) == "authentication_rejected":
+                manifest["aborted"] = "authentication_rejected"; break
+            continue
+        except Exception as exc:
+            failures[f"validate:{type(exc).__name__}"] = failures.get(f"validate:{type(exc).__name__}", 0) + 1
+            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "validate_subhalo",
+                                              "failure": f"validate:{type(exc).__name__}", "detail": str(exc)[:200]}
+            manifest["failed"] += 1
+            continue
+        # 3. download
+        raw = args.raw_dir / f"{sid}_cutout.hdf5"
+        rec = fetch_cutout(sid, raw, key)
+        if "failure" in rec:
+            failures[rec["failure"]] = failures.get(rec["failure"], 0) + 1
+            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "download", **rec}
+            manifest["failed"] += 1
+            print(f"[{k + 1}/{len(rows)}] {sid}: download FAILED {rec['failure']} (HTTP {rec['http_status']})", flush=True)
+            if rec["failure"] == "authentication_rejected":
+                manifest["aborted"] = "authentication_rejected"
+                break
+            continue
+        # 4-5. validate + convert (genuine stars only)
+        try:
+            raw_rec = validate_raw_cutout(raw)
+            conv = convert_raw_cutout(raw, dest, subhalo_id=sid)
+        except Exception as exc:
+            failures[f"convert:{type(exc).__name__}"] = failures.get(f"convert:{type(exc).__name__}", 0) + 1
+            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "convert",
+                                              "failure": f"convert:{type(exc).__name__}", "detail": str(exc)[:200]}
+            manifest["failed"] += 1
+            raw.unlink(missing_ok=True)
+            continue
+        raw.unlink(missing_ok=True)
+        # 6. mass consistency: (a) the cutout's total stellar mass against the public Atlas
+        #    catalogue value [Msun] (always available, independent of the API metadata);
+        #    (b) against the API subhalo mass when the API provides it.
+        h = float(conv["h"])
+        mass_all_msun = float(raw_rec["mass_all_1e10Msun_per_h"]) * 1e10 / h
+        m_cat = float(row["stellar_mass"])
+        rel_err_cat = abs(mass_all_msun - m_cat) / m_cat if m_cat > 0 else None
+        mass_api = sub.get("mass_stars_api_1e10Msun_per_h")
+        rel_err_api = (abs(float(raw_rec["mass_all_1e10Msun_per_h"]) - float(mass_api)) / float(mass_api)
+                       if mass_api is not None and mass_api > 0 else None)
+        consistent = (rel_err_cat is None or rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG) and \
+                     (rel_err_api is None or rel_err_api <= MASS_CONSISTENCY_TOL)
+        rec_g = {"status": "acquired" if consistent else "failed", **rec, **sub, **raw_rec,
+                 **{k2: conv[k2] for k2 in ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256")},
+                 "mass_all_msun": mass_all_msun, "mass_genuine_1e10Msun_per_h": float(conv["total_mass_msun"]) * h / 1e10,
+                 "mass_consistency_rel_err_catalog": rel_err_cat, "mass_consistency_rel_err_api": rel_err_api,
+                 "mass_consistency_rel_err": rel_err_cat, "mass_consistent": consistent,
+                 "catalog_stellar_mass_msun": m_cat, "catalog_half_mass_radius_kpc": row.get("half_mass_radius")}
+        # wind-phase mass fraction: the cutout total minus the genuine total
+        try:
+            rec_g.update(enclosed_fractions(dest))
+        except Exception as exc:
+            rec_g["enclosed_fraction_error"] = type(exc).__name__
+        if not consistent:
+            failures["mass_inconsistent"] = failures.get("mass_inconsistent", 0) + 1
+            manifest["failed"] += 1
+            dest.unlink(missing_ok=True)
+        else:
+            manifest["acquired"] += 1
+        manifest["galaxies"][str(sid)] = rec_g
+        if (k + 1) % 10 == 0 or k + 1 == len(rows):
+            print(f"[{k + 1}/{len(rows)}] acquired={manifest['acquired']} failed={manifest['failed']} "
+                  f"elapsed={time.time() - t0:.0f}s", flush=True)
+    acq = [g for g in manifest["galaxies"].values() if g.get("status") == "acquired"]
+    info = {"simulation": "TNG50-1", "snapshot": int(C.SNAPSHOT), "redshift": 0.0,
+            "genuine_star_filter": GENUINE_STAR_FILTER, "schema_version": SCHEMA_VERSION,
+            "content_declaration": CONTENT_DECLARATION,
+            "cohort_size_requested": len(rows),
+            "cohort_rule": "mass-stratified ranks over the public TNG50-SKIRT Atlas catalogue (selection only; no SKIRT data used)",
+            "seed": args.seed, "catalogue_url": C.CATALOGUE_URL, "catalogue_rows": len(catalogue),
+            "catalogue_sha256": C._sha256(cache) if (cache.exists() and hasattr(C, "_sha256")) else None,
+            "authentication_check": auth,
+            "training_half_extent_kpc": TRAINING_HALF_EXTENT_KPC,
+            "acquired": manifest["acquired"], "failed": manifest["failed"], "failure_classes": failures,
+            "aborted": manifest.get("aborted"),
+            "genuine_stars_total": int(sum(g.get("n_genuine_stars", 0) for g in acq)),
+            "wind_phase_excluded_total": int(sum(g.get("n_wind_removed", 0) for g in acq)),
+            "generated_utc": datetime.now(timezone.utc).isoformat()}
+    _write_json(args.out / "manifest.json", manifest)
+    _write_json(args.out / "dataset_info.json", info)
+    if manifest["acquired"] == 0:
+        print(json.dumps({"acquired": 0, "failed": manifest["failed"], "failure_classes": failures}), flush=True)
+        return 2
+    # 8. completeness verification before publication
+    ver = verify_completeness(args.out, manifest, key)
+    validation = {"passed": ver["passed"], "problems": ver["problems"], "galaxies_checked": ver["galaxies_checked"],
+                  "credential_in_outputs": ver["credential_in_outputs"], "schema_version": ver["schema_version"],
+                  "genuine_star_filter": ver["genuine_star_filter"], "content_declaration": CONTENT_DECLARATION,
+                  "mass_consistency_rel_err_catalog": _summary([g.get("mass_consistency_rel_err_catalog") for g in acq]),
+                  "mass_consistency_rel_err_api": _summary([g.get("mass_consistency_rel_err_api") for g in acq]),
+                  "api_metadata_complete_fraction": _summary([1.0 if g.get("api_metadata_complete") else 0.0 for g in acq]),
+                  "mass_fraction_in_box_training": _summary([g.get(f"mass_fraction_in_box_{TRAINING_HALF_EXTENT_KPC:g}kpc") for g in acq]),
+                  "mass_fraction_in_box_16kpc": _summary([g.get(f"mass_fraction_in_box_{HALF_EXTENT_KPC:g}kpc") for g in acq]),
+                  "r_half_genuine_kpc": _summary([g.get("r_half_genuine_kpc") for g in acq]),
+                  "genuine_stars_per_galaxy": _summary([g.get("n_genuine_stars") for g in acq]),
+                  "wind_phase_number_fraction": _summary([(g.get("n_wind_removed", 0) / max(g.get("n_raw", 1), 1)) for g in acq]),
+                  "wind_phase_mass_fraction": _summary([(g.get("mass_wind_phase_1e10Msun_per_h", 0.0) /
+                                                         max(g.get("mass_all_1e10Msun_per_h", 1e-30), 1e-30)) for g in acq])}
+    _write_json(args.out / "dataset_validation.json", validation)
+    print(json.dumps({k: validation[k] for k in ("passed", "problems", "galaxies_checked", "credential_in_outputs",
+                                                   "mass_consistency_rel_err_catalog", "mass_fraction_in_box_training")}), flush=True)
+    return 0 if ver["passed"] else 5
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
