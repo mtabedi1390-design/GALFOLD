@@ -1,0 +1,9 @@
+{
+  "request_id": "geolift-synthetic-gpu-trial-2026-12-30",
+  "purpose": "Bounded GPU training and held-out STUDENT evaluation for GeoLift-HVAE-PR v2",
+  "mode": "geolift_train",
+  "expected_data_tier": "synthetic_native",
+  "config_path": "infra/kaggle/submit.json",
+  "training_budget_seconds": 900,
+  "note": "Trigger marker only; the Kaggle workflow reads infra/kaggle/submit.json. This run is not TNG real-data training."
+}
