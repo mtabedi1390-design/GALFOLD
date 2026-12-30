@@ -390,7 +390,7 @@ def validate_raw_cutout(path: Path) -> dict:
         n = int(grp["Coordinates"].shape[0])
         if n == 0:
             raise ValueError("cutout has zero stellar particles")
-        x = np.asarray(grp["Coordinates"][:: max(1, n // 5000)]])
+        x = np.asarray(grp["Coordinates"][:: max(1, n // 5000)])
         m = np.asarray(grp["Masses"], np.float64)  # all particles: the mass budget is checked exactly
         s = np.asarray(grp["GFM_StellarFormationTime"], np.float64)
     if not (np.isfinite(x).all() and np.isfinite(m).all() and np.isfinite(s).all()):
