@@ -54,6 +54,9 @@ def _one_cycle_checkpoint(out: Path) -> Path:
 
 
 def test_structure_is_read_without_torch_or_numpy(tmp_path):
+    # building the fixture checkpoint needs torch; the no-torch CI job skips this
+    # test and still runs the torch-free rejection test below
+    pytest.importorskip("torch", reason="building the fixture checkpoint needs PyTorch")
     ckpt = _one_cycle_checkpoint(tmp_path / "run")
     required = ["--require", "model", "optimizer", "scheduler", "scaler", "epoch", "step", "rng", "config"]
     ok = _run_without_torch(ckpt, *required)

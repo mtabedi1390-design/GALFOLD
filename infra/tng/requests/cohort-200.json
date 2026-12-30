@@ -1,11 +1,15 @@
 {
-  "cohort_size": 200,
+  "cohort_size": 8,
   "seed": 20261228,
-  "train_config": "infra/kaggle/geolift_train_direct_tng.json",
-  "purpose": "Initial full TNG50-1 snapshot-99 genuine-star cohort for GeoLift-HVAE-PR v2",
-  "execution_note": "GitHub Actions submits and monitors the private dedicated Kaggle kernel. The kernel acquires TNG cutouts directly with bounded concurrency, atomically checkpoints its manifest, validates the complete cohort, then trains in the same runtime.",
-  "transport": "direct-kaggle-tng-api-with-bounded-parallel-streaming-and-resumable-manifest",
-  "note": "TNG_API_KEY must exist as a Kaggle Notebook Secret named TNG_API_KEY; the key is read only in the kernel process and is never logged or written.",
-  "acquisition_workers": 4,
-  "dispatch_revision": "direct-kaggle-kernel-launch-v4"
+  "acquisition_workers": 2,
+  "train_config": "infra/kaggle/geolift_train_probe.json",
+  "purpose": "8-galaxy real-TNG probe on the dedicated kernel (secret, API, acquisition, validation, GPU forward/backward, checkpoints, evaluation) before the full cohort",
+  "transport": "direct-kaggle-tng-api",
+  "execution_note": "Carrier for the currently deployed push workflow, which resolves this fixed path on every push and requires the named train_config to match cohort_size/seed/acquisition_workers. The profile infra/kaggle/geolift_train_probe.json is the tracked 1,000-galaxy base profile merged with the probe controls of infra/tng/requests/cohort-probe.json by scripts/kaggle/merge_request_config.py.",
+  "note": "Probe only: 8 galaxies, 1-2 epochs. Its numbers are not a training result.",
+  "dispatch_revision": "direct-kaggle-probe-v3-carrier",
+  "superseded_request": {
+    "cohort_size": 200,
+    "dispatch_revision": "direct-kaggle-kernel-launch-v4"
+  }
 }

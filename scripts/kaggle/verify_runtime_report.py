@@ -148,6 +148,70 @@ def verify(
     }
 
 
+def _notice(title: str, body: str, limit: int = 3800) -> None:
+    """Emit a GitHub Actions annotation (stderr: stdout stays machine-readable JSON)."""
+    body = " ".join(str(body).split())[:limit]
+    print(f"::notice title={title}::{body}", file=sys.stderr, flush=True)
+
+
+def evidence_annotations(report: Dict[str, Any]) -> None:
+    """Surface the facts a reviewer needs as annotations.
+
+    The Actions job log requires sign-in, so a passing verification would
+    otherwise be invisible from outside GitHub. Workflow commands are parsed
+    from stderr as well, so stdout remains the JSON contract of this tool.
+    """
+    if not isinstance(report, dict):
+        return
+    gpus = ", ".join(str(g.get("name")) for g in (report.get("gpus") or []) if isinstance(g, dict))
+    _notice("Remote verification",
+            f"status={report.get('status')} commit={report.get('checked_out_commit')} "
+            f"gpus=[{gpus}] torch={report.get('torch_version')} cuda_build={report.get('torch_cuda_build')} "
+            f"ram_gib={report.get('ram_gib')} cpu_count={report.get('cpu_count')}")
+    train = report.get("geolift_train")
+    if not isinstance(train, dict):
+        return
+    acq = train.get("direct_tng_acquisition") or {}
+    pre = train.get("pretrain_validation") or {}
+    cal = train.get("budget_calibration") or {}
+    ck = train.get("checkpoint_verification") or {}
+    _notice("Real-data acquisition",
+            json.dumps({"requested": acq.get("requested"), "acquired": acq.get("acquired"), "failed": acq.get("failed"),
+                        "rejected": acq.get("candidates_rejected"), "substitutions": acq.get("substitutions"),
+                        "failure_classes": acq.get("failure_classes"), "validation_passed": acq.get("validation_passed"),
+                        "genuine_star_filter": acq.get("genuine_star_filter"),
+                        "content_class": (acq.get("content_declaration") or {}).get("content_class"),
+                        "genuine_stars_total": acq.get("genuine_stars_total"),
+                        "wind_phase_excluded_total": acq.get("wind_phase_excluded_total"),
+                        "storage_bytes": acq.get("storage_bytes"), "elapsed_s": acq.get("elapsed_s"),
+                        "sha256_verified": (pre.get("cohort_manifest_validation") or {}).get("sha256_verified"),
+                        "secret_probe": train.get("kaggle_notebook_secret_TNG_API_KEY")}, default=str))
+    splits = {k: {"n": (v or {}).get("n"), "overlap": ((v or {}).get("leak") or {}).get("overlap")}
+              for k, v in (train.get("splits") or {}).items()}
+    _notice("Splits", json.dumps(splits, default=str))
+    _notice("Training facts",
+            json.dumps({"data_tier": train.get("data_tier"), "steps": train.get("steps"),
+                        "grad_finite_steps": train.get("grad_finite_steps"),
+                        "grad_nonfinite_skipped": train.get("grad_nonfinite_skipped"),
+                        "epochs_requested": train.get("epochs_requested"), "epochs_done": train.get("epochs_done"),
+                        "stopped": train.get("stopped"), "params": train.get("params"),
+                        "gpu": train.get("gpu"), "gpu_mem_max_mb": train.get("gpu_mem_max_mb"),
+                        "wall_s": train.get("wall_s"), "train_wall_s_incl_eval": train.get("training_wall_s_incl_eval"),
+                        "steps_per_epoch": cal.get("steps_per_epoch"), "step_wall_s_median": cal.get("step_wall_s_median"),
+                        "validation_wall_s": cal.get("validation_wall_s"), "estimated_epoch_s": cal.get("estimated_epoch_s"),
+                        "epochs_effective": cal.get("epochs_effective"), "epochs_configured": cal.get("epochs_configured"),
+                        "one_cycle_total_steps": cal.get("one_cycle_total_steps"),
+                        "samples_per_s_estimate": cal.get("samples_per_s_estimate"),
+                        "loader_throughput": pre.get("loader_throughput"), "tests": train.get("tests"),
+                        "batches_verified_real": train.get("batches_verified_real"),
+                        "loss_curves": train.get("loss_curves")}, default=str))
+    _notice("Checkpoints",
+            json.dumps({k: {kk: v.get(kk) for kk in ("loads_strictly", "epoch", "step", "has_optimizer",
+                                                     "has_scheduler_state", "bytes")}
+                        for k, v in ck.items() if isinstance(v, dict)}, default=str))
+    _notice("Held-out evaluation", json.dumps(train.get("eval_aggregate"), default=str))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", required=True, type=Path)
@@ -166,6 +230,14 @@ def main(argv=None) -> int:
         require_gpu=args.require_gpu,
         require_compile=args.require_compile,
     )
+    if result["passed"]:
+        try:
+            report = json.loads(args.report.read_text(encoding="utf-8"))
+            evidence_annotations(report)
+        except Exception as exc:  # annotations are informational only
+            _notice("Remote verification", f"evidence annotations unavailable: {type(exc).__name__}")
+    else:
+        _notice("Remote verification", "FAILED: " + "; ".join(result["reasons"]))
     print(json.dumps(result, indent=2, default=str))
     return 0 if result["passed"] else 1
 
