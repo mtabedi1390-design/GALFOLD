@@ -28,10 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      KAGGLE_API_TOKEN: \${{ secrets.KAGGLE_API_TOKEN }}
-      KAGGLE_KERNEL_ID: \${{ vars.KAGGLE_KERNEL_ID }}
-      GH_TOKEN: \${{ github.token }}
-      REQUEST_FILE: \${{ github.event_name == 'workflow_dispatch' && inputs.request_file || '' }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+      GH_TOKEN: ${{ github.token }}
+      REQUEST_FILE: ${{ github.event_name == 'workflow_dispatch' && inputs.request_file || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,9 +41,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "\${KAGGLE_API_TOKEN:-}" || { echo '::error::Missing KAGGLE_API_TOKEN'; exit 1; }
-          test -n "\${KAGGLE_KERNEL_ID:-}" || { echo '::error::Missing KAGGLE_KERNEL_ID'; exit 1; }
-          if [[ -n "\${REQUEST_FILE:-}" ]]; then
+          test -n "${KAGGLE_API_TOKEN:-}" || { echo '::error::Missing KAGGLE_API_TOKEN'; exit 1; }
+          test -n "${KAGGLE_KERNEL_ID:-}" || { echo '::error::Missing KAGGLE_KERNEL_ID'; exit 1; }
+          if [[ -n "${REQUEST_FILE:-}" ]]; then
             REQ="$REQUEST_FILE"
           else
             REQ="$(find infra/tng/requests -maxdepth 1 -name '*.json' -type f | sort | tail -1)"
@@ -70,11 +70,11 @@ jobs:
               raise SystemExit("Request/config worker-count mismatch")
           print("Direct Kaggle acquisition config validated; no TNG credential is handled by GitHub Actions.")
           PY
-          OWNER="\${KAGGLE_KERNEL_ID%%/*}"
+          OWNER="${KAGGLE_KERNEL_ID%%/*}"
           test -n "$OWNER" && test "$OWNER" != "$KAGGLE_KERNEL_ID"
           TARGET_KERNEL="$OWNER/galfold-geolift-hvae-pr-v2"
           python -m pip install --disable-pip-version-check --quiet kaggle
-          SLUG="\${TARGET_KERNEL##*/}"
+          SLUG="${TARGET_KERNEL##*/}"
           kaggle kernels list --mine --search "$SLUG" --page-size 200 --csv > "$RUNNER_TEMP/kernels.csv"
           CREATE_KERNEL="$(python - "$RUNNER_TEMP/kernels.csv" "$TARGET_KERNEL" <<'PY'
           import csv,sys
