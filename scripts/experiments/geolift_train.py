@@ -40,7 +40,7 @@ import torch  # noqa: E402
 
 from galfold.geolift.config import GeoLiftConfig, cpu_small, kaggle_gpu, smoke_config  # noqa: E402
 from galfold.geolift.data import (GalaxyNpzDataset, RawCutoutDataset, SyntheticNativePopulation,  # noqa: E402
-                                   dataset_info)
+                                   batch_collate, dataset_info)
 from galfold.geolift.evaluation import evaluate_dataset  # noqa: E402
 from galfold.geolift.model import GeoLiftHVAEPR  # noqa: E402
 from galfold.geolift.training import GeoLiftTrainer  # noqa: E402
@@ -62,8 +62,9 @@ def _datasets(args, cfg):
         return loaders["train"], loaders["validation"], loaders["test"], {"tier": "tng50_npz", **info}
     if tier == "cutout" or (tier == "auto" and args.root and list(Path(args.root).glob("*.hdf5"))):
         root = args.root
+        budget = int(getattr(args, "cache_budget_gib", 16.0) * 1024 ** 3)
         mk = lambda split: RawCutoutDataset(root, split=split, target_grid=cfg.target_grid, image_size=cfg.image_size,
-                                            seed=cfg.seed, half_extent=cfg.half_extent)
+                                            seed=cfg.seed, half_extent=cfg.half_extent, cache_budget_bytes=budget)
         return mk("train"), mk("validation"), mk("test"), {"tier": "tng50_raw_cutout", "root": root}
     if tier in ("synthetic", "auto"):
         n = args.n_galaxies or cfg.n_galaxies
@@ -197,6 +198,76 @@ def verify_checkpoint(model, out: Path) -> dict:
     return res
 
 
+def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, n_steps: int = 8) -> dict:
+    """Size the epoch budget from MEASURED throughput instead of assumptions.
+
+    Runs ``n_steps`` genuine optimiser steps on the training split (they are
+    the first steps of the run and are kept — nothing is thrown away) plus one
+    STUDENT-mode validation pass, derives the per-epoch wall time, and sets
+    ``cfg.epochs`` to the largest epoch count that fits into
+    ``time_budget_s - eval_reserve_s`` (never above the configured value). The
+    one-cycle schedule is then rebuilt for the new total and fast-forwarded to
+    the current step so warmup/anneal complete inside the budget.
+    """
+    import math
+
+    if trainer.train_ds is None or len(trainer.train_ds) == 0:
+        return {"skipped": "no training galaxies"}
+    cfg_epochs_max = int(cfg.epochs)
+    ds = trainer.train_ds
+    order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed)).tolist()
+    steps_per_epoch = max(1, math.ceil(len(ds) / max(1, int(cfg.batch_size))))
+    t_step = []
+    for k in range(min(n_steps, steps_per_epoch)):
+        idx = order[(k * cfg.batch_size) % len(order):][:cfg.batch_size]
+        batch = batch_collate([ds[i] for i in idx])
+        t0 = time.time()
+        trainer.train_step(batch, trainer.epoch)
+        if trainer.use_cuda:
+            torch.cuda.synchronize()
+        t_step.append(time.time() - t0)
+    steady = t_step[2:] or t_step  # drop the warm-up steps (CUDA context, cuDNN autotune, first HDF5 loads)
+    step_s = float(np.median(steady))
+    t0 = time.time()
+    trainer.validate()
+    if trainer.use_cuda:
+        torch.cuda.synchronize()
+    val_s = time.time() - t0
+    epoch_s = steps_per_epoch * step_s + val_s
+    usable = float(time_budget_s) - float(eval_reserve_s) - sum(t_step)
+    epochs_fit = int(max(1, math.floor(usable / max(epoch_s, 1e-6))))
+    epochs_eff = max(1, min(cfg_epochs_max, epochs_fit))
+    old_total = trainer.total_steps
+    cfg.epochs = epochs_eff
+    # keep the curriculum proportional when the budget is smaller than planned
+    if epochs_eff < cfg_epochs_max:
+        plan = max(1, cfg.teacher_epochs + cfg.distill_epochs)
+        cfg.teacher_epochs = max(1, min(cfg.teacher_epochs, int(round(cfg.teacher_epochs * epochs_eff / plan))))
+        cfg.distill_epochs = max(0, min(cfg.distill_epochs, epochs_eff - cfg.teacher_epochs))
+    if trainer.sched is not None:
+        trainer.total_steps = max(trainer.step + 1, epochs_eff * steps_per_epoch)
+        trainer.sched = torch.optim.lr_scheduler.OneCycleLR(
+            trainer.opt, max_lr=cfg.lr, total_steps=trainer.total_steps, pct_start=0.1)
+        for _ in range(trainer.step):
+            trainer.sched.step()  # fast-forward to the steps already taken
+    trainer._log({"event": "budget_calibration", "steps_measured": len(t_step), "step_wall_s": step_s,
+                  "validation_wall_s": val_s, "steps_per_epoch": steps_per_epoch,
+                  "estimated_epoch_s": epoch_s, "time_budget_s": time_budget_s,
+                  "eval_reserve_s": eval_reserve_s, "epochs_configured": cfg_epochs_max,
+                  "epochs_effective": cfg.epochs, "teacher_epochs": cfg.teacher_epochs,
+                  "distill_epochs": cfg.distill_epochs, "one_cycle_total_steps": trainer.total_steps,
+                  "one_cycle_total_steps_before": old_total,
+                  "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if trainer.use_cuda else 0.0})
+    return {"steps_measured": len(t_step), "step_wall_s_median": step_s, "step_wall_s_all": t_step,
+            "validation_wall_s": val_s, "steps_per_epoch": steps_per_epoch, "estimated_epoch_s": epoch_s,
+            "epochs_configured": cfg_epochs_max, "epochs_effective": int(cfg.epochs),
+            "teacher_epochs": int(cfg.teacher_epochs), "distill_epochs": int(cfg.distill_epochs),
+            "time_budget_s": time_budget_s, "eval_reserve_s": eval_reserve_s,
+            "one_cycle_total_steps": trainer.total_steps,
+            "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if trainer.use_cuda else 0.0,
+            "samples_per_s_estimate": cfg.batch_size / max(step_s, 1e-9)}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--variant", choices=["smoke", "cpu_small", "kaggle_gpu"], default="smoke")
@@ -213,6 +284,13 @@ def main(argv=None):
     ap.add_argument("--realisations-per-family", type=int, default=3)
     ap.add_argument("--max-particles", type=int, default=400_000)
     ap.add_argument("--time-budget-s", type=float, default=None, help="stop training after this wall time")
+    ap.add_argument("--budget-from-throughput", action="store_true",
+                    help="measure step/validation throughput first and size epochs (and the LR schedule) "
+                         "so the configured curriculum completes inside --time-budget-s")
+    ap.add_argument("--eval-reserve-s", type=float, default=600.0,
+                    help="wall time reserved for the held-out evaluation when sizing the epoch budget")
+    ap.add_argument("--cache-budget-gib", type=float, default=16.0,
+                    help="RAM budget of the in-domain particle cache (real-data tier); fails closed above it")
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--grid", type=int, default=None, help="override reasoner grid")
     ap.add_argument("--image-size", type=int, default=None)
@@ -270,8 +348,19 @@ def main(argv=None):
         trainer.resume_from = str(resume_path)
     print(f"[geolift] device={device} gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else None} "
           f"params={model.parameter_count()['total']} data={info.get('tier', info.get('dataset_class'))} "
-          f"n_train={len(train_ds)} n_val={len(val_ds)}", flush=True)
-    res = trainer.train(epochs=cfg.epochs, time_budget_s=args.time_budget_s, max_steps=args.max_steps)
+          f"n_train={len(train_ds)} n_val={len(val_ds)} n_test={len(test_ds)}", flush=True)
+    split_report = {"train": dataset_info(train_ds), "validation": dataset_info(val_ds) if val_ds is not None else None,
+                    "test": dataset_info(test_ds) if test_ds is not None else None}
+    calibration = None
+    train_budget = args.time_budget_s
+    if args.budget_from_throughput and args.time_budget_s:
+        t_cal = time.time()
+        calibration = calibrate_budget(trainer, cfg, args.time_budget_s, args.eval_reserve_s)
+        print("[geolift] budget calibration: " + json.dumps({k: v for k, v in calibration.items()
+                                                             if k != "step_wall_s_all"}, default=float), flush=True)
+        # the calibration steps are real training steps: their wall time is part of the budget
+        train_budget = max(60.0, args.time_budget_s - (time.time() - t_cal))
+    res = trainer.train(epochs=cfg.epochs, time_budget_s=train_budget, max_steps=args.max_steps)
     curves = loss_curves(out / "events.jsonl", out / "loss_curves.csv")
     ckpt_verify = verify_checkpoint(model, out)
     info_full = {**info, "enclosed_mass_fraction": enclosed_fraction_stats(train_ds, val_ds, test_ds)}
@@ -290,13 +379,22 @@ def main(argv=None):
                "loss_curves": curves, "checkpoint_verification": ckpt_verify,
                "checkpoint_sha256": _sha256(out / "checkpoint_best.pt") if (out / "checkpoint_best.pt").exists() else None,
                "checkpoint_last_sha256": _sha256(out / "checkpoint_last.pt") if (out / "checkpoint_last.pt").exists() else None,
-               "batches_verified_real": verify_real_batches(train_ds, info)}
+               "batches_verified_real": verify_real_batches(train_ds, info),
+               "splits": split_report, "budget_calibration": calibration,
+               "split_leakage": {name: (rep or {}).get("leak") for name, rep in split_report.items()}}
     if not args.no_eval:
         trainer.load_checkpoint(str(out / "checkpoint_best.pt" if (out / "checkpoint_best.pt").exists() else out / "checkpoint_last.pt"), tag_resume=False)
         from galfold.geolift.data import batch_collate
         loader = torch.utils.data.DataLoader(test_ds, batch_size=cfg.batch_size, collate_fn=batch_collate)
-        ev = evaluate_dataset(model, loader, device=device, half_extent=cfg.half_extent, max_galaxies=args.eval_max_galaxies or 0,
-                              with_ablation=True, train_volumes=None)
+        # population-mean baseline: normalised mean of (up to 64) TRAINING volumes only
+        train_volumes = None
+        if hasattr(train_ds, "galaxy") and len(train_ds) > 0:
+            idx = np.unique(np.linspace(0, len(train_ds) - 1, min(64, len(train_ds))).astype(int))
+            train_volumes = torch.stack([torch.from_numpy(train_ds.galaxy(int(train_ds.split_indices[i]))["volume"])
+                                         for i in idx])
+        ev = evaluate_dataset(model, loader, device=device, half_extent=cfg.half_extent,
+                              max_galaxies=args.eval_max_galaxies or 0,
+                              with_ablation=True, train_volumes=train_volumes)
         ev["dataset_info"] = dataset_info(test_ds); ev["data_tier"] = summary["data_tier"]
         ev["evidence"] = "STUDENT-mode held-out evaluation on the declared data tier (synthetic_native is NOT real data)"
         (out / "eval_test.json").write_text(json.dumps(ev, indent=1, default=float))
