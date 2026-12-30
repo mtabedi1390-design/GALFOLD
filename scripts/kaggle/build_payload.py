@@ -72,7 +72,13 @@ def main(argv=None) -> int:
     for key in ("time_budget_s", "n_galaxies", "epochs", "max_particles", "run_tests", "n_views",
                 "half_extent_kpc", "batch_size", "lr", "width", "grid", "image_size",
                 "expect_data_tier", "resume_from_attached", "direct_tng_acquisition",
-                "cohort_size", "cohort_seed", "acquisition_workers"):
+                "cohort_size", "cohort_seed", "acquisition_workers",
+                # direct-TNG acquisition controls and budget plumbing (scalars only)
+                "request_interval_s", "storage_dtype", "min_free_gib", "cohort_location",
+                "kernel_run_timeout_seconds", "kernel_reserve_s", "budget_from_throughput",
+                "eval_max_galaxies", "eval_reserve_s", "cache_budget_gib",
+                # local CPU simulations only (never set for the Kaggle GPU profile)
+                "device", "variant"):
         if key in config and isinstance(config[key], (int, float, bool, str)):
             run_config[key] = config[key]
 
