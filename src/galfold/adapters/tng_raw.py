@@ -39,9 +39,28 @@ def _sha256(path: Path, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
+STORAGE_DTYPES = ("float64", "float32")
+STORAGE_PRECISION_NOTE = (
+    "float32 storage keeps the precision of the raw TNG fields (PartType4 Coordinates, Masses and "
+    "GFM_StellarFormationTime are float32 in the cutout); readers upcast to float64. Positions: "
+    "relative precision 6e-8 (<1e-5 kpc at 50 kpc, far below the TNG50 0.288 kpc softening). Masses: "
+    "relative precision 6e-8; mass sums are evaluated in float64 after upcast."
+)
+
+
 def convert_raw_cutout(raw_path, out_path, *, simulation: str = "TNG50-1", snapshot: int = 99,
                        subhalo_id: Optional[int] = None, centering: str = "median_genuine_star",
-                       chunk_rows: int = 1 << 18) -> dict:
+                       chunk_rows: int = 1 << 18, storage_dtype: str = "float64") -> dict:
+    """Convert a raw cutout to the canonical catalog.
+
+    ``storage_dtype`` selects the on-disk dtype of the three float datasets
+    (``float64`` default, or ``float32`` = the precision of the raw TNG fields
+    for cohorts whose float64 footprint would exceed the storage budget).
+    The schema is unchanged: the adapter upcasts to float64 on load.
+    """
+    if storage_dtype not in STORAGE_DTYPES:
+        raise ValueError(f"storage_dtype must be one of {STORAGE_DTYPES}, got {storage_dtype!r}")
+    store = np.dtype(storage_dtype)
     raw_path, out_path = Path(raw_path), Path(out_path)
     with h5py.File(raw_path, "r") as fh:
         header = fh["Header"]
@@ -101,12 +120,15 @@ def convert_raw_cutout(raw_path, out_path, *, simulation: str = "TNG50-1", snaps
             f"units:x_kpc=x_ckpc_per_h/{h:.6f};M_msun=M_1e10Msun_per_h*1e10/{h:.6f}",
             f"center:{centering}",
         ])
+        out.attrs["storage_dtype"] = storage_dtype
+        if storage_dtype != "float64":
+            out.attrs["storage_precision_note"] = STORAGE_PRECISION_NOTE
         comp = {"compression": "gzip", "compression_opts": 4, "shuffle": True}
-        dx = out.create_dataset(COORDINATE_DATASET, data=x.astype(np.float64), **comp)
+        dx = out.create_dataset(COORDINATE_DATASET, data=x.astype(store), **comp)
         dx.attrs["units"] = "physical_kpc"
-        dm = out.create_dataset(MASS_DATASET, data=m.astype(np.float64), **comp)
+        dm = out.create_dataset(MASS_DATASET, data=m.astype(store), **comp)
         dm.attrs["units"] = "Msun"
-        ds = out.create_dataset("stellar_formation_time", data=sft.astype(np.float64), **comp)
+        ds = out.create_dataset("stellar_formation_time", data=sft.astype(store), **comp)
         ds.attrs["units"] = "scale_factor"
         if pid is not None:
             out.create_dataset(PARTICLE_ID_DATASET, data=pid.astype(np.int64), **comp)
@@ -119,4 +141,4 @@ def convert_raw_cutout(raw_path, out_path, *, simulation: str = "TNG50-1", snaps
                cosmology=CosmologyMetadata(scale_factor=a, redshift=z, hubble_parameter=h)).validate()
     return {"n_raw": n_raw, "n_genuine_stars": int(x.shape[0]), "n_wind_removed": removed,
             "total_mass_msun": float(m.sum()), "h": h, "z": z, "out": str(out_path),
-            "sha256": _sha256(out_path)}
+            "storage_dtype": storage_dtype, "sha256": _sha256(out_path)}

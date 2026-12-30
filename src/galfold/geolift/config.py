@@ -37,6 +37,7 @@ class GeoLiftConfig:
     surrogate_teacher: bool = True # voxel-surrogate Teacher when no particles exist (labelled)
     checkpoint_every_s: float = 300.0  # wall-clock cadence of recovery checkpoints
     max_supervised_split_level: int = 6  # particles resolve <= 64^3 cells (TNG50 sampling)
+    prefetch_teacher: bool = True   # overlap CPU Teacher states of the next batch with the GPU step
 
     # loss weights
     w_nll: float = 1.0
