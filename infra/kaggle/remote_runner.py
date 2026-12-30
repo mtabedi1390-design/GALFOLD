@@ -48,6 +48,26 @@ def kaggle_secret_probe(name: str) -> str:
     return "present" if value else "present_but_empty"
 
 
+
+
+def read_kaggle_secret(name: str) -> str:
+    """Read a Kaggle Notebook Secret without logging or persisting its value."""
+    try:
+        from kaggle_secrets import UserSecretsClient  # type: ignore
+        value = UserSecretsClient().get_secret(name)
+    except Exception as exc:
+        raise RuntimeError(
+            f"Required Kaggle Notebook Secret {name!r} is unavailable. "
+            "Add it in the notebook's Secrets settings; the secret value is never logged."
+        ) from exc
+    if not value:
+        raise RuntimeError(
+            f"Required Kaggle Notebook Secret {name!r} is empty. "
+            "Set a non-empty secret in the notebook's Secrets settings."
+        )
+    return str(value)
+
+
 def runtime_report() -> dict[str, Any]:
     report: dict[str, Any] = {
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -341,7 +361,67 @@ def main() -> int:
         # synthetic-native population generated deterministically on the kernel.
         run_command([sys.executable, "-m", "pip", "install", ".", "pytest"], cwd=repository)
         input_root = Path("/kaggle/input")
-        tier, root, attached = discover_data_tier(input_root, RUN_CONFIG.get("expect_data_tier"))
+        direct_acquisition = None
+        if RUN_CONFIG.get("direct_tng_acquisition", False):
+            if RUN_CONFIG.get("expect_data_tier") != "tng50_raw_cutout":
+                raise RuntimeError("direct TNG acquisition requires expect_data_tier='tng50_raw_cutout'")
+            tng_key = read_kaggle_secret("TNG_API_KEY")
+            child_env = os.environ.copy()
+            child_env["TNG_API_KEY"] = tng_key
+            del tng_key
+            acquisition_root = output_dir / "tng_cutouts"
+            raw_root = output_dir / "tng_raw"
+            acquisition_root.mkdir(parents=True, exist_ok=True)
+            raw_root.mkdir(parents=True, exist_ok=True)
+            acquire_cmd = [
+                sys.executable, "scripts/data/acquire_tng_cohort.py",
+                "--out", str(acquisition_root), "--raw-dir", str(raw_root),
+                "--cohort-size", str(RUN_CONFIG.get("cohort_size", 200)),
+                "--seed", str(RUN_CONFIG.get("cohort_seed", 20261228)),
+                "--workers", str(RUN_CONFIG.get("acquisition_workers", 4)),
+            ]
+            print(
+                "Starting direct TNG50-1 acquisition inside Kaggle: "
+                f"cohort={RUN_CONFIG.get('cohort_size', 200)}, "
+                f"workers={RUN_CONFIG.get('acquisition_workers', 4)}",
+                flush=True,
+            )
+            try:
+                acquisition_proc = subprocess.run(
+                    acquire_cmd, cwd=str(repository), env=child_env, check=False
+                )
+            finally:
+                child_env.pop("TNG_API_KEY", None)
+                del child_env
+            if acquisition_proc.returncode != 0:
+                raise RuntimeError(
+                    "Direct TNG acquisition failed with exit code "
+                    f"{acquisition_proc.returncode}; inspect the acquisition log and "
+                    "dataset_validation.json. Training was not started."
+                )
+            direct_manifest = json.loads((acquisition_root / "manifest.json").read_text(encoding="utf-8"))
+            direct_validation = json.loads(
+                (acquisition_root / "dataset_validation.json").read_text(encoding="utf-8")
+            )
+            direct_acquisition = {
+                "location": str(acquisition_root),
+                "requested": direct_manifest.get("requested"),
+                "acquired": direct_manifest.get("acquired"),
+                "failed": direct_manifest.get("failed"),
+                "workers": direct_manifest.get("acquisition_workers"),
+                "elapsed_s": direct_manifest.get("elapsed_s"),
+                "validation_passed": direct_validation.get("passed"),
+                "validation_problems": direct_validation.get("problems"),
+                "secret_name": "TNG_API_KEY",
+                "secret_value_logged": False,
+            }
+            tier, root, attached = discover_data_tier(
+                acquisition_root, "tng50_raw_cutout"
+            )
+        else:
+            tier, root, attached = discover_data_tier(
+                input_root, RUN_CONFIG.get("expect_data_tier")
+            )
         validation = pretrain_validation(tier, root, repository)
         resume_ckpt = find_resume_checkpoint(input_root) if RUN_CONFIG.get("resume_from_attached", True) else None
         print("\nGEOLIFT_PRETRAIN_VALIDATION=" + json.dumps(validation, default=str), flush=True)
@@ -393,6 +473,7 @@ def main() -> int:
             "loss_curves": summary.get("loss_curves"),
             # presence-only probe: is the TNG key attached to the kernel as a Kaggle secret?
             "kaggle_notebook_secret_TNG_API_KEY": kaggle_secret_probe("TNG_API_KEY"),
+            "direct_tng_acquisition": direct_acquisition,
             "data_root": root,
             "tests": tests, "steps": summary.get("steps"), "epochs_requested": RUN_CONFIG.get("epochs"),
             "stopped": summary.get("stopped"), "wall_s": summary.get("wall_s"),
