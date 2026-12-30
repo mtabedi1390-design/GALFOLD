@@ -371,7 +371,94 @@ def verify_completeness(out: Path, manifest: dict, key: str,
 
 
 def _write_json(path: Path, obj) -> None:
-    path.write_text(json.dumps(obj, indent=1, default=float))
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=1, default=float))
+    tmp.replace(path)
+
+
+
+
+def _acquire_one(k: int, row: dict, out: Path, raw_dir: Path, key: str) -> dict:
+    """Acquire, validate and convert one subhalo; safe to run in a worker thread."""
+    sid = int(row["subhalo_id"])
+    dest = out / f"{sid}.hdf5"
+    raw = raw_dir / f"{sid}_cutout.hdf5"
+
+    try:
+        sub = validate_subhalo(sid, key)
+    except HttpFailure as exc:
+        cls = classify(exc.status)
+        return {"sid": sid, "record": {"status": "failed", "stage": "validate_subhalo",
+                "http_status": exc.status, "failure": cls, "detail": _safe_detail(exc, key)},
+                "failure_class": cls, "abort": exc.status in (401, 403)}
+    except Exception as exc:
+        cls = f"validate:{type(exc).__name__}"
+        return {"sid": sid, "record": {"status": "failed", "stage": "validate_subhalo",
+                "failure": cls, "detail": _safe_detail(exc, key)},
+                "failure_class": cls, "abort": False}
+
+    # Reuse a completed raw response left by an interrupted local run; otherwise
+    # fetch_cutout resumes its own .part file using HTTP Range.
+    rec = None
+    if raw.is_file():
+        try:
+            validate_raw_cutout(raw)
+            rec = {"http_status": 200, "bytes": raw.stat().st_size,
+                   "attempts": 0, "resumed_completed_raw": True}
+        except Exception:
+            raw.unlink(missing_ok=True)
+    if rec is None:
+        rec = fetch_cutout(sid, raw, key)
+        if "failure" in rec:
+            cls = rec["failure"]
+            status = rec.get("http_status")
+            return {"sid": sid, "record": {"status": "failed", "stage": "download", **rec,
+                    "detail": _safe_detail(rec.get("detail", ""), key)},
+                    "failure_class": cls, "abort": status in (401, 403)}
+
+    try:
+        raw_rec = validate_raw_cutout(raw)
+        conv = convert_raw_cutout(raw, dest, subhalo_id=sid)
+        raw.unlink(missing_ok=True)
+
+        h = float(conv["h"])
+        mass_all_msun = float(raw_rec["mass_all_1e10Msun_per_h"]) * 1e10 / h
+        mass_genuine_msun = float(conv["total_mass_msun"])
+        mass_genuine_1e10Msun_per_h = mass_genuine_msun * h / 1e10
+        m_cat = float(row["stellar_mass"])
+        if not math.isfinite(m_cat) or m_cat <= 0:
+            raise ValueError(f"subhalo {sid} has invalid Atlas stellar_mass")
+        rel_err_cat = abs(mass_genuine_msun - m_cat) / m_cat
+        mass_api = sub.get("mass_stars_api_1e10Msun_per_h")
+        rel_err_api = (abs(mass_genuine_1e10Msun_per_h - float(mass_api)) / float(mass_api)
+                       if mass_api is not None else None)
+        consistent = rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG and \
+                     (rel_err_api is None or rel_err_api <= MASS_CONSISTENCY_TOL)
+        record = {"status": "acquired" if consistent else "failed", **rec, **sub, **raw_rec,
+                  **{name: conv[name] for name in
+                     ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256")},
+                  "mass_all_msun": mass_all_msun, "mass_genuine_msun": mass_genuine_msun,
+                  "mass_genuine_1e10Msun_per_h": mass_genuine_1e10Msun_per_h,
+                  "mass_consistency_rel_err_catalog": rel_err_cat,
+                  "mass_consistency_rel_err_api": rel_err_api,
+                  "mass_consistency_rel_err": rel_err_cat, "mass_consistent": consistent,
+                  "catalog_stellar_mass_msun": m_cat,
+                  "catalog_half_mass_radius_kpc": row.get("half_mass_radius")}
+        try:
+            record.update(enclosed_fractions(dest))
+        except Exception as exc:
+            record["enclosed_fraction_error"] = type(exc).__name__
+        if not consistent:
+            dest.unlink(missing_ok=True)
+            return {"sid": sid, "record": record, "failure_class": "mass_inconsistent", "abort": False}
+        return {"sid": sid, "record": record, "failure_class": None, "abort": False}
+    except Exception as exc:
+        raw.unlink(missing_ok=True)
+        dest.unlink(missing_ok=True)
+        cls = f"convert:{type(exc).__name__}"
+        return {"sid": sid, "record": {"status": "failed", "stage": "convert",
+                "failure": cls, "detail": _safe_detail(exc, key)},
+                "failure_class": cls, "abort": False}
 
 
 def main(argv=None) -> int:
@@ -380,7 +467,10 @@ def main(argv=None) -> int:
     ap.add_argument("--raw-dir", required=True, type=Path, help="scratch for raw cutouts")
     ap.add_argument("--cohort-size", type=int, default=200)
     ap.add_argument("--seed", type=int, default=20261228)
+    ap.add_argument("--workers", type=int, default=4, help="bounded parallel TNG requests (1-8)")
     args = ap.parse_args(argv)
+    if not 1 <= int(args.workers) <= 8:
+        ap.error("--workers must be between 1 and 8")
     key = os.environ.get("TNG_API_KEY", "").strip()
     if not key:
         print("TNG_API_KEY is not set in this environment (nothing attempted).", flush=True)
@@ -401,104 +491,94 @@ def main(argv=None) -> int:
     catalogue = C.fetch_catalogue(cache)
     rows = select_cohort(catalogue, args.cohort_size, args.seed)
     print(f"catalogue={len(catalogue)} selected={len(rows)} filter={GENUINE_STAR_FILTER}", flush=True)
-    manifest: Dict[str, dict] = {"requested": len(rows), "cohort_size_requested": int(args.cohort_size),
-                                 "acquired": 0, "failed": 0, "galaxies": {}}
+    cohort_ids = [str(int(row["subhalo_id"])) for row in rows]
+    manifest: Dict[str, dict] = {
+        "requested": len(rows), "cohort_size_requested": int(args.cohort_size),
+        "cohort_subhalo_ids": cohort_ids, "acquired": 0, "failed": 0, "galaxies": {},
+        "acquisition_workers": int(args.workers),
+    }
     failures: Dict[str, int] = {}
     t0 = time.time()
-    for k, row in enumerate(rows):
-        sid = int(row["subhalo_id"])
-        dest = args.out / f"{sid}.hdf5"
-        if dest.exists():
-            manifest["galaxies"][str(sid)] = {"status": "cached"}
-            manifest["acquired"] += 1
-            continue
-        # 2. the subhalo must be a valid snapshot-99 galaxy with stars
+
+    # Resume only records whose cohort identity, checksum and canonical schema
+    # all match. An unverified HDF5 file is never silently accepted as cached.
+    prior_path = args.out / "manifest.json"
+    if prior_path.is_file():
         try:
-            sub = validate_subhalo(sid, key)
-        except HttpFailure as exc:
-            failures[classify(exc.status)] = failures.get(classify(exc.status), 0) + 1
-            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "validate_subhalo",
-                                              "http_status": exc.status, "failure": classify(exc.status)}
-            manifest["failed"] += 1
-            print(f"[{k + 1}/{len(rows)}] {sid}: subhalo validation FAILED {classify(exc.status)} "
-                  f"(HTTP {exc.status})", flush=True)
-            if exc.status in (401, 403):
-                manifest["aborted"] = classify(exc.status); break
-            continue
+            prior = json.loads(prior_path.read_text(encoding="utf-8"))
+            if prior.get("cohort_subhalo_ids") == cohort_ids:
+                from galfold.adapters.hdf5 import CanonicalHDF5Adapter
+                for sid in cohort_ids:
+                    old = (prior.get("galaxies") or {}).get(sid) or {}
+                    dest = args.out / f"{sid}.hdf5"
+                    if old.get("status") not in ("acquired", "cached") or not dest.is_file():
+                        continue
+                    if not old.get("sha256") or C._sha256(dest) != old["sha256"]:
+                        continue
+                    try:
+                        cat = CanonicalHDF5Adapter(dest).load_catalog(require_genuine_stars=True)
+                        if not cat.genuine_stars_proven or not (cat.stellar_formation_time > 0).all():
+                            continue
+                    except Exception:
+                        continue
+                    cached = dict(old)
+                    cached["status"] = "cached"
+                    manifest["galaxies"][sid] = cached
         except Exception as exc:
-            failures[f"validate:{type(exc).__name__}"] = failures.get(f"validate:{type(exc).__name__}", 0) + 1
-            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "validate_subhalo",
-                                              "failure": f"validate:{type(exc).__name__}", "detail": str(exc)[:200]}
-            manifest["failed"] += 1
-            continue
-        # 3. download
-        raw = args.raw_dir / f"{sid}_cutout.hdf5"
-        rec = fetch_cutout(sid, raw, key)
-        if "failure" in rec:
-            failures[rec["failure"]] = failures.get(rec["failure"], 0) + 1
-            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "download", **rec}
-            manifest["failed"] += 1
-            print(f"[{k + 1}/{len(rows)}] {sid}: download FAILED {rec['failure']} "
-                  f"(HTTP {rec['http_status']}); detail={_safe_detail(rec.get('detail', ''), key)}", flush=True)
-            if rec["http_status"] in (401, 403):
-                manifest["aborted"] = rec["failure"]
-                break
-            continue
-        # 4-5. validate + convert (genuine stars only)
-        try:
-            raw_rec = validate_raw_cutout(raw)
-            conv = convert_raw_cutout(raw, dest, subhalo_id=sid)
-        except Exception as exc:
-            failures[f"convert:{type(exc).__name__}"] = failures.get(f"convert:{type(exc).__name__}", 0) + 1
-            manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "convert",
-                                              "failure": f"convert:{type(exc).__name__}", "detail": str(exc)[:200]}
-            manifest["failed"] += 1
-            raw.unlink(missing_ok=True)
-            continue
-        raw.unlink(missing_ok=True)
-        # 6. mass consistency: (a) the cutout's total stellar mass against the public Atlas
-        #    catalogue value [Msun] (always available, independent of the API metadata);
-        #    (b) against the API subhalo mass when the API provides it.
-        h = float(conv["h"])
-        # PartType4 contains both genuine stars and wind-phase cells. The Atlas
-        # stellar_mass and TNG API mass_stars refer to genuine stellar mass, so
-        # comparisons must use the SFT>0 converted mass, not the all-PartType4
-        # diagnostic total. Keep the latter separately for wind accounting.
-        mass_all_msun = float(raw_rec["mass_all_1e10Msun_per_h"]) * 1e10 / h
-        mass_genuine_msun = float(conv["total_mass_msun"])
-        mass_genuine_1e10Msun_per_h = mass_genuine_msun * h / 1e10
-        m_cat = float(row["stellar_mass"])
-        if not math.isfinite(m_cat) or m_cat <= 0:
-            raise ValueError(f"subhalo {sid} has invalid Atlas stellar_mass")
-        rel_err_cat = abs(mass_genuine_msun - m_cat) / m_cat
-        mass_api = sub.get("mass_stars_api_1e10Msun_per_h")
-        rel_err_api = (abs(mass_genuine_1e10Msun_per_h - float(mass_api)) / float(mass_api)
-                       if mass_api is not None else None)
-        consistent = rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG and \
-                     (rel_err_api is None or rel_err_api <= MASS_CONSISTENCY_TOL)
-        rec_g = {"status": "acquired" if consistent else "failed", **rec, **sub, **raw_rec,
-                 **{k2: conv[k2] for k2 in ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256")},
-                 "mass_all_msun": mass_all_msun, "mass_genuine_msun": mass_genuine_msun,
-                 "mass_genuine_1e10Msun_per_h": mass_genuine_1e10Msun_per_h,
-                 "mass_consistency_rel_err_catalog": rel_err_cat, "mass_consistency_rel_err_api": rel_err_api,
-                 "mass_consistency_rel_err": rel_err_cat, "mass_consistent": consistent,
-                 "catalog_stellar_mass_msun": m_cat, "catalog_half_mass_radius_kpc": row.get("half_mass_radius")}
-        # wind-phase mass fraction: the cutout total minus the genuine total
-        try:
-            rec_g.update(enclosed_fractions(dest))
-        except Exception as exc:
-            rec_g["enclosed_fraction_error"] = type(exc).__name__
-        if not consistent:
-            failures["mass_inconsistent"] = failures.get("mass_inconsistent", 0) + 1
-            manifest["failed"] += 1
-            dest.unlink(missing_ok=True)
-        else:
-            manifest["acquired"] += 1
-        manifest["galaxies"][str(sid)] = rec_g
-        if (k + 1) % 10 == 0 or k + 1 == len(rows):
-            print(f"[{k + 1}/{len(rows)}] acquired={manifest['acquired']} failed={manifest['failed']} "
-                  f"elapsed={time.time() - t0:.0f}s", flush=True)
-    acq = [g for g in manifest["galaxies"].values() if g.get("status") == "acquired"]
+            print(f"Resume manifest ignored: {type(exc).__name__}", flush=True)
+
+    manifest["acquired"] = len(manifest["galaxies"])
+    _write_json(args.out / "manifest.json", manifest)
+    todo = [(k, row) for k, row in enumerate(rows) if str(int(row["subhalo_id"])) not in manifest["galaxies"]]
+    print(f"Starting acquisition: workers={args.workers}, pending={len(todo)}, cached={manifest['acquired']}", flush=True)
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    completed = 0
+    with ThreadPoolExecutor(max_workers=args.workers, thread_name_prefix="tng-cutout") as pool:
+        futures = {pool.submit(_acquire_one, k, row, args.out, args.raw_dir, key): row
+                   for k, row in todo}
+        for future in as_completed(futures):
+            if future.cancelled():
+                continue
+            row = futures[future]
+            sid = str(int(row["subhalo_id"]))
+            try:
+                result = future.result()
+            except Exception as exc:
+                cls = f"worker:{type(exc).__name__}"
+                result = {"sid": int(sid), "record": {"status": "failed", "stage": "worker",
+                           "failure": cls, "detail": _safe_detail(exc, key)},
+                           "failure_class": cls, "abort": False}
+            manifest["galaxies"][sid] = result["record"]
+            if result.get("failure_class"):
+                cls = result["failure_class"]
+                failures[cls] = failures.get(cls, 0) + 1
+            if result.get("abort"):
+                manifest["aborted"] = result["record"].get("failure", "permission_denied")
+                for pending in futures:
+                    if pending is not future:
+                        pending.cancel()
+
+            manifest["acquired"] = sum(
+                1 for value in manifest["galaxies"].values()
+                if value.get("status") in ("acquired", "cached")
+            )
+            manifest["failed"] = sum(
+                1 for value in manifest["galaxies"].values() if value.get("status") == "failed"
+            )
+            completed += 1
+            manifest["elapsed_s"] = round(time.time() - t0, 1)
+            _write_json(args.out / "manifest.json", manifest)
+            if completed % 10 == 0 or completed == len(todo):
+                print(f"[{len(manifest['galaxies'])}/{len(rows)}] acquired={manifest['acquired']} "
+                      f"failed={manifest['failed']} workers={args.workers} "
+                      f"elapsed={time.time() - t0:.0f}s", flush=True)
+
+    manifest["failure_classes"] = failures
+    manifest["elapsed_s"] = round(time.time() - t0, 1)
+    _write_json(args.out / "manifest.json", manifest)
+    acq = [g for g in manifest["galaxies"].values()
+           if g.get("status") in ("acquired", "cached")]
     info = {"simulation": "TNG50-1", "snapshot": int(C.SNAPSHOT), "redshift": 0.0,
             "genuine_star_filter": GENUINE_STAR_FILTER, "schema_version": SCHEMA_VERSION,
             "content_declaration": CONTENT_DECLARATION,
