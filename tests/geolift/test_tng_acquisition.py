@@ -182,8 +182,11 @@ def test_mass_inconsistent_galaxy_is_excluded(tmp_path, monkeypatch):
     rc = acq.main(["--out", str(out), "--raw-dir", str(tmp_path / "raw"), "--cohort-size", "3"])
     assert rc == 2  # nothing valid acquired
     manifest = json.loads((out / "manifest.json").read_text())
-    assert all(g["status"] == "failed" and not g["mass_consistent"] for g in manifest["galaxies"].values())
-    assert manifest["failed"] == 3 and not list(out.glob("*.hdf5"))
+    # inconsistent candidates are recorded as rejections with their cause, never as cohort members
+    assert manifest["galaxies"] == {} and len(manifest["rejected"]) == 3
+    assert all(g["status"] == "failed" and not g["mass_consistent"] for g in manifest["rejected"].values())
+    assert {g["failure_class"] for g in manifest["rejected"].values()} == {"mass_inconsistent"}
+    assert manifest["failed"] == 3 and manifest["candidates_rejected"] == 3 and not list(out.glob("*.hdf5"))
 
 
 def test_completeness_verification_detects_corruption(tmp_path, monkeypatch):
@@ -324,6 +327,10 @@ def test_partial_cohort_fails_closed_even_when_some_galaxies_are_valid(tmp_path,
     assert rc == 5
     info = json.loads((out / "dataset_info.json").read_text())
     validation = json.loads((out / "dataset_validation.json").read_text())
-    assert info["acquired"] == 2 and info["failed"] == 0
+    # both available galaxies are valid (no candidate was rejected) but one cohort
+    # slot stays unfilled: failed counts missing slots, candidates_rejected counts rejections
+    assert info["acquired"] == 2 and info["failed"] == 1 and info["candidates_rejected"] == 0
     assert validation["passed"] is False
     assert any("requested cohort size 3" in p for p in validation["problems"])
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["requested"] == 3 and manifest["acquired"] == 2 and manifest["failed"] == 1

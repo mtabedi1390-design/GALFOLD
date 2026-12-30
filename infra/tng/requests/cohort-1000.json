@@ -1,0 +1,12 @@
+{
+  "cohort_size": 1000,
+  "seed": 20261228,
+  "acquisition_workers": 4,
+  "expected_split": {"train": 800, "validation": 100, "test": 100},
+  "train_config": "infra/kaggle/geolift_train_direct_tng.json",
+  "purpose": "Full TNG50-1 snapshot-99 genuine-star cohort (1,000 galaxies) for GeoLift-HVAE-PR v2 real-data training",
+  "execution_note": "GitHub Actions submits and monitors the private dedicated Kaggle kernel. The kernel acquires TNG cutouts directly from the TNG API (bounded concurrency, request pacing, resumable manifest, deterministic spare substitution), validates the complete cohort, then trains in the same runtime with an epoch budget sized from measured throughput.",
+  "transport": "direct-kaggle-tng-api-with-bounded-parallel-streaming-resumable-manifest-and-spare-substitution",
+  "note": "TNG_API_KEY must exist as a Kaggle Notebook Secret named TNG_API_KEY attached to the dedicated kernel; the key is read only in the kernel process and is never logged or written.",
+  "dispatch_revision": "direct-kaggle-1000-v1"
+}
