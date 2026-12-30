@@ -244,8 +244,8 @@ uncertainty claim.
 
 **Branch:** `arena/8ffbe98b-galfold` (integration branch for `main`).
 **Merged:** `codex/m1.5-cvae-gradient-audit` @ `a171846` — the audited M1.5
-baseline, camera gauge, CIC volumes, cohort tooling, Phase 1 records, and the
-corrected KL gradient (PR #10). Selective assets from
+baseline, camera gauge, CIC volumes, cohort tooling, Phase 1 records, and
+the corrected KL gradient (PR #10). Selective assets from
 `research/synthetic-mass-space-prototype`: roadmap, decision log, metric and
 verification definitions, work log, underscore Codex runtime agent IDs
 (D-009), and the optional SenseNova provider.
@@ -346,7 +346,8 @@ smoke-scale sanity, not performance).
 
 **Defects fixed this session (each regression-tested):** batched
 `radial_profile`; `extract_subvolume` box/mass bug; trainer/evaluator
-target-grid vs npz-grid mismatch (the smoke/kaggle_gpu presets were un-runnable on the real cohort); 0-dim tensor slicing in
+target-grid vs npz-grid mismatch (the smoke/kaggle_gpu presets were
+un-runnable on the real cohort); 0-dim tensor slicing in
 `evaluate_dataset`.
 
 **UNVERIFIED ITEMS / exact blockers:**
