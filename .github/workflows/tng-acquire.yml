@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Static validation of acquisition and payload code
+        run: python -m py_compile scripts/data/acquire_tng_cohort.py infra/kaggle/remote_runner.py scripts/kaggle/build_payload.py
       - name: Validate direct-Kaggle request and locate dedicated kernel
         shell: bash
         run: |
