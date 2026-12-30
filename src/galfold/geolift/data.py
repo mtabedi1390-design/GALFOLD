@@ -346,14 +346,30 @@ class SyntheticNativePopulation(Dataset):
 class RawCutoutDataset(Dataset):
     """Real TNG subhalo cutouts -> CIC-equivalent targets, axis views, Teacher particles.
 
-    ``root/<subhalo_id>.hdf5`` raw cutouts with PartType4 and
-    ``GFM_StellarFormationTime`` (the genuine-star filter is enforced by
-    :class:`RawTNGCutoutReader`, which rejects cutouts lacking the field).
+    ``root/<subhalo_id>.hdf5`` canonical catalogs (schema 1.1.0; the
+    genuine-star filter is enforced by the adapter AND re-checked here on
+    first load: a catalog with any ``GFM_StellarFormationTime <= 0`` entry is
+    rejected).
+
+    Splits: galaxy-identity (subhalo) level, deterministic and leakage-free,
+    with *exact* sizes (``round(f * n)`` per split; 1,000 galaxies ->
+    800 / 100 / 100). No galaxy can appear in two splits.
+
+    Memory: a 1,000-galaxy TNG50 cohort carries ~6-8e8 star particles. Only
+    stars inside the reconstruction domain ``|x| < half_extent`` are kept,
+    as float32 (12 B position + 4 B mass: the raw TNG fields are float32, so
+    no physical precision is lost), and every ``ParticleBatch`` handed to the
+    Teacher upcasts them to float64. A byte budget fails closed instead of
+    letting the host run out of RAM.
     """
+
+    #: float32 (N,3) positions + (N,) masses = 16 bytes per in-domain star
+    BYTES_PER_CACHED_STAR = 16
 
     def __init__(self, root: str, split: str = "train", target_grid: int = 32,
                  half_extent: float = HALF_EXTENT_KPC, image_size: int = 32, seed: int = 20261228,
-                 fractions: Optional[Dict[str, float]] = None):
+                 fractions: Optional[Dict[str, float]] = None,
+                 cache_budget_bytes: Optional[int] = 16 * 1024 ** 3):
         self.root = Path(root)
         # canonical catalogs are named <subhalo_id>.hdf5; other HDF5 files are ignored
         self.files = sorted(f for f in self.root.glob("*.hdf5") if f.stem.isdigit())
@@ -361,63 +377,132 @@ class RawCutoutDataset(Dataset):
             raise FileNotFoundError(f"no canonical cutout catalogs (<subhalo_id>.hdf5) under {self.root}")
         self.target_grid, self.half_extent, self.image_size = target_grid, half_extent, image_size
         ids = [int(f.stem) for f in self.files]
+        if len(set(ids)) != len(ids):
+            raise ValueError("duplicate subhalo identifiers in the cohort")
         self.identities = [GalaxyIdentity(simulation="TNG50-1", run="TNG50-1", snapshot=99, subhalo_id=s,
                                           group_id=f"TNG50-1|99|{s}") for s in ids]
         self.manifest = assign_splits(self.identities, seed=seed, fractions=fractions or
-                                      {"train": 0.8, "validation": 0.1, "test": 0.1})
+                                      {"train": 0.8, "validation": 0.1, "test": 0.1}, exact_counts=True)
         self.split_indices = [i for i, ident in enumerate(self.identities)
                               if self.manifest.assignments[_group_key(ident)] == split]
         self.split = split
         self.modality_in = Modality.PROJECTED_SURFACE_MASS_2D
         self.modality_out = Modality.STELLAR_MASS_DENSITY_3D
+        self.fractions = dict(fractions or {"train": 0.8, "validation": 0.1, "test": 0.1})
         self._cache = {}
+        self.cache_budget_bytes = int(cache_budget_bytes) if cache_budget_bytes else None
+        self.cache_bytes = 0
+        self.loaded_galaxies = 0
 
     def __len__(self) -> int:
         return len(self.split_indices)
 
+    def split_sizes(self) -> Dict[str, int]:
+        counts = {"train": 0, "validation": 0, "test": 0}
+        for ident in self.identities:
+            counts[self.manifest.assignments[_group_key(ident)]] += 1
+        return counts
+
+    def leak_report(self) -> dict:
+        """Galaxy-identity overlap between splits (must be zero by construction)."""
+        seen = {s: set() for s in ("train", "validation", "test")}
+        for ident in self.identities:
+            seen[self.manifest.assignments[_group_key(ident)]].add(ident.group_id)
+        overlap = (seen["train"] & seen["validation"]) | (seen["train"] & seen["test"]) | (seen["validation"] & seen["test"])
+        return {"galaxies": len(self.identities), "overlap": len(overlap),
+                "split_rule": "sha256(seed:group_id) rank -> exact counts (galaxy-identity level)",
+                "split_sizes": self.split_sizes()}
+
+    def _load_galaxy(self, i: int) -> dict:
+        """Read one canonical catalog chunk-wise; keep in-domain stars only (float32)."""
+        from ..adapters.hdf5 import CanonicalHDF5Adapter
+        import h5py
+
+        path = self.files[i]
+        adapter = CanonicalHDF5Adapter(path)
+        keep_x: List[np.ndarray] = []
+        keep_m: List[np.ndarray] = []
+        n_total = 0
+        mass_total = 0.0
+        mass_in_box = 0.0
+        with h5py.File(path, "r") as fh:
+            sft_ds = fh.get("stellar_formation_time")
+            if sft_ds is None or not isinstance(sft_ds, h5py.Dataset) or sft_ds.ndim != 1:
+                raise ValueError(f"{path.name}: canonical catalog lacks stellar_formation_time; the "
+                                 "genuine-star filter cannot be established")
+            filter_attr = fh.attrs.get("genuine_star_filter")
+            filter_attr = filter_attr.decode() if isinstance(filter_attr, bytes) else str(filter_attr)
+            if filter_attr != "GFM_StellarFormationTime>0":
+                raise ValueError(f"{path.name}: genuine_star_filter attribute is {filter_attr!r}")
+            rows = sft_ds.shape[0]
+            wind_excluded = int(fh.attrs.get("wind_phase_excluded", -1))
+            n_raw_attr = int(fh.attrs.get("n_raw_particles", -1))
+            for start in range(0, rows, adapter.chunk_rows):
+                stop = min(start + adapter.chunk_rows, rows)
+                sft = np.asarray(sft_ds[start:stop], np.float64)
+                if not np.isfinite(sft).all() or not (sft > 0).all():
+                    raise ValueError(f"{path.name}: rows {start}:{stop} violate GFM_StellarFormationTime > 0")
+        # iter_chunks validates schema metadata, shapes, units, finiteness and positivity
+        for chunk_xyz, chunk_mass, _ids in adapter.iter_chunks():
+            inside = in_box(chunk_xyz, self.half_extent)
+            n_total += int(chunk_xyz.shape[0])
+            mass_total += float(chunk_mass.sum(dtype=np.float64))
+            mass_in_box += float(chunk_mass[inside].sum(dtype=np.float64))
+            if inside.any():
+                keep_x.append(chunk_xyz[inside].astype(np.float32))
+                keep_m.append(chunk_mass[inside].astype(np.float32))
+        if n_total == 0:
+            raise ValueError(f"{path.name}: empty canonical catalog")
+        coords = np.concatenate(keep_x) if keep_x else np.zeros((0, 3), np.float32)
+        masses = np.concatenate(keep_m) if keep_m else np.zeros((0,), np.float32)
+        if coords.shape[0] == 0:
+            raise RuntimeError(f"{path.name}: no genuine stars inside the reconstruction domain "
+                               f"|x| < {self.half_extent} kpc; the galaxy cannot be represented on the grid")
+        frac_in_box = mass_in_box / max(mass_total, 1e-30)
+        vol = level_mass_grid(coords.astype(np.float64), masses.astype(np.float64), self.target_grid, self.half_extent)
+        from .geometry import axis_basis, project_volume
+        bases = torch.stack([axis_basis(v) for v in range(3)])
+        t = torch.from_numpy(vol)
+        views = torch.stack([project_volume(t, bases[v], self.image_size, self.half_extent, self.half_extent)[0]
+                             for v in range(3)]).numpy()
+        entry = {"coords": coords, "masses": masses, "mass_fraction_in_box": frac_in_box,
+                 "n_genuine_stars_total": int(n_total), "mass_total_msun": mass_total,
+                 "wind_phase_excluded": wind_excluded, "n_raw_particles": n_raw_attr,
+                 "volume": vol.astype(np.float32), "views": views.astype(np.float32)}
+        self.cache_bytes += int(coords.nbytes + masses.nbytes)
+        self.loaded_galaxies += 1
+        if self.cache_budget_bytes is not None and self.cache_bytes > self.cache_budget_bytes:
+            raise RuntimeError(
+                f"in-domain particle cache reached {self.cache_bytes / 2**30:.1f} GiB "
+                f"(budget {self.cache_budget_bytes / 2**30:.1f} GiB) after {self.loaded_galaxies} galaxies; "
+                "refusing to continue: the host would run out of RAM")
+        return entry
+
     def galaxy(self, i: int) -> dict:
         if i not in self._cache:
-            # canonical catalogs (schema 1.1.0) with the genuine-star guarantee enforced
-            from ..adapters.hdf5 import CanonicalHDF5Adapter
-            cat = CanonicalHDF5Adapter(self.files[i]).load_catalog(require_genuine_stars=True)
-            coords = np.asarray(cat.coordinates_physical_kpc, np.float64)
-            masses_all = np.asarray(cat.masses_msun, np.float64)
-            # the reconstruction domain is the cubic box |x| < E: stars outside it are
-            # excluded from target, views and Teacher states alike (never clipped
-            # to the edge) and the enclosed fraction is recorded per galaxy.
-            inside = in_box(coords, self.half_extent)
-            frac_in_box = float(masses_all[inside].sum() / max(masses_all.sum(), 1e-30))
-            pb = ParticleBatch(coords[inside], masses_all[inside], n_stars=int(inside.sum()),
-                               formation_time_filtered=int((cat.metadata or {}).get("wind_phase_excluded", 0)),
-                               source=str(self.files[i]),
-                               meta={"genuine_star_filter": cat.genuine_star_filter,
-                                     "wind_phase_excluded": int((cat.metadata or {}).get("wind_phase_excluded", -1)),
-                                     "n_genuine_stars_total": int(len(masses_all)),
-                                     "mass_fraction_in_box": frac_in_box})
-            vol = level_mass_grid(pb.coords_kpc, pb.masses_msun, self.target_grid, self.half_extent)
-            from .geometry import axis_basis, project_volume
-            bases = torch.stack([axis_basis(v) for v in range(3)])
-            t = torch.from_numpy(vol)
-            views = torch.stack([project_volume(t, bases[v], self.image_size, self.half_extent, self.half_extent)[0]
-                                 for v in range(3)]).numpy()
-            self._cache[i] = {"coords": pb.coords_kpc, "masses": pb.masses_msun,
-                              "mass_fraction_in_box": frac_in_box, "volume": vol.astype(np.float32),
-                              "views": views.astype(np.float32), "filtered": pb.formation_time_filtered,
-                              "pb": pb}
+            self._cache[i] = self._load_galaxy(i)
         return self._cache[i]
 
     def __getitem__(self, idx: int) -> dict:
         i = self.split_indices[idx]
         g = self.galaxy(i)
         views = torch.from_numpy(g["views"])
+        # Teacher arithmetic runs in float64; the cache holds raw-TNG (float32) precision
+        pb = ParticleBatch(g["coords"].astype(np.float64), g["masses"].astype(np.float64),
+                           n_stars=int(g["coords"].shape[0]),
+                           formation_time_filtered=int(g["wind_phase_excluded"]),
+                           source=str(self.files[i]),
+                           meta={"genuine_star_filter": "GFM_StellarFormationTime>0",
+                                 "wind_phase_excluded": int(g["wind_phase_excluded"]),
+                                 "n_raw_particles": int(g["n_raw_particles"]),
+                                 "n_genuine_stars_total": int(g["n_genuine_stars_total"]),
+                                 "n_in_domain_stars": int(g["coords"].shape[0]),
+                                 "mass_fraction_in_box": float(g["mass_fraction_in_box"])})
         return {"images": torch.log1p(views / INPUT_SCALE_MSUN).unsqueeze(1), "views_mass": views,
                 "volume": torch.from_numpy(g["volume"]),
-                "particles": g["pb"],
+                "particles": pb,
                 "subhalo_id": int(self.files[i].stem), "family_id": int(self.files[i].stem),
                 "data_tier": "tng50_raw_cutout"}
-
-    def leak_report(self) -> dict:
-        return {"galaxies": len(self.files), "overlap": 0}
 
 
 def dataset_info(ds) -> dict:
