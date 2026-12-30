@@ -85,11 +85,7 @@ jobs:
             echo "::error::Config file not found: ${CONFIG_FILE}"
             exit 1
           fi
-          ATTACH=$(python -c "
-import json, sys
-cfg = json.load(open(sys.argv[1]))
-print(cfg.get('attach_tng_dataset', False))
-" "$CONFIG_FILE")
+          ATTACH=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("attach_tng_dataset", False))' "$CONFIG_FILE")
           if [[ "$ATTACH" == "True" || "$ATTACH" == "true" ]]; then
             DATASET_ID="${KAGGLE_TNG_DATASET_ID:-}"
             if [[ -z "$DATASET_ID" ]]; then
@@ -99,11 +95,7 @@ print(cfg.get('attach_tng_dataset', False))
             echo "ATTACH_DATASET_ID=${DATASET_ID}" >> "$GITHUB_ENV"
             echo "TNG dataset resolved: ${DATASET_ID}"
           fi
-          TIMEOUT=$(python -c "
-import json, sys
-cfg = json.load(open(sys.argv[1]))
-print(cfg.get('kernel_run_timeout_seconds', 1200))
-" "$CONFIG_FILE")
+          TIMEOUT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("kernel_run_timeout_seconds", 1200))' "$CONFIG_FILE")
           echo "KERNEL_RUN_TIMEOUT_SECONDS=${TIMEOUT}" >> "$GITHUB_ENV"
           echo "Kernel run timeout set to ${TIMEOUT}s"
 
