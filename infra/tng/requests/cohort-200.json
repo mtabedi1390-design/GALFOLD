@@ -3,8 +3,9 @@
   "seed": 20261228,
   "train_config": "infra/kaggle/geolift_train_direct_tng.json",
   "purpose": "Initial full TNG50-1 snapshot-99 genuine-star cohort for GeoLift-HVAE-PR v2",
-  "execution_note": "GitHub Actions is a control-plane dispatcher only. Kaggle retrieves TNG cutouts directly with bounded concurrency, validates the complete cohort, then trains in the same private kernel.",
+  "execution_note": "GitHub Actions is a control-plane dispatcher only. Kaggle retrieves TNG cutouts directly with bounded concurrency, validates the complete cohort, then trains in the same private kernel. Kernel discovery compares the requested dedicated slug against the full account kernel list.",
   "transport": "direct-kaggle-tng-api-with-bounded-parallel-streaming-and-resumable-manifest",
   "note": "TNG_API_KEY must exist as a Kaggle Notebook Secret named TNG_API_KEY; the key is read only in the kernel process and is never logged or written.",
-  "acquisition_workers": 4
+  "acquisition_workers": 4,
+  "dispatch_revision": "direct-kaggle-kernel-discovery-v2"
 }
