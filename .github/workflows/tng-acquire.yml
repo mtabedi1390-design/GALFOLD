@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - name: Install dependencies
-        run: python -m pip install --disable-pip-version-check h5py numpy kaggle
+        run: python -m pip install --disable-pip-version-check h5py numpy requests kaggle
       - name: Compile acquisition and runner control code
         run: python -m py_compile scripts/data/acquire_tng_cohort.py scripts/kaggle/build_payload.py scripts/kaggle/verify_runtime_report.py
       - name: Acquire genuine stars

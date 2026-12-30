@@ -12,7 +12,6 @@ recorded.
 """
 import importlib.util
 import json
-import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -67,27 +66,40 @@ def test_select_cohort_is_deterministic_and_mass_stratified():
 
 
 @pytest.mark.parametrize("status,expected,retries_expected", [
-    (403, "authentication_rejected", 1), (401, "authentication_rejected", 1),
+    (401, "authentication_rejected", 1), (403, "permission_denied", 5),
     (404, "object_not_found", 1), (429, "rate_limited", 5), (503, "server_error", 5)])
-def test_fetch_cutout_classifies_endpoint_failures_by_cause(monkeypatch, status, expected, retries_expected):
+def test_fetch_cutout_classifies_endpoint_failures_by_cause(monkeypatch, tmp_path, status, expected, retries_expected):
     acq = _load_acquirer()
+    import requests
+
     calls = {"n": 0}
 
-    def fake_urlopen(request, timeout=0):
+    class FakeResponse:
+        def __init__(self, status_code):
+            self.status_code = status_code
+            self.headers = {}
+            self.text = "endpoint said no"
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def iter_content(self, chunk_size):
+            return iter(())
+
+    def fake_get(url, **kwargs):
         calls["n"] += 1
-        raise urllib.error.HTTPError(request.full_url, status, "fail", {}, io_bytes())
+        assert kwargs["headers"]["api-key"] == "not-a-real-key"
+        return FakeResponse(status)
 
-    def io_bytes():
-        import io
-        return io.BytesIO(b"endpoint said no")
-
-    monkeypatch.setattr(acq.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(requests, "get", fake_get)
     monkeypatch.setattr(acq.time, "sleep", lambda s: None)
-    rec = acq.fetch_cutout(17, Path("/tmp/never_written.hdf5"), "not-a-real-key")
+    destination = tmp_path / "never_written.hdf5"
+    rec = acq.fetch_cutout(17, destination, "not-a-real-key")
     assert rec["failure"] == expected and rec["http_status"] == status
     assert calls["n"] == retries_expected
     assert "not-a-real-key" not in json.dumps(rec)
-    assert not Path("/tmp/never_written.hdf5").exists()
+    assert not destination.exists()
+    assert not destination.with_name(destination.name + ".part").exists()
 
 
 def test_acquisition_without_key_fails_closed(tmp_path, monkeypatch):

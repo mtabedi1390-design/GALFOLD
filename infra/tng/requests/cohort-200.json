@@ -3,5 +3,7 @@
   "seed": 20261228,
   "train_config": "infra/kaggle/geolift_train_cutout.json",
   "purpose": "Initial full TNG50-1 snapshot-99 genuine-star cohort for GeoLift-HVAE-PR v2",
-  "execution_note": "Acquisition bootstrap is PyTorch-free; training is dispatched only after exact full-cohort validation."
+  "execution_note": "Acquisition bootstrap is PyTorch-free; training is dispatched only after exact full-cohort validation.",
+  "transport": "requests-streaming-with-bounded-403-retry",
+  "note": "403 is recorded as permission_denied, not misreported as a bad API key; transient cutout-service 403 responses receive bounded retries."
 }

@@ -24,7 +24,7 @@ Homepage = "https://galfold-web.vercel.app/"
 Repository = "https://github.com/mtabedi1390-design/GALFOLD"
 
 [project.optional-dependencies]
-tng = ["h5py>=3.8"]
+tng = ["h5py>=3.8", "requests>=2.31"]
 test = ["pytest>=7"]
 # Optional agent-infrastructure extras (never required by the science package):
 # - experiment: FITS input for scripts/experiments/m1_5_cvae_baseline.py

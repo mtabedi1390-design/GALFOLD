@@ -50,6 +50,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -96,8 +97,10 @@ class HttpFailure(RuntimeError):
 
 
 def classify(status: int) -> str:
-    if status in (401, 403):
+    if status == 401:
         return "authentication_rejected"
+    if status == 403:
+        return "permission_denied"
     if status == 404:
         return "object_not_found"
     if status == 429:
@@ -125,7 +128,9 @@ def verify_authentication(key: str) -> dict:
     name = sim.get("name") or sim.get("simulation") or "TNG50-1"
     if str(name) != "TNG50-1":
         raise RuntimeError(f"unexpected simulation metadata: {name!r}")
-    return {"http_status": 200, "simulation": "TNG50-1", "snapshots_listed": isinstance(sim.get("snapshots"), list)}
+    return {"http_status": 200, "simulation": "TNG50-1",
+            "snapshots_listed": isinstance(sim.get("snapshots"), list),
+            "scope": "metadata endpoint only; cutout access is validated by the first cutout request"}
 
 
 def select_cohort(catalogue: List[dict], n: int, seed: int, n_bins: int = 8) -> List[dict]:
@@ -174,10 +179,31 @@ def validate_subhalo(subhalo_id: int, key: str) -> dict:
             "api_metadata_complete": None not in (snap, n_stars, mass)}
 
 
+def _safe_detail(value: object, key: str, limit: int = 240) -> str:
+    """Return bounded diagnostics without exposing API or signed-download tokens."""
+    detail = str(value)
+    if key:
+        detail = detail.replace(key, "[REDACTED]")
+    detail = re.sub(r"(?i)(token|api[_-]?key)\s*[=:]\s*([^&\s\"']+)",
+                    r"\1=[REDACTED]", detail)
+    detail = re.sub(r"https?://data-[^/\s\"']+/[^\s\"']+",
+                    "[redacted TNG data URL]", detail)
+    return detail[:limit]
+
+
 def fetch_cutout(subhalo_id: int, dest: Path, key: str, retries: int = 5,
                  chunk: int = 1 << 20) -> dict:
-    """Resumable download of one raw cutout; returns a per-request record."""
-    url = f"{C.API}/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/cutout.hdf5?stars={CUTOUT_FIELDS}"
+    """Resumable TNG cutout download using the documented requests/redirect flow.
+
+    TNG cutout endpoints may redirect to a signed data host. Requests follows
+    that redirect as in the official API example. HTTP 403 is recorded as
+    permission_denied (not a bad key) and retried with bounded backoff because
+    transient 403s from the cutout service have been reported by the project.
+    """
+    import requests
+
+    url = f"{C.API}/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/cutout.hdf5"
+    params = {"stars": CUTOUT_FIELDS}
     path = f"/api/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/cutout.hdf5"
     part = dest.with_name(dest.name + ".part")
     last = None
@@ -188,31 +214,55 @@ def fetch_cutout(subhalo_id: int, dest: Path, key: str, retries: int = 5,
         if have:
             headers["Range"] = f"bytes={have}-"
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=600) as resp:
-                total = resp.headers.get("Content-Length")
-                expected = (int(total) + have) if total else None
-                with part.open("ab" if have else "wb") as fh:
-                    while True:
-                        blk = resp.read(chunk)
-                        if not blk:
-                            break
-                        fh.write(blk)
-            if expected is not None and part.stat().st_size < expected:
+            with requests.get(url, params=params, headers=headers, stream=True,
+                              allow_redirects=True, timeout=(30, 600)) as resp:
+                if resp.status_code >= 400:
+                    last = HttpFailure(resp.status_code, path, resp.text[:200])
+                    if resp.status_code in (401, 404):
+                        break
+                    if resp.status_code == 403 and attempt + 1 < retries:
+                        time.sleep(min(60, 5 * (2 ** attempt)))
+                        continue
+                    if resp.status_code == 429 and attempt + 1 < retries:
+                        retry_after = resp.headers.get("Retry-After")
+                        delay = int(retry_after) if retry_after and retry_after.isdigit() else min(60, 5 * (2 ** attempt))
+                        time.sleep(delay)
+                        continue
+                    if resp.status_code >= 500 and attempt + 1 < retries:
+                        time.sleep(min(60, 5 * (2 ** attempt)))
+                        continue
+                    break
+
+                response_status = int(resp.status_code)
+                content_length = resp.headers.get("Content-Length")
+                if have and response_status == 206:
+                    mode = "ab"
+                    expected = int(content_length) + have if content_length else None
+                else:
+                    # If the server ignores Range and returns 200, restart the
+                    # partial file instead of appending duplicate bytes.
+                    mode = "wb"
+                    have = 0
+                    expected = int(content_length) if content_length else None
+                with part.open(mode) as fh:
+                    for block in resp.iter_content(chunk_size=chunk):
+                        if block:
+                            fh.write(block)
+            if expected is not None and part.stat().st_size != expected:
                 raise OSError(f"short read {part.stat().st_size}/{expected}")
             part.replace(dest)
-            return {"http_status": 200, "bytes": dest.stat().st_size, "attempts": attempt + 1}
-        except urllib.error.HTTPError as exc:
-            body = exc.read().decode("utf-8", "replace")
-            last = HttpFailure(exc.code, path, body)
-            if exc.code in (401, 403, 404):
-                break  # not retryable: authentication or missing object
-            time.sleep(min(60, 2 ** attempt * 5))
-        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            return {"http_status": response_status, "bytes": dest.stat().st_size, "attempts": attempt + 1}
+        except requests.RequestException as exc:
             last = exc
-            time.sleep(min(60, 2 ** attempt * 5))
+            if attempt + 1 < retries:
+                time.sleep(min(60, 5 * (2 ** attempt)))
+        except (OSError, TimeoutError) as exc:
+            last = exc
+            if attempt + 1 < retries:
+                time.sleep(min(60, 5 * (2 ** attempt)))
     rec = {"http_status": getattr(last, "status", None), "attempts": attempt + 1}
     rec["failure"] = classify(last.status) if isinstance(last, HttpFailure) else f"transport:{type(last).__name__}"
-    rec["detail"] = str(last)[:200] if last is not None else "unknown"
+    rec["detail"] = _safe_detail(last, key) if last is not None else "unknown"
     return rec
 
 
@@ -372,8 +422,8 @@ def main(argv=None) -> int:
             manifest["failed"] += 1
             print(f"[{k + 1}/{len(rows)}] {sid}: subhalo validation FAILED {classify(exc.status)} "
                   f"(HTTP {exc.status})", flush=True)
-            if classify(exc.status) == "authentication_rejected":
-                manifest["aborted"] = "authentication_rejected"; break
+            if exc.status in (401, 403):
+                manifest["aborted"] = classify(exc.status); break
             continue
         except Exception as exc:
             failures[f"validate:{type(exc).__name__}"] = failures.get(f"validate:{type(exc).__name__}", 0) + 1
@@ -388,9 +438,10 @@ def main(argv=None) -> int:
             failures[rec["failure"]] = failures.get(rec["failure"], 0) + 1
             manifest["galaxies"][str(sid)] = {"status": "failed", "stage": "download", **rec}
             manifest["failed"] += 1
-            print(f"[{k + 1}/{len(rows)}] {sid}: download FAILED {rec['failure']} (HTTP {rec['http_status']})", flush=True)
-            if rec["failure"] == "authentication_rejected":
-                manifest["aborted"] = "authentication_rejected"
+            print(f"[{k + 1}/{len(rows)}] {sid}: download FAILED {rec['failure']} "
+                  f"(HTTP {rec['http_status']}); detail={_safe_detail(rec.get('detail', ''), key)}", flush=True)
+            if rec["http_status"] in (401, 403):
+                manifest["aborted"] = rec["failure"]
                 break
             continue
         # 4-5. validate + convert (genuine stars only)
@@ -465,7 +516,14 @@ def main(argv=None) -> int:
     _write_json(args.out / "manifest.json", manifest)
     _write_json(args.out / "dataset_info.json", info)
     if manifest["acquired"] == 0:
-        print(json.dumps({"acquired": 0, "failed": manifest["failed"], "failure_classes": failures}), flush=True)
+        failure_samples = [
+            {"subhalo_id": sid, "stage": rec.get("stage"), "http_status": rec.get("http_status"),
+             "failure": rec.get("failure"), "detail": _safe_detail(rec.get("detail", ""), key)}
+            for sid, rec in manifest["galaxies"].items() if rec.get("status") == "failed"
+        ][:3]
+        print(json.dumps({"acquired": 0, "failed": manifest["failed"],
+                          "failure_classes": failures, "aborted": manifest.get("aborted"),
+                          "failure_samples": failure_samples}), flush=True)
         return 2
     # 8. completeness verification before publication
     ver = verify_completeness(args.out, manifest, key, expected_count=len(rows))
