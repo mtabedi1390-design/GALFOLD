@@ -1,119 +1,308 @@
-"""GeoLift-HVAE-PR training CLI (staged, loss-decomposed, JSONL-logged).
+#!/usr/bin/env python3
+"""GeoLift-HVAE-PR training CLI (v2).
 
-Variants (src/galfold/geolift/config.py):
-- ``smoke``     — seconds-scale CPU sanity run (tiny grids)
-- ``cpu_small`` — hours-bounded CPU run on the retained npz cohort
-- ``kaggle_gpu``— GPU preset for the Kaggle runner (unexecuted here; the
-  runtime evidence class is recorded by the kernel, never assumed)
+Examples
+--------
+    # CPU smoke: synthetic-native population (labelled; not TNG), seconds-minutes
+    python scripts/experiments/geolift_train.py --variant smoke --out runs/geolift_smoke
 
-Examples:
-    python scripts/experiments/geolift_train.py --variant smoke \
-        --root tng_data/processed --out runs/geolift_smoke
-    python scripts/experiments/geolift_train.py --variant cpu_small \
-        --root tng_data/processed --out runs/geolift_cpu --epochs 6
-    python scripts/experiments/geolift_train.py --variant cpu_small \
-        --root tng_data/processed --out runs/geolift_cpu --resume
+    # GPU training with a wall-clock budget (Kaggle kernel mode)
+    python scripts/experiments/geolift_train.py --variant kaggle_gpu --out runs/geolift_gpu \
+        --device cuda --time-budget-s 3000 --n-galaxies 2000
 
-Outputs under ``--out``: ``events.jsonl`` (train_start/step/epoch records),
-``checkpoint.pt`` (model+optimizer-state-free snapshot + config + history),
-``summary.json`` (final per-epoch losses, split sizes, leak report).
+    # Real TNG cutouts (canonical HDF5, SFT>0 enforced) when available
+    python scripts/experiments/geolift_train.py --variant kaggle_gpu --data-tier cutout --root /data/cutouts
+
+Data tiers (recorded in every artefact):
+    synthetic_native  -- physically motivated analytic population sampled at TNG50
+                        star-particle resolution (NOT TNG; never reported as real data)
+    cutout            -- real TNG50 subhalo cutouts converted to canonical catalogs
+    npz               -- the retained 32^3 npz cohort (voxel-surrogate Teacher)
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
+import shutil
 import os
+import platform
 import sys
+import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
 
-from galfold.geolift.config import GeoLiftConfig, cpu_small, kaggle_gpu, \
-    smoke_config  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+
+from galfold.geolift.config import GeoLiftConfig, cpu_small, kaggle_gpu, smoke_config  # noqa: E402
+from galfold.geolift.data import (GalaxyNpzDataset, RawCutoutDataset, SyntheticNativePopulation,  # noqa: E402
+                                   dataset_info)
+from galfold.geolift.evaluation import evaluate_dataset  # noqa: E402
 from galfold.geolift.model import GeoLiftHVAEPR  # noqa: E402
 from galfold.geolift.training import GeoLiftTrainer  # noqa: E402
 
-VARIANTS = {"smoke": smoke_config, "cpu_small": cpu_small,
-            "kaggle_gpu": kaggle_gpu}
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
-def default_root() -> str:
-    env = os.environ.get("GALFOLD_NPZ_ROOT", "").strip()
-    if env:
-        return env
-    for cand in ("tng_data/processed", "/home/z/my-project/tng_data/processed",
-                 "/kaggle/input"):
-        if Path(cand).is_dir() and list(Path(cand).glob("*.npz")):
-            return cand
-    return "tng_data/processed"
+def _datasets(args, cfg):
+    tier = args.data_tier
+    if tier == "npz" or (tier == "auto" and args.root and list(Path(args.root).glob("*.npz"))):
+        from galfold.geolift.data import make_dataloaders
+        loaders, info = make_dataloaders(args.root, batch_size=cfg.batch_size, seed=cfg.seed)
+        return loaders["train"], loaders["validation"], loaders["test"], {"tier": "tng50_npz", **info}
+    if tier == "cutout" or (tier == "auto" and args.root and list(Path(args.root).glob("*.hdf5"))):
+        root = args.root
+        mk = lambda split: RawCutoutDataset(root, split=split, target_grid=cfg.target_grid, image_size=cfg.image_size,
+                                            seed=cfg.seed, half_extent=cfg.half_extent)
+        return mk("train"), mk("validation"), mk("test"), {"tier": "tng50_raw_cutout", "root": root}
+    if tier in ("synthetic", "auto"):
+        n = args.n_galaxies or cfg.n_galaxies
+        mk = lambda split, part: SyntheticNativePopulation(
+            n_galaxies=n, split=split, target_grid=cfg.target_grid, image_size=cfg.image_size,
+            n_views=args.n_views, seed=cfg.seed, realisations_per_family=args.realisations_per_family,
+            random_cameras=args.random_cameras, return_particles=part, max_particles=args.max_particles)
+        info = dataset_info(mk("train", True))
+        return mk("train", True), mk("validation", False), mk("test", False), info
+    raise SystemExit(f"no data found for tier={tier} root={args.root}")
 
 
-def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--variant", choices=sorted(VARIANTS), default="cpu_small")
-    p.add_argument("--root", default=default_root(),
-                   help="directory containing the verified npz cohort")
-    p.add_argument("--out", default=None, help="run directory (default runs/<variant>)")
-    p.add_argument("--epochs", type=int, default=None,
-                   help="override the preset epoch count")
-    p.add_argument("--max-files", type=int, default=None,
-                   help="override the preset file cap (0 = all)")
-    p.add_argument("--device", default=None, help="override the preset device")
-    p.add_argument("--resume", action="store_true",
-                   help="load checkpoint.pt from --out before training")
-    p.add_argument("--no-teacher", action="store_true",
-                   help="disable the Teacher-assisted path (pure STUDENT mode)")
-    args = p.parse_args(argv)
+REPO = Path(__file__).resolve().parents[2]
 
-    cfg: GeoLiftConfig = VARIANTS[args.variant]()
-    if args.epochs is not None:
+
+def dataset_manifest(info, args, train_ds) -> dict:
+    """Tier, counts and a content hash of the dataset (manifest file when present)."""
+    tier = info.get("tier", info.get("dataset_class"))
+    root = Path(args.root) if args.root else None
+    manifest_path = root / "manifest.json" if root is not None else None
+    files = sorted(p.name for p in root.glob("*.hdf5")) if root is not None and root.is_dir() else []
+    digest = hashlib.sha256()
+    digest.update(json.dumps({"tier": tier, "files": files}, sort_keys=True).encode())
+    if manifest_path is not None and manifest_path.exists():
+        digest.update(manifest_path.read_bytes())
+    return {"data_tier": tier, "n_train": int(len(train_ds)), "n_files": len(files),
+            "manifest_sha256": digest.hexdigest(),
+            "manifest_file": str(manifest_path) if manifest_path is not None and manifest_path.exists() else None,
+            "real_data": tier == "tng50_raw_cutout"}
+
+
+def run_metadata() -> dict:
+    """Git commit (explicit env or the checkout), software and host facts."""
+    commit = os.environ.get("GITHUB_SHA", "").strip() or os.environ.get("GIT_COMMIT", "").strip()
+    source = "env" if commit else None
+    if not commit:
+        try:
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True,
+                                             stderr=subprocess.DEVNULL).strip()
+            source = "checkout"
+        except Exception:
+            commit = None
+    return {"git_commit": commit or None, "git_commit_source": source,
+            "torch": torch.__version__, "numpy": np.__version__, "python": platform.python_version(),
+            "cuda": torch.version.cuda,
+            "cudnn": torch.backends.cudnn.version() if torch.cuda.is_available() else None,
+            "kaggle_kernel_run_type": os.environ.get("KAGGLE_KERNEL_RUN_TYPE"),
+            "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": platform.node()}
+
+
+def verify_real_batches(ds, info, n: int = 4) -> dict:
+    """Confirm the training set yields real-galaxy batches (tier tag, subhalo ids, particles)."""
+    if info.get("tier") != "tng50_raw_cutout":
+        return {"checked": 0, "all_real": None, "note": "not the real-data tier"}
+    items = [ds[i] for i in range(min(n, len(ds)))]
+    ok = all(it.get("data_tier") == "tng50_raw_cutout" and int(it["particles"].n_stars) > 0
+             and int(it["subhalo_id"]) > 0 for it in items)
+    return {"checked": len(items), "all_real": bool(ok), "subhalo_ids": [int(it["subhalo_id"]) for it in items],
+            "genuine_star_counts": [int(it["particles"].n_stars) for it in items]}
+
+
+def enclosed_fraction_stats(*datasets) -> dict:
+    """Enclosed genuine-star mass fraction of the reconstruction domain, per split."""
+    out = {}
+    for name, ds in zip(("train", "validation", "test"), datasets):
+        if ds is None or not hasattr(ds, "half_extent"):
+            continue
+        # bounded sample (evenly spaced) so the statistic never dominates the runtime budget
+        n = len(ds)
+        idx = np.unique(np.linspace(0, n - 1, min(n, 64)).astype(int)) if n else []
+        fr = []
+        for i in idx:
+            pb = ds[int(i)].get("particles")  # only particle-bearing tiers carry an enclosed fraction
+            if pb is None:
+                break
+            fr.append(float(pb.meta.get("mass_fraction_in_box", float("nan"))))
+        fr = np.array(fr, np.float64)
+        if fr.size:
+            out[name] = {"n": int(fr.size), "n_split": int(n), "min": float(np.nanmin(fr)), "median": float(np.nanmedian(fr)),
+                         "max": float(np.nanmax(fr)), "mean": float(np.nanmean(fr)),
+                         "half_extent_kpc": float(ds.half_extent)}
+    return out
+
+
+def loss_curves(events_path: Path, csv_path: Path) -> dict:
+    """Per-epoch training/validation loss curves from the event log (machine-readable CSV)."""
+    epochs, vals = {}, {}
+    if events_path.exists():
+        for line in events_path.read_text().splitlines():
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if rec.get("event") == "epoch":
+                epochs[rec["epoch"]] = rec
+            elif rec.get("event") == "validation":
+                vals[rec["epoch"]] = rec
+    keys = ["nll", "logmass", "kl", "view_rel_mse", "hier_nll", "distill", "conservation_err", "grad_norm"]
+    vkeys = ["val_tv", "val_mass_rel_err", "val_view_rel_mse", "val_conservation_err", "val_calibration_ece",
+             "val_coverage_1sigma"]
+    with csv_path.open("w") as fh:
+        fh.write(",".join(["epoch", "stage", "train_loss"] + [f"train_{k}" for k in keys] + vkeys) + "\n")
+        for e in sorted(set(epochs) | set(vals)):
+            tr, va = epochs.get(e, {}), vals.get(e, {})
+            row = [e, tr.get("stage", ""), tr.get("loss", "")]
+            row += [tr.get(k, "") for k in keys] + [va.get(k, "") for k in vkeys]
+            fh.write(",".join(str(x) for x in row) + "\n")
+    return {"csv": csv_path.name, "epochs_logged": len(epochs), "validations_logged": len(vals),
+            "final_train_loss": next((epochs[e]["loss"] for e in sorted(epochs, reverse=True)), None),
+            "final_val_tv": next((vals[e].get("val_tv") for e in sorted(vals, reverse=True)
+                                  if vals[e].get("val_tv") is not None), None)}
+
+
+def verify_checkpoint(model, out: Path) -> dict:
+    """Strict reload of the best/last checkpoints; parameter count and hashes."""
+    res = {}
+    for tag in ("best", "last"):
+        p = out / f"checkpoint_{tag}.pt"
+        if not p.exists():
+            continue
+        try:
+            ck = torch.load(p, map_location="cpu", weights_only=False)
+            model.load_state_dict(ck["model"], strict=True)
+            res[tag] = {"loads_strictly": True, "epoch": int(ck.get("epoch", -1)), "step": int(ck.get("step", -1)),
+                        "tensors": len(ck["model"]), "state_numel": int(sum(v.numel() for v in ck["model"].values())),
+                        "has_optimizer": "optimizer" in ck, "has_scheduler_state": ck.get("scheduler") is not None,
+                        "checkpoint_format": ck.get("checkpoint_format"),
+                        "sha256": _sha256(p), "bytes": p.stat().st_size}
+        except Exception as exc:
+            res[tag] = {"loads_strictly": False, "error": f"{type(exc).__name__}: {exc}"[:200]}
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--variant", choices=["smoke", "cpu_small", "kaggle_gpu"], default="smoke")
+    ap.add_argument("--data-tier", choices=["auto", "synthetic", "cutout", "npz"], default="auto")
+    ap.add_argument("--root", default=None)
+    ap.add_argument("--half-extent", type=float, default=None,
+                    help="cubic half-extent (kpc) of the reconstruction domain; default: config")
+    ap.add_argument("--out", default="runs/geolift")
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--n-galaxies", type=int, default=None)
+    ap.add_argument("--n-views", type=int, default=3)
+    ap.add_argument("--random-cameras", action="store_true")
+    ap.add_argument("--realisations-per-family", type=int, default=3)
+    ap.add_argument("--max-particles", type=int, default=400_000)
+    ap.add_argument("--time-budget-s", type=float, default=None, help="stop training after this wall time")
+    ap.add_argument("--max-steps", type=int, default=None)
+    ap.add_argument("--grid", type=int, default=None, help="override reasoner grid")
+    ap.add_argument("--image-size", type=int, default=None)
+    ap.add_argument("--target-grid", type=int, default=None)
+    ap.add_argument("--width", type=int, default=None)
+    ap.add_argument("--batch-size", type=int, default=None)
+    ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--resume-from", default=None,
+                    help="checkpoint path to resume from (e.g. a prior run's geolift_checkpoint_last.pt "
+                         "attached as a Kaggle input); copied into --out and continued")
+    ap.add_argument("--no-eval", action="store_true")
+    ap.add_argument("--eval-max-galaxies", type=int, default=0)
+    args = ap.parse_args(argv)
+
+    cfg = {"smoke": smoke_config, "cpu_small": cpu_small, "kaggle_gpu": kaggle_gpu}[args.variant]()
+    if args.epochs:
         cfg.epochs = args.epochs
-    if args.max_files is not None:
-        cfg.max_files = args.max_files
-    if args.device:
-        cfg.device = args.device
-    if args.no_teacher:
-        cfg.use_teacher = False
-
-    out = Path(args.out) if args.out else REPO_ROOT / "runs" / f"geolift_{args.variant}"
-    out.mkdir(parents=True, exist_ok=True)
-
-    model = GeoLiftHVAEPR(**cfg.model_kwargs())
-    if args.resume:
-        ck = out / "checkpoint.pt"
-        if not ck.is_file():
-            raise SystemExit(f"--resume requested but {ck} does not exist")
-        loaded = GeoLiftTrainer.load_checkpoint(model, ck)
-        print(f"resumed from {ck} (epochs_done={loaded['epochs_done']}, "
-              f"steps={loaded['steps']})")
-
-    trainer = GeoLiftTrainer(model, args.root, cfg, str(out),
-                             device=cfg.device)
-    history = trainer.train(epochs=cfg.epochs, quiet=False)
-
-    train_start = None
-    for line in (out / "events.jsonl").read_text().splitlines():
-        rec = json.loads(line)
-        if rec.get("event") == "train_start":
-            train_start = rec
-            break
-    summary = {
-        "variant": args.variant,
-        "root": str(args.root),
-        "out": str(out),
-        "epochs": cfg.epochs,
-        "final_epoch": {k: v[-1] for k, v in history.items()
-                         if isinstance(v, list) and v},
-        "train_start": {k: train_start.get(k)
-                         for k in ("n_train", "split_sizes", "leak",
-                                    "convention_err_max")} if train_start else None,
-        "config": cfg.__dict__,
-    }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps(summary["final_epoch"], indent=2))
-    print(f"GEOLIFT_TRAIN_DONE={out}")
+    if args.half_extent is not None:
+        cfg.half_extent = float(args.half_extent)
+    for key in ("grid", "image_size", "target_grid", "width", "batch_size", "lr"):
+        val = getattr(args, key)
+        if val is not None:
+            setattr(cfg, key, val)
+    if cfg.image_size is None:
+        cfg.image_size = cfg.target_grid
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    cfg.device = device
+    if device == "cpu":
+        cfg.amp = False
+    torch.manual_seed(cfg.seed); np.random.seed(cfg.seed)
+    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    train_ds, val_ds, test_ds, info = _datasets(args, cfg)
+    model = GeoLiftHVAEPR(**{**cfg.model_kwargs(), "n_views": args.n_views})
+    if args.random_cameras:
+        model.image_half_extent = cfg.half_extent * float(np.sqrt(3.0))
+    model = model.to(device)
+    trainer = GeoLiftTrainer(model, cfg, str(out), device=device, train_ds=train_ds, val_ds=val_ds)
+    trainer.dataset_manifest = dataset_manifest(info, args, train_ds)
+    trainer.run_metadata = run_metadata()
+    resume_path = args.resume_from or ((out / "checkpoint_last.pt") if args.resume and (out / "checkpoint_last.pt").exists() else None)
+    if resume_path and Path(resume_path).exists():
+        ck = torch.load(resume_path, map_location="cpu", weights_only=False)
+        prior = (ck.get("dataset_manifest") or {}).get("manifest_sha256")
+        if prior and prior != trainer.dataset_manifest["manifest_sha256"]:
+            raise SystemExit(f"refusing to resume: checkpoint dataset manifest {prior[:12]} != current "
+                             f"{trainer.dataset_manifest['manifest_sha256'][:12]} (different data)")
+        if str(Path(resume_path).resolve()) != str((out / "checkpoint_last.pt").resolve()):
+            shutil.copyfile(resume_path, out / "checkpoint_last.pt")
+        prior_events = Path(resume_path).with_name("geolift_events.jsonl")
+        if prior_events.exists() and not (out / "events.jsonl").exists():
+            shutil.copyfile(prior_events, out / "events.jsonl")  # history continues (append)
+        trainer.load_checkpoint(str(out / "checkpoint_last.pt"))
+        trainer.resume_from = str(resume_path)
+    print(f"[geolift] device={device} gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else None} "
+          f"params={model.parameter_count()['total']} data={info.get('tier', info.get('dataset_class'))} "
+          f"n_train={len(train_ds)} n_val={len(val_ds)}", flush=True)
+    res = trainer.train(epochs=cfg.epochs, time_budget_s=args.time_budget_s, max_steps=args.max_steps)
+    curves = loss_curves(out / "events.jsonl", out / "loss_curves.csv")
+    ckpt_verify = verify_checkpoint(model, out)
+    info_full = {**info, "enclosed_mass_fraction": enclosed_fraction_stats(train_ds, val_ds, test_ds)}
+    summary = {"variant": args.variant, "device": device, "data": info_full, "config": cfg.__dict__,
+               "params": model.parameter_count(), "steps": res["steps"], "best": res["best"],
+               "stopped": res["stopped"], "wall_s": time.time() - t0,
+               "torch": torch.__version__, "cuda": torch.cuda.is_available(),
+               "cuda_version": torch.version.cuda,
+               "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+               "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else 0.0,
+               "python": platform.python_version(), "numpy": np.__version__,
+               "data_tier": info.get("tier", info.get("dataset_class")),
+               "dataset_manifest": trainer.dataset_manifest, "run_metadata": trainer.run_metadata,
+               "resume_from": trainer.resume_from, "checkpoint_saves": trainer.checkpoint_saves,
+               "grad_finite_steps": trainer.grad_finite_steps, "grad_nonfinite_skipped": trainer.grad_nonfinite_skipped,
+               "loss_curves": curves, "checkpoint_verification": ckpt_verify,
+               "checkpoint_sha256": _sha256(out / "checkpoint_best.pt") if (out / "checkpoint_best.pt").exists() else None,
+               "checkpoint_last_sha256": _sha256(out / "checkpoint_last.pt") if (out / "checkpoint_last.pt").exists() else None,
+               "batches_verified_real": verify_real_batches(train_ds, info)}
+    if not args.no_eval:
+        trainer.load_checkpoint(str(out / "checkpoint_best.pt" if (out / "checkpoint_best.pt").exists() else out / "checkpoint_last.pt"), tag_resume=False)
+        from galfold.geolift.data import batch_collate
+        loader = torch.utils.data.DataLoader(test_ds, batch_size=cfg.batch_size, collate_fn=batch_collate)
+        ev = evaluate_dataset(model, loader, device=device, half_extent=cfg.half_extent, max_galaxies=args.eval_max_galaxies or 0,
+                              with_ablation=True, train_volumes=None)
+        ev["dataset_info"] = dataset_info(test_ds); ev["data_tier"] = summary["data_tier"]
+        ev["evidence"] = "STUDENT-mode held-out evaluation on the declared data tier (synthetic_native is NOT real data)"
+        (out / "eval_test.json").write_text(json.dumps(ev, indent=1, default=float))
+        summary["eval_aggregate"] = ev["aggregate"]; summary["eval_baselines_and_ablations"] = ev.get("baselines_and_ablations")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, default=float))
+    print(json.dumps({k: summary.get(k) for k in ("steps", "best", "stopped", "wall_s", "eval_aggregate")}, default=float), flush=True)
     return 0
 
 
