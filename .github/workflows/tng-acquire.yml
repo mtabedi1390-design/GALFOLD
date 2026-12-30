@@ -96,18 +96,10 @@ jobs:
           print("false" if exists else "true")
           PY
           )"
-          printf 'COHORT_SIZE=%s
-SEED=%s
-TRAIN_CONFIG=%s
-ACQUISITION_WORKERS=%s
-' "$COHORT_SIZE" "$SEED" "$TRAIN_CONFIG" "$WORKERS" >> "$GITHUB_ENV"
-          printf 'SOURCE_KERNEL_ID=%s
-TARGET_KERNEL=%s
-CREATE_KERNEL=%s
-' "$SOURCE_KERNEL_ID" "$TARGET_KERNEL" "$CREATE_KERNEL" >> "$GITHUB_ENV"
+          printf '%s\n' "COHORT_SIZE=$COHORT_SIZE" "SEED=$SEED" "TRAIN_CONFIG=$TRAIN_CONFIG" "ACQUISITION_WORKERS=$WORKERS" >> "$GITHUB_ENV"
+          printf '%s\n' "SOURCE_KERNEL_ID=$SOURCE_KERNEL_ID" "TARGET_KERNEL=$TARGET_KERNEL" "CREATE_KERNEL=$CREATE_KERNEL" >> "$GITHUB_ENV"
           # build_payload.py must receive the dedicated target, not notebooktng.
-          printf 'KAGGLE_KERNEL_ID=%s
-' "$TARGET_KERNEL" >> "$GITHUB_ENV"
+          printf '%s\n' "KAGGLE_KERNEL_ID=$TARGET_KERNEL" >> "$GITHUB_ENV"
           echo "Dedicated kernel resolved; create_kernel=$CREATE_KERNEL. Existing notebooktng remains untouched."
 
       - name: Preserve the dedicated kernel before an update
@@ -136,8 +128,7 @@ CREATE_KERNEL=%s
           ACCELERATOR="$(python -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8")).get("accelerator","NvidiaTeslaT4"))' "$TRAIN_CONFIG")"
           KERNEL_TIMEOUT="$(python -c 'import json,sys; print(int(json.load(open(sys.argv[1],encoding="utf-8")).get("kernel_run_timeout_seconds",14400)))' "$TRAIN_CONFIG")"
           kaggle kernels push --path "$PAYLOAD" --accelerator "$ACCELERATOR" --timeout "$KERNEL_TIMEOUT"
-          printf 'REQUESTED_COMMIT=%s
-' "$GITHUB_SHA" >> "$GITHUB_ENV"
+          printf '%s\n' "REQUESTED_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
           echo "Kaggle accepted the dedicated kernel submission; remote execution is now being monitored."
 
       - name: Wait for the Kaggle kernel to finish
@@ -165,8 +156,7 @@ CREATE_KERNEL=%s
               error|cancelled)
                 kaggle kernels logs "$TARGET_KERNEL" > "$LOGS" 2>&1 || true
                 echo "::error::Kaggle kernel terminated in state $STATE."
-                tail -c 5000 "$LOGS" | tr '
-' ' '
+                tail -c 5000 "$LOGS"
                 exit 1
                 ;;
             esac
@@ -177,14 +167,12 @@ CREATE_KERNEL=%s
           if [ "$STATE" != "complete" ]; then
             kaggle kernels logs "$TARGET_KERNEL" > "$LOGS" 2>&1 || true
             echo "::error::Kaggle kernel did not complete within the bounded poll window (state=$STATE)."
-            tail -c 5000 "$LOGS" | tr '
-' ' '
+            tail -c 5000 "$LOGS"
             exit 1
           fi
           kaggle kernels logs "$TARGET_KERNEL" > "$LOGS" 2>&1 || true
           echo "Remote kernel log tail:"
-          tail -c 5000 "$LOGS" | tr '
-' ' '
+          tail -c 5000 "$LOGS"
 
       - name: Download and verify real-data training evidence
         shell: bash
