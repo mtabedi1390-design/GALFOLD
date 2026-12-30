@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Acquire a TNG50-1 snapshot-99 stellar-particle cohort as canonical catalogs.
 
-Runs where ``TNG_API_KEY`` is available (GitHub Actions secret). The key is read
-from the environment only, sent as an ``api-key`` header, never written to disk,
-never printed, never placed in a URL, a manifest or a command-line argument.
+Runs where ``TNG_API_KEY`` is available (the Kaggle kernel reads it from the
+notebook secret ``TNG_API_KEY``; GitHub Actions never handles it). The key is
+read from the environment only, sent as an ``api-key`` header, never written
+to disk, never printed, never placed in a URL, a manifest or a command-line
+argument.
 
 Pipeline (fail-closed at every stage):
 
@@ -12,11 +14,13 @@ Pipeline (fail-closed at every stage):
    before any cutout is requested.
 2. ``validate_subhalo`` — the subhalo must exist in TNG50-1 at snapshot 99 and
    contain stars; its API stellar mass is recorded for the consistency check.
+   Transient failures (403/429/5xx/transport) are retried with bounded
+   backoff; only 401 aborts the whole run.
 3. ``fetch_cutout`` — resumable download of
    ``/api/TNG50-1/snapshots/99/subhalos/{id}/cutout.hdf5?stars=Coordinates,Masses,GFM_StellarFormationTime,ParticleIDs``.
-   Every failure is classified by HTTP cause (401/403 authentication, 404
-   missing object, 429 rate limit, 5xx server, transport) — never assumed to
-   be an invalid key.
+   Every failure is classified by HTTP cause (401 authentication, 404 missing
+   object, 429 rate limit, 5xx server, transport) — never assumed to be an
+   invalid key.
 4. ``validate_raw_cutout`` — readable HDF5, PartType4 with the required fields,
    finite coordinates, positive masses, SFT in [0, 1].
 5. ``convert_raw_cutout`` — genuine stars only (``GFM_StellarFormationTime > 0``;
@@ -34,15 +38,29 @@ Pipeline (fail-closed at every stage):
    projected maps, no SKIRT images, no synthetic data.
 
 Cohort: mass-stratified selection from the public TNG50-SKIRT Atlas catalogue
-(Baes et al. 2024), deterministic ranks, independent of the seed.
+(Baes et al. 2024), deterministic ranks, independent of the seed. The
+requested ``cohort_size`` galaxies are the *primaries*; the mass-midpoints
+between consecutive primaries are *spares*. A primary that fails acquisition
+or validation is replaced by the nearest unused spare in mass rank (ties ->
+lower mass), each spare at most once, so the final cohort always holds exactly
+``cohort_size`` validated galaxies when enough candidates exist, stays
+mass-stratified, and every rejection is recorded with its cause. The run fails
+closed when the cohort cannot be filled.
+
+Request pacing: a process-wide pacer bounds the request start rate (default
+0.25 s between request starts, i.e. at most 4 requests/s across all workers)
+on top of the bounded worker count.
+
+Disk guard: the run aborts (fail-closed) before the output directory's free
+space drops below ``--min-free-gib``.
 
 Outputs (flat dataset directory): ``<subhalo_id>.hdf5`` per galaxy,
-``manifest.json`` (per-galaxy record), ``dataset_info.json`` (provenance),
-``dataset_validation.json`` (validation + enclosed-fraction statistics),
-``dataset-metadata.json`` (written by the workflow).
+``manifest.json`` (final cohort records + rejected candidates + substitutions),
+``dataset_info.json`` (provenance), ``dataset_validation.json`` (validation +
+enclosed-fraction statistics).
 
-Exit codes: 0 success; 2 nothing acquired; 3 no key; 4 authentication rejected;
-5 completeness verification failed.
+Exit codes: 0 success; 2 cohort could not be filled; 3 no key; 4 authentication
+rejected; 5 completeness verification failed.
 """
 from __future__ import annotations
 
@@ -51,7 +69,9 @@ import json
 import math
 import os
 import re
+import shutil
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -89,6 +109,10 @@ CONTENT_DECLARATION = {
                  "synthetic_particles": False, "dark_matter": False},
 }
 
+# Rejection causes that are deterministic properties of the object: retrying
+# on a resumed run would only repeat the same result (and re-download it).
+DETERMINISTIC_REJECTIONS = ("mass_inconsistent", "object_not_found")
+
 
 class HttpFailure(RuntimeError):
     def __init__(self, status: int, url_path: str, body: str):
@@ -110,10 +134,40 @@ def classify(status: int) -> str:
     return f"http_{status}"
 
 
+class RequestPacer:
+    """Process-wide lower bound on the interval between HTTP request starts."""
+
+    def __init__(self, min_interval_s: float):
+        self.min_interval_s = float(min_interval_s)
+        self._lock = threading.Lock()
+        self._next_start = 0.0
+
+    def wait(self) -> None:
+        if self.min_interval_s <= 0:
+            return
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next_start)
+            self._next_start = start + self.min_interval_s
+        delay = start - now
+        if delay > 0:
+            time.sleep(delay)
+
+
+PACER = RequestPacer(0.25)
+
+
+def classify_detail(value: object) -> str:
+    if isinstance(value, HttpFailure):
+        return classify(value.status)
+    return f"transport:{type(value).__name__}"
+
+
 def _get_json(path: str, key: str, timeout: int = 120) -> dict:
     """Authenticated GET of an API JSON resource (key in header only)."""
     url = f"{C.API}{path}"
     req = urllib.request.Request(url, headers={"api-key": key, "Accept": "application/json"})
+    PACER.wait()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
@@ -151,7 +205,34 @@ def select_cohort(catalogue: List[dict], n: int, seed: int, n_bins: int = 8) -> 
     return picked
 
 
-def validate_subhalo(subhalo_id: int, key: str) -> dict:
+def candidate_ranks(catalogue: List[dict], n: int) -> Dict[str, List[int]]:
+    """Ranks (into the mass-sorted catalogue) of the ``n`` primaries and the spares.
+
+    Primaries are exactly ``select_cohort(catalogue, n)``. Spares are the
+    mass-midpoints between consecutive primaries plus one below the first and
+    one above the last, so every primary has a spare on each side in mass.
+    """
+    rows = [r for r in catalogue if r["stellar_mass"] == r["stellar_mass"]]
+    rows.sort(key=lambda r: r["stellar_mass"])
+    L = len(rows)
+    if n > L:
+        # the catalogue cannot supply the cohort: take every row as a primary so the
+        # run acquires what exists and then fails closed with an explicit problem
+        return {"rows": rows, "primary_ranks": list(range(L)), "spare_ranks": []}
+    prim = [int((k + 0.5) * L / n) for k in range(n)]
+    spares = []
+    if prim:
+        spares.append(prim[0] // 2)
+        for a, b in zip(prim[:-1], prim[1:]):
+            mid = (a + b) // 2
+            if mid != a and mid != b and mid not in spares:
+                spares.append(mid)
+        spares.append((prim[-1] + L - 1) // 2 if (prim[-1] + L - 1) // 2 != prim[-1] else L - 1)
+    spares = sorted({s for s in spares if s not in prim})
+    return {"rows": rows, "primary_ranks": prim, "spare_ranks": spares}
+
+
+def validate_subhalo(subhalo_id: int, key: str, retries: int = 5) -> dict:
     """Subhalo must exist at snapshot 99 of TNG50-1 and contain stars.
 
     The official subhalo JSON uses ``snap`` and the ``len_STARS`` / ``mass_STARS``
@@ -159,9 +240,33 @@ def validate_subhalo(subhalo_id: int, key: str) -> dict:
     Missing metadata never rejects a galaxy — the snapshot identity is already
     fixed by the endpoint path — but it is recorded so the consistency check
     states what it could verify.
+
+    Transient failures (403/429/5xx/transport) are retried with bounded backoff.
+    A 401 raises ``PermissionError`` (the run aborts: the key is rejected);
+    a persistent 404 raises ``LookupError`` (this candidate is rejected).
     """
     path = f"/TNG50-1/snapshots/{C.SNAPSHOT}/subhalos/{subhalo_id}/"
-    d = _get_json(path, key)
+    last: Optional[BaseException] = None
+    for attempt in range(retries):
+        try:
+            d = _get_json(path, key)
+            break
+        except HttpFailure as exc:
+            last = exc
+            if exc.status == 401:
+                raise PermissionError(f"authentication rejected (HTTP 401) for subhalo {subhalo_id}") from None
+            if exc.status == 404:
+                raise LookupError(f"subhalo {subhalo_id} not found at snapshot {C.SNAPSHOT}") from None
+            if attempt + 1 < retries:
+                time.sleep(min(60, 5 * (2 ** attempt)))
+                continue
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            last = exc
+            if attempt + 1 < retries:
+                time.sleep(min(60, 5 * (2 ** attempt)))
+                continue
+    else:
+        raise RuntimeError(f"subhalo metadata unavailable after {retries} attempts: {classify_detail(last)}")
     snap = d.get("snap", d.get("snapnum"))
     if snap is not None and int(snap) != int(C.SNAPSHOT):
         raise ValueError(f"subhalo {subhalo_id} is not at snapshot {C.SNAPSHOT}")
@@ -213,6 +318,7 @@ def fetch_cutout(subhalo_id: int, dest: Path, key: str, retries: int = 5,
         headers = {"api-key": key}
         if have:
             headers["Range"] = f"bytes={have}-"
+        PACER.wait()
         try:
             with requests.get(url, params=params, headers=headers, stream=True,
                               allow_redirects=True, timeout=(30, 600)) as resp:
@@ -254,15 +360,18 @@ def fetch_cutout(subhalo_id: int, dest: Path, key: str, retries: int = 5,
             return {"http_status": response_status, "bytes": dest.stat().st_size, "attempts": attempt + 1}
         except requests.RequestException as exc:
             last = exc
+            part.unlink(missing_ok=True)
             if attempt + 1 < retries:
                 time.sleep(min(60, 5 * (2 ** attempt)))
         except (OSError, TimeoutError) as exc:
             last = exc
+            part.unlink(missing_ok=True)
             if attempt + 1 < retries:
                 time.sleep(min(60, 5 * (2 ** attempt)))
     rec = {"http_status": getattr(last, "status", None), "attempts": attempt + 1}
     rec["failure"] = classify(last.status) if isinstance(last, HttpFailure) else f"transport:{type(last).__name__}"
     rec["detail"] = _safe_detail(last, key) if last is not None else "unknown"
+    part.unlink(missing_ok=True)
     return rec
 
 
@@ -281,7 +390,7 @@ def validate_raw_cutout(path: Path) -> dict:
         n = int(grp["Coordinates"].shape[0])
         if n == 0:
             raise ValueError("cutout has zero stellar particles")
-        x = np.asarray(grp["Coordinates"][:: max(1, n // 5000)])
+        x = np.asarray(grp["Coordinates"][:: max(1, n // 5000)]])
         m = np.asarray(grp["Masses"], np.float64)  # all particles: the mass budget is checked exactly
         s = np.asarray(grp["GFM_StellarFormationTime"], np.float64)
     if not (np.isfinite(x).all() and np.isfinite(m).all() and np.isfinite(s).all()):
@@ -304,10 +413,10 @@ def enclosed_fractions(canon_path: Path, half_extents=(TRAINING_HALF_EXTENT_KPC,
     with h5py.File(canon_path, "r") as fh:
         x = np.asarray(fh["Coordinates_physical_kpc"])
         m = np.asarray(fh["Masses_Msun"])
-    total = float(m.sum())
+    total = float(m.sum(dtype=np.float64))
     out = {}
     for E in half_extents:
-        out[f"mass_fraction_in_box_{E:g}kpc"] = float(m[in_box(x, E)].sum() / max(total, 1e-30))
+        out[f"mass_fraction_in_box_{E:g}kpc"] = float(m[in_box(x, E)].sum(dtype=np.float64) / max(total, 1e-30))
     r = np.linalg.norm(x, axis=1)
     order = np.argsort(r)
     cum = np.cumsum(m[order]) / max(total, 1e-30)
@@ -358,7 +467,13 @@ def verify_completeness(out: Path, manifest: dict, key: str,
         if int(manifest.get("acquired", -1)) != int(expected_count):
             problems.append("acquired galaxy count differs from expected cohort size")
         if int(manifest.get("failed", 0)) != 0:
-            problems.append("one or more galaxies failed acquisition")
+            problems.append("one or more cohort galaxies are missing")
+        if len({g.get("role") for g in acq.values()} - {"primary", "spare"}) != 0:
+            problems.append("unknown cohort role in manifest")
+    # files on disk must correspond one-to-one to the final cohort
+    stray = sorted(p.stem for p in out.glob("*.hdf5") if p.stem.isdigit() and p.stem not in acq)
+    if stray:
+        problems.append(f"{len(stray)} HDF5 files are not part of the final cohort")
     # credential containment: byte search of every output file; result is a boolean only
     key_bytes = key.encode("utf-8")
     leaked = any(key_bytes in p.read_bytes() for p in out.iterdir() if p.is_file() and p.suffix != ".hdf5")
@@ -376,24 +491,25 @@ def _write_json(path: Path, obj) -> None:
     tmp.replace(path)
 
 
-
-
-def _acquire_one(k: int, row: dict, out: Path, raw_dir: Path, key: str) -> dict:
+def _acquire_one(k: int, row: dict, out: Path, raw_dir: Path, key: str, role: str,
+                 storage_dtype: str) -> dict:
     """Acquire, validate and convert one subhalo; safe to run in a worker thread."""
     sid = int(row["subhalo_id"])
     dest = out / f"{sid}.hdf5"
     raw = raw_dir / f"{sid}_cutout.hdf5"
+    meta = {"sid": sid, "role": role, "catalog_rank": int(row.get("_rank", -1)),
+            "catalog_stellar_mass_msun": float(row["stellar_mass"])}
 
     try:
         sub = validate_subhalo(sid, key)
-    except HttpFailure as exc:
-        cls = classify(exc.status)
-        return {"sid": sid, "record": {"status": "failed", "stage": "validate_subhalo",
-                "http_status": exc.status, "failure": cls, "detail": _safe_detail(exc, key)},
-                "failure_class": cls, "abort": exc.status in (401, 403)}
-    except Exception as exc:
-        cls = f"validate:{type(exc).__name__}"
-        return {"sid": sid, "record": {"status": "failed", "stage": "validate_subhalo",
+    except PermissionError as exc:
+        return {**meta, "record": {"status": "failed", "stage": "validate_subhalo",
+                "http_status": 401, "failure": "authentication_rejected", "detail": _safe_detail(exc, key)},
+                "failure_class": "authentication_rejected", "abort": True}
+    except (LookupError, ValueError, RuntimeError) as exc:
+        cls = ("object_not_found" if isinstance(exc, LookupError)
+               else f"validate:{type(exc).__name__}")
+        return {**meta, "record": {"status": "failed", "stage": "validate_subhalo",
                 "failure": cls, "detail": _safe_detail(exc, key)},
                 "failure_class": cls, "abort": False}
 
@@ -412,13 +528,13 @@ def _acquire_one(k: int, row: dict, out: Path, raw_dir: Path, key: str) -> dict:
         if "failure" in rec:
             cls = rec["failure"]
             status = rec.get("http_status")
-            return {"sid": sid, "record": {"status": "failed", "stage": "download", **rec,
+            return {**meta, "record": {"status": "failed", "stage": "download", **rec,
                     "detail": _safe_detail(rec.get("detail", ""), key)},
-                    "failure_class": cls, "abort": status in (401, 403)}
+                    "failure_class": cls, "abort": status == 401}
 
     try:
         raw_rec = validate_raw_cutout(raw)
-        conv = convert_raw_cutout(raw, dest, subhalo_id=sid)
+        conv = convert_raw_cutout(raw, dest, subhalo_id=sid, storage_dtype=storage_dtype)
         raw.unlink(missing_ok=True)
 
         h = float(conv["h"])
@@ -434,31 +550,38 @@ def _acquire_one(k: int, row: dict, out: Path, raw_dir: Path, key: str) -> dict:
                        if mass_api is not None else None)
         consistent = rel_err_cat <= MASS_CONSISTENCY_TOL_CATALOG and \
                      (rel_err_api is None or rel_err_api <= MASS_CONSISTENCY_TOL)
-        record = {"status": "acquired" if consistent else "failed", **rec, **sub, **raw_rec,
+        record = {"status": "acquired" if consistent else "failed", "role": role,
+                  "catalog_rank": int(row.get("_rank", -1)), **rec, **sub, **raw_rec,
                   **{name: conv[name] for name in
-                     ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256")},
+                     ("n_raw", "n_genuine_stars", "n_wind_removed", "total_mass_msun", "z", "h", "sha256",
+                      "storage_dtype")},
                   "mass_all_msun": mass_all_msun, "mass_genuine_msun": mass_genuine_msun,
                   "mass_genuine_1e10Msun_per_h": mass_genuine_1e10Msun_per_h,
                   "mass_consistency_rel_err_catalog": rel_err_cat,
                   "mass_consistency_rel_err_api": rel_err_api,
                   "mass_consistency_rel_err": rel_err_cat, "mass_consistent": consistent,
                   "catalog_stellar_mass_msun": m_cat,
-                  "catalog_half_mass_radius_kpc": row.get("half_mass_radius")}
+                  "catalog_half_mass_radius_kpc": row.get("half_mass_radius"),
+                  "file_bytes": int(dest.stat().st_size) if dest.exists() else 0}
         try:
             record.update(enclosed_fractions(dest))
         except Exception as exc:
             record["enclosed_fraction_error"] = type(exc).__name__
         if not consistent:
             dest.unlink(missing_ok=True)
-            return {"sid": sid, "record": record, "failure_class": "mass_inconsistent", "abort": False}
-        return {"sid": sid, "record": record, "failure_class": None, "abort": False}
+            return {**meta, "record": record, "failure_class": "mass_inconsistent", "abort": False}
+        return {**meta, "record": record, "failure_class": None, "abort": False}
     except Exception as exc:
         raw.unlink(missing_ok=True)
         dest.unlink(missing_ok=True)
         cls = f"convert:{type(exc).__name__}"
-        return {"sid": sid, "record": {"status": "failed", "stage": "convert",
+        return {**meta, "record": {"status": "failed", "stage": "convert", **rec,
                 "failure": cls, "detail": _safe_detail(exc, key)},
                 "failure_class": cls, "abort": False}
+
+
+def _free_bytes(path: Path) -> int:
+    return shutil.disk_usage(str(path)).free
 
 
 def main(argv=None) -> int:
@@ -468,15 +591,25 @@ def main(argv=None) -> int:
     ap.add_argument("--cohort-size", type=int, default=200)
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--workers", type=int, default=4, help="bounded parallel TNG requests (1-8)")
+    ap.add_argument("--request-interval-s", type=float, default=0.25,
+                    help="minimum interval between HTTP request starts across all workers")
+    ap.add_argument("--storage-dtype", choices=("float64", "float32"), default="float64",
+                    help="on-disk dtype of canonical float datasets (readers upcast to float64)")
+    ap.add_argument("--min-free-gib", type=float, default=2.0,
+                    help="abort (fail-closed) when free space under --out drops below this")
     args = ap.parse_args(argv)
     if not 1 <= int(args.workers) <= 8:
         ap.error("--workers must be between 1 and 8")
+    if args.request_interval_s < 0:
+        ap.error("--request-interval-s must be non-negative")
+    PACER.min_interval_s = float(args.request_interval_s)
     key = os.environ.get("TNG_API_KEY", "").strip()
     if not key:
         print("TNG_API_KEY is not set in this environment (nothing attempted).", flush=True)
         return 3
     args.out.mkdir(parents=True, exist_ok=True)
     args.raw_dir.mkdir(parents=True, exist_ok=True)
+    min_free_bytes = int(args.min_free_gib * 1024 ** 3)
     # 1. authentication is verified before anything else; a rejection stops the run
     try:
         auth = verify_authentication(key)
@@ -489,26 +622,43 @@ def main(argv=None) -> int:
     print(json.dumps({"stage": "authentication", **auth}), flush=True)
     cache = args.raw_dir / "catalogue.txt"
     catalogue = C.fetch_catalogue(cache)
-    rows = select_cohort(catalogue, args.cohort_size, args.seed)
-    print(f"catalogue={len(catalogue)} selected={len(rows)} filter={GENUINE_STAR_FILTER}", flush=True)
-    cohort_ids = [str(int(row["subhalo_id"])) for row in rows]
-    manifest: Dict[str, dict] = {
-        "requested": len(rows), "cohort_size_requested": int(args.cohort_size),
-        "cohort_subhalo_ids": cohort_ids, "acquired": 0, "failed": 0, "galaxies": {},
-        "acquisition_workers": int(args.workers),
-    }
+    ranks = candidate_ranks(catalogue, args.cohort_size)
+    rows = ranks["rows"]
+    primary_rank_set = set(ranks["primary_ranks"])
+    n = int(args.cohort_size)
+    n_primaries = len(ranks["primary_ranks"])
+    catalogue_short = n_primaries < n
+    if len({rows[r]["subhalo_id"] for r in ranks["primary_ranks"]}) != n_primaries:
+        raise SystemExit("primary cohort contains duplicate subhalos; refusing to continue")
+    for r in ranks["primary_ranks"] + ranks["spare_ranks"]:
+        rows[r]["_rank"] = r
+    print(f"catalogue={len(catalogue)} primaries={n} spares={len(ranks['spare_ranks'])} "
+          f"filter={GENUINE_STAR_FILTER} storage_dtype={args.storage_dtype} "
+          f"free_gib={_free_bytes(args.out) / 1024 ** 3:.1f}", flush=True)
+    primary_ids = [str(int(rows[r]["subhalo_id"])) for r in ranks["primary_ranks"]]
+    candidate_ids = primary_ids + [str(int(rows[r]["subhalo_id"])) for r in ranks["spare_ranks"]]
     failures: Dict[str, int] = {}
     t0 = time.time()
 
-    # Resume only records whose cohort identity, checksum and canonical schema
+    # Resume only records whose candidate identity, checksum and canonical schema
     # all match. An unverified HDF5 file is never silently accepted as cached.
+    manifest: Dict[str, object] = {
+        "requested": n, "cohort_size_requested": n, "simulation": "TNG50-1", "snapshot": int(C.SNAPSHOT),
+        "cohort_subhalo_ids": [], "primary_subhalo_ids": primary_ids, "candidate_subhalo_ids": candidate_ids,
+        "acquired": 0, "failed": n, "galaxies": {}, "rejected": {}, "substitutions": [],
+        "acquisition_workers": int(args.workers), "request_interval_s": float(args.request_interval_s),
+        "storage_dtype": args.storage_dtype, "started_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    galaxies: Dict[str, dict] = {}
+    rejected: Dict[str, dict] = {}
     prior_path = args.out / "manifest.json"
     if prior_path.is_file():
         try:
             prior = json.loads(prior_path.read_text(encoding="utf-8"))
-            if prior.get("cohort_subhalo_ids") == cohort_ids:
+            if prior.get("candidate_subhalo_ids") == candidate_ids and \
+                    prior.get("storage_dtype", "float64") == args.storage_dtype:
                 from galfold.adapters.hdf5 import CanonicalHDF5Adapter
-                for sid in cohort_ids:
+                for sid in candidate_ids:
                     old = (prior.get("galaxies") or {}).get(sid) or {}
                     dest = args.out / f"{sid}.hdf5"
                     if old.get("status") not in ("acquired", "cached") or not dest.is_file():
@@ -523,98 +673,181 @@ def main(argv=None) -> int:
                         continue
                     cached = dict(old)
                     cached["status"] = "cached"
-                    manifest["galaxies"][sid] = cached
+                    galaxies[sid] = cached
+                for sid, rec in (prior.get("rejected") or {}).items():
+                    cls = str(rec.get("failure_class") or "")
+                    if sid not in galaxies and (cls in DETERMINISTIC_REJECTIONS or cls.startswith("convert:")
+                                                or cls.startswith("validate:")):
+                        rejected[sid] = rec
+                print(f"Resume: {len(galaxies)} verified catalogs reused, {len(rejected)} deterministic "
+                      "rejections reused.", flush=True)
         except Exception as exc:
             print(f"Resume manifest ignored: {type(exc).__name__}", flush=True)
-
-    manifest["acquired"] = len(manifest["galaxies"])
+    # stray files from a previous, differently composed cohort are never trusted
+    for stray in args.out.glob("*.hdf5"):
+        if stray.stem.isdigit() and stray.stem not in galaxies and stray.stem not in candidate_ids:
+            stray.unlink(missing_ok=True)
+            print(f"Removed stray catalog {stray.name} (not a candidate of this cohort).", flush=True)
+    manifest["galaxies"] = galaxies
+    manifest["rejected"] = rejected
+    manifest["acquired"] = len(galaxies)
+    manifest["failed"] = n - len(galaxies)
     _write_json(args.out / "manifest.json", manifest)
-    todo = [(k, row) for k, row in enumerate(rows) if str(int(row["subhalo_id"])) not in manifest["galaxies"]]
-    print(f"Starting acquisition: workers={args.workers}, pending={len(todo)}, cached={manifest['acquired']}", flush=True)
+
+    def refresh_manifest() -> None:
+        cohort_ids = sorted(galaxies, key=int)
+        manifest["galaxies"] = galaxies
+        manifest["rejected"] = rejected
+        manifest["cohort_subhalo_ids"] = cohort_ids
+        manifest["acquired"] = len(galaxies)
+        manifest["failed"] = max(0, n - len(galaxies))
+        manifest["candidates_rejected"] = len(rejected)
+        manifest["failure_classes"] = failures
+        manifest["elapsed_s"] = round(time.time() - t0, 1)
+        manifest["storage_bytes"] = int(sum(g.get("file_bytes", 0) for g in galaxies.values()))
+        _write_json(args.out / "manifest.json", manifest)
+
+    def unused_candidates() -> List[dict]:
+        used = set(galaxies) | set(rejected)
+        return [rows[r] for r in ranks["primary_ranks"] + ranks["spare_ranks"]
+                if str(int(rows[r]["subhalo_id"])) not in used]
 
     from concurrent.futures import ThreadPoolExecutor, as_completed
-    completed = 0
-    with ThreadPoolExecutor(max_workers=args.workers, thread_name_prefix="tng-cutout") as pool:
-        futures = {pool.submit(_acquire_one, k, row, args.out, args.raw_dir, key): row
-                   for k, row in todo}
-        for future in as_completed(futures):
-            if future.cancelled():
-                continue
-            row = futures[future]
-            sid = str(int(row["subhalo_id"]))
-            try:
-                result = future.result()
-            except Exception as exc:
-                cls = f"worker:{type(exc).__name__}"
-                result = {"sid": int(sid), "record": {"status": "failed", "stage": "worker",
-                           "failure": cls, "detail": _safe_detail(exc, key)},
-                           "failure_class": cls, "abort": False}
-            manifest["galaxies"][sid] = result["record"]
-            if result.get("failure_class"):
-                cls = result["failure_class"]
-                failures[cls] = failures.get(cls, 0) + 1
-            if result.get("abort"):
-                manifest["aborted"] = result["record"].get("failure", "permission_denied")
-                for pending in futures:
-                    if pending is not future:
+
+    def run_batch(batch: List[dict], label: str) -> None:
+        """Submit one bounded batch; record every result atomically as it completes."""
+        aborted = None
+        with ThreadPoolExecutor(max_workers=args.workers, thread_name_prefix="tng-cutout") as pool:
+            futures = {pool.submit(_acquire_one, k, row, args.out, args.raw_dir, key,
+                                   "primary" if row["_rank"] in primary_rank_set else "spare",
+                                   args.storage_dtype): row for k, row in enumerate(batch)}
+            for future in as_completed(futures):
+                if future.cancelled():
+                    continue
+                row = futures[future]
+                sid = str(int(row["subhalo_id"]))
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    cls = f"worker:{type(exc).__name__}"
+                    result = {"sid": int(sid), "role": "primary" if row["_rank"] in primary_rank_set else "spare",
+                              "record": {"status": "failed", "stage": "worker", "failure": cls,
+                                         "detail": _safe_detail(exc, key)}, "failure_class": cls, "abort": False}
+                if result.get("failure_class"):
+                    cls = result["failure_class"]
+                    failures[cls] = failures.get(cls, 0) + 1
+                    rec = dict(result["record"])
+                    rec["failure_class"] = cls
+                    rec["role"] = result.get("role")
+                    rec["catalog_rank"] = row["_rank"]
+                    rejected[sid] = rec
+                    galaxies.pop(sid, None)
+                else:
+                    galaxies[sid] = result["record"]
+                    rejected.pop(sid, None)
+                if result.get("abort") and aborted is None:
+                    aborted = str(result["record"].get("failure", "aborted"))
+                refresh_manifest()
+                done = len(galaxies) + len(rejected)
+                if done % 10 == 0 or done == len(candidate_ids):
+                    print(f"[{label}] {done}/{len(candidate_ids)} candidates processed: acquired={len(galaxies)}/{n} "
+                          f"rejected={len(rejected)} free_gib={_free_bytes(args.out) / 1024 ** 3:.1f} "
+                          f"workers={args.workers} elapsed={time.time() - t0:.0f}s", flush=True)
+                if _free_bytes(args.out) < min_free_bytes and aborted is None:
+                    aborted = "disk_budget_exhausted"
+                if aborted is not None:
+                    for pending in futures:
                         pending.cancel()
+        manifest["aborted"] = aborted
 
-            manifest["acquired"] = sum(
-                1 for value in manifest["galaxies"].values()
-                if value.get("status") in ("acquired", "cached")
-            )
-            manifest["failed"] = sum(
-                1 for value in manifest["galaxies"].values() if value.get("status") == "failed"
-            )
-            completed += 1
-            manifest["elapsed_s"] = round(time.time() - t0, 1)
-            _write_json(args.out / "manifest.json", manifest)
-            if completed % 10 == 0 or completed == len(todo):
-                print(f"[{len(manifest['galaxies'])}/{len(rows)}] acquired={manifest['acquired']} "
-                      f"failed={manifest['failed']} workers={args.workers} "
-                      f"elapsed={time.time() - t0:.0f}s", flush=True)
-
+    # phase 1: the primaries
+    todo = unused_candidates()
+    primaries = [row for row in todo if row["_rank"] in primary_rank_set]
+    print(f"Starting acquisition: workers={args.workers}, pending_primaries={len(primaries)}, "
+          f"cached={len(galaxies)}", flush=True)
+    run_batch(primaries, "primaries")
+    # phase 2: deterministic nearest-in-mass substitution of failed primaries
+    while not manifest.get("aborted") and len(galaxies) < n:
+        pool = unused_candidates()
+        if not pool:
+            break
+        # every still-missing slot is a failed/absent primary: walk outward from
+        # its rank over unused candidates, alternating lower/higher mass
+        missing_primaries = [r for r in ranks["primary_ranks"]
+                             if str(int(rows[r]["subhalo_id"])) not in galaxies]
+        chosen = []
+        taken = set()
+        for r in missing_primaries:
+            candidates = sorted(pool, key=lambda row_: (abs(int(row_["_rank"]) - r), int(row_["_rank"])))
+            for row in candidates:
+                sid = str(int(row["subhalo_id"]))
+                if sid not in taken:
+                    taken.add(sid)
+                    chosen.append(row)
+                    manifest["substitutions"].append(
+                        {"primary_subhalo_id": int(rows[r]["subhalo_id"]), "replaced_by_subhalo_id": int(sid),
+                         "primary_rank": int(r), "spare_rank": int(row["_rank"]),
+                         "primary_failure": (rejected.get(str(int(rows[r]["subhalo_id"]))) or {}).get("failure_class")})
+                    break
+        if not chosen:
+            break
+        print(f"Substitution pass: {len(chosen)} spares for {len(missing_primaries)} failed primaries "
+              f"(acquired={len(galaxies)}/{n}).", flush=True)
+        first_new = len(manifest["substitutions"]) - len(chosen)
+        run_batch(chosen, "substitution")
+        for entry in manifest["substitutions"][first_new:]:
+            entry["outcome"] = ("acquired" if str(entry["replaced_by_subhalo_id"]) in galaxies
+                                else (rejected.get(str(entry["replaced_by_subhalo_id"])) or {}).get("failure_class", "rejected"))
+    refresh_manifest()
     manifest["failure_classes"] = failures
     manifest["elapsed_s"] = round(time.time() - t0, 1)
+    manifest["finished_utc"] = datetime.now(timezone.utc).isoformat()
     _write_json(args.out / "manifest.json", manifest)
-    acq = [g for g in manifest["galaxies"].values()
-           if g.get("status") in ("acquired", "cached")]
+    acq = [g for g in galaxies.values() if g.get("status") in ("acquired", "cached")]
     info = {"simulation": "TNG50-1", "snapshot": int(C.SNAPSHOT), "redshift": 0.0,
             "genuine_star_filter": GENUINE_STAR_FILTER, "schema_version": SCHEMA_VERSION,
             "content_declaration": CONTENT_DECLARATION,
-            "cohort_size_requested": len(rows),
-            "cohort_rule": "mass-stratified ranks over the public TNG50-SKIRT Atlas catalogue (selection only; no SKIRT data used)",
+            "cohort_size_requested": n,
+            "cohort_rule": "mass-stratified ranks over the public TNG50-SKIRT Atlas catalogue (selection only; no SKIRT data used); "
+                           "failed primaries replaced by the nearest unused spare in mass rank",
             "seed": args.seed, "catalogue_url": C.CATALOGUE_URL, "catalogue_rows": len(catalogue),
-            "catalogue_sha256": C._sha256(cache) if (cache.exists() and hasattr(C, "_sha256")) else None,
+            "catalogue_sha256": C._sha256(cache) if cache.exists() else None,
             "authentication_check": auth,
             "training_half_extent_kpc": TRAINING_HALF_EXTENT_KPC,
-            "acquired": manifest["acquired"], "failed": manifest["failed"], "failure_classes": failures,
-            "aborted": manifest.get("aborted"),
+            "storage_dtype": args.storage_dtype,
+            "acquired": len(acq), "failed": n - len(acq), "candidates_rejected": len(rejected),
+            "substitutions": len(manifest["substitutions"]),
+            "failure_classes": failures, "aborted": manifest.get("aborted"),
             "genuine_stars_total": int(sum(g.get("n_genuine_stars", 0) for g in acq)),
             "wind_phase_excluded_total": int(sum(g.get("n_wind_removed", 0) for g in acq)),
+            "storage_bytes": int(sum(g.get("file_bytes", 0) for g in acq)),
             "generated_utc": datetime.now(timezone.utc).isoformat()}
     _write_json(args.out / "manifest.json", manifest)
     _write_json(args.out / "dataset_info.json", info)
-    if manifest["acquired"] == 0:
+    if len(acq) == 0:
         failure_samples = [
-            {"subhalo_id": sid, "stage": rec.get("stage"), "http_status": rec.get("http_status"),
-             "failure": rec.get("failure"), "detail": _safe_detail(rec.get("detail", ""), key)}
-            for sid, rec in manifest["galaxies"].items() if rec.get("status") == "failed"
-        ][:3]
-        print(json.dumps({"acquired": 0, "failed": manifest["failed"],
-                          "failure_classes": failures, "aborted": manifest.get("aborted"),
-                          "failure_samples": failure_samples}), flush=True)
+            {"subhalo_id": sid, "role": rec.get("role"), "stage": rec.get("stage"), "http_status": rec.get("http_status"),
+             "failure": rec.get("failure_class"), "detail": _safe_detail(rec.get("detail", ""), key)}
+            for sid, rec in rejected.items()
+        ][:5]
+        print(json.dumps({"acquired": 0, "requested": n, "aborted": manifest.get("aborted"),
+                          "failure_classes": failures, "failure_samples": failure_samples}), flush=True)
         return 2
-    # 8. completeness verification before publication
-    ver = verify_completeness(args.out, manifest, key, expected_count=len(rows))
-    if len(rows) != int(args.cohort_size):
+    # completeness verification before publication (a partial cohort fails closed here)
+    ver = verify_completeness(args.out, manifest, key, expected_count=n)
+    if catalogue_short:
         ver["problems"].append(
-            f"catalogue supplied only {len(rows)} rows for requested cohort size {args.cohort_size}"
-        )
+            f"catalogue supplied only {n_primaries} rows for requested cohort size {n}")
+        ver["passed"] = False
+    if len(acq) < n and not ver["problems"]:
+        ver["problems"].append(f"only {len(acq)} of {n} requested galaxies could be acquired")
         ver["passed"] = False
     validation = {"passed": ver["passed"], "problems": ver["problems"], "galaxies_checked": ver["galaxies_checked"],
                   "credential_in_outputs": ver["credential_in_outputs"], "schema_version": ver["schema_version"],
                   "genuine_star_filter": ver["genuine_star_filter"], "content_declaration": CONTENT_DECLARATION,
+                  "requested": n, "acquired": len(acq), "candidates_rejected": len(rejected),
+                  "substitutions": len(manifest["substitutions"]), "storage_dtype": args.storage_dtype,
+                  "storage_bytes": info["storage_bytes"],
                   "mass_consistency_rel_err_catalog": _summary([g.get("mass_consistency_rel_err_catalog") for g in acq]),
                   "mass_consistency_rel_err_api": _summary([g.get("mass_consistency_rel_err_api") for g in acq]),
                   "api_metadata_complete_fraction": _summary([1.0 if g.get("api_metadata_complete") else 0.0 for g in acq]),
@@ -627,6 +860,7 @@ def main(argv=None) -> int:
                                                          max(g.get("mass_all_1e10Msun_per_h", 1e-30), 1e-30)) for g in acq])}
     _write_json(args.out / "dataset_validation.json", validation)
     print(json.dumps({k: validation[k] for k in ("passed", "problems", "galaxies_checked", "credential_in_outputs",
+                                                   "requested", "acquired", "substitutions",
                                                    "mass_consistency_rel_err_catalog", "mass_fraction_in_box_training")}), flush=True)
     return 0 if ver["passed"] else 5
 
