@@ -1,19 +1,13 @@
-"""GeoLift-HVAE-PR evaluation CLI (Student-inference, per-galaxy tables).
+#!/usr/bin/env python3
+"""GeoLift-HVAE-PR held-out evaluation CLI (v2, STUDENT mode).
 
-Loads a trained checkpoint (produced by geolift_train.py), rebuilds the
-model from its recorded config, runs STUDENT-only inference over the held-out
-``--split`` galaxies, and writes a mode-labelled JSON:
+    python scripts/experiments/geolift_evaluate.py --ckpt runs/geolift/checkpoint_best.pt \
+        --data-tier synthetic --n-galaxies 600 --split test --out eval/geolift_test.json
 
-    {"mode": "student", "split": "test", "ckpt": ..., "per_galaxy": [...],
-     "aggregate": {"mean_tv": ..., "mean_mass_rel_err": ..., ...},
-     "ids": [...]}
-
-No Particle Teacher object exists on this path; HDF5 is never opened.
-
-Example:
-    python scripts/experiments/geolift_evaluate.py \
-        --ckpt runs/geolift_cpu/checkpoint.pt --root tng_data/processed \
-        --split test --out eval/geolift_cpu_test.json
+Writes per-galaxy rows, aggregate metrics, uncertainty calibration, geometric
+baselines (projection-average, mean-field), view-count / recycling ablations
+and the adaptive-field (1024^3 / 4096^3) conservation report. The data tier is
+recorded in the output; synthetic_native results are never real-data results.
 """
 from __future__ import annotations
 
@@ -22,63 +16,57 @@ import json
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
 
 import torch  # noqa: E402
 
-from galfold.geolift.data import make_dataloaders  # noqa: E402
+from galfold.geolift.config import GeoLiftConfig  # noqa: E402
+from galfold.geolift.data import RawCutoutDataset, SyntheticNativePopulation, dataset_info  # noqa: E402
 from galfold.geolift.evaluation import evaluate_dataset  # noqa: E402
 from galfold.geolift.model import GeoLiftHVAEPR  # noqa: E402
 
 
-def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--ckpt", required=True, help="checkpoint.pt from geolift_train.py")
-    p.add_argument("--root", required=True,
-                   help="directory containing the verified npz cohort")
-    p.add_argument("--split", default="test",
-                   choices=("train", "validation", "test"))
-    p.add_argument("--out", required=True, help="output JSON path")
-    p.add_argument("--max-galaxies", type=int, default=0,
-                   help="evaluate at most N galaxies (0 = all)")
-    p.add_argument("--device", default="cpu")
-    p.add_argument("--batch-size", type=int, default=4)
-    args = p.parse_args(argv)
-
-    ckpt = torch.load(args.ckpt, map_location=args.device, weights_only=False)
-    model_kw = {k: v for k, v in ckpt["config"].items()
-                if k in ("image_size", "grid", "width", "latent_channels",
-                          "coarse", "fine", "target_grid", "half_extent",
-                          "recycling_iterations", "pair_layers", "n_bands",
-                          "feedback_channels")}
-    model = GeoLiftHVAEPR(**model_kw)
-    model.load_state_dict(ckpt["model"])
-    model.to(args.device).eval()
-
-    loaders, info = make_dataloaders(args.root, batch_size=args.batch_size,
-                                      seed=ckpt["config"].get("seed", 20261228),
-                                      max_files=ckpt["config"].get("max_files", 0) or None)
-    result = evaluate_dataset(model, loaders[args.split], device=args.device,
-                               half_extent=ckpt["config"].get("half_extent", 16.13),
-                               max_galaxies=args.max_galaxies)
-    result.update({
-        "mode": "student",
-        "split": args.split,
-        "ckpt": str(args.ckpt),
-        "epochs_done": ckpt.get("epochs_done"),
-        "steps": ckpt.get("steps"),
-        "dataset_info": info,
-        "n_galaxies": len(result["per_galaxy"]),
-    })
-
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2))
-    print(json.dumps(result["aggregate"], indent=2))
-    print(f"GEOLIFT_EVAL_DONE={out} ({result['n_galaxies']} galaxies)")
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ckpt", required=True)
+    ap.add_argument("--data-tier", choices=["synthetic", "cutout"], default="synthetic")
+    ap.add_argument("--root", default=None)
+    ap.add_argument("--split", default="test")
+    ap.add_argument("--n-galaxies", type=int, default=600)
+    ap.add_argument("--n-views", type=int, default=3)
+    ap.add_argument("--random-cameras", action="store_true")
+    ap.add_argument("--max-galaxies", type=int, default=0)
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    ck = torch.load(args.ckpt, map_location="cpu", weights_only=False)
+    cfg = GeoLiftConfig(**{k: v for k, v in ck["config"].items() if k in GeoLiftConfig().__dict__})
+    model = GeoLiftHVAEPR(**{**cfg.model_kwargs(), "n_views": args.n_views}).to(device)
+    model.load_state_dict(ck["model"]); model.eval()
+    if args.random_cameras:
+        model.image_half_extent = cfg.half_extent * 3 ** 0.5
+    if args.data_tier == "cutout":
+        ds = RawCutoutDataset(args.root, split=args.split, target_grid=cfg.target_grid, image_size=cfg.image_size, seed=cfg.seed)
+    else:
+        ds = SyntheticNativePopulation(n_galaxies=args.n_galaxies, split=args.split, target_grid=cfg.target_grid,
+                                       image_size=cfg.image_size, n_views=args.n_views, seed=cfg.seed,
+                                       random_cameras=args.random_cameras)
+    loader = torch.utils.data.DataLoader(ds, batch_size=cfg.batch_size, collate_fn=_collate)
+    rep = evaluate_dataset(model, loader, device=device, half_extent=cfg.half_extent, max_galaxies=args.max_galaxies,
+                           with_ablation=True, train_volumes=None)
+    rep["dataset_info"] = dataset_info(ds); rep["checkpoint_epoch"] = ck.get("epoch"); rep["checkpoint_steps"] = ck.get("step")
+    rep["evidence"] = "STUDENT-mode held-out evaluation; synthetic_native tier is NOT real data"
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(rep, indent=1, default=float))
+    print(json.dumps(rep["aggregate"], default=float))
     return 0
+
+
+def _collate(samples):
+    from galfold.geolift.data import batch_collate
+    return batch_collate(samples)
 
 
 if __name__ == "__main__":

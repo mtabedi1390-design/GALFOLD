@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke"}
+ALLOWED_MODES = {"runtime_smoke", "compile", "project_import", "pytest", "gpu_smoke", "geolift_train"}
 KERNEL_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9-]*$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -26,6 +26,11 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--repository",
         default="https://github.com/mtabedi1390-design/GALFOLD.git",
+    )
+    parser.add_argument(
+        "--dataset-source", action="append", default=[], metavar="OWNER/SLUG",
+        help="Attach a Kaggle dataset to the kernel (repeatable; e.g. the private "
+             "TNG cutout dataset published by the acquisition workflow).",
     )
     args = parser.parse_args(argv)
 
@@ -47,11 +52,14 @@ def main(argv=None) -> int:
     if not isinstance(accelerator, str) or not accelerator.strip():
         raise SystemExit("accelerator must be a non-empty string")
 
-    dataset_sources = config.get("dataset_sources", [])
-    if not isinstance(dataset_sources, list) or not all(
-        isinstance(item, str) for item in dataset_sources
-    ):
-        raise SystemExit("dataset_sources must be a list of Kaggle dataset handles")
+    dataset_sources = list(config.get("dataset_sources", []))
+    if not all(isinstance(item, str) and KERNEL_ID_RE.fullmatch(item) for item in dataset_sources):
+        raise SystemExit("dataset_sources must be a list of Kaggle dataset handles (owner/slug)")
+    for extra in args.dataset_source:
+        if not KERNEL_ID_RE.fullmatch(extra):
+            raise SystemExit(f"--dataset-source must be owner/slug, got {extra!r}")
+        if extra not in dataset_sources:
+            dataset_sources.append(extra)
 
     run_config = {
         "repository": args.repository,
@@ -60,6 +68,12 @@ def main(argv=None) -> int:
         "accelerator": accelerator,
         "enable_gpu": bool(config.get("enable_gpu", True)),
     }
+    # pass-through training controls for the geolift_train mode (scalars only)
+    for key in ("time_budget_s", "n_galaxies", "epochs", "max_particles", "run_tests", "n_views",
+                "half_extent_kpc", "batch_size", "lr", "width", "grid", "image_size",
+                "expect_data_tier", "resume_from_attached"):
+        if key in config and isinstance(config[key], (int, float, bool, str)):
+            run_config[key] = config[key]
 
     if args.output.exists():
         shutil.rmtree(args.output)
