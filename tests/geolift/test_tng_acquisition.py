@@ -18,7 +18,6 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch", reason="PyTorch is required for the GeoLift data contracts")
-
 import h5py  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -46,7 +45,9 @@ def _write_fake_cutout(path: Path, subhalo_id: int, n: int = 60, seed: int = 0) 
         grp.create_dataset("Coordinates", data=rng.normal(0.0, 3.0, (n, 3)))
         grp.create_dataset("Masses", data=np.full(n, 8.5e-4))  # 1e10 Msun/h units
         sft = rng.uniform(0.2, 1.0, n)
-        sft[:7] = 0.0  # wind-phase stars: must be removed by the genuine-star filter
+        # wind-phase stars carry NEGATIVE formation times in real TNG50-1 cutouts
+        # (e.g. -0.238): the genuine-star filter must remove them, never the galaxy
+        sft[:7] = -rng.uniform(0.01, 0.9, 7)
         grp.create_dataset("GFM_StellarFormationTime", data=sft)
         grp.create_dataset("ParticleIDs", data=np.arange(n, dtype=np.int64) + subhalo_id * 1000)
 
@@ -334,3 +335,23 @@ def test_partial_cohort_fails_closed_even_when_some_galaxies_are_valid(tmp_path,
     assert any("requested cohort size 3" in p for p in validation["problems"])
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["requested"] == 3 and manifest["acquired"] == 2 and manifest["failed"] == 1
+
+
+def test_raw_validation_keeps_wind_phase_flags_and_rejects_future_formation(tmp_path):
+    """Real TNG50-1 cutouts carry a few PartType4 entries with NEGATIVE
+    GFM_StellarFormationTime (wind-phase flags, e.g. -0.238). The raw validation
+    must accept and count them (the conversion's genuine-star filter removes
+    them) instead of rejecting the galaxy; only a scale factor above the
+    snapshot's own is impossible."""
+    acq = _load_acquirer()
+    path = tmp_path / "618318_cutout.hdf5"
+    _write_fake_cutout(path, 618318)
+    rec = acq.validate_raw_cutout(path)
+    assert rec["n_wind_phase_raw"] == 7 and rec["sft_min"] < 0.0
+    assert rec["mass_wind_phase_1e10Msun_per_h"] == pytest.approx(7 * 8.5e-4)
+    conv = acq.convert_raw_cutout(path, tmp_path / "618318.hdf5", subhalo_id=618318)
+    assert conv["n_genuine_stars"] == 53 and conv["n_wind_removed"] == 7
+    with h5py.File(path, "r+") as fh:
+        fh["PartType4/GFM_StellarFormationTime"][0] = 1.0 + 1e-3
+    with pytest.raises(ValueError, match="above the snapshot scale factor"):
+        acq.validate_raw_cutout(path)

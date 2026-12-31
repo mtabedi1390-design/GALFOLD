@@ -22,7 +22,9 @@ Pipeline (fail-closed at every stage):
    object, 429 rate limit, 5xx server, transport) — never assumed to be an
    invalid key.
 4. ``validate_raw_cutout`` — readable HDF5, PartType4 with the required fields,
-   finite coordinates, positive masses, SFT in [0, 1].
+   finite coordinates, positive masses, and no formation scale factor above the
+   snapshot's (negative values are TNG's wind-phase flags: step 5 removes them
+   and the count is recorded; rejecting them would discard whole galaxies).
 5. ``convert_raw_cutout`` — genuine stars only (``GFM_StellarFormationTime > 0``;
    wind-phase particles removed), centred on the median genuine star, physical
    units from the snapshot header (x_kpc = x_ckpc/h / h, M = m_1e10Msun/h * 1e10/h).
@@ -397,8 +399,13 @@ def validate_raw_cutout(path: Path) -> dict:
         raise ValueError("non-finite values in the cutout")
     if not (m > 0).all():
         raise ValueError("non-positive stellar masses in the cutout")
-    if s.min() < 0.0 or s.max() > 1.0:
-        raise ValueError("GFM_StellarFormationTime outside [0, 1] (scale factor expected)")
+    # Negative formation times are TNG's wind-phase flags (observed on a small
+    # number of PartType4 entries in real TNG50-1 cutouts); the genuine-star
+    # filter removes them in the conversion and the count is reported below.
+    # Only a scale factor above the snapshot's own is physically impossible
+    # (float32 tolerance for a == 1 at z == 0).
+    if s.max() > 1.0 + 1e-6:
+        raise ValueError("GFM_StellarFormationTime above the snapshot scale factor")
     wind = s <= 0.0
     return {"n_raw": n, "sft_min": float(s.min()), "sft_max": float(s.max()), "hdf5_readable": True,
             "mass_all_1e10Msun_per_h": float(m.sum()), "n_wind_phase_raw": int(wind.sum()),
