@@ -140,6 +140,30 @@ checkpoint and a held-out evaluation over the whole test split. Because the
 Actions log requires sign-in, the workflow also publishes the kernel log tail,
 `failure.txt` and compact evidence as workflow annotations.
 
+#### Carrier mode (the currently deployed push workflow)
+
+Until the request-aware workflow above is deployed, the push workflow resolves
+one fixed request on every push of `infra/tng/requests/**`:
+`infra/tng/requests/cohort-200.json`. That file is therefore the **carrier** for
+whatever run is intended next (its `train_config` names a tracked profile that
+must match its `cohort_size`, `seed` and `acquisition_workers`); a launch is a
+push that changes it (for example its `dispatch_revision`). While the job runs,
+its annotations are the only evidence readable without signing in, so the
+helpers the deployed workflow already runs publish them:
+
+* `scripts/kaggle/summarize_kernel_backup.py` reports the kernel version a push
+  is about to replace (status, log tail, `failure.txt`, compact report);
+* `scripts/kaggle/parse_kernel_status.py` reports the same for a kernel that
+  just reached a terminal failure state, so one run explains its own failure;
+* `scripts/kaggle/verify_runtime_report.py` reports the verified facts of a
+  completed run (GPU, acquisition, genuine-star filter, splits, optimiser
+  steps, budget calibration, checkpoints, held-out evaluation).
+
+The deployed job stops after 240 minutes and polls at most 300 times at 45 s
+intervals, so a kernel whose `kernel_run_timeout_seconds` is close to 14,400 can
+outlive the job: production profiles must leave the queue time plus the
+download/verification step inside that window.
+
 #### Request-bound gate and operations
 
 * The evidence gate is bound to the **request**: `--cohort-size` is the

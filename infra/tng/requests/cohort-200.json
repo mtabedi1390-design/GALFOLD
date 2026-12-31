@@ -7,7 +7,7 @@
   "transport": "direct-kaggle-tng-api",
   "execution_note": "Carrier for the currently deployed push workflow, which resolves this fixed path on every push and requires the named train_config to match cohort_size/seed/acquisition_workers. The profile infra/kaggle/geolift_train_probe.json is the tracked 1,000-galaxy base profile merged with the probe controls of infra/tng/requests/cohort-probe.json by scripts/kaggle/merge_request_config.py.",
   "note": "Probe only: 8 galaxies, 1-2 epochs. Its numbers are not a training result.",
-  "dispatch_revision": "direct-kaggle-probe-v3-carrier",
+  "dispatch_revision": "direct-kaggle-probe-v4-carrier",
   "superseded_request": {
     "cohort_size": 200,
     "dispatch_revision": "direct-kaggle-kernel-launch-v4"

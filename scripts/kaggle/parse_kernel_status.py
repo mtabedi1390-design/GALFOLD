@@ -115,6 +115,34 @@ def parse_status_output(stdout: str, returncode: int = 0) -> Tuple[str, str]:
     return state, detail
 
 
+def failure_notices() -> None:
+    """Surface the cause of a terminal kernel failure as annotations.
+
+    The Actions job log needs sign-in, and the deployed polling loop only
+    prints the kernel log there. When the status parser (run on every poll)
+    sees a terminal failure it reports the failed version's status, log tail,
+    failure.txt and compact report itself, so one run explains its own
+    failure. Best effort with the same CLI and credential the job already
+    uses; nothing here can change the printed state or the exit code.
+    """
+    import os
+
+    kernel = os.environ.get("TARGET_KERNEL")
+    if not kernel or not os.environ.get("KAGGLE_API_TOKEN"):
+        return  # not on the control-plane runner (e.g. unit tests)
+    try:
+        try:
+            from .summarize_kernel_backup import replaced_run_notices
+        except ImportError:  # executed as a script: sibling module on sys.path[0]
+            from summarize_kernel_backup import replaced_run_notices
+    except Exception:
+        return
+    try:
+        replaced_run_notices(kernel, prefix="Kernel failure")
+    except Exception:
+        pass
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -130,6 +158,8 @@ def main(argv=None) -> int:
     print(state)
     if detail:
         print(f"detail: {detail}", file=sys.stderr)
+    if state in TERMINAL_FAILURE:
+        failure_notices()
     return 0
 
 

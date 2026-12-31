@@ -90,3 +90,35 @@ def test_summarize_reports_the_replaced_run_as_annotations(tmp_path, monkeypatch
     capsys.readouterr()
     assert main(["--dir", str(backup)]) == 0
     assert "Replaced kernel" not in capsys.readouterr().err
+
+
+def test_status_parser_explains_a_failed_kernel_in_the_same_run(tmp_path, monkeypatch, capsys):
+    import subprocess
+    import sys
+    from scripts.kaggle.parse_kernel_status import main
+    errored = 'someone/kernel-x has status "KernelWorkerStatus.ERROR"'
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "fake-token")
+    monkeypatch.setenv("PATH", str(_fake_kaggle(tmp_path)) + ":" + os.environ["PATH"])
+    # off the control plane (no TARGET_KERNEL) the state is still printed and nothing is queried
+    assert main(["--cli-output", errored, "--cli-exit", "1"]) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == ["error"] and "Kernel failure" not in err
+    monkeypatch.setenv("TARGET_KERNEL", "someone/kernel-x")
+    assert main(["--cli-output", errored, "--cli-exit", "1"]) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == ["error"]  # the workflow switches on this word only
+    assert "::notice title=Kernel failure: status::" in err
+    assert "::notice title=Kernel failure: log tail::" in err and "GALFOLD_KAGGLE_FAILED=RuntimeError: boom" in err
+    assert "::notice title=Kernel failure: failure.txt::RuntimeError: boom" in err
+    assert "::notice title=Kernel failure: report::" in err and '"status": "failed"' in err
+    assert "fake-token" not in err
+    # a non-terminal state never queries the CLI
+    assert main(["--cli-output", 'someone/kernel-x has status "KernelWorkerStatus.RUNNING"']) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == ["running"] and "Kernel failure" not in err
+    # the deployed workflow executes the parser as a script (sibling-module import path)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "kaggle" / "parse_kernel_status.py"
+    res = subprocess.run([sys.executable, str(script), "--cli-output", errored, "--cli-exit", "1"],
+                         capture_output=True, text=True, timeout=300)
+    assert res.returncode == 0 and res.stdout.splitlines() == ["error"], res.stderr
+    assert "::notice title=Kernel failure: log tail::" in res.stderr

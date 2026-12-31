@@ -90,13 +90,15 @@ def _notice(title: str, body: str, limit: int = 3800) -> None:
     print(f"::notice title={title}::{body}", file=sys.stderr, flush=True)
 
 
-def replaced_run_notices(kernel_id) -> None:
-    """Best-effort evidence of the kernel version this push is about to replace.
+def replaced_run_notices(kernel_id, prefix: str = "Replaced kernel") -> None:
+    """Best-effort evidence of the latest persisted version of a kernel.
 
-    The Actions job log needs sign-in, so without this the failure cause of the
-    previous remote run would be unreadable from outside GitHub. Uses the same
-    official CLI and credential the enclosing workflow step already uses, for the
-    same kernel; every failure is swallowed (diagnostics never fail a step).
+    Before a push this is the version about to be replaced; after a terminal
+    failure status it is the run that just failed. The Actions job log needs
+    sign-in, so without this the failure cause of a remote run would be
+    unreadable from outside GitHub. Uses the same official CLI and credential
+    the enclosing workflow step already uses, for the same kernel; every
+    failure is swallowed (diagnostics never fail a step).
     """
     import os
     import subprocess
@@ -114,23 +116,23 @@ def replaced_run_notices(kernel_id) -> None:
 
     r = run(["kaggle", "kernels", "status", kernel], 90)
     if r is not None:
-        _notice("Replaced kernel: status", (r.stdout + r.stderr)[:1000])
+        _notice(f"{prefix}: status", (r.stdout + r.stderr)[:1000])
     r = run(["kaggle", "kernels", "logs", kernel], 180)
     if r is not None and r.stdout.strip():
-        _notice("Replaced kernel: log tail", r.stdout[-3800:])
+        _notice(f"{prefix}: log tail", r.stdout[-3800:])
     with tempfile.TemporaryDirectory(prefix="replaced-kernel-") as tmp:
         run(["kaggle", "kernels", "output", kernel, "--path", tmp, "--force",
              "--file-pattern", r"(failure\.txt|runtime_report\.json)"], 240)
         failure = Path(tmp) / "failure.txt"
         if failure.is_file():
-            _notice("Replaced kernel: failure.txt", failure.read_text(encoding="utf-8", errors="replace")[:3800])
+            _notice(f"{prefix}: failure.txt", failure.read_text(encoding="utf-8", errors="replace")[:3800])
         report_path = Path(tmp) / "runtime_report.json"
         if report_path.is_file():
             try:
                 report = json.loads(report_path.read_text(encoding="utf-8"))
                 train = report.get("geolift_train") or {}
                 acq = report.get("direct_tng_acquisition") or {}
-                _notice("Replaced kernel: report", json.dumps({
+                _notice(f"{prefix}: report", json.dumps({
                     "status": report.get("status"), "failure": (report.get("failure") or "")[:1200],
                     "requested_commit": report.get("requested_commit"),
                     "gpus": [g.get("name") for g in (report.get("gpus") or [])], "ram_gib": report.get("ram_gib"),
