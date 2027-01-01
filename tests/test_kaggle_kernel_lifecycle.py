@@ -377,3 +377,143 @@ def test_fetch_submission_reports_a_missing_record(tmp_path, monkeypatch):
 
 def test_unknown_operation_is_a_usage_error(capsys):
     assert lifecycle.main(["launch"]) == 4 and "usage:" in capsys.readouterr().err
+
+
+# ---- operations requested by a push ---------------------------------------------------
+CARRIER = "infra/tng/requests/cohort-200.json"
+
+
+def _event(**changes) -> dict:
+    """A push event payload: `added`, `modified` and `removed` file lists of its commits."""
+    return {"commits": [{kind: list(paths) for kind, paths in changes.items()}]}
+
+
+def _command(tmp_path: Path, name: str, **options) -> str:
+    for folder in ("lifecycle", "requests"):
+        (tmp_path / "infra" / "tng" / folder).mkdir(parents=True, exist_ok=True)
+    (tmp_path / CARRIER).write_text("{}", encoding="utf-8")
+    (tmp_path / "infra" / "tng" / "lifecycle" / f"{name}.json").write_text(json.dumps(options), encoding="utf-8")
+    return f"infra/tng/lifecycle/{name}.json"
+
+
+def test_a_pushed_request_is_uploaded_and_a_command_file_names_the_operation(tmp_path):
+    plan = lifecycle.push_plan(_event(modified=[CARRIER]), tmp_path)
+    assert (plan["operation"], plan["upload"], plan["command_file"]) == ("submit", True, None)
+    assert plan["request_file"] == CARRIER and plan["options"] == {} and plan["problems"] == []
+    command = _command(tmp_path, "collect", seq=3, wait=True, heavy=False, min_epochs=2)
+    plan = lifecycle.push_plan(_event(added=[command]), tmp_path)
+    assert (plan["operation"], plan["upload"], plan["command_file"]) == ("collect", False, command)
+    assert plan["options"] == {"wait": True, "heavy": False, "min_epochs": 2}
+    # a request and one command in the same push: the upload first, then the command
+    plan = lifecycle.push_plan(_event(added=[command], modified=[CARRIER]), tmp_path)
+    assert plan["upload"] and plan["operation"] == "collect" and plan["request_file"] == CARRIER
+    # submit.json uploads the request it names
+    command = _command(tmp_path, "submit", seq=2, request_file=CARRIER)
+    plan = lifecycle.push_plan(_event(modified=[command]), tmp_path)
+    assert (plan["operation"], plan["upload"], plan["request_file"]) == ("submit", True, CARRIER)
+
+
+def test_push_plan_fails_closed_on_anything_ambiguous(tmp_path):
+    command = _command(tmp_path, "submit", request_file=CARRIER)
+    plan = lifecycle.push_plan(_event(added=[command], modified=[CARRIER]), tmp_path)
+    assert plan["upload"] and any("not both" in p for p in plan["problems"])
+    _command(tmp_path, "status", seq=1)
+    plan = lifecycle.push_plan(_event(added=[command, "infra/tng/lifecycle/status.json"]), tmp_path)
+    assert any("one command per push" in p for p in plan["problems"])
+    plan = lifecycle.push_plan(_event(added=["infra/tng/lifecycle/run.json"]), tmp_path)
+    assert plan["operation"] == "none" and any("not a lifecycle command" in p for p in plan["problems"])
+    command = _command(tmp_path, "collect", wiat=True)
+    plan = lifecycle.push_plan(_event(modified=[command]), tmp_path)
+    assert plan["operation"] == "collect" and any("unknown command keys" in p for p in plan["problems"])
+    for bad in ({"wait": "yes"}, {"min_epochs": 0}, {"expected_commit": "abc123"}, {"submitted_after": "yesterday"},
+                {"request_file": "infra/kaggle/geolift_train_probe.json"}, {"request_file": "infra/tng/requests/none.json"}):
+        _command(tmp_path, "collect", **bad)
+        plan = lifecycle.push_plan(_event(modified=[command]), tmp_path)
+        assert len(plan["problems"]) == 1, (bad, plan["problems"])
+
+
+def test_push_plan_ignores_deletions_and_non_json_files(tmp_path):
+    (tmp_path / "infra" / "tng" / "lifecycle").mkdir(parents=True)
+    event = _event(removed=["infra/tng/requests/cohort-200.json", "infra/tng/lifecycle/collect.json"],
+                   added=["infra/tng/lifecycle/README.md"])
+    plan = lifecycle.push_plan(event, tmp_path)
+    assert (plan["operation"], plan["upload"], plan["problems"]) == ("none", False, [])
+    assert plan["ignored"] == ["infra/tng/lifecycle/README.md"]
+
+
+def test_push_plan_cli_writes_the_run_variables(tmp_path, monkeypatch, capsys):
+    command = _command(tmp_path, "collect", seq=2, wait=True, request_file=CARRIER)
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps(_event(modified=[command])), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert lifecycle.main(["push-plan", "--event", str(event)]) == 0
+    printed = capsys.readouterr()
+    env = dict(line.split("=", 1) for line in printed.out.splitlines())
+    assert env["OPERATION"] == "collect" and env["UPLOAD"] == "false" and env["WAIT_FLAG"] == "--wait"
+    assert env["REQUEST_FILE"] == CARRIER and env["COMMAND_FILE"] == command
+    assert env["COLLECT_HEAVY"] == "" and env["EXPECTED_COMMIT"] == "" and env["MIN_EPOCHS_INPUT"] == ""
+    assert json.loads(printed.err)["operation"] == "collect"  # the plan itself goes to the log
+    (tmp_path / command).write_text("[]", encoding="utf-8")
+    assert lifecycle.main(["push-plan", "--event", str(event)]) == 4
+    assert "must hold a JSON object" in capsys.readouterr().err
+
+
+def test_submit_keeps_the_request_context_for_later_runs(tmp_path, monkeypatch):
+    payload, manifest = _prepare(tmp_path, monkeypatch)
+    fake = FakeKaggle()
+    monkeypatch.setattr(lifecycle, "_run", fake)
+    record = tmp_path / "submission.json"
+    base = ["submit", "--payload", str(payload), "--manifest", str(manifest), "--record", str(record), "--kernel", KERNEL]
+    assert lifecycle.main(base + ["--request-file", CARRIER, "--cohort-size", "8", "--min-epochs", "2"]) == 0
+    saved = json.loads(record.read_text())
+    assert (saved["request_file"], saved["cohort_size"], saved["min_epochs"]) == (CARRIER, 8, 2)
+    assert lifecycle.main(base + ["--cohort-size", "0"]) == 4  # nothing is uploaded with a bad context
+    assert lifecycle.main(base + ["--min-epochs", "0"]) == 4
+    assert len(fake.calls) == 1
+
+
+def test_collect_verifies_against_the_uploaded_request_not_the_current_one(tmp_path, monkeypatch):
+    record = tmp_path / "submission.json"
+
+    def uploaded(**context) -> None:
+        record.write_text(json.dumps({"commit": COMMIT, "submitted_utc": SUBMITTED, "submitted_version": 12,
+                                      "request_file": CARRIER, "cohort_size": 8, **context}), encoding="utf-8")
+
+    fake = FakeKaggle(status="complete", files={"runtime_report.json": _report(started=600, geolift_train=_training_evidence(8)),
+                                                "run_manifest.json": {"commit": COMMIT, "mode": "geolift_train"}})
+    monkeypatch.setattr(lifecycle, "_run", fake)
+    out = tmp_path / "out"
+    args = ["collect", "--kernel", KERNEL, "--record", str(record), "--out", str(out)]
+    uploaded(min_epochs=1)
+    assert lifecycle.main(args) == 0  # no cohort size or epoch floor given: the record supplies both
+    verdict = json.loads((out / "collection.json").read_text())
+    assert (verdict["cohort_size"], verdict["min_epochs"]) == (8, 1)
+    uploaded(min_epochs=2)  # the run shows one full epoch of 6 steps; the uploaded request demands two
+    assert lifecycle.main(args) == 2
+    assert any("2 full epoch" in p for p in json.loads((out / "collection.json").read_text())["problems"])
+    assert lifecycle.main(args + ["--min-epochs", "1"]) == 0  # an explicit argument is the only override
+
+
+def test_collect_never_skips_the_evidence_gate_for_want_of_a_cohort_size(tmp_path, monkeypatch):
+    record = tmp_path / "submission.json"  # a record without the request's context
+    record.write_text(json.dumps({"commit": COMMIT, "submitted_utc": SUBMITTED}), encoding="utf-8")
+    fake = FakeKaggle(status="complete", files={"runtime_report.json": _report(started=600, geolift_train=_training_evidence(8)),
+                                                "run_manifest.json": {"commit": COMMIT, "mode": "geolift_train"}})
+    monkeypatch.setattr(lifecycle, "_run", fake)
+    out = tmp_path / "out"
+    args = ["collect", "--kernel", KERNEL, "--record", str(record), "--out", str(out)]
+    assert lifecycle.main(args) == 2
+    verdict = json.loads((out / "collection.json").read_text())
+    assert verdict["cohort_size"] is None and any("evidence gate was not applied" in p for p in verdict["problems"])
+    assert lifecycle.main(args + ["--cohort-size", "8"]) == 0
+
+
+def test_collect_can_wait_for_the_manual_run(tmp_path, monkeypatch):
+    fake = FakeKaggle(status="running", files={})
+    monkeypatch.setattr(lifecycle, "_run", fake)
+    monkeypatch.setattr(lifecycle.time, "sleep", lambda s: None)
+    out = tmp_path / "out"
+    assert lifecycle.main(["collect", "--kernel", KERNEL, "--expected-commit", COMMIT, "--submitted-after", SUBMITTED,
+                           "--out", str(out), "--cohort-size", "8", "--wait", "--poll-max", "3", "--interval", "0"]) == 3
+    assert len([c for c in fake.calls if c[2] == "status"]) == 3
+    assert json.loads((out / "collection.json").read_text())["verdict"] == "not_run"

@@ -97,8 +97,9 @@ contract and test evidence.
 
 The dedicated kernel `tahaabedi/galfold-geolift-hvae-pr-v2` acquires the TNG
 cohort **itself** and trains in the same runtime; GitHub Actions never handles
-the TNG key. Pushing a file under `infra/tng/requests/` (or dispatching
-`operation=submit` with a request file) **uploads** the profile for the exact
+the TNG key. Pushing a file under `infra/tng/requests/` (or
+`infra/tng/lifecycle/submit.json`, or dispatching `operation=submit` with a
+request file) **uploads** the profile for the exact
 commit as a new kernel version **without running it**. The existing
 `notebooktng` kernel is never touched, and the dedicated kernel is only ever
 **updated in place** after the workflow proves, through the official CLI, that
@@ -180,11 +181,35 @@ Kaggle editor do. The workflow therefore never executes the kernel
 
 | operation | what happens |
 | --- | --- |
-| `submit` (also on push of `infra/tng/requests/**`) | `prepare` builds the payload for the exact commit and records the SHA-256 of every payload file; `kaggle kernels push --no-run` (Quick Save) saves a new kernel version without executing a cell; the version number, the commit and the upload time are kept as the artifact `galfold-kernel-submission` |
+| `submit` (also on push of `infra/tng/requests/**`) | `prepare` builds the payload for the exact commit and records the SHA-256 of every payload file; `kaggle kernels push --no-run` (Quick Save) saves a new kernel version without executing a cell; the version number, the commit, the upload time and the request's cohort size and evidence floor are kept as the artifact `galfold-kernel-submission`, and `status`/`collect` verify against that record |
 | manual, in the Kaggle editor | open the kernel and choose **Save Version → Save & Run All (Commit)**; the kernel reads the notebook secret, acquires the cohort, trains and writes its outputs |
-| `status` | latest kernel state and whether a run started after the upload exists (`--wait` polls, bounded); outputs of any earlier run are reported as stale |
-| `collect` | downloads the run's diagnostics (`runtime_report.json`, manifests, logs, event log, summaries), verifies the checked-out commit, the GPU, the checkpoint hashes and — for a training request — the real-data evidence gate; `collect_heavy` additionally downloads checkpoints and galaxy catalogs (large; this repository is public) |
+| `status` | latest kernel state and whether a run started after the upload exists (`wait` polls, bounded); outputs of any earlier run are reported as stale |
+| `collect` | downloads the run's diagnostics (`runtime_report.json`, manifests, logs, event log, summaries), verifies the checked-out commit, the GPU, the checkpoint hashes and — for a training request — the real-data evidence gate; `wait` polls for the manual run; `heavy` additionally downloads checkpoints and galaxy catalogs (large; this repository is public) |
 | `inspect` | structural summary of the current kernel |
+
+**Starting an operation.** GitHub offers **Run workflow** (`workflow_dispatch`) only for
+a workflow whose file is on the default branch. Until this workflow reaches it, every
+operation is started by a push (`kernel_lifecycle.py push-plan` reads the files the push
+added or modified):
+
+| push | effect |
+| --- | --- |
+| a file under `infra/tng/requests/` | `submit` of that request (if several changed, of `cohort-200.json`) |
+| `infra/tng/lifecycle/submit.json` | `submit` of the request it names |
+| `infra/tng/lifecycle/status.json`, `collect.json` or `inspect.json` | that operation, after the upload of the same push if there is one |
+| a request file and one command file | upload, then run the command: `collect.json` with `"wait": true` waits for the manual run and verifies it |
+
+A command file is a JSON object with the dispatch inputs of the same names
+(`request_file`, `wait`, `heavy`, `min_epochs`, `expected_commit`, `submitted_after`,
+`resume_dataset_id`). Change `seq` (a free-form number) to start the operation again:
+
+```json
+{"seq": 3, "request_file": "infra/tng/requests/cohort-200.json", "wait": true}
+```
+
+One command per push. Unknown keys, an unknown command name, or a request file pushed
+together with `submit.json` fail the run instead of being guessed; deletions request
+nothing.
 
 A request may set `min_epochs_evidence` (the floor of full optimiser epochs a
 collected training run must show; the `min_epochs` dispatch input overrides it)
@@ -196,7 +221,9 @@ dispatch input overrides it).
 
 `collect` exits non-zero on purpose when the manual run has not happened yet
 (exit 3), when it failed (1; its `failure.txt`, runtime report and log are
-uploaded) or when its evidence is rejected (2). Checkpoints and catalogs stay in
+uploaded) or when its evidence is rejected (2). A completed training run is also
+rejected when no cohort size is known for its submission: the real-data evidence
+gate is never skipped. Checkpoints and catalogs stay in
 Kaggle by default: an acquisition session's galaxies are published by the
 control plane as the private dataset `<owner>/galfold-tng50-cohort-pNN` after
 every file is verified against its SHA-256, and a run that stopped on its

@@ -18,6 +18,10 @@ explicit operations:
                        artefacts) or explain why that run failed
     fetch-submission   download the newest submission record artifact of this
                        repository (for status/collect runs started by hand)
+    push-plan          the operation a push asks for (GitHub only dispatches a
+                       workflow whose file is on the default branch, so an
+                       operation can also be requested by pushing a command
+                       file ``infra/tng/lifecycle/<operation>.json``)
 
 A person executes the uploaded version from the authenticated Kaggle editor
 (**Save Version -> Save & Run All**). Every collected run must have started after
@@ -59,6 +63,13 @@ LIGHT_NAMES = (r"runtime_report\.json|run_manifest\.json|failure\.txt|direct_tng
                r"geolift_eval_test\.json|geolift_loss_curves\.csv|geolift_dataset_info\.json|"
                r"geolift_events\.jsonl|geolift_events_tail\.jsonl|part\.json|[^/]*\.log")
 HEAVY_NAMES = r".*\.hdf5|geolift_checkpoint_.*\.pt"
+# a push under these paths starts the lifecycle: a request is uploaded, a command
+# file names the operation that follows (or replaces) the upload
+REQUEST_PREFIX = "infra/tng/requests/"
+COMMAND_PREFIX = "infra/tng/lifecycle/"
+COMMAND_OPERATIONS = ("submit", "status", "collect", "inspect")
+COMMAND_KEYS = {"request_file", "wait", "heavy", "min_epochs", "expected_commit", "submitted_after",
+                "resume_dataset_id"}  # plus the free-form seq, note and purpose
 
 
 def file_pattern(heavy: bool = False) -> str:
@@ -227,9 +238,18 @@ def cmd_submit(argv=None) -> int:
     ap.add_argument("--kernel", required=True)
     ap.add_argument("--accelerator", default="NvidiaTeslaT4")
     ap.add_argument("--timeout", type=int, default=10800)
+    ap.add_argument("--request-file", default=None, help="the request uploaded (kept in the record)")
+    ap.add_argument("--cohort-size", type=int, default=None, help="galaxies the request asks for (kept in the record)")
+    ap.add_argument("--min-epochs", type=int, default=None, help="evidence floor of the request (kept in the record)")
     args = ap.parse_args(argv)
     if not KERNEL_RE.fullmatch(args.kernel):
         _error("--kernel must be username/kernel-slug")
+        return 4
+    if args.cohort_size is not None and args.cohort_size < 1:
+        _error("--cohort-size must be >= 1")
+        return 4
+    if args.min_epochs is not None and args.min_epochs < 1:
+        _error("--min-epochs must be >= 1")
         return 4
     commit = json.loads(args.manifest.read_text(encoding="utf-8")).get("commit")
     check = verify_payload(args.payload, args.manifest, commit, args.kernel)
@@ -243,6 +263,11 @@ def cmd_submit(argv=None) -> int:
               "payload_sha256": check["files"], "submitted_utc": submitted,
               "submitted_version": result["version"], "url": result["url"],
               "push_returncode": result["returncode"], "push_output": result["output"]}
+    # what a later status/collect run verifies against: the request that was uploaded
+    for key, value in (("request_file", args.request_file), ("cohort_size", args.cohort_size),
+                       ("min_epochs", args.min_epochs)):
+        if value is not None:
+            record[key] = value
     _write_json(args.record, record)
     if "problem" in result:
         _error(f"{result['problem']}: {result['output']}")
@@ -378,8 +403,10 @@ def cmd_status(argv=None) -> int:
 
 
 def _evidence_problems(report: dict[str, Any], cohort_size: int | None, min_epochs: int) -> list[str]:
-    if cohort_size is None or report.get("acquisition_only"):
+    if report.get("acquisition_only"):
         return []  # an acquisition session is judged by its published part, not by training evidence
+    if cohort_size is None:
+        return ["no cohort size is known for this submission: the real-data evidence gate was not applied"]
     result = _sibling("verify_real_data_evidence").verify(report, int(cohort_size), min_epochs=min_epochs)
     return [] if result["passed"] else result["problems"]
 
@@ -405,16 +432,25 @@ def cmd_collect(argv=None) -> int:
     ap.add_argument("--expected-commit", default=None)
     ap.add_argument("--submitted-after", default=None)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--wait", action="store_true", help="poll until a run newer than the submission has ended")
+    ap.add_argument("--poll-max", type=int, default=240)
+    ap.add_argument("--interval", type=float, default=45.0)
     ap.add_argument("--heavy", action="store_true",
                     help="also download checkpoints and galaxy catalogs (large; keep them out of public artifacts)")
-    ap.add_argument("--cohort-size", type=int, default=None)
-    ap.add_argument("--min-epochs", type=int, default=1)
+    ap.add_argument("--cohort-size", type=int, default=None,
+                    help="galaxies the evidence gate expects (default: cohort_size of the submission record)")
+    ap.add_argument("--min-epochs", type=int, default=None,
+                    help="minimum full optimiser epochs (default: min_epochs of the submission record, else 1)")
     args = ap.parse_args(argv)
     pin = load_pin(args.record, args.expected_commit, args.submitted_after)
-    info, attempts = wait_for_manual_run(args.kernel, pin, False, 1, 0.0)
+    # the submission's own context is the default; explicit arguments are the only override
+    cohort_size = args.cohort_size if args.cohort_size is not None else pin["record"].get("cohort_size")
+    min_epochs = args.min_epochs if args.min_epochs is not None else (pin["record"].get("min_epochs") or 1)
+    info, attempts = wait_for_manual_run(args.kernel, pin, args.wait, args.poll_max, args.interval)
     state, report = info["state"], info["report"] or {}
     base = {"kernel": args.kernel, "state": state, "started": info["freshness"].get("run_started_utc"),
-            "expected_commit": pin["commit"], "polled": attempts}
+            "expected_commit": pin["commit"], "polled": attempts, "cohort_size": cohort_size,
+            "min_epochs": min_epochs}
     if not info["manual_run_detected"]:
         kernel_logs(args.kernel, args.out / "previous_run.log")
         verdict = {**base, "verdict": "not_run", "freshness": info["freshness"]}
@@ -443,7 +479,7 @@ def cmd_collect(argv=None) -> int:
         problems += verifier.verify(args.out / "runtime_report.json", args.out / "run_manifest.json", None,
                                     expected_commit=pin["commit"], require_gpu=True, require_compile=False)["reasons"]
         problems += verify_collected(args.out, report)
-        problems += _evidence_problems(report, args.cohort_size, args.min_epochs)
+        problems += _evidence_problems(report, cohort_size, min_epochs)
         if report.get("acquisition_only"):
             os.environ.setdefault("TARGET_KERNEL", args.kernel)
             problems += _publish_session_outputs()
@@ -514,8 +550,116 @@ def cmd_fetch_submission(argv=None) -> int:
     return 0
 
 
+# ---- operations requested by a push ----------------------------------------------------
+def command_options(data: Any, root: Path = Path(".")) -> tuple[dict[str, Any], list[str]]:
+    """The options of a command file are the workflow_dispatch inputs of the same names."""
+    if not isinstance(data, dict):
+        return {}, ["the command file must hold a JSON object"]
+    problems: list[str] = []
+    unknown = sorted(set(data) - COMMAND_KEYS - {"seq", "note", "purpose"})
+    if unknown:
+        problems.append(f"unknown command keys {unknown}; allowed: {sorted(COMMAND_KEYS | {'seq', 'note', 'purpose'})}")
+    for key in ("wait", "heavy"):
+        if key in data and not isinstance(data[key], bool):
+            problems.append(f"{key} must be true or false")
+    if "min_epochs" in data and not (isinstance(data["min_epochs"], int) and not isinstance(data["min_epochs"], bool)
+                                     and data["min_epochs"] >= 1):
+        problems.append("min_epochs must be an integer >= 1")
+    if "expected_commit" in data and not COMMIT_RE.fullmatch(str(data["expected_commit"])):
+        problems.append("expected_commit must be a full 40-hex commit SHA")
+    if "submitted_after" in data:
+        try:
+            parse_utc(str(data["submitted_after"]))
+        except Exception:
+            problems.append("submitted_after must be an RFC 3339 time such as 2027-01-02T10:00:00Z")
+    if "resume_dataset_id" in data and not KERNEL_RE.fullmatch(str(data["resume_dataset_id"])):
+        problems.append("resume_dataset_id must be an owner/slug Kaggle dataset handle")
+    if "request_file" in data:
+        path = str(data["request_file"])
+        if not path.startswith(REQUEST_PREFIX) or ".." in Path(path).parts:
+            problems.append(f"request_file must be a file under {REQUEST_PREFIX}")
+        elif not (root / path).is_file():
+            problems.append(f"request_file not found: {path}")
+    return {key: data[key] for key in COMMAND_KEYS if key in data}, problems
+
+
+def push_plan(event: dict[str, Any], root: Path = Path(".")) -> dict[str, Any]:
+    """What a push asks for, from the files it added or modified.
+
+    A file under ``infra/tng/requests/`` is uploaded. A command file
+    ``infra/tng/lifecycle/<operation>.json`` (the workflow_dispatch inputs of that
+    operation as a JSON object) runs that operation; ``submit.json`` uploads the
+    request it names, any other command may follow an uploaded request in the same
+    push. Deletions and non-JSON files request nothing. Anything ambiguous is a
+    problem: the workflow fails instead of guessing.
+    """
+    changed = sorted({str(name) for commit in event.get("commits") or [] if isinstance(commit, dict)
+                      for kind in ("added", "modified") for name in (commit.get(kind) or [])})
+    requests = [p for p in changed if p.startswith(REQUEST_PREFIX)]
+    commands = [p for p in changed if p.startswith(COMMAND_PREFIX) and p.endswith(".json")]
+    problems: list[str] = []
+    for path in commands:
+        name = path[len(COMMAND_PREFIX):]
+        if "/" in name or name[:-5] not in COMMAND_OPERATIONS:
+            problems.append(f"{path} is not a lifecycle command; expected {COMMAND_PREFIX}<operation>.json "
+                            f"with <operation> one of {', '.join(COMMAND_OPERATIONS)}")
+    named = [p for p in commands if "/" not in p[len(COMMAND_PREFIX):] and p[len(COMMAND_PREFIX):-5] in COMMAND_OPERATIONS]
+    if len(named) > 1:
+        problems.append("one command per push, found: " + ", ".join(named))
+    operation, command_file, options = "none", None, {}
+    if len(named) == 1:
+        command_file = named[0]
+        operation = command_file[len(COMMAND_PREFIX):-5]
+        try:
+            data = json.loads((root / command_file).read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append(f"cannot read {command_file}: {type(exc).__name__}")
+        else:
+            options, option_problems = command_options(data, root)
+            problems += option_problems
+    upload = bool(requests) or operation == "submit"
+    if operation == "none" and requests:
+        operation = "submit"  # a pushed request is the submit operation
+    if command_file and operation == "submit" and requests:
+        problems.append("push either a request file or submit.json, not both: " + ", ".join(requests))
+    request_file = options.get("request_file") or (requests[0] if len(requests) == 1 else None)
+    return {"operation": operation, "upload": upload, "command_file": command_file,
+            "request_file": request_file, "options": options, "problems": problems,
+            "changed": changed,
+            "ignored": [p for p in changed if p.startswith(COMMAND_PREFIX) and not p.endswith(".json")]}
+
+
+def cmd_push_plan(argv=None) -> int:
+    """Print the plan of a push event as GITHUB_ENV lines (OPERATION, UPLOAD, ...)."""
+    ap = argparse.ArgumentParser(description="Resolve the lifecycle operation a push asks for.")
+    ap.add_argument("--event", required=True, type=Path, help="the push event payload (GITHUB_EVENT_PATH)")
+    args = ap.parse_args(argv)
+    try:
+        event = json.loads(args.event.read_text(encoding="utf-8"))
+    except Exception as exc:
+        _error(f"cannot read the push event {args.event}: {type(exc).__name__}")
+        return 4
+    plan = push_plan(event)
+    print(json.dumps(plan, indent=1, default=str), file=sys.stderr, flush=True)
+    if plan["problems"]:
+        _error("; ".join(plan["problems"]))
+        return 4
+    options = plan["options"]
+    values = {"OPERATION": plan["operation"], "UPLOAD": "true" if plan["upload"] else "false",
+              "COMMAND_FILE": plan["command_file"] or "", "REQUEST_FILE": plan["request_file"] or "",
+              "WAIT_FLAG": "--wait" if options.get("wait") else "",
+              "COLLECT_HEAVY": "--heavy" if options.get("heavy") else "",
+              "MIN_EPOCHS_INPUT": "" if options.get("min_epochs") is None else str(options["min_epochs"]),
+              "EXPECTED_COMMIT": options.get("expected_commit") or "",
+              "SUBMITTED_AFTER": options.get("submitted_after") or "",
+              "RESUME_DATASET_INPUT": options.get("resume_dataset_id") or ""}
+    for key, value in values.items():
+        print(f"{key}={value}", flush=True)
+    return 0
+
+
 OPERATIONS = {"prepare": cmd_prepare, "submit": cmd_submit, "status": cmd_status, "collect": cmd_collect,
-              "fetch-submission": cmd_fetch_submission}
+              "fetch-submission": cmd_fetch_submission, "push-plan": cmd_push_plan}
 
 
 def main(argv=None) -> int:
