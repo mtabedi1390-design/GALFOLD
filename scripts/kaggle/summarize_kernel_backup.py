@@ -84,6 +84,67 @@ def summarize(directory: Path) -> Dict[str, Any]:
     }
 
 
+def _notice(title: str, body: str, limit: int = 3800) -> None:
+    """GitHub Actions annotation on stderr (stdout stays the structural JSON summary)."""
+    body = " ".join(str(body).split())[:limit]
+    print(f"::notice title={title}::{body}", file=sys.stderr, flush=True)
+
+
+def replaced_run_notices(kernel_id, prefix: str = "Replaced kernel") -> None:
+    """Best-effort evidence of the latest persisted version of a kernel.
+
+    Before a push this is the version about to be replaced; after a terminal
+    failure status it is the run that just failed. The Actions job log needs
+    sign-in, so without this the failure cause of a remote run would be
+    unreadable from outside GitHub. Uses the same official CLI and credential
+    the enclosing workflow step already uses, for the same kernel; every
+    failure is swallowed (diagnostics never fail a step).
+    """
+    import os
+    import subprocess
+    import tempfile
+
+    if not kernel_id or not os.environ.get("KAGGLE_API_TOKEN"):
+        return  # not on the control-plane runner (e.g. unit tests)
+    kernel = str(kernel_id)
+
+    def run(cmd, timeout):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        except Exception:
+            return None
+
+    r = run(["kaggle", "kernels", "status", kernel], 90)
+    if r is not None:
+        _notice(f"{prefix}: status", (r.stdout + r.stderr)[:1000])
+    r = run(["kaggle", "kernels", "logs", kernel], 180)
+    if r is not None and r.stdout.strip():
+        _notice(f"{prefix}: log tail", r.stdout[-3800:])
+    with tempfile.TemporaryDirectory(prefix="replaced-kernel-") as tmp:
+        run(["kaggle", "kernels", "output", kernel, "--path", tmp, "--force",
+             "--file-pattern", r"(failure\.txt|runtime_report\.json)"], 240)
+        failure = Path(tmp) / "failure.txt"
+        if failure.is_file():
+            _notice(f"{prefix}: failure.txt", failure.read_text(encoding="utf-8", errors="replace")[:3800])
+        report_path = Path(tmp) / "runtime_report.json"
+        if report_path.is_file():
+            try:
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                train = report.get("geolift_train") or {}
+                acq = report.get("direct_tng_acquisition") or {}
+                _notice(f"{prefix}: report", json.dumps({
+                    "status": report.get("status"), "failure": (report.get("failure") or "")[:1200],
+                    "requested_commit": report.get("requested_commit"),
+                    "gpus": [g.get("name") for g in (report.get("gpus") or [])], "ram_gib": report.get("ram_gib"),
+                    "secret_probe": report.get("kaggle_notebook_secret_TNG_API_KEY"),
+                    "acquisition": {k: acq.get(k) for k in ("requested", "acquired", "failed", "elapsed_s",
+                                                            "validation_passed", "failure_classes", "validation_problems")},
+                    "train": {k: train.get(k) for k in ("steps", "stopped", "wall_s", "gpu_mem_max_mb", "epochs_done")},
+                }, default=str))
+            except Exception:
+                pass
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir", required=True, type=Path)
@@ -102,6 +163,10 @@ def main(argv=None) -> int:
         # Trailing newline so `cat` output ends a line cleanly (workflow
         # commands such as ::notice:: are only parsed at line starts).
         args.out.write_text(text + "\n", encoding="utf-8")
+    try:
+        replaced_run_notices(summary.get("kernel_id"))
+    except Exception:
+        pass
     return 0
 
 

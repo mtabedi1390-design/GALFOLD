@@ -1,0 +1,9 @@
+{
+  "request_id": "geolift-synthetic-gpu-trial-retry-2026-12-30",
+  "purpose": "Retry bounded GeoLift-HVAE-PR v2 synthetic-native GPU training using the existing canonical Kaggle kernel title",
+  "mode": "geolift_train",
+  "expected_data_tier": "synthetic_native",
+  "config_path": "infra/kaggle/submit.json",
+  "training_budget_seconds": 900,
+  "note": "Trigger marker only. Existing Kaggle kernel title/slug is preserved. Synthetic-native data only; not TNG real-data training."
+}

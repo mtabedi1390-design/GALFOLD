@@ -1,0 +1,14 @@
+{
+  "cohort_size": 8,
+  "seed": 20261228,
+  "acquisition_workers": 2,
+  "expected_split": {"train": 6, "validation": 1, "test": 1},
+  "time_budget_s": 900,
+  "kernel_run_timeout_seconds": 3600,
+  "epochs": 2,
+  "train_config": "infra/kaggle/geolift_train_direct_tng.json",
+  "purpose": "Short end-to-end probe of the direct-TNG path on the dedicated kernel (secret, API, acquisition, validation, full architecture forward/backward on GPU, evaluation) before the full cohort",
+  "transport": "direct-kaggle-tng-api",
+  "note": "Probe only: 8 galaxies, 1-2 epochs. Its numbers are not a training result.",
+  "dispatch_revision": "direct-kaggle-probe-v2"
+}

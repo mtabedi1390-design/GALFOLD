@@ -1,8 +1,20 @@
 {
   "kernel_title": "GALFOLD Remote GPU Runner",
-  "mode": "runtime_smoke",
+  "mode": "geolift_train",
   "accelerator": "NvidiaTeslaT4",
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": []
+  "dataset_sources": [],
+  "time_budget_s": 900,
+  "n_galaxies": 300,
+  "epochs": 4,
+  "max_particles": 60000,
+  "run_tests": true,
+  "n_views": 3,
+  "batch_size": 4,
+  "width": 48,
+  "grid": 32,
+  "image_size": 32,
+  "expect_data_tier": "synthetic_native",
+  "resume_from_attached": false
 }

@@ -40,9 +40,27 @@ on:
         description: 'Optional 40-hex commit SHA that diagnostics must have run (collect/submit verification pin)'
         required: false
         type: string
+      config:
+        description: 'Path to the JSON config file'
+        required: false
+        type: string
+        default: 'infra/kaggle/submit.json'
+      kernel_id:
+        description: 'Optional dedicated Kaggle kernel handle; defaults to KAGGLE_KERNEL_ID'
+        required: false
+        type: string
+      create_kernel:
+        description: 'Create a new private kernel only when the exact slug is absent'
+        required: false
+        type: boolean
+        default: false
+      tng_dataset_id:
+        description: 'Private TNG dataset to attach for this run'
+        required: false
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: galfold-kaggle-kernel
@@ -51,16 +69,19 @@ concurrency:
 jobs:
   kaggle:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-      KAGGLE_KERNEL_ID: ${{ vars.KAGGLE_KERNEL_ID }}
+      KAGGLE_KERNEL_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.kernel_id != '' && inputs.kernel_id || vars.KAGGLE_KERNEL_ID }}
+      KAGGLE_TNG_DATASET_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.tng_dataset_id != '' && inputs.tng_dataset_id || vars.KAGGLE_TNG_DATASET_ID }}
+      CREATE_KERNEL: ${{ github.event_name == 'workflow_dispatch' && inputs.create_kernel || false }}
+      KAGGLE_CONFIG: ${{ github.event_name == 'workflow_dispatch' && inputs.config || 'infra/kaggle/submit.json' }}
       RUN_OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'submit' }}
       RUN_MODE_INPUT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || '' }}
       EXPECTED_COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_commit || '' }}
-      # Bounded polling: 45 attempts x 45 s = 33.75 min maximum wait.
+      # Bounded polling: 300 attempts x 45 s = 225 min maximum wait.
       POLL_INTERVAL_SECONDS: '45'
-      POLL_MAX_ATTEMPTS: '45'
+      POLL_MAX_ATTEMPTS: '300'
       # Remote kernel run-time cap passed to `kaggle kernels push -t`.
       KERNEL_RUN_TIMEOUT_SECONDS: '1200'
     steps:
@@ -68,6 +89,29 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.git_ref != '' && inputs.git_ref || github.sha }}
+
+      - name: Resolve TNG dataset and config-driven timeouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONFIG_FILE="${KAGGLE_CONFIG}"
+          if [[ ! -f "$CONFIG_FILE" ]]; then
+            echo "::error::Config file not found: ${CONFIG_FILE}"
+            exit 1
+          fi
+          ATTACH=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("attach_tng_dataset", False))' "$CONFIG_FILE")
+          if [[ "$ATTACH" == "True" || "$ATTACH" == "true" ]]; then
+            DATASET_ID="${KAGGLE_TNG_DATASET_ID:-}"
+            if [[ -z "$DATASET_ID" ]]; then
+              OWNER="${KAGGLE_KERNEL_ID%%/*}"
+              DATASET_ID="${OWNER}/galfold-tng50-cutouts"
+            fi
+            echo "ATTACH_DATASET_ID=${DATASET_ID}" >> "$GITHUB_ENV"
+            echo "TNG dataset resolved: ${DATASET_ID}"
+          fi
+          TIMEOUT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("kernel_run_timeout_seconds", 1200))' "$CONFIG_FILE")
+          echo "KERNEL_RUN_TIMEOUT_SECONDS=${TIMEOUT}" >> "$GITHUB_ENV"
+          echo "Kernel run timeout set to ${TIMEOUT}s"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -139,7 +183,7 @@ jobs:
           # written to the log/artifact — never notebook content.
           if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m \
               > "$RUNNER_TEMP/pull_out.txt" 2>&1; then
-            echo "::error::Kernel pull failed: $(tr '\n' ' ' < "$RUNNER_TEMP/pull_out.txt" | head -c 2000)"
+            echo "::error::Kernel pull failed: $(tr '\n' ' '  "$RUNNER_TEMP/pull_out.txt" | head -c 2000)"
             # Discovery probes (structural, no credentials): what can this
             # token see? Helps distinguish deleted kernel vs wrong account.
             SLUG="${KAGGLE_KERNEL_ID##*/}"
@@ -165,7 +209,7 @@ jobs:
           print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
           ' "$RUNNER_TEMP/probe-alt-summary.json")"
             else
-              echo "::notice title=probe-alt-pull::$(tr '\n' ' ' < "$RUNNER_TEMP/probe_alt_pull.txt" | head -c 1000)"
+              echo "::notice title=probe-alt-pull::$(tr '\n' ' '  "$RUNNER_TEMP/probe_alt_pull.txt" | head -c 1000)"
             fi
             kaggle kernels status "tahaabedi/galfold-remote-gpu-runner" \
               > "$RUNNER_TEMP/probe_alt_status.txt" 2>&1 || true
@@ -186,50 +230,79 @@ jobs:
 
       - name: Submit source to private Kaggle GPU kernel
         if: env.RUN_OPERATION == 'submit'
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           REQUESTED_COMMIT="$(git rev-parse HEAD)"
           echo "Requested commit: ${REQUESTED_COMMIT}"
 
-          # Pre-push content preservation: pull the existing kernel first.
-          # If this fails (e.g. a web-created kernel that was never
-          # "Save & Run"-ed), stop instead of overwriting blind.
-          BACKUP="$RUNNER_TEMP/kernel-backup"
-          mkdir -p "$BACKUP"
-          PULL_LOG="$RUNNER_TEMP/pull_out.txt"
-          if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
-            echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
-            sleep 30
-            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
-              echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' ' < "$PULL_LOG" | head -c 2000)"
-              exit 1
+          # Existing kernels are always pulled before update. A new kernel
+          # may be created only after an exact owner-scoped slug lookup proves
+          # that it does not already exist. We never repurpose notebooktng.
+          if [[ "${CREATE_KERNEL:-false}" == "true" ]]; then
+            SLUG="${KAGGLE_KERNEL_ID##*/}"
+            kaggle kernels list --mine --search "$SLUG" --page-size 200 --csv \
+              > "$RUNNER_TEMP/kernel-search.csv"
+            python - "$RUNNER_TEMP/kernel-search.csv" "$KAGGLE_KERNEL_ID" <<'PY'
+          import csv, sys
+          path, wanted = sys.argv[1], sys.argv[2].lower()
+          with open(path, newline="", encoding="utf-8-sig") as f:
+              reader = csv.DictReader(f)
+              if not reader.fieldnames or "ref" not in reader.fieldnames:
+                  raise SystemExit("Cannot verify Kaggle kernel search schema; refusing creation.")
+              rows = list(reader)
+          if any((row.get("ref") or "").strip().lower() == wanted for row in rows):
+              raise SystemExit("Target Kaggle kernel already exists; refusing to overwrite it.")
+          print("Exact dedicated kernel slug is absent; creation is permitted.")
+          PY
+            echo "Creating a new private dedicated GeoLift kernel."
+          else
+            # Pre-push content preservation: pull the existing kernel first.
+            BACKUP="$RUNNER_TEMP/kernel-backup"
+            mkdir -p "$BACKUP"
+            PULL_LOG="$RUNNER_TEMP/pull_out.txt"
+            if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m > "$PULL_LOG" 2>&1; then
+              echo "::warning::Pre-push pull attempt 1 failed: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
+              sleep 30
+              if ! kaggle kernels pull "$KAGGLE_KERNEL_ID" -p "$BACKUP" -m >> "$PULL_LOG" 2>&1; then
+                echo "::error::Pre-push inspection failed after retry; refusing to push. Last output: $(tr '\n' ' '  "$PULL_LOG" | head -c 2000)"
+                exit 1
+              fi
+              echo "::notice::Pre-push pull succeeded on retry."
             fi
-            echo "::notice::Pre-push pull succeeded on retry."
+            python scripts/kaggle/summarize_kernel_backup.py \
+              --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
+            echo "Existing kernel to be updated (content not printed; public repo):"
+            cat "$RUNNER_TEMP/kernel-backup-summary.json"
+            printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
+            import json, sys
+            d = json.load(open(sys.argv[1]))
+            keep = ("title", "kernel_type", "language", "is_private", "structure")
+            print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
+            ' "$RUNNER_TEMP/kernel-backup-summary.json")"
           fi
-          python scripts/kaggle/summarize_kernel_backup.py \
-            --dir "$BACKUP" --out "$RUNNER_TEMP/kernel-backup-summary.json"
-          echo "Existing kernel to be updated (content not printed; public repo):"
-          cat "$RUNNER_TEMP/kernel-backup-summary.json"
-          printf '\n::notice title=Kernel backup summary::%s\n' "$(python -c '
-          import json, sys
-          d = json.load(open(sys.argv[1]))
-          keep = ("title", "kernel_type", "language", "is_private", "structure")
-          print(json.dumps({k: d.get(k) for k in keep}, separators=(",", ":")))
-          ' "$RUNNER_TEMP/kernel-backup-summary.json")"
 
           PAYLOAD="$RUNNER_TEMP/galfold-kaggle-kernel"
           MODE_ARGS=()
           if [ -n "${RUN_MODE_INPUT:-}" ]; then
             MODE_ARGS=(--mode "$RUN_MODE_INPUT")
           fi
+          if [ -n "${ATTACH_DATASET_ID:-}" ]; then
+            if ! kaggle datasets files "$ATTACH_DATASET_ID" > /dev/null 2>&1; then
+              echo "::error::Cannot access TNG dataset: ${ATTACH_DATASET_ID}"
+              exit 1
+            fi
+            MODE_ARGS+=(--dataset-source "$ATTACH_DATASET_ID")
+          fi
           python scripts/kaggle/build_payload.py \
-            --config infra/kaggle/submit.json \
+            --config "${KAGGLE_CONFIG}" \
             --template infra/kaggle/remote_runner.py \
             --output "$PAYLOAD" \
             --commit "${REQUESTED_COMMIT}" \
             "${MODE_ARGS[@]}"
-          ACCELERATOR="$(python -c 'import json; print(json.load(open("infra/kaggle/submit.json", encoding="utf-8")).get("accelerator", "NvidiaTeslaT4"))')"
+          ACCELERATOR="$(python -c 'import json; print(json.load(open("'"${KAGGLE_CONFIG}"'", encoding="utf-8")).get("accelerator", "NvidiaTeslaT4"))')"
           kaggle kernels push \
             --path "$PAYLOAD" \
             --accelerator "$ACCELERATOR" \
@@ -251,7 +324,7 @@ jobs:
           fetch_logs() {
             echo "Fetching remote kernel logs (best effort):"
             kaggle kernels logs "$KAGGLE_KERNEL_ID" > "$LOGS" 2>&1 \
-              && echo "Logs captured ($(wc -l < "$LOGS") lines)." \
+              && echo "Logs captured ($(wc -l  "$LOGS") lines)." \
               || echo "::warning::Log retrieval failed (rc=$?)"
           }
 
@@ -277,7 +350,7 @@ jobs:
                 # Surface the raw status line (contains Kaggle's Failure
                 # message) as an annotation — log download hosts may be
                 # unreachable from operator sandboxes.
-                echo "::error::Remote kernel ended in state '${STATE}': $(tr '\n' ' ' < "$RAW" | head -c 3000)"
+                echo "::error::Remote kernel ended in state '${STATE}': $(tr '\n' ' '  "$RAW" | head -c 3000)"
                 # Best-effort failure diagnostics; the step still fails below.
                 kaggle kernels output "$KAGGLE_KERNEL_ID" \
                   --path "$RUNNER_TEMP/galfold-kaggle-output" \
@@ -334,7 +407,7 @@ jobs:
           if [ "$RUN_OPERATION" = "collect" ]; then
             kaggle kernels status "$KAGGLE_KERNEL_ID" \
               > "$RUNNER_TEMP/status_raw.txt" 2>&1 || true
-            echo "::notice title=Remote-status::$(tr '\n' ' ' < "$RUNNER_TEMP/status_raw.txt" | head -c 1000)"
+            echo "::notice title=Remote-status::$(tr '\n' ' '  "$RUNNER_TEMP/status_raw.txt" | head -c 1000)"
             kaggle kernels logs "$KAGGLE_KERNEL_ID" \
               > "$RUNNER_TEMP/kernel_logs.txt" 2>&1 || true
             echo "::notice title=Remote-log-tail::$(tail -c 4000 "$RUNNER_TEMP/kernel_logs.txt" | tr '\n' ' ')"
@@ -355,7 +428,7 @@ jobs:
             # reachable, so surface the small JSON diagnostics as notices.
             for f in "$REPORT" "$MANIFEST" "$SMOKE"; do
               if [ -n "$f" ] && [ -f "$f" ]; then
-                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' ' < "$f" | head -c 3000)"
+                echo "::notice title=Diagnostic:$(basename "$f")::$(tr -s '[:space:]' ' '  "$f" | head -c 3000)"
               fi
             done
             if [ -f "$RUNNER_TEMP/kernel_logs.txt" ]; then

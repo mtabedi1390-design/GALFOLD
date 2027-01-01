@@ -1,0 +1,17 @@
+{
+  "kernel_title": "GALFOLD GeoLift HVAE PR v2",
+  "mode": "geolift_train",
+  "accelerator": "NvidiaTeslaT4",
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "attach_tng_dataset": true,
+  "resume_from_release": true,
+  "expect_data_tier": "tng50_raw_cutout",
+  "time_budget_s": 3000,
+  "epochs": 40,
+  "run_tests": true,
+  "half_extent_kpc": 24.0,
+  "batch_size": 8,
+  "kernel_run_timeout_seconds": 4200
+}

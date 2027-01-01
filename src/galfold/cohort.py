@@ -56,6 +56,7 @@ def parse_catalogue(text: str) -> List[Dict[str, float]]:
                 "gas_mass": float(parts[2]) if len(parts) > 2 else float("nan"),
                 "dm_mass": float(parts[3]) if len(parts) > 3 else float("nan"),
                 "sfr": float(parts[4]) if len(parts) > 4 else float("nan"),
+                "half_mass_radius": float(parts[5]) if len(parts) > 5 else float("nan"),  # stellar half-mass radius [kpc]
             }
         )
     ids = [r["subhalo_id"] for r in rows]

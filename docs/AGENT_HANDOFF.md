@@ -237,6 +237,7 @@ also limits spatial detail. There is no population-level or calibrated-
 uncertainty claim.
 
 
+
 ---
 
 ## Update 21 December 2026 — branch integration
@@ -313,3 +314,154 @@ CI without the `torch` extra.
 canonical galaxy inputs (§6 requirements), or — if data remains
 unavailable — raise the KL/capacity schedule and re-run the synthetic
 experiment at 64³ with GPU before any real-data claim.
+
+---
+
+## Update 29 December 2026 — GeoLift-HVAE-PR implemented and unit/integration-tested
+
+**TASK ID:** GEOLIFT-HVAE-PR full architecture implementation
+**STATUS:** partial (implementation + tests + CPU-synthetic training complete;
+real-data training and GPU execution blocked)
+**BRANCH:** `geolift/hvae-pr` (isolated; `main` untouched)
+
+**Commits:** `db3e9ad` (contracts/encoder/lifting) → `f69313f`
+(teacher/pairformer) → `bef136e` (latent/structure) → `5f3841a`
+(operators/residual/recycling) → `f266119` (adaptive field + integrated
+model) → `90656fe` (data/configs) → `7361908` (trainer/evaluation) →
+`4470267` (tests part 1) → `ec43815` (four defect fixes: evaluator/trainer)
+→ `3512d07` (adaptive_field fix) → `a748e8c` (tests part 2, E–H) →
+`0a5e936` (tests part 3, I–J + trainer/eval; suite complete) → `95f6f01`
+(training + evaluation CLIs, Kaggle `geolift_train` kernel mode) →
+this push: `docs/GEOLIFT_HVAE_PR_STATUS.md` + this handoff update.
+
+**TESTS AND RESULTS:** full repo suite 339 passed / 2 skipped (skips =
+real-cohort gates; no cohort present this session). Evidence classes used
+exactly per §21 of the brief; GPU-EXECUTED and REAL-DATA-TESTED are
+deliberately NOT claimed.
+
+**Execution evidence:** CPU-synthetic 12-epoch training through the real
+CLI (loss 337.8→14.3 monotonic, NLL 1.02→0.12, conservation O(1e-7));
+Student-only held-out evaluation (TV 0.549; mass head far from converged —
+smoke-scale sanity, not performance).
+
+**Defects fixed this session (each regression-tested):** batched
+`radial_profile`; `extract_subvolume` box/mass bug; trainer/evaluator
+target-grid vs npz-grid mismatch (the smoke/kaggle_gpu presets were
+un-runnable on the real cohort); 0-dim tensor slicing in
+`evaluate_dataset`.
+
+**UNVERIFIED ITEMS / exact blockers:**
+1. No Kaggle credential in this session → `geolift_train` GPU mode
+   implemented but unexecuted.
+2. The retained TNG npz cohort is not in this session's filesystem
+   (`tng_data/processed/` is empty; sandbox recycled; prior local
+   working tree lost) → no real-data training; no prior GeoLift training
+   metrics exist anywhere to retrieve (the prior branch commits are
+   source+tests only). The local GNL-XL campaign (different model
+   family) completed separately: best val TV 0.2995, test TV 0.3089 —
+   recorded for provenance, NOT claimed for GeoLift.
+3. Camera gauge (roll/parity/depth-sign) still unverified per
+   docs/CAMERA_FRAME_CONTRACT.md; RT/instrument operators UNSUPPORTED.
+
+**RISKS / LIMITATIONS:** single-seed CPU evidence; uncertainty probe not
+a validated calibration; smoke-scale mass head far from convergence.
+
+**NEXT TASK:** (a) provision Kaggle credential + attach the private TNG
+npz dataset, dispatch `run_mode=geolift_train`, record
+GPU-EXECUTED/TRAINED evidence; or (b) restore the npz cohort and run
+`--variant cpu_small` real-data training on CPU.
+
+**Full report:** `docs/GEOLIFT_HVAE_PR_STATUS.md`.
+
+---
+
+## GeoLift-HVAE-PR v2 — 2026-12-29 (branch `geolift/hvae-pr-v2`, base `geolift/hvae-pr`@03943d2)
+
+**Mission:** full-architecture implementation, integration, testing and training
+of GeoLift-HVAE-PR (brief: `docs/GEOLIFT_HVAE_PR_IMPLEMENTATION.md`).
+
+**Audit outcome (source-level, not report-level):** the v1 branch had every
+component nominally present but the integrated graph was broken in twelve places
+(listed with fixes in `docs/GEOLIFT_HVAE_PR_STATUS.md` §1) — most importantly a
+spatially scrambled decoder layout, an unused recycling feedback path, unlearned
+"adaptive" refinement (uniform splits), unused multi-scale features, a wrong
+view→pixel mapping in the lifting, and a canonical schema without the
+genuine-star (SFT>0) guarantee.
+
+**Delivered:** complete v2 implementation (17 modules, 36 architecture tests +
+220 repository tests green locally), `docs/GEOLIFT_HVAE_PR_IMPLEMENTATION.md`
+(tensor / coordinate / unit / mode contracts), v2 evidence report, Kaggle
+`geolift_train` mode (now dispatchable: payload allow-list, push-request
+parameters, data-tier discovery, remote tests, artefact/release publication),
+torch CI job, SFT>0 data contract end to end (`adapters/tng_raw.py`).
+
+**Evidence classes (honestly labelled):** IMPLEMENTED, UNIT-TESTED,
+INTEGRATION-TESTED (local); TRAINED on CPU with the *synthetic-native* tier
+(see report §3 — not TNG, not real data). NOT claimed: REAL-DATA-TESTED,
+GPU-EXECUTED, INDEPENDENTLY-VALIDATED.
+
+**Exact blockers:** (1) GitHub connector write confirmation timed out twice in
+this session → branch exists as `download/geolift-hvae-pr-v2.bundle` / `.patch`;
+pushing the branch (which contains `infra/kaggle/requests/*.json`) triggers the
+Kaggle GPU run through the audited workflow. (2) No TNG credential anywhere
+reachable (API 403; no public mirror exists) → real-data tier untested.
+
+**Next task:** push `geolift/hvae-pr-v2` (or apply the bundle), confirm the Kaggle
+workflow run (GEOLIFT notices / release assets), then record GPU-EXECUTED and
+TRAINED(GPU) evidence in the report; with a `TNG_API_KEY`, run the `cutout` tier.
+
+## 2026-12-29 — GeoLift v2.1: authenticated TNG acquisition + real-data training path
+
+**Credentials/infrastructure (owner-confirmed):** `TNG_API_KEY` is a GitHub
+Actions secret (validity confirmed by the owner against the official API);
+`KAGGLE_API_TOKEN` and `KAGGLE_KERNEL_ID` are the existing Actions
+secret/variable. Values are never printed, logged, committed or copied into
+Kaggle. GitHub Actions secrets are not available inside Kaggle notebooks.
+
+**What was added (branch `geolift/hvae-pr-v2`):**
+- `scripts/data/acquire_tng_cohort.py` — mass-stratified TNG50-1 snapshot-99
+  cohort from the authenticated cutout endpoint; HTTP failures classified by
+  cause (401/403/404/429/5xx/transport); raw cutout → canonical schema 1.1.0
+  via `convert_raw_cutout` (SFT>0 enforced, gzip); manifest + dataset_info.
+- `.github/workflows/tng-acquire.yml` — push on `infra/tng/requests/**`:
+  acquires with `secrets.TNG_API_KEY`, publishes the canonical catalogs as a
+  **private Kaggle dataset** (`<owner>/galfold-tng50-cutouts` or
+  `vars.KAGGLE_TNG_DATASET_ID`), then dispatches `kaggle-runner.yml` with
+  `infra/kaggle/geolift_train_cutout.json` (`attach_tng_dataset`).
+- `kaggle-runner.yml` — `config` dispatch input, dataset attachment
+  (`--dataset-source`, existence-checked before push).
+- `remote_runner.py` — presence-only probe of the Kaggle Notebook Secret
+  `TNG_API_KEY` in `runtime_report.json`; `half_extent_kpc`/`batch_size`/
+  `lr`/`width` pass-through.
+- Real-data domain handling: stars outside |x| < E are excluded from target,
+  views and Teacher states (never clipped to the edge); `mass_fraction_in_box`
+  recorded per galaxy. `geolift_train.py --half-extent`.
+- Tests: `tests/geolift/test_tng_acquisition.py` (cohort determinism, failure
+  classification, closed fail without key, fake-endpoint end-to-end, no
+  credential in outputs, in-box exclusion, payload dataset source).
+- The synthetic push request `infra/kaggle/requests/2026-12-29-geolift-v2-train.json`
+  was removed so that the first kernel run is the real-data one; the synthetic
+  GPU config (`infra/kaggle/geolift_train.json`) remains dispatchable manually.
+
+**Kaggle Notebook Secrets:** whether `TNG_API_KEY` is attached there is not
+observable from outside; the kernel reports it (present/absent) in
+`runtime_report.json`. The dataset route does not require it.
+
+**Evidence state:** acquisition + real-data training are IMPLEMENTED /
+UNIT-TESTED only until the workflows have actually run; no REAL-DATA-TESTED
+or GPU-EXECUTED claim is made here. After a run, record the acquisition
+manifest (counts, failure classes, wind-phase exclusions) and the training
+summary/eval in `docs/GEOLIFT_HVAE_PR_STATUS.md`.
+
+**v2.2 additions (same branch):** acquisition is fail-closed end to end (authentication
+pre-check → subhalo validation → raw-cutout validation → SFT>0 conversion → API mass
+consistency → enclosed-mass fractions → completeness verification incl. a credential byte
+search → content declaration "intrinsic stellar particle catalogs only"); acquisition
+evidence is published as a prerelease `tng-cohort-<run>` and the private Kaggle dataset is
+verified (owner, id, file count/sizes). The kernel validates the runtime before training
+(GPU/CUDA/memory, data mount, HDF5 readability, loader throughput, AMP, budget) and refuses to
+run if the expected real-data tier is not attached (`expect_data_tier`). Training writes
+recovery checkpoints every 300 s (complete state + dataset-manifest hash), skips non-finite
+steps, never overwrites the best checkpoint with an unvalidated one, and resumes from the
+latest release checkpoint through the private dataset `galfold-geolift-resume`. Tests:
+`tests/geolift/test_tng_acquisition.py` (14), `tests/geolift/test_recovery_and_runtime.py` (6).

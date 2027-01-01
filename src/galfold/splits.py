@@ -65,6 +65,21 @@ def _group_key(identity: GalaxyIdentity, policy: TemporalGroupingPolicy) -> str:
     return "|".join(parts)
 
 
+def split_counts(n_groups: int, fractions: Mapping[str, float]) -> dict[str, int]:
+    """Exact per-split group counts for ``n_groups`` groups (sum equals ``n_groups``).
+
+    ``train`` and ``validation`` are rounded to the nearest integer of their
+    fractions; ``test`` receives the remainder so the counts always sum to the
+    number of groups (for 1,000 groups and 0.8/0.1/0.1 this is exactly
+    800/100/100).
+    """
+    n_train = int(round(float(fractions["train"]) * n_groups))
+    n_validation = int(round(float(fractions["validation"]) * n_groups))
+    n_train = min(max(n_train, 0), n_groups)
+    n_validation = min(max(n_validation, 0), n_groups - n_train)
+    return {"train": n_train, "validation": n_validation, "test": n_groups - n_train - n_validation}
+
+
 def assign_splits(
     identities: Iterable[GalaxyIdentity],
     *,
@@ -72,8 +87,24 @@ def assign_splits(
     fractions: Mapping[str, float] | None = None,
     version: str = "1.0.0",
     temporal_grouping_policy: TemporalGroupingPolicy = TemporalGroupingPolicy.OBJECT_LINEAGE,
+    exact_counts: bool = False,
 ) -> SplitManifest:
-    """Assign stable galaxy groups deterministically, independent of row order."""
+    """Assign stable galaxy groups deterministically, independent of row order.
+
+    Default (``exact_counts=False``): every group key is hashed with the seed
+    and assigned by threshold, so split sizes follow a binomial fluctuation
+    around the requested fractions.
+
+    ``exact_counts=True``: the same per-key hash values are *ranked* and the
+    groups with the smallest hashes fill ``train`` up to exactly
+    ``round(f_train * n)``, the next ones fill ``validation`` and the rest fill
+    ``test``. The assignment is still a pure function of ``(seed, group_key)``
+    (galaxy identity), deterministic, order-independent and leakage-free, but
+    the split sizes are exact — required when a run must train on exactly
+    800 / validate on 100 / test on 100 galaxies. For a given seed the ranking
+    is a total order on keys, so ties across different keys cannot occur in
+    practice; the key itself breaks them deterministically.
+    """
     if fractions is None:
         fractions = {"train": 0.8, "validation": 0.1, "test": 0.1}
     normalized = {key: float(value) for key, value in fractions.items()}
@@ -96,13 +127,24 @@ def assign_splits(
             raise ValueError("Conflicting identity data for snapshot-scoped group.")
         keys[key] = pair
 
-    thresholds = (normalized["train"], normalized["train"] + normalized["validation"])
+    def hash_value(key: str) -> int:
+        return int.from_bytes(hashlib.sha256(f"{seed}:{key}".encode("utf-8")).digest()[:8], "big")
+
     assignments: dict[str, str] = {}
-    for key in sorted(keys):
-        digest = hashlib.sha256(f"{seed}:{key}".encode("utf-8")).digest()
-        value = int.from_bytes(digest[:8], "big") / 2**64
-        split = "train" if value < thresholds[0] else "validation" if value < thresholds[1] else "test"
-        assignments[key] = split
+    if exact_counts:
+        counts = split_counts(len(keys), normalized)
+        ordered = sorted(keys, key=lambda key: (hash_value(key), key))
+        boundaries = (counts["train"], counts["train"] + counts["validation"])
+        for rank, key in enumerate(ordered):
+            split = ("train" if rank < boundaries[0]
+                     else "validation" if rank < boundaries[1] else "test")
+            assignments[key] = split
+    else:
+        thresholds = (normalized["train"], normalized["train"] + normalized["validation"])
+        for key in sorted(keys):
+            value = hash_value(key) / 2**64
+            split = "train" if value < thresholds[0] else "validation" if value < thresholds[1] else "test"
+            assignments[key] = split
     manifest = SplitManifest(assignments, int(seed), version, normalized, temporal_grouping_policy)
     manifest.validate()
     return manifest

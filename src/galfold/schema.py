@@ -9,7 +9,9 @@ import numpy as np
 
 
 SCHEMA_NAME = "galfold.canonical_particle_catalog"
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
+SUPPORTED_SCHEMA_VERSIONS = ("1.0.0", "1.1.0")
+GENUINE_STAR_FILTER = "GFM_StellarFormationTime>0"
 
 
 @dataclass(frozen=True)
@@ -81,9 +83,15 @@ class CanonicalParticleCatalog:
     metadata: Mapping[str, Any] | None = None
     schema_name: str = SCHEMA_NAME
     schema_version: str = SCHEMA_VERSION
+    # v1.1.0: genuine-star guarantee. ``stellar_formation_time`` (TNG
+    # GFM_StellarFormationTime, in scale factor) must be > 0 for every
+    # particle; ``genuine_star_filter`` names the applied filter. A catalog
+    # without both cannot prove wind-phase particles were excluded.
+    stellar_formation_time: Optional[np.ndarray] = None
+    genuine_star_filter: Optional[str] = None
 
-    def validate(self) -> None:
-        if self.schema_name != SCHEMA_NAME or self.schema_version != SCHEMA_VERSION:
+    def validate(self, require_genuine_stars: bool = False) -> None:
+        if self.schema_name != SCHEMA_NAME or self.schema_version not in SUPPORTED_SCHEMA_VERSIONS:
             raise ValueError(f"Unsupported catalog schema {self.schema_name}@{self.schema_version}.")
         if self.particle_type != "PartType4":
             raise ValueError("This catalog contract currently accepts stellar PartType4 only.")
@@ -107,7 +115,34 @@ class CanonicalParticleCatalog:
                 raise ValueError("particle_ids must have shape (N,) aligned with coordinates.")
             if len(np.unique(ids)) != len(ids):
                 raise ValueError("particle_ids must be unique within the catalog.")
+        self._validate_genuine_stars(require_genuine_stars)
         self.provenance.validate()
+
+    def _validate_genuine_stars(self, require: bool) -> None:
+        sft = None if self.stellar_formation_time is None else np.asarray(self.stellar_formation_time)
+        if sft is not None:
+            if sft.ndim != 1 or sft.shape[0] != np.asarray(self.coordinates_physical_kpc).shape[0]:
+                raise ValueError("stellar_formation_time must be an (N,) array aligned with coordinates.")
+            if not np.isfinite(sft).all() or not (sft > 0).all():
+                raise ValueError(
+                    "stellar_formation_time must be finite and > 0 for every particle: "
+                    "wind-phase particles (GFM_StellarFormationTime == 0) must be excluded.")
+            if self.genuine_star_filter != GENUINE_STAR_FILTER:
+                raise ValueError(f"genuine_star_filter must be {GENUINE_STAR_FILTER!r} when SFT is present.")
+        elif require:
+            raise ValueError(
+                "Genuine-star filter cannot be established: the catalog carries no "
+                "stellar_formation_time field (Coordinates+Masses-only acquisition does not "
+                "prove wind-phase exclusion). Re-acquire with GFM_StellarFormationTime.")
+
+    @property
+    def genuine_stars_proven(self) -> bool:
+        """True only when every particle is proven to be a genuine star (SFT > 0)."""
+        try:
+            self._validate_genuine_stars(require=True)
+            return True
+        except ValueError:
+            return False
 
     @property
     def particle_count(self) -> int:
