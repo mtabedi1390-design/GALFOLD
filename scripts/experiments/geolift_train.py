@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import shutil
 import os
@@ -178,6 +179,56 @@ def loss_curves(events_path: Path, csv_path: Path) -> dict:
                                   if vals[e].get("val_tv") is not None), None)}
 
 
+def flat_parameters(model) -> torch.Tensor:
+    return torch.cat([p.detach().double().flatten().cpu() for p in model.parameters()])
+
+
+def parameter_change(before: torch.Tensor, model) -> dict:
+    """Proof that optimiser updates changed the weights (relative to ``before``)."""
+    after = flat_parameters(model)
+    delta = after - before
+    l2_before = float(before.norm())
+    return {"tensors": int(sum(1 for _ in model.parameters())),
+            "max_abs_change": float(delta.abs().max()),
+            "l2_before": l2_before, "l2_rel_change": float(delta.norm() / max(l2_before, 1e-30)),
+            "changed": bool(float(delta.abs().max()) > 0.0)}
+
+
+def resume_drill(trainer, out: Path) -> dict:
+    """Reload the last recovery checkpoint and continue with one optimiser update.
+
+    Proves the recovery path on the training device: weights, optimizer, scheduler,
+    scaler, RNG, epoch and step are restored from the file, the next update of the
+    plan is taken, and the weights move again. Nothing is saved afterwards: the
+    checkpoints keep the state of the finished training.
+    """
+    path = out / "checkpoint_last.pt"
+    if not path.exists():
+        return {"performed": False, "reason": "no checkpoint_last.pt"}
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    saved_step = int(ck.get("step", -1))
+    params_before = flat_parameters(trainer.model)
+    step_before = trainer.step
+    trainer.load_checkpoint(str(path))
+    restored = {"step": trainer.step, "epoch": trainer.epoch, "scheduler_total_steps": trainer.total_steps,
+                "optimizer_state_entries": len(trainer.opt.state),
+                "scheduler_restored": trainer.sched is not None and bool(trainer.sched.state_dict()),
+                "scaler": ("amp_disabled" if not trainer.scaler.is_enabled() else bool(trainer.scaler.state_dict()))}
+    ds, cfg = trainer.train_ds, trainer.cfg
+    order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed + trainer.epoch)).tolist()
+    start = min(trainer._resume_batch_offset * cfg.batch_size, max(len(order) - 1, 0))
+    group = []
+    for j in range(max(1, int(getattr(cfg, "grad_accum", 1)))):
+        lo = (start + j * cfg.batch_size) % len(order)
+        group.append((batch_collate([ds[i] for i in order[lo:][:cfg.batch_size]]), None))
+    parts = trainer.run_group(group, trainer.epoch)
+    return {"performed": True, "checkpoint_step": saved_step, "step_before_reload": step_before,
+            "step_after_update": trainer.step, "update_taken": trainer.step == saved_step + 1,
+            "grad_finite": parts.get("grad_finite"), "restored": restored,
+            "params_changed_after_reload": parameter_change(params_before, trainer.model)["changed"],
+            "optimizer_state_restored": restored["optimizer_state_entries"] > 0}
+
+
 def verify_checkpoint(model, out: Path) -> dict:
     """Strict reload of the best/last checkpoints; parameter count and hashes."""
     res = {}
@@ -198,6 +249,80 @@ def verify_checkpoint(model, out: Path) -> dict:
     return res
 
 
+def _is_cuda_oom(exc: BaseException) -> bool:
+    return isinstance(exc, getattr(torch.cuda, "OutOfMemoryError", ())) or (
+        isinstance(exc, RuntimeError) and "out of memory" in str(exc).lower())
+
+
+def fit_batch_size(trainer, cfg, order, ds, max_fraction: float = 0.80) -> dict:
+    """Largest batch <= ``cfg.batch_size`` whose training step fits the accelerator.
+
+    On CUDA the configured batch can exceed the device (measured on the CPU
+    under 2-byte autocast: one sample of the production grid-32 profile needs
+    several GB). Each candidate is attempted with one genuine teacher-assisted
+    step: an out-of-memory attempt is rolled back (no optimiser update has
+    happened at that point), the cache is emptied and the batch is halved until
+    the step's peak allocation stays below ``max_fraction`` of the device. A
+    step that fits is kept as a real training step. Off CUDA nothing is probed.
+    """
+    rec = {"probed": False, "batch_size_configured": int(cfg.batch_size), "batch_fit_attempts": []}
+    if not trainer.use_cuda:
+        rec["batch_size_effective"] = int(cfg.batch_size)
+        return rec
+    total = int(torch.cuda.get_device_properties(trainer.device).total_memory)
+    rec.update({"probed": True, "gpu_mem_total_mb": total / 2 ** 20})
+    bs = int(cfg.batch_size)
+    while True:
+        batch = batch_collate([ds[i] for i in order[:bs]])
+        torch.cuda.reset_peak_memory_stats()
+        attempt = {"batch_size": bs}
+        try:
+            trainer.train_step(batch, trainer.epoch)
+            torch.cuda.synchronize()
+        except Exception as exc:
+            if not _is_cuda_oom(exc):
+                raise
+            trainer.opt.zero_grad(set_to_none=True)
+            trainer.model.zero_grad(set_to_none=True)
+            torch.cuda.empty_cache()
+            attempt["outcome"] = "oom"
+            rec["batch_fit_attempts"].append(attempt)
+            if bs == 1:
+                raise RuntimeError(
+                    f"a batch of 1 does not fit the device ({total / 2 ** 30:.1f} GiB) at this "
+                    "model configuration; reduce the reasoner grid or width") from exc
+            bs = max(1, bs // 2)
+            continue
+        peak = int(torch.cuda.max_memory_allocated())
+        attempt.update({"outcome": "fits" if peak <= max_fraction * total else "above_fraction",
+                        "peak_alloc_mb": peak / 2 ** 20, "fraction_of_device": peak / total})
+        rec["batch_fit_attempts"].append(attempt)
+        if attempt["outcome"] == "fits":
+            break
+        if bs == 1:
+            break  # keep batch 1 even above the fraction: it ran without error
+        bs = max(1, bs // 2)
+    rec["batch_size_effective"] = bs
+    # keep the configured EFFECTIVE batch: the optimiser step is accumulated from
+    # micro-batches of the fitted size, so the optimisation semantics (samples per
+    # update, number of updates per epoch, schedule horizon) are those of the profile
+    cfg.grad_accum = max(1, math.ceil(rec["batch_size_configured"] / bs))
+    cfg.batch_size = bs
+    rec["grad_accum"] = int(cfg.grad_accum)
+    rec["effective_batch_size"] = int(cfg.grad_accum * bs)
+    trainer.steps_per_epoch = optimizer_steps_per_epoch(len(ds), cfg)
+    print(f"[geolift] batch fit: configured={rec['batch_size_configured']} effective={bs} "
+          f"grad_accum={cfg.grad_accum} (effective batch {rec['effective_batch_size']}) "
+          f"gpu_total_mb={rec['gpu_mem_total_mb']:.0f} attempts={rec['batch_fit_attempts']}", flush=True)
+    return rec
+
+
+def optimizer_steps_per_epoch(n_samples: int, cfg) -> int:
+    """Optimiser updates per epoch: micro-batches of ``cfg.batch_size`` grouped by ``cfg.grad_accum``."""
+    micro = max(1, math.ceil(n_samples / max(1, int(cfg.batch_size))))
+    return max(1, math.ceil(micro / max(1, int(getattr(cfg, "grad_accum", 1)))))
+
+
 def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, n_steps: int = 8) -> dict:
     """Size the epoch budget from MEASURED throughput instead of assumptions.
 
@@ -216,13 +341,19 @@ def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, 
     cfg_epochs_max = int(cfg.epochs)
     ds = trainer.train_ds
     order = torch.randperm(len(ds), generator=torch.Generator().manual_seed(cfg.seed)).tolist()
-    steps_per_epoch = max(1, math.ceil(len(ds) / max(1, int(cfg.batch_size))))
+    fit = fit_batch_size(trainer, cfg, order, ds)
+    steps_per_epoch = optimizer_steps_per_epoch(len(ds), cfg)
+    accum = int(cfg.grad_accum)
+    kept = sum(1 for a in fit["batch_fit_attempts"] if a.get("outcome") in ("fits", "above_fraction"))
     t_step = []
-    for k in range(min(n_steps, steps_per_epoch)):
-        idx = order[(k * cfg.batch_size) % len(order):][:cfg.batch_size]
-        batch = batch_collate([ds[i] for i in idx])
+    for k in range(kept, max(kept + 1, min(n_steps, steps_per_epoch))):
+        # one optimiser step = accum micro-batches (the same grouping as run_epoch)
+        group = []
+        for j in range(accum):
+            idx = order[((k * accum + j) * cfg.batch_size) % len(order):][:cfg.batch_size]
+            group.append((batch_collate([ds[i] for i in idx]), None))
         t0 = time.time()
-        trainer.train_step(batch, trainer.epoch)
+        trainer.run_group(group, trainer.epoch)
         if trainer.use_cuda:
             torch.cuda.synchronize()
         t_step.append(time.time() - t0)
@@ -261,6 +392,11 @@ def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, 
                   "epochs_effective": cfg.epochs, "teacher_epochs": cfg.teacher_epochs,
                   "distill_epochs": cfg.distill_epochs, "one_cycle_total_steps": trainer.total_steps,
                   "one_cycle_total_steps_before": old_total,
+                  "batch_size_configured": fit["batch_size_configured"],
+                  "batch_size_effective": fit["batch_size_effective"],
+                  "grad_accum": fit.get("grad_accum", 1), "effective_batch_size": fit.get("effective_batch_size"),
+                  "batch_fit_attempts": fit["batch_fit_attempts"],
+                  "gpu_mem_total_mb": fit.get("gpu_mem_total_mb"),
                   "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if trainer.use_cuda else 0.0})
     return {"steps_measured": len(t_step), "step_wall_s_median": step_s, "step_wall_s_all": t_step,
             "validation_wall_s": val_s, "steps_per_epoch": steps_per_epoch, "estimated_epoch_s": epoch_s,
@@ -268,6 +404,11 @@ def calibrate_budget(trainer, cfg, time_budget_s: float, eval_reserve_s: float, 
             "teacher_epochs": int(cfg.teacher_epochs), "distill_epochs": int(cfg.distill_epochs),
             "time_budget_s": time_budget_s, "eval_reserve_s": eval_reserve_s,
             "one_cycle_total_steps": trainer.total_steps,
+            "batch_size_configured": fit["batch_size_configured"],
+            "batch_size_effective": fit["batch_size_effective"],
+            "grad_accum": fit.get("grad_accum", 1), "effective_batch_size": fit.get("effective_batch_size"),
+            "batch_fit_attempts": fit["batch_fit_attempts"],
+            "gpu_mem_total_mb": fit.get("gpu_mem_total_mb"),
             "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if trainer.use_cuda else 0.0,
             "samples_per_s_estimate": cfg.batch_size / max(step_s, 1e-9)}
 
@@ -307,6 +448,9 @@ def main(argv=None):
                     help="checkpoint path to resume from (e.g. a prior run's geolift_checkpoint_last.pt "
                          "attached as a Kaggle input); copied into --out and continued")
     ap.add_argument("--no-eval", action="store_true")
+    ap.add_argument("--resume-drill", action="store_true",
+                    help="after training: reload the last checkpoint (weights, optimizer, scheduler, RNG, step) "
+                         "and run one more optimiser update from it, proving the recovery path on this device")
     ap.add_argument("--eval-max-galaxies", type=int, default=0)
     args = ap.parse_args(argv)
 
@@ -330,6 +474,9 @@ def main(argv=None):
     t0 = time.time()
     train_ds, val_ds, test_ds, info = _datasets(args, cfg)
     model = GeoLiftHVAEPR(**{**cfg.model_kwargs(), "n_views": args.n_views})
+    # recompute reasoner/decoder intermediates in backward (same function and gradients)
+    model.activation_checkpointing = bool(getattr(cfg, "activation_checkpointing", False))
+    model.reasoner.checkpoint_blocks = model.activation_checkpointing
     if args.random_cameras:
         model.image_half_extent = cfg.half_extent * float(np.sqrt(3.0))
     model = model.to(device)
@@ -357,9 +504,10 @@ def main(argv=None):
         # (optimizer, scheduler and RNG state are restored above); it never
         # re-calibrates, which would rebuild the schedule with a shorter horizon.
         plan = ck.get("config") or {}
-        for key in ("epochs", "teacher_epochs", "distill_epochs"):
+        for key in ("epochs", "teacher_epochs", "distill_epochs", "batch_size", "grad_accum"):
             if key in plan:
-                setattr(cfg, key, int(plan[key]))
+                setattr(cfg, key, int(plan[key]))  # the fitted micro-batch and its accumulation too
+        trainer.steps_per_epoch = optimizer_steps_per_epoch(len(train_ds), cfg)
         resumed_plan = {"resumed": True, "resumed_from": str(resume_path), "resumed_step": int(trainer.step),
                         "resumed_epoch": int(trainer.epoch), "resumed_mid_epoch_at_batch": int(trainer._resume_batch_offset),
                         "planned_epochs": int(cfg.epochs), "planned_teacher_epochs": int(cfg.teacher_epochs),
@@ -371,6 +519,7 @@ def main(argv=None):
           f"n_train={len(train_ds)} n_val={len(val_ds)} n_test={len(test_ds)}", flush=True)
     split_report = {"train": dataset_info(train_ds), "validation": dataset_info(val_ds) if val_ds is not None else None,
                     "test": dataset_info(test_ds) if test_ds is not None else None}
+    params_before_training = flat_parameters(model)
     calibration = resumed_plan
     train_budget = args.time_budget_s
     if args.budget_from_throughput and args.time_budget_s and resumed_plan is None:
@@ -381,8 +530,13 @@ def main(argv=None):
         # the calibration steps are real training steps: their wall time is part of the budget
         train_budget = max(60.0, args.time_budget_s - (time.time() - t_cal))
     res = trainer.train(epochs=cfg.epochs, time_budget_s=train_budget, max_steps=args.max_steps)
+    # training counts are fixed here: the resume drill below takes one extra update on purpose
+    train_counts = {"steps": res["steps"], "grad_finite_steps": trainer.grad_finite_steps,
+                    "grad_nonfinite_skipped": trainer.grad_nonfinite_skipped, "checkpoint_saves": trainer.checkpoint_saves}
     curves = loss_curves(out / "events.jsonl", out / "loss_curves.csv")
     ckpt_verify = verify_checkpoint(model, out)
+    drill = resume_drill(trainer, out) if args.resume_drill else {"performed": False, "reason": "not requested"}
+    param_change = parameter_change(params_before_training, model)
     info_full = {**info, "enclosed_mass_fraction": enclosed_fraction_stats(train_ds, val_ds, test_ds)}
     summary = {"variant": args.variant, "device": device, "data": info_full, "config": cfg.__dict__,
                "params": model.parameter_count(), "steps": res["steps"], "best": res["best"],
@@ -394,9 +548,10 @@ def main(argv=None):
                "python": platform.python_version(), "numpy": np.__version__,
                "data_tier": info.get("tier", info.get("dataset_class")),
                "dataset_manifest": trainer.dataset_manifest, "run_metadata": trainer.run_metadata,
-               "resume_from": trainer.resume_from, "checkpoint_saves": trainer.checkpoint_saves,
-               "grad_finite_steps": trainer.grad_finite_steps, "grad_nonfinite_skipped": trainer.grad_nonfinite_skipped,
+               "resume_from": trainer.resume_from, "checkpoint_saves": train_counts["checkpoint_saves"],
+               "grad_finite_steps": train_counts["grad_finite_steps"], "grad_nonfinite_skipped": train_counts["grad_nonfinite_skipped"],
                "loss_curves": curves, "checkpoint_verification": ckpt_verify,
+               "parameter_change": param_change, "resume_drill": drill,
                "checkpoint_sha256": _sha256(out / "checkpoint_best.pt") if (out / "checkpoint_best.pt").exists() else None,
                "checkpoint_last_sha256": _sha256(out / "checkpoint_last.pt") if (out / "checkpoint_last.pt").exists() else None,
                "batches_verified_real": verify_real_batches(train_ds, info),
