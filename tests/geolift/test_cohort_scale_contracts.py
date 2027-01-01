@@ -363,9 +363,9 @@ def test_prefetched_pipeline_feeds_train_step_the_serial_inputs(tmp_path):
     seen = []
     original = prefetched.train_step
 
-    def spy(batch, epoch, teacher_states=None):
+    def spy(batch, epoch, teacher_states=None, **accum):
         seen.append((batch, teacher_states))
-        return original(batch, epoch, teacher_states=teacher_states)
+        return original(batch, epoch, teacher_states=teacher_states, **accum)
 
     prefetched.train_step = spy
     a, b = serial.run_epoch(0), prefetched.run_epoch(0)

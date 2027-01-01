@@ -105,6 +105,7 @@ class GeoLiftTrainer:
         self._epoch_batches_done = 0
         self._resume_batch_offset = 0
         self.resumed_mid_epoch = None
+        self._group_nonfinite = False  # a non-finite micro-batch poisons its whole optimiser step
         self.dataset_manifest: Dict[str, object] = {}   # set by the CLI (tier, counts, manifest hash)
         self.run_metadata: Dict[str, object] = {}        # git commit, software versions, host
         self.resume_from: Optional[str] = None
@@ -195,10 +196,22 @@ class GeoLiftTrainer:
         return "refinement"
 
     # ---- one optimisation step --------------------------------------------------------
-    def train_step(self, batch: dict, epoch: int, teacher_states=None) -> dict:
+    def train_step(self, batch: dict, epoch: int, teacher_states=None, *, micro_weight: float = 1.0,
+                   finalize: bool = True, first: bool = True) -> dict:
+        """Forward/backward of one micro-batch; the optimiser update at ``finalize``.
+
+        Gradient accumulation: ``run_group`` calls this once per micro-batch of an
+        optimiser step with ``micro_weight`` = the micro-batch's share of the step's
+        samples, so the accumulated gradient equals the gradient of the mean loss over
+        the whole (effective) batch. Only the last call (``finalize``) clips, applies
+        the update, advances the schedule and counts the step.
+        """
         cfg = self.cfg
         stage = self._stage(epoch)
         self.model.train()
+        if first:
+            self.opt.zero_grad(set_to_none=True)
+            self._group_nonfinite = False
         images = batch["images"].to(self.device, non_blocking=True)
         observed = batch["views_mass"].to(self.device, non_blocking=True)
         kw = self._model_kwargs(batch)
@@ -232,13 +245,23 @@ class GeoLiftTrainer:
             out = self.model(images, observed=observed, teacher_states=None,
                              mode=ReasonerMode.STUDENT, use_sample=cfg.use_sample, **kw)
             loss, parts = self._losses(out, batch, teacher_states, epoch, stage)
-        self.opt.zero_grad(set_to_none=True)
         if not torch.isfinite(loss):
-            # a non-finite loss never reaches the weights; it is counted and reported
-            self.grad_nonfinite_skipped += 1
-            parts["grad_norm"] = float("nan"); parts["step_skipped"] = 1.0; parts["stage"] = stage
+            # a non-finite loss never reaches the weights: the whole optimiser step it
+            # belongs to is discarded and counted
+            self._group_nonfinite = True
+        else:
+            self.scaler.scale(loss * micro_weight).backward()
+        if not finalize:
+            parts["grad_norm"] = float("nan"); parts["grad_finite"] = float("nan")
+            parts["step_skipped"] = 1.0 if self._group_nonfinite else 0.0; parts["stage"] = stage
             return parts
-        self.scaler.scale(loss).backward()
+        if self._group_nonfinite:
+            self.opt.zero_grad(set_to_none=True)
+            self.grad_nonfinite_skipped += 1
+            self.step += 1
+            parts["grad_norm"] = float("nan"); parts["grad_finite"] = 0.0; parts["step_skipped"] = 1.0
+            parts["stage"] = stage
+            return parts
         self.scaler.unscale_(self.opt)
         gn = nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip)
         finite = bool(torch.isfinite(gn)) if torch.is_tensor(gn) else (gn == gn)
@@ -257,6 +280,20 @@ class GeoLiftTrainer:
         parts["stage"] = stage
         return parts
 
+    def run_group(self, group: list, epoch: int) -> dict:
+        """One optimiser step over ``group`` = [(batch, teacher_states), ...] micro-batches.
+
+        Every micro-batch contributes its share of the step's mean loss; with a single
+        micro-batch this is exactly the plain training step.
+        """
+        total = float(sum(int(b["images"].shape[0]) for b, _ in group))
+        parts = {}
+        for gi, (batch, states) in enumerate(group):
+            parts = self.train_step(batch, epoch, teacher_states=states,
+                                    micro_weight=int(batch["images"].shape[0]) / max(total, 1.0),
+                                    finalize=gi == len(group) - 1, first=gi == 0)
+        return parts
+
     # ---- epochs -----------------------------------------------------------------------
     def run_epoch(self, epoch: int, quiet: bool = False) -> dict:
         cfg = self.cfg
@@ -270,10 +307,12 @@ class GeoLiftTrainer:
         skip = self._resume_batch_offset if (self.resumed_mid_epoch == epoch) else 0
         self._resume_batch_offset = 0
         self.resumed_mid_epoch = None
+        accum = max(1, int(getattr(cfg, "grad_accum", 1)))
+        bs = cfg.batch_size
         # One batch ahead: collate + Teacher states (CPU/numpy) overlap the GPU
         # step of the previous batch. Pure function of the cached particles, so
         # results are bit-identical to the serial path and RNG order is untouched.
-        prefetch = bool(getattr(cfg, "prefetch_teacher", True)) and cfg.use_teacher and len(order) > cfg.batch_size
+        prefetch = bool(getattr(cfg, "prefetch_teacher", True)) and cfg.use_teacher and len(order) > bs
         pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prefetch") if prefetch else None
 
         def prepare(slice_):
@@ -281,19 +320,28 @@ class GeoLiftTrainer:
             return b, self._teacher_states(b)
 
         try:
-            start = min(skip * cfg.batch_size, len(order))
-            pending = pool.submit(prepare, order[start:start + cfg.batch_size]) if pool else None
-            for bi in range(start, len(order), cfg.batch_size):
+            # a periodic checkpoint is written right after an optimiser step, so ``skip``
+            # is a group boundary; round down anyway so a half-accumulated group is redone
+            # whole (its micro-batches had no optimiser update yet: nothing is repeated)
+            start = min((skip // accum) * accum * bs, len(order))
+            group: list = []
+            pending = pool.submit(prepare, order[start:start + bs]) if pool else None
+            for bi in range(start, len(order), bs):
                 if pending is not None:
                     batch, states = pending.result()
                 else:
-                    batch = batch_collate([ds[i] for i in order[bi:bi + cfg.batch_size]])
+                    batch = batch_collate([ds[i] for i in order[bi:bi + bs]])
                     states = None
-                nxt = bi + cfg.batch_size
-                pending = pool.submit(prepare, order[nxt:nxt + cfg.batch_size]) if (pool and nxt < len(order)) else None
-                parts = self.train_step(batch, epoch, teacher_states=states)
-                n += 1
-                self._epoch_batches_done += 1
+                nxt = bi + bs
+                pending = pool.submit(prepare, order[nxt:nxt + bs]) if (pool and nxt < len(order)) else None
+                group.append((batch, states))
+                if len(group) < accum and nxt < len(order):
+                    continue  # accumulate micro-batches into one optimiser step
+                n_group = len(group)
+                parts = self.run_group(group, epoch)
+                group = []
+                n += n_group
+                self._epoch_batches_done += n_group
                 for k, v in parts.items():
                     if isinstance(v, (int, float)) and not isinstance(v, bool):
                         agg[k] = agg.get(k, 0.0) + v
@@ -308,10 +356,11 @@ class GeoLiftTrainer:
         finally:
             if pool is not None:
                 pool.shutdown(wait=False, cancel_futures=True)
-        ep = {k: v / n for k, v in agg.items() if k != "stage"}
+        ep = {k: v / max(n, 1) for k, v in agg.items() if k != "stage"}
         ep.update({"event": "epoch", "epoch": epoch, "stage": self._stage(epoch),
-                   "batches": n, "resumed_from_batch": skip,
-                   "samples_per_s": n * cfg.batch_size / max(time.time() - t0, 1e-6),
+                   "batches": n, "resumed_from_batch": skip, "grad_accum": accum,
+                   "micro_batch_size": bs,
+                   "samples_per_s": n * bs / max(time.time() - t0, 1e-6),
                    "gpu_mem_alloc_mb": torch.cuda.memory_allocated() / 2**20 if self.use_cuda else 0.0,
                    "gpu_mem_max_mb": torch.cuda.max_memory_allocated() / 2**20 if self.use_cuda else 0.0})
         self._log(ep)
