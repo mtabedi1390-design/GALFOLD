@@ -72,16 +72,16 @@ class GeoLiftConfig:
 def smoke_config() -> GeoLiftConfig:
     """Tiny config for CI (seconds on CPU)."""
     return GeoLiftConfig(grid=8, image_size=16, target_grid=16, width=16, latent_channels=8,
-                         pair_layers=1, recycling_iterations=1, batch_size=2,
-                         epochs=2, max_files=8, use_sample=False, teacher_epochs=1, distill_epochs=0,
-                         amp=False)
+                          pair_layers=1, recycling_iterations=1, batch_size=2,
+                          epochs=2, max_files=8, use_sample=False, teacher_epochs=1, distill_epochs=0,
+                          amp=False)
 
 
 def cpu_small() -> GeoLiftConfig:
     """CPU training config (hours-bounded)."""
     return GeoLiftConfig(grid=16, image_size=32, target_grid=32, width=32, latent_channels=12,
-                         pair_layers=2, recycling_iterations=1, batch_size=4,
-                         epochs=6, teacher_epochs=2, distill_epochs=2, amp=False)
+                          pair_layers=2, recycling_iterations=1, batch_size=4,
+                          epochs=6, teacher_epochs=2, distill_epochs=2, amp=False)
 
 
 def kaggle_gpu(n_galaxies: int = 2000, epochs: int = 30) -> GeoLiftConfig:
