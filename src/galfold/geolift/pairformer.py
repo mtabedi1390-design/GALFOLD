@@ -27,6 +27,7 @@ explicit and geometric.
 """
 from __future__ import annotations
 
+import functools
 import time
 from typing import Dict, Optional
 
@@ -184,6 +185,7 @@ class SparsePairformer(nn.Module):
             for name, arr in zip(("ti", "tj", "tk", "lij", "ljk", "lik"), tri):
                 self.register_buffer(name, torch.from_numpy(arr).long(), persistent=False)
         self.cell = 2.0 * 16.13 / grid  # overwritten at forward from coords
+        self.checkpoint_blocks = False  # recompute block intermediates in backward (training only)
         ts, tp = teacher_single_channels, teacher_pair_channels
         self.teacher_single_channels, self.teacher_pair_channels = int(ts), int(tp)
         self.in_proj = _mlp(in_channels + ts, width, width)
@@ -208,6 +210,23 @@ class SparsePairformer(nn.Module):
                        "layers": int(layers), "triangle": bool(triangle),
                        "triples": int(self.ti.shape[0]) if triangle else 0}
 
+    def _block(self, blk, p: torch.Tensor, h: torch.Tensor, geoB, coord_feat, deg_c, ei, ej, tp):
+        """One pair/single/triangle block: a pure function of (p, h) and constants."""
+        pin = [p, h[:, ei], h[:, ej], geoB]
+        if self.teacher_pair_channels:
+            pin.append(tp)
+        p = p + 0.5 * blk["pair_update"](torch.cat(pin, dim=-1))
+        ps = blk["pair2single"](p)
+        msg = torch.zeros_like(h)
+        msg.index_add_(1, ei, ps); msg.index_add_(1, ej, ps)
+        h = h + 0.5 * blk["single_update"](torch.cat([h, msg / deg_c, coord_feat], dim=-1))
+        if self.triangle and self.ti.shape[0]:
+            tri = blk["tri_pair"](torch.cat([p[:, self.lij], p[:, self.ljk], h[:, self.tj]], dim=-1))
+            tmsg = torch.zeros_like(p)
+            tmsg.index_add_(1, self.lik, tri)
+            p = p + 0.25 * tmsg / float(self.per_node_triangles)
+        return p, h
+
     def forward(self, singles: torch.Tensor, coords: torch.Tensor,
                 teacher_singles: Optional[torch.Tensor] = None,
                 teacher_pairs: Optional[torch.Tensor] = None,
@@ -220,6 +239,11 @@ class SparsePairformer(nn.Module):
             states — TEACHER_ASSISTED (training) only; raises in STUDENT mode.
         feedback: (B, N, C_f) recycling feedback features.
         Returns ``singles`` (B, N, W), ``pairs`` (B, E, P), ``pair_edges``.
+
+        With ``checkpoint_blocks`` set, every block's pair/triangle intermediates
+        (the dominant activation memory: they scale with the number of cell pairs
+        and triangles, i.e. with grid^3) are recomputed in backward instead of
+        being stored. The function and its gradients are unchanged.
         """
         if (teacher_singles is not None or teacher_pairs is not None) and \
                 mode is not ReasonerMode.TEACHER_ASSISTED:
@@ -233,41 +257,53 @@ class SparsePairformer(nn.Module):
             ts = teacher_singles if teacher_singles is not None else \
                 torch.zeros(B, N, self.teacher_single_channels, device=x.device, dtype=x.dtype)
             x = torch.cat([x, ts], dim=-1)
-        h = self.in_proj(x)
-        coords = coords.to(h.dtype)
+        use_ckpt = bool(getattr(self, "checkpoint_blocks", False)) and self.training \
+            and torch.is_grad_enabled()
+        coords = coords.to(x.dtype)
         ext = float(coords.abs().max()) + 1e-9
         cell = 2.0 * ext / self.grid
         geo = rbf_geometry(coords[self.ej] - coords[self.ei], cell).detach()
         geoB = geo.unsqueeze(0).expand(B, -1, -1)
-        p_in = [h[:, self.ei], h[:, self.ej], geoB]
         if self.teacher_pair_channels:
             tp = teacher_pairs if teacher_pairs is not None else \
-                torch.zeros(B, len(self.ei), self.teacher_pair_channels, device=h.device, dtype=h.dtype)
-            p_in.append(tp)
-        p = self.pair_init(torch.cat(p_in, dim=-1)) + self.geo_proj(geoB)
+                torch.zeros(B, len(self.ei), self.teacher_pair_channels, device=x.device, dtype=x.dtype)
+        else:
+            tp = None
+
+        def front(x_in):
+            """Input projection and pair initialisation (recomputed in backward when checkpointing)."""
+            h0 = self.in_proj(x_in)
+            p_in = [h0[:, self.ei], h0[:, self.ej], geoB]
+            if self.teacher_pair_channels:
+                p_in.append(tp)
+            return h0, self.pair_init(torch.cat(p_in, dim=-1)) + self.geo_proj(geoB)
+
+        if use_ckpt:
+            h, p = torch.utils.checkpoint.checkpoint(front, x, use_reentrant=False)
+        else:
+            h, p = front(x)
+        p = p.to(h.dtype)
         ei, ej = self.ei, self.ej
         deg = torch.zeros(N, 1, device=h.device, dtype=h.dtype)
         ones = torch.ones(len(ei), 1, device=h.device, dtype=h.dtype)
         deg.index_add_(0, ei, ones); deg.index_add_(0, ej, ones)
         coord_feat = coords.unsqueeze(0).expand(B, -1, -1) / ext
+        deg_c = deg.clamp(min=1.0)
+        # Activation checkpointing of the blocks (opt-in, training only): the pair and
+        # triangle MLP intermediates dominate the activation memory and are recomputed
+        # in backward instead of being kept. functools.partial binds the block so the
+        # recomputation sees the same one.
         for blk in self.blocks:
-            pin = [p, h[:, ei], h[:, ej], geoB]
-            if self.teacher_pair_channels:
-                pin.append(tp)
-            p = p + 0.5 * blk["pair_update"](torch.cat(pin, dim=-1))
-            ps = blk["pair2single"](p)
-            msg = torch.zeros_like(h)
-            msg.index_add_(1, ei, ps); msg.index_add_(1, ej, ps)
-            h = h + 0.5 * blk["single_update"](torch.cat([h, msg / deg.clamp(min=1.0), coord_feat], dim=-1))
-            if self.triangle and self.ti.shape[0]:
-                tri = blk["tri_pair"](torch.cat([p[:, self.lij], p[:, self.ljk], h[:, self.tj]], dim=-1))
-                tmsg = torch.zeros_like(p)
-                tmsg.index_add_(1, self.lik, tri)
-                p = p + 0.25 * tmsg / float(self.per_node_triangles)
+            fn = functools.partial(self._block, blk, geoB=geoB, coord_feat=coord_feat, deg_c=deg_c,
+                                   ei=ei, ej=ej, tp=tp)
+            if use_ckpt:
+                p, h = torch.utils.checkpoint.checkpoint(fn, p, h, use_reentrant=False)
+            else:
+                p, h = fn(p, h)
         fin = torch.zeros_like(h)
         fps = self.final_pair2single(p)
         fin.index_add_(1, ei, fps); fin.index_add_(1, ej, fps)
-        h = h + 0.5 * fin / deg.clamp(min=1.0)
+        h = h + 0.5 * fin / deg_c
         self.report.update({"cells": int(N), "pairs_active": int(len(ei)),
                             "params": int(sum(q.numel() for q in self.parameters()))})
         return {"singles": h, "pairs": self.pair_out(p), "coords": coords,
