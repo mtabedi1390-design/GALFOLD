@@ -77,6 +77,8 @@ def main(argv=None) -> int:
                 "request_interval_s", "storage_dtype", "min_free_gib", "cohort_location",
                 "kernel_run_timeout_seconds", "kernel_reserve_s", "budget_from_throughput",
                 "eval_max_galaxies", "eval_reserve_s", "cache_budget_gib",
+                # multi-session acquisition (acquisition sessions stop at an exact quota)
+                "acquire_max_new", "acquisition_part_index",
                 # local CPU simulations only (never set for the Kaggle GPU profile)
                 "device", "variant"):
         if key in config and isinstance(config[key], (int, float, bool, str)):
