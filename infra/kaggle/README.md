@@ -122,6 +122,35 @@ profile. Key controls:
 | `budget_from_throughput` | measure a few genuine optimiser steps and one validation pass, then size the epoch count, the curriculum and the one-cycle LR schedule so they complete inside the budget |
 | `eval_max_galaxies` | `0` evaluates the entire test split |
 | `cache_budget_gib` | RAM budget of the in-domain star cache (float32 in RAM, float64 for the Teacher); the run fails closed above it |
+| `acquire_max_new` | acquisition session: stop after this many NEW galaxies (exact quota; exit 6 = resumable). With it the kernel only acquires and leaves its galaxies as a cohort part in the saved output (`cohort_location: working`) |
+| `acquisition_part_index` | 1-based index of the part an acquisition session produces; the control plane publishes it as the private dataset `<owner>/galfold-tng50-cohort-pNN` |
+| `publish_resume_dataset` | publish the recovery checkpoint of a run that stopped on its wall-clock budget as `<owner>/galfold-geolift-hvae-pr-v2-resume` (completed schedules publish nothing) |
+
+#### Multi-session acquisition (cohort parts)
+
+A 1,000-galaxy cohort does not fit one kernel session (measured from the sandbox:
+≈95 s of TNG worker time per galaxy, so ≈27 worker-hours, against a job window of
+240 minutes). The cohort is therefore built across sessions from immutable parts:
+
+1. An **acquisition session** (`acquire_max_new: N`, `cohort_location: working`)
+   attaches the earlier parts through `dataset_sources`, seeds its acquisition
+   directory from them (every catalog re-verified by SHA-256 and the strict schema;
+   nothing already acquired is requested again), downloads up to N new galaxies
+   and leaves them plus `part.json` (per-galaxy records) in the saved kernel output.
+   It performs no training and its kernel status is `complete`.
+2. When the kernel completes, the status parser the deployed workflow polls with
+   (`scripts/kaggle/parse_kernel_status.py`) downloads those files, verifies every
+   galaxy against its recorded SHA-256 and publishes the part as a **private**
+   dataset `<owner>/galfold-tng50-cohort-pNN` with the job's own Kaggle credential.
+   The evidence gate of that job then fails by design (no optimizer step happened);
+   the annotation `Cohort part published` carries the handle for the next request.
+3. The **training session** attaches all parts (`dataset_sources`), the runner merges
+   them (refusing parts from another cohort or conflicting records), re-validates the
+   complete cohort with `acquire_tng_cohort.py --verify-only` (no key, no network)
+   and trains. It never reads the TNG secret.
+4. A training session that stops on its wall-clock budget has its recovery checkpoint
+   published the same way (`publish_resume_dataset: true`) and the next session
+   resumes it (`resume_from_attached`), continuing the plan sized by the first session.
 
 Cohort rule: mass-stratified ranks over the public TNG50-SKIRT Atlas catalogue
 (selection only; no SKIRT data). A primary that fails download or validation
