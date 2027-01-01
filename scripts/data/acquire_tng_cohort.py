@@ -62,7 +62,8 @@ Outputs (flat dataset directory): ``<subhalo_id>.hdf5`` per galaxy,
 enclosed-fraction statistics).
 
 Exit codes: 0 success; 2 cohort could not be filled; 3 no key; 4 authentication
-rejected; 5 completeness verification failed.
+rejected; 5 completeness verification failed; 6 multi-session acquisition stopped
+at ``--max-new`` with the cohort incomplete (resumable; nothing is wrong).
 """
 from __future__ import annotations
 
@@ -482,9 +483,9 @@ def verify_completeness(out: Path, manifest: dict, key: str,
     if stray:
         problems.append(f"{len(stray)} HDF5 files are not part of the final cohort")
     # credential containment: byte search of every output file; result is a boolean only
-    key_bytes = key.encode("utf-8")
-    leaked = any(key_bytes in p.read_bytes() for p in out.iterdir() if p.is_file() and p.suffix != ".hdf5")
-    leaked = leaked or any(key_bytes in p.read_bytes() for p in out.iterdir() if p.suffix == ".hdf5")
+    key_bytes = key.encode("utf-8") if key else b""
+    leaked = bool(key_bytes) and any(key_bytes in p.read_bytes() for p in out.iterdir() if p.is_file() and p.suffix != ".hdf5")
+    leaked = leaked or (bool(key_bytes) and any(key_bytes in p.read_bytes() for p in out.iterdir() if p.suffix == ".hdf5"))
     if leaked:
         problems.append("credential value found in an output file")
     return {"passed": not problems, "problems": problems, "galaxies_checked": len(acq),
@@ -604,6 +605,12 @@ def main(argv=None) -> int:
                     help="on-disk dtype of canonical float datasets (readers upcast to float64)")
     ap.add_argument("--min-free-gib", type=float, default=2.0,
                     help="abort (fail-closed) when free space under --out drops below this")
+    ap.add_argument("--max-new", type=int, default=0,
+                    help="multi-session acquisition: stop after this many NEW galaxies (exit 6 when the "
+                         "cohort is still incomplete; a later session resumes from the manifest)")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="no network, no key: re-validate the catalogs already present under --out "
+                         "(strict schema, SHA-256, counts) and write dataset_validation.json")
     args = ap.parse_args(argv)
     if not 1 <= int(args.workers) <= 8:
         ap.error("--workers must be between 1 and 8")
@@ -611,22 +618,25 @@ def main(argv=None) -> int:
         ap.error("--request-interval-s must be non-negative")
     PACER.min_interval_s = float(args.request_interval_s)
     key = os.environ.get("TNG_API_KEY", "").strip()
-    if not key:
+    if not key and not args.verify_only:
         print("TNG_API_KEY is not set in this environment (nothing attempted).", flush=True)
         return 3
     args.out.mkdir(parents=True, exist_ok=True)
     args.raw_dir.mkdir(parents=True, exist_ok=True)
     min_free_bytes = int(args.min_free_gib * 1024 ** 3)
     # 1. authentication is verified before anything else; a rejection stops the run
-    try:
-        auth = verify_authentication(key)
-    except HttpFailure as exc:
-        print(json.dumps({"stage": "authentication", "http_status": exc.status, "failure": classify(exc.status)}), flush=True)
-        return 4
-    except Exception as exc:
-        print(json.dumps({"stage": "authentication", "failure": f"transport:{type(exc).__name__}"}), flush=True)
-        return 4
-    print(json.dumps({"stage": "authentication", **auth}), flush=True)
+    if args.verify_only:
+        auth = {"scope": "verify-only (no network request)"}
+    else:
+        try:
+            auth = verify_authentication(key)
+        except HttpFailure as exc:
+            print(json.dumps({"stage": "authentication", "http_status": exc.status, "failure": classify(exc.status)}), flush=True)
+            return 4
+        except Exception as exc:
+            print(json.dumps({"stage": "authentication", "failure": f"transport:{type(exc).__name__}"}), flush=True)
+            return 4
+        print(json.dumps({"stage": "authentication", **auth}), flush=True)
     cache = args.raw_dir / "catalogue.txt"
     catalogue = C.fetch_catalogue(cache)
     ranks = candidate_ranks(catalogue, args.cohort_size)
@@ -695,11 +705,15 @@ def main(argv=None) -> int:
         if stray.stem.isdigit() and stray.stem not in galaxies and stray.stem not in candidate_ids:
             stray.unlink(missing_ok=True)
             print(f"Removed stray catalog {stray.name} (not a candidate of this cohort).", flush=True)
+    seeded = len(galaxies)  # galaxies reused from earlier sessions (never re-downloaded)
     manifest["galaxies"] = galaxies
     manifest["rejected"] = rejected
     manifest["acquired"] = len(galaxies)
     manifest["failed"] = n - len(galaxies)
     _write_json(args.out / "manifest.json", manifest)
+    if args.verify_only and len(galaxies) < n:
+        print(json.dumps({"stage": "verify-only", "acquired": len(galaxies), "requested": n,
+                          "problem": "incomplete cohort"}), flush=True)
 
     def refresh_manifest() -> None:
         cohort_ids = sorted(galaxies, key=int)
@@ -724,6 +738,7 @@ def main(argv=None) -> int:
     def run_batch(batch: List[dict], label: str) -> None:
         """Submit one bounded batch; record every result atomically as it completes."""
         aborted = None
+        stopped = False
         with ThreadPoolExecutor(max_workers=args.workers, thread_name_prefix="tng-cutout") as pool:
             futures = {pool.submit(_acquire_one, k, row, args.out, args.raw_dir, key,
                                    "primary" if row["_rank"] in primary_rank_set else "spare",
@@ -762,19 +777,29 @@ def main(argv=None) -> int:
                           f"workers={args.workers} elapsed={time.time() - t0:.0f}s", flush=True)
                 if _free_bytes(args.out) < min_free_bytes and aborted is None:
                     aborted = "disk_budget_exhausted"
-                if aborted is not None:
+                # multi-session acquisition: once this session's quota of new galaxies is
+                # reached no further request starts (running ones finish and are recorded)
+                if args.max_new and len(galaxies) - seeded >= args.max_new:
+                    stopped = True
+                if aborted is not None or stopped:
                     for pending in futures:
                         pending.cancel()
         manifest["aborted"] = aborted
+        manifest["stopped_at_max_new"] = bool(stopped)
 
     # phase 1: the primaries
     todo = unused_candidates()
     primaries = [row for row in todo if row["_rank"] in primary_rank_set]
     print(f"Starting acquisition: workers={args.workers}, pending_primaries={len(primaries)}, "
           f"cached={len(galaxies)}", flush=True)
+    if args.verify_only:
+        primaries = []  # verification only: nothing is requested from the API
+    if args.max_new:
+        # exact session quota: never submit more candidates than new galaxies allowed
+        primaries = primaries[:max(0, args.max_new + seeded - len(galaxies))]
     run_batch(primaries, "primaries")
     # phase 2: deterministic nearest-in-mass substitution of failed primaries
-    while not manifest.get("aborted") and len(galaxies) < n:
+    while not args.verify_only and not manifest.get("aborted") and not manifest.get("stopped_at_max_new") and len(galaxies) < n:
         pool = unused_candidates()
         if not pool:
             break
@@ -801,6 +826,9 @@ def main(argv=None) -> int:
         print(f"Substitution pass: {len(chosen)} spares for {len(missing_primaries)} failed primaries "
               f"(acquired={len(galaxies)}/{n}).", flush=True)
         first_new = len(manifest["substitutions"]) - len(chosen)
+        if args.max_new:
+            chosen = chosen[:max(0, args.max_new + seeded - len(galaxies))]
+            manifest["substitutions"] = manifest["substitutions"][:first_new + len(chosen)]
         run_batch(chosen, "substitution")
         for entry in manifest["substitutions"][first_new:]:
             entry["outcome"] = ("acquired" if str(entry["replaced_by_subhalo_id"]) in galaxies
@@ -841,7 +869,12 @@ def main(argv=None) -> int:
                           "failure_classes": failures, "failure_samples": failure_samples}), flush=True)
         return 2
     # completeness verification before publication (a partial cohort fails closed here)
-    ver = verify_completeness(args.out, manifest, key, expected_count=n)
+    partial = bool(manifest.get("stopped_at_max_new")) and len(acq) < n
+    ver = verify_completeness(args.out, manifest, key, expected_count=None if partial else n)
+    if partial:
+        ver["problems"].append(f"partial cohort: {len(acq)} of {n} acquired in this session chain "
+                               f"(session limit {args.max_new} new galaxies reached; a later session resumes)")
+        ver["passed"] = False
     if catalogue_short:
         ver["problems"].append(
             f"catalogue supplied only {n_primaries} rows for requested cohort size {n}")
@@ -869,7 +902,7 @@ def main(argv=None) -> int:
     print(json.dumps({k: validation[k] for k in ("passed", "problems", "galaxies_checked", "credential_in_outputs",
                                                    "requested", "acquired", "substitutions",
                                                    "mass_consistency_rel_err_catalog", "mass_fraction_in_box_training")}), flush=True)
-    return 0 if ver["passed"] else 5
+    return 0 if ver["passed"] else (6 if partial else 5)
 
 
 if __name__ == "__main__":

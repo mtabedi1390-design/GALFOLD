@@ -355,3 +355,41 @@ def test_raw_validation_keeps_wind_phase_flags_and_rejects_future_formation(tmp_
         fh["PartType4/GFM_StellarFormationTime"][0] = 1.0 + 1e-3
     with pytest.raises(ValueError, match="above the snapshot scale factor"):
         acq.validate_raw_cutout(path)
+
+
+def test_multi_session_acquisition_resumes_and_verify_only_needs_no_key(tmp_path, monkeypatch):
+    """A session with a quota of new galaxies stops there (exit 6, explicit partial
+    verdict); the next session reuses every verified catalog (no duplicate download)
+    and completes the cohort; verify-only re-validates without key or network."""
+    acq = _load_acquirer()
+    catalogue = [{"subhalo_id": i, "stellar_mass": FAKE_MASS_MSUN} for i in range(6)]
+    monkeypatch.setattr(acq.C, "fetch_catalogue", lambda cache: catalogue)
+    monkeypatch.setattr(acq, "verify_authentication", lambda key: {"http_status": 200})
+    monkeypatch.setattr(acq, "validate_subhalo", lambda sid, key: {
+        "snap": 99, "len_stars_api": 60, "mass_stars_api_1e10Msun_per_h": 53 * 8.5e-4, "api_metadata_complete": True})
+    fetched = []
+
+    def fake_fetch(subhalo_id, dest, key):
+        fetched.append(subhalo_id)
+        _write_fake_cutout(dest, subhalo_id)
+        return {"http_status": 200, "bytes": dest.stat().st_size, "attempts": 1}
+
+    monkeypatch.setattr(acq, "fetch_cutout", fake_fetch)
+    monkeypatch.setenv("TNG_API_KEY", "unit-test-key")
+    out, raw = tmp_path / "ds", tmp_path / "raw"
+    rc = acq.main(["--out", str(out), "--raw-dir", str(raw), "--cohort-size", "4", "--workers", "1", "--max-new", "2"])
+    assert rc == 6 and fetched == [0, 2]
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["acquired"] == 2 and manifest["failed"] == 2 and manifest["stopped_at_max_new"] is True
+    validation = json.loads((out / "dataset_validation.json").read_text())
+    assert validation["passed"] is False and any("partial cohort" in p for p in validation["problems"])
+    rc = acq.main(["--out", str(out), "--raw-dir", str(raw), "--cohort-size", "4", "--workers", "1"])
+    assert rc == 0 and sorted(fetched) == [0, 2, 3, 5] and len(set(fetched)) == 4
+    assert json.loads((out / "dataset_validation.json").read_text())["passed"] is True
+    monkeypatch.delenv("TNG_API_KEY")
+    monkeypatch.setattr(acq, "fetch_cutout", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network")))
+    monkeypatch.setattr(acq, "verify_authentication", lambda key: (_ for _ in ()).throw(AssertionError("auth")))
+    (out / "dataset_validation.json").unlink()
+    assert acq.main(["--out", str(out), "--raw-dir", str(raw), "--cohort-size", "4", "--verify-only"]) == 0
+    verified = json.loads((out / "dataset_validation.json").read_text())
+    assert verified["passed"] is True and verified["galaxies_checked"] == 4 and verified["credential_in_outputs"] is False
