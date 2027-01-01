@@ -97,8 +97,9 @@ contract and test evidence.
 
 The dedicated kernel `tahaabedi/galfold-geolift-hvae-pr-v2` acquires the TNG
 cohort **itself** and trains in the same runtime; GitHub Actions never handles
-the TNG key. Pushing a file under `infra/tng/requests/` runs that request on
-the exact pushed commit (a manual dispatch names the file). The existing
+the TNG key. Pushing a file under `infra/tng/requests/` (or dispatching
+`operation=submit` with a request file) **uploads** the profile for the exact
+commit as a new kernel version **without running it**. The existing
 `notebooktng` kernel is never touched, and the dedicated kernel is only ever
 **updated in place** after the workflow proves, through the official CLI, that
 the authenticated account owns it and that the pulled kernel is a private
@@ -169,50 +170,44 @@ checkpoint and a held-out evaluation over the whole test split. Because the
 Actions log requires sign-in, the workflow also publishes the kernel log tail,
 `failure.txt` and compact evidence as workflow annotations.
 
-#### Carrier mode (the currently deployed push workflow)
+#### Execution lifecycle: upload without running, run from the editor
 
-Until the request-aware workflow above is deployed, the push workflow resolves
-one fixed request on every push of `infra/tng/requests/**`:
-`infra/tng/requests/cohort-200.json`. That file is therefore the **carrier** for
-whatever run is intended next (its `train_config` names a tracked profile that
-must match its `cohort_size`, `seed` and `acquisition_workers`); a launch is a
-push that changes it (for example its `dispatch_revision`). While the job runs,
-its annotations are the only evidence readable without signing in, so the
-helpers the deployed workflow already runs publish them:
+Runs triggered through the push API did not receive the notebook secret
+(`UserSecretsClient().get_secret("TNG_API_KEY")` answered HTTP 400 and the kernel
+stopped before any acquisition), while sessions started from the authenticated
+Kaggle editor do. The workflow therefore never executes the kernel
+(`scripts/kaggle/kernel_lifecycle.py`):
 
-* `scripts/kaggle/summarize_kernel_backup.py` reports the kernel version a push
-  is about to replace (status, log tail, `failure.txt`, compact report);
-* `scripts/kaggle/parse_kernel_status.py` reports the same for a kernel that
-  just reached a terminal failure state, so one run explains its own failure;
-* `scripts/kaggle/verify_runtime_report.py` reports the verified facts of a
-  completed run (GPU, acquisition, genuine-star filter, splits, optimiser
-  steps, budget calibration, checkpoints, held-out evaluation).
+| operation | what happens |
+| --- | --- |
+| `submit` (also on push of `infra/tng/requests/**`) | `prepare` builds the payload for the exact commit and records the SHA-256 of every payload file; `kaggle kernels push --no-run` (Quick Save) saves a new kernel version without executing a cell; the version number, the commit and the upload time are kept as the artifact `galfold-kernel-submission` |
+| manual, in the Kaggle editor | open the kernel and choose **Save Version → Save & Run All (Commit)**; the kernel reads the notebook secret, acquires the cohort, trains and writes its outputs |
+| `status` | latest kernel state and whether a run started after the upload exists (`--wait` polls, bounded); outputs of any earlier run are reported as stale |
+| `collect` | downloads the run's diagnostics (`runtime_report.json`, manifests, logs, event log, summaries), verifies the checked-out commit, the GPU, the checkpoint hashes and — for a training request — the real-data evidence gate; `collect_heavy` additionally downloads checkpoints and galaxy catalogs (large; this repository is public) |
+| `inspect` | structural summary of the current kernel |
 
-The deployed job stops after 240 minutes and polls at most 300 times at 45 s
-intervals, so a kernel whose `kernel_run_timeout_seconds` is close to 14,400 can
-outlive the job: production profiles must leave the queue time plus the
-download/verification step inside that window.
+A request may set `min_epochs_evidence` (the floor of full optimiser epochs a
+collected training run must show; the `min_epochs` dispatch input overrides it)
+and `resume_dataset_id` (a private dataset holding `geolift_checkpoint_last.pt`
+and `geolift_events.jsonl`; it is attached to the uploaded kernel, which resumes
+weights, optimizer, schedule, RNG, epoch and step from it and continues the plan
+sized by the first session instead of re-calibrating; the `resume_dataset_id`
+dispatch input overrides it).
 
-#### Request-bound gate and operations
+`collect` exits non-zero on purpose when the manual run has not happened yet
+(exit 3), when it failed (1; its `failure.txt`, runtime report and log are
+uploaded) or when its evidence is rejected (2). Checkpoints and catalogs stay in
+Kaggle by default: an acquisition session's galaxies are published by the
+control plane as the private dataset `<owner>/galfold-tng50-cohort-pNN` after
+every file is verified against its SHA-256, and a run that stopped on its
+wall-clock budget has its recovery checkpoint published as
+`<owner>/galfold-geolift-hvae-pr-v2-resume` (`publish_resume_dataset: true`).
 
-* The evidence gate is bound to the **request**: `--cohort-size` is the
-  request's `cohort_size` (cross-checked against the merged config before any
-  push), so an 8-galaxy probe can never be accepted as the 1,000-galaxy run and
-  the full cohort can never pass with fewer galaxies than requested.
-* `min_epochs_evidence` (request, default `1`) is the minimum number of full
-  optimiser epochs the evidence must contain. Production requests set it from
-  measured throughput so a probe-sized schedule cannot pass as production.
-* `resume_dataset_id` (request, or the `resume_dataset_id` dispatch input)
-  attaches a private Kaggle dataset holding `geolift_checkpoint_last.pt` and
-  `geolift_events.jsonl`; the kernel resumes weights, optimizer, one-cycle
-  schedule, scaler, RNG, epoch/step and the event log from it and continues the
-  plan sized by the first session (it never re-calibrates). A periodic
-  checkpoint written mid-epoch resumes that epoch at the first batch not yet
-  optimised; no step is repeated or dropped.
-* `publish_resume_dataset: true` (request) publishes the recovery checkpoint of
-  a run that stopped on its wall-clock budget before completing the planned
-  epochs as `<owner>/galfold-geolift-hvae-pr-v2-resume`; completed schedules
-  publish nothing.
-* `operation=collect` (dispatch) downloads and verifies the evidence of the
-  kernel's latest run without pushing (for a run that outlives the Actions
-  job's wait window).
+A green `collect` for a training request requires
+`scripts/kaggle/verify_real_data_evidence.py` to accept the kernel's
+`runtime_report.json`: real-data tier, exactly N acquired galaxies with zero
+unfilled slots, N SHA-256 verifications, exact leak-free splits, at least one
+full epoch of finite-gradient optimiser steps, a finite final training loss, the
+parameter count, a strictly reloading best checkpoint and a held-out evaluation
+over the whole test split. Because the Actions log requires sign-in, the facts
+are also published as workflow annotations.
