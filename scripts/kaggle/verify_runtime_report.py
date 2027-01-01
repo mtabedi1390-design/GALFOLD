@@ -202,6 +202,13 @@ def evidence_annotations(report: Dict[str, Any]) -> None:
                         "epochs_effective": cal.get("epochs_effective"), "epochs_configured": cal.get("epochs_configured"),
                         "one_cycle_total_steps": cal.get("one_cycle_total_steps"),
                         "samples_per_s_estimate": cal.get("samples_per_s_estimate"),
+                        "batch_size_configured": cal.get("batch_size_configured"),
+                        "batch_size_effective": cal.get("batch_size_effective"),
+                        "batch_fit_attempts": cal.get("batch_fit_attempts"),
+                        "gpu_mem_total_mb": cal.get("gpu_mem_total_mb"),
+                        "grad_accum": cal.get("grad_accum"), "effective_batch_size": cal.get("effective_batch_size"),
+                        "parameter_change": train.get("parameter_change"), "resume_drill": train.get("resume_drill"),
+                        "gpu_utilization": train.get("gpu_utilization"),
                         "loader_throughput": pre.get("loader_throughput"), "tests": train.get("tests"),
                         "batches_verified_real": train.get("batches_verified_real"),
                         "loss_curves": train.get("loss_curves")}, default=str))

@@ -243,3 +243,91 @@ def test_calibrated_one_cycle_schedule_covers_calibration_steps_plus_the_plan(tm
     # the schedule annealed to its end: final LR is at the floor, not the peak
     final_lr = trainer.opt.param_groups[0]["lr"]
     assert final_lr < cfg.lr * 0.05
+
+
+def test_batch_fit_halves_on_cuda_oom_and_resizes_the_plan(tmp_path, monkeypatch):
+    """On CUDA the configured batch can exceed the device (measured: one sample of
+    the production grid-32 profile needs several GB). The calibration probes the
+    configured batch with a genuine step, halves it on out-of-memory (that
+    attempt is rolled back: no optimiser step happened), also halves when a step
+    runs but allocates more than 80% of the device, keeps every step that ran,
+    and sizes steps-per-epoch and the one-cycle horizon for the effective batch."""
+    import types
+    from galfold.geolift.data import SyntheticNativePopulation
+    from galfold.geolift.model import GeoLiftHVAEPR
+    from galfold.geolift.training import GeoLiftTrainer
+    cli = _load("geolift_train_cli", "scripts/experiments/geolift_train.py")
+    cfg = cli.smoke_config()
+    cfg.one_cycle, cfg.batch_size, cfg.epochs = True, 8, 3
+    ds = SyntheticNativePopulation(n_galaxies=8, split="train", target_grid=cfg.target_grid, image_size=cfg.image_size,
+                                   return_particles=True, fractions={"train": 1.0, "validation": 0.0, "test": 0.0})
+    model = GeoLiftHVAEPR(**{**cfg.model_kwargs(), "n_views": 3})
+    trainer = GeoLiftTrainer(model, cfg, str(tmp_path), device="cpu", train_ds=ds, val_ds=None)
+    # a fake 16 GiB device: the genuine step runs on the CPU but is charged 6 GB per
+    # sample, so batch 8 raises out-of-memory and batch 4 exceeds the 80% fraction
+    real_step = trainer.train_step
+    charged = {}
+
+    def fake_step(batch, epoch, teacher_states=None, **accum):
+        bs = int(batch["images"].shape[0])
+        if bs > 4:
+            raise torch.cuda.OutOfMemoryError("fake device")
+        charged["mb"] = 6000 * bs
+        return real_step(batch, epoch, teacher_states=teacher_states, **accum)
+
+    monkeypatch.setattr(trainer, "train_step", fake_step)
+    trainer.use_cuda = True
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda *a, **k: None)
+    monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda *a, **k: None)
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda *a, **k: None)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda *a, **k: charged["mb"] * 2 ** 20)
+    monkeypatch.setattr(torch.cuda, "get_device_properties",
+                        lambda *a, **k: types.SimpleNamespace(total_memory=int(16 * 2 ** 30)))
+    cal = cli.calibrate_budget(trainer, cfg, time_budget_s=600.0, eval_reserve_s=1.0, n_steps=2)
+    attempts = cal["batch_fit_attempts"]
+    assert [a["batch_size"] for a in attempts] == [8, 4, 2]
+    assert [a["outcome"] for a in attempts] == ["oom", "above_fraction", "fits"]
+    assert cal["batch_size_configured"] == 8 and cal["batch_size_effective"] == cfg.batch_size == 2
+    assert cal["gpu_mem_total_mb"] == pytest.approx(16 * 1024)
+    # the configured EFFECTIVE batch of 8 is kept: 4 micro-batches of the fitted size 2
+    # per optimiser update, so an epoch of 8 galaxies is still 1 update
+    assert cal["grad_accum"] == cfg.grad_accum == 4 and cal["effective_batch_size"] == 8
+    assert cal["steps_per_epoch"] == trainer.steps_per_epoch == 1
+    # the out-of-memory attempt is not a step; the batch-4 and batch-2 probe steps are real
+    # and kept (2), plus one timed calibration update (4 micro-batches)
+    assert trainer.step == 3 == cal["steps_measured"] + 2
+    assert trainer.total_steps == trainer.sched.total_steps == trainer.step + 3 * 1
+    # off CUDA nothing is probed and the configured batch is kept
+    trainer2 = GeoLiftTrainer(GeoLiftHVAEPR(**{**cfg.model_kwargs(), "n_views": 3}), cfg, str(tmp_path / "b"),
+                              device="cpu", train_ds=ds, val_ds=None)
+    fit = cli.fit_batch_size(trainer2, cfg, list(range(len(ds))), ds)
+    assert fit == {"probed": False, "batch_size_configured": 2, "batch_size_effective": 2, "batch_fit_attempts": []}
+    assert trainer2.step == 0
+
+
+def test_cli_records_weight_change_and_performs_the_resume_drill(tmp_path):
+    """The run summary proves optimiser updates (weights changed) and, when asked,
+    performs the recovery drill: reload checkpoint_last (weights, optimizer, scheduler,
+    RNG, step) and take one more update from it."""
+    cli = _load("geolift_train_cli_drill", "scripts/experiments/geolift_train.py")
+    out = tmp_path / "run"
+    rc = cli.main(["--variant", "smoke", "--data-tier", "synthetic", "--n-galaxies", "6", "--out", str(out),
+                   "--device", "cpu", "--epochs", "2", "--max-steps", "3", "--resume-drill", "--no-eval"])
+    assert rc == 0
+    summary = json.loads((out / "summary.json").read_text())
+    steps = summary["steps"]
+    assert steps >= 3 and summary["grad_finite_steps"] == steps  # the drill's update is not counted as training
+    assert summary["parameter_change"]["changed"] and summary["parameter_change"]["l2_rel_change"] > 0
+    drill = summary["resume_drill"]
+    assert drill["performed"] and drill["checkpoint_step"] == steps and drill["step_after_update"] == steps + 1
+    assert drill["update_taken"] and drill["params_changed_after_reload"] and drill["optimizer_state_restored"]
+    assert drill["restored"]["step"] == steps and drill["restored"]["optimizer_state_entries"] > 0
+    assert drill["grad_finite"] == 1.0
+    # the checkpoints still hold the finished training (step 3), not the drill
+    ck = torch.load(out / "checkpoint_last.pt", map_location="cpu", weights_only=False)
+    assert int(ck["step"]) == steps
+    # without the flag nothing is reloaded
+    out2 = tmp_path / "run2"
+    assert cli.main(["--variant", "smoke", "--data-tier", "synthetic", "--n-galaxies", "6", "--out", str(out2),
+                     "--device", "cpu", "--epochs", "1", "--max-steps", "1", "--no-eval"]) == 0
+    assert json.loads((out2 / "summary.json").read_text())["resume_drill"] == {"performed": False, "reason": "not requested"}
