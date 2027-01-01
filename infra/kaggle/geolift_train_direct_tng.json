@@ -16,7 +16,7 @@
   "cohort_location": "tmp",
   "expect_data_tier": "tng50_raw_cutout",
   "time_budget_s": null,
-  "kernel_run_timeout_seconds": 14400,
+  "kernel_run_timeout_seconds": 10800,
   "kernel_reserve_s": 1500,
   "budget_from_throughput": true,
   "eval_reserve_s": 600,

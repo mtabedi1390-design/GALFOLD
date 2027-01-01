@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -17,6 +18,63 @@ T_KERNEL_START = time.time()
 # Kaggle layout by default; environment overrides exist for local simulations only.
 WORKDIR = Path(os.environ.get("GALFOLD_KERNEL_WORKDIR", "/kaggle/working"))
 TMPDIR = Path(os.environ.get("GALFOLD_KERNEL_TMPDIR", "/kaggle/tmp"))
+
+
+class GpuSampler:
+    """Sample GPU utilization and memory use while a command runs (nvidia-smi, 5 s cadence)."""
+
+    def __init__(self, interval_s: float = 5.0):
+        self.interval_s = interval_s
+        self.samples: list[dict] = []
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def _once(self) -> dict | None:
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.used,memory.total",
+                                  "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=20)
+            rows = [r.split(",") for r in out.stdout.strip().splitlines() if r.strip()]
+            if not rows:
+                return None
+            per_gpu = [{"index": int(r[0]), "utilization_pct": float(r[1]), "memory_used_mib": float(r[2]),
+                        "memory_total_mib": float(r[3])} for r in rows]
+            return {"t": time.time(), "gpus": per_gpu}
+        except Exception:
+            return None
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            s = self._once()
+            if s is not None:
+                self.samples.append(s)
+            self._stop.wait(self.interval_s)
+
+    def __enter__(self):
+        self._thread = threading.Thread(target=self._loop, name="gpu-sampler", daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=30)
+        return False
+
+    def summary(self) -> dict | None:
+        if not self.samples:
+            return None
+        out = {"samples": len(self.samples), "interval_s": self.interval_s, "gpus": []}
+        index = {g["index"] for s in self.samples for g in s["gpus"]}
+        for i in sorted(index):
+            util = sorted(g["utilization_pct"] for s in self.samples for g in s["gpus"] if g["index"] == i)
+            mem = [g["memory_used_mib"] for s in self.samples for g in s["gpus"] if g["index"] == i]
+            total = next((g["memory_total_mib"] for s in self.samples for g in s["gpus"] if g["index"] == i), None)
+            out["gpus"].append({"index": i, "utilization_mean_pct": sum(util) / len(util),
+                                "utilization_p50_pct": util[len(util) // 2],
+                                "utilization_p90_pct": util[int(0.9 * (len(util) - 1))],
+                                "utilization_max_pct": util[-1],
+                                "memory_used_max_mib": max(mem), "memory_total_mib": total})
+        return out
 
 
 def run_command(command: list[str], *, cwd: Path | None = None) -> None:
@@ -50,7 +108,6 @@ def kaggle_secret_probe(name: str) -> str:
     except Exception as exc:
         return f"absent ({type(exc).__name__})"
     return "present" if value else "present_but_empty"
-
 
 
 
@@ -183,6 +240,111 @@ def find_npz_root() -> Path:
         "attach the private TNG npz dataset to the kernel before submitting "
         "the geolift_train mode."
     )
+
+
+# ---- multi-session acquisition: immutable cohort parts --------------------------
+# A 1,000-galaxy cohort does not fit one kernel session (measured ~95 s of worker
+# time per galaxy). Each acquisition session therefore persists its NEW galaxies as
+# a private Kaggle dataset ("part"): <sid>.hdf5 plus part.json with the per-galaxy
+# records (SHA-256, counts, provenance). Later sessions attach the earlier parts
+# (dataset_sources), resume from them (nothing is downloaded twice) and a training
+# session assembles the complete cohort from the parts without any TNG credential.
+PART_FILE = "part.json"
+
+
+def assemble_cohort_parts(input_root: Path, run_config: dict[str, Any]) -> dict[str, Any] | None:
+    """Merge the cohort parts attached under /kaggle/input.
+
+    Keeps parts whose cohort size, seed and storage dtype match the run and whose
+    candidate lists are identical; refuses conflicting records or files for the same
+    subhalo. Returns {"galaxies": {sid: record}, "files": {sid: path}, "parts": [handles],
+    "candidate_subhalo_ids": [...], "primary_subhalo_ids": [...]} or None.
+    """
+    if not input_root.is_dir():
+        return None
+    parts = []
+    for d in sorted(input_root.iterdir()):
+        meta = d / PART_FILE
+        if d.is_dir() and meta.is_file():
+            parts.append((d, json.loads(meta.read_text(encoding="utf-8"))))
+    if not parts:
+        return None
+    galaxies: dict[str, Any] = {}
+    files: dict[str, Path] = {}
+    candidates: list | None = None
+    for d, meta in parts:
+        for key in ("cohort_size", "cohort_seed", "storage_dtype"):
+            want = run_config.get(key, "float32" if key == "storage_dtype" else -1)
+            have = meta[key] if key == "storage_dtype" else int(meta[key])
+            if have != (want if key == "storage_dtype" else int(want)):
+                raise RuntimeError(f"cohort part {d.name} has {key}={meta[key]!r}, run has {want!r}")
+        if candidates is None:
+            candidates = list(meta["candidate_subhalo_ids"])
+        elif candidates != list(meta["candidate_subhalo_ids"]):
+            raise RuntimeError(f"cohort part {d.name} was built from a different candidate list")
+        for sid, rec in (meta.get("galaxies") or {}).items():
+            f = d / f"{sid}.hdf5"
+            if not f.is_file():
+                raise RuntimeError(f"cohort part {d.name} lists subhalo {sid} without its HDF5 file")
+            if sid in galaxies and galaxies[sid].get("sha256") != rec.get("sha256"):
+                raise RuntimeError(f"conflicting records for subhalo {sid} across cohort parts")
+            galaxies.setdefault(sid, rec)
+            files.setdefault(sid, f)
+    return {"galaxies": galaxies, "files": files, "parts": [d.name for d, _ in parts],
+            "candidate_subhalo_ids": candidates or [], "primary_subhalo_ids": list(parts[0][1].get("primary_subhalo_ids") or [])}
+
+
+def seed_acquisition_dir(acquisition_root: Path, assembled: dict[str, Any]) -> int:
+    """Expose the attached parts to the acquisition script as a resumable manifest.
+
+    The catalogs are linked (inputs are read-only) and a manifest in the script's own
+    schema marks them as previously acquired; the script's resume path re-verifies
+    every SHA-256 and the strict schema before reusing them. Returns the count.
+    """
+    acquisition_root.mkdir(parents=True, exist_ok=True)
+    for sid, f in assembled["files"].items():
+        link = acquisition_root / f"{sid}.hdf5"
+        if not link.exists():
+            os.symlink(f, link)
+    n = int(len(assembled["galaxies"]))
+    manifest = {
+        "requested": int(RUN_CONFIG.get("cohort_size", 200)),
+        "cohort_size_requested": int(RUN_CONFIG.get("cohort_size", 200)),
+        "simulation": "TNG50-1", "snapshot": 99,
+        "cohort_subhalo_ids": sorted(assembled["galaxies"], key=int),
+        "primary_subhalo_ids": assembled["primary_subhalo_ids"],
+        "candidate_subhalo_ids": assembled["candidate_subhalo_ids"],
+        "acquired": n, "failed": max(0, int(RUN_CONFIG.get("cohort_size", 200)) - n),
+        "galaxies": {sid: {**rec, "status": "acquired"} for sid, rec in assembled["galaxies"].items()},
+        "rejected": {}, "substitutions": [],
+        "acquisition_workers": int(RUN_CONFIG.get("acquisition_workers", 4)),
+        "request_interval_s": float(RUN_CONFIG.get("request_interval_s", 0.25)),
+        "storage_dtype": RUN_CONFIG.get("storage_dtype", "float32"),
+        "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "seeded_from_parts": assembled["parts"],
+    }
+    (acquisition_root / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    return n
+
+
+def write_cohort_part(acquisition_root: Path, manifest: dict, seeded: set, complete: bool) -> dict | None:
+    """part.json for the galaxies acquired in THIS session (regular files only)."""
+    new = {sid: rec for sid, rec in (manifest.get("galaxies") or {}).items()
+           if sid not in seeded and rec.get("status") in ("acquired", "cached")
+           and not (acquisition_root / f"{sid}.hdf5").is_symlink()}
+    if not new:
+        return None
+    part = {"format": 1, "cohort_size": int(manifest.get("requested", -1)),
+            "cohort_seed": int(RUN_CONFIG.get("cohort_seed", 20261228)),
+            "storage_dtype": manifest.get("storage_dtype"),
+            "candidate_subhalo_ids": manifest.get("candidate_subhalo_ids"),
+            "primary_subhalo_ids": manifest.get("primary_subhalo_ids"),
+            "galaxies": new,
+            "session": {"new_galaxies": len(new), "cohort_complete": bool(complete),
+                        "kernel_commit": os.environ.get("GITHUB_SHA") or RUN_CONFIG.get("commit"),
+                        "saved_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}}
+    (acquisition_root / PART_FILE).write_text(json.dumps(part, indent=1), encoding="utf-8")
+    return part
 
 
 def discover_data_tier(input_root: Path, expect: str | None = None) -> tuple[str, str | None, list[str]]:
@@ -399,18 +561,11 @@ def main() -> int:
         if RUN_CONFIG.get("direct_tng_acquisition", False):
             if RUN_CONFIG.get("expect_data_tier") != "tng50_raw_cutout":
                 raise RuntimeError("direct TNG acquisition requires expect_data_tier='tng50_raw_cutout'")
-            probe = kaggle_secret_probe("TNG_API_KEY")
-            report["kaggle_notebook_secret_TNG_API_KEY"] = probe
-            _save_report(report, report_path)
-            print(f"TNG_API_KEY notebook secret: {probe} (presence only; value never logged)", flush=True)
-            tng_key = read_kaggle_secret("TNG_API_KEY")
-            child_env = os.environ.copy()
-            child_env["TNG_API_KEY"] = tng_key
-            del tng_key
-            # The HDF5 cohort lives on the EPHEMERAL disk (/kaggle/tmp, not part of
-            # the saved kernel output, which is capped at 20 GB). Every piece of
-            # evidence (manifests, SHA-256 per galaxy, validation) is copied to the
-            # saved output directory. /kaggle/working is used only when tmp is absent.
+            # The HDF5 cohort lives on the EPHEMERAL disk by default (/kaggle/tmp, not part
+            # of the saved kernel output, which is capped at 20 GB); an acquisition session
+            # uses the saved working directory so its new galaxies can be persisted. Every
+            # piece of evidence (manifests, SHA-256 per galaxy, validation) is copied to the
+            # saved output directory.
             cohort_root = choose_cohort_root(str(RUN_CONFIG.get("cohort_location", "tmp")))
             acquisition_root = cohort_root / "tng_cutouts"
             raw_root = cohort_root / "tng_raw"
@@ -420,23 +575,54 @@ def main() -> int:
             report["cohort_storage"] = {"root": str(acquisition_root), "free_gib_at_start": round(free_gib, 2),
                                         "storage_dtype": RUN_CONFIG.get("storage_dtype", "float32")}
             print(f"Cohort storage: {acquisition_root} (free {free_gib:.1f} GiB)", flush=True)
+            assembled = assemble_cohort_parts(input_root, RUN_CONFIG)
+            seeded: set = set()
+            if assembled is not None:
+                seeded = set(assembled["galaxies"])
+                n_seeded = seed_acquisition_dir(acquisition_root, assembled)
+                print(f"Cohort parts attached: {assembled['parts']} -> {n_seeded} verified galaxies seeded "
+                      f"(resume; nothing already acquired is downloaded again)", flush=True)
+            cohort_size = int(RUN_CONFIG.get("cohort_size", 200))
+            max_new = int(RUN_CONFIG.get("acquire_max_new", 0) or 0)
+            data_source = "attached_cohort_parts" if (assembled is not None and len(seeded) >= cohort_size and not max_new) else "direct_tng_acquisition"
+            child_env = os.environ.copy()
+            if data_source == "direct_tng_acquisition":
+                probe = kaggle_secret_probe("TNG_API_KEY")
+                report["kaggle_notebook_secret_TNG_API_KEY"] = probe
+                _save_report(report, report_path)
+                print(f"TNG_API_KEY notebook secret: {probe} (presence only; value never logged)", flush=True)
+                tng_key = read_kaggle_secret("TNG_API_KEY")
+                child_env["TNG_API_KEY"] = tng_key
+                del tng_key
+            else:
+                # the complete cohort is attached: no TNG credential is needed or read
+                report["kaggle_notebook_secret_TNG_API_KEY"] = "not needed (complete cohort attached)"
             acquire_cmd = [
                 sys.executable, "scripts/data/acquire_tng_cohort.py",
                 "--out", str(acquisition_root), "--raw-dir", str(raw_root),
-                "--cohort-size", str(RUN_CONFIG.get("cohort_size", 200)),
+                "--cohort-size", str(cohort_size),
                 "--seed", str(RUN_CONFIG.get("cohort_seed", 20261228)),
-                "--workers", str(RUN_CONFIG.get("acquisition_workers", 4)),
-                "--request-interval-s", str(RUN_CONFIG.get("request_interval_s", 0.25)),
                 "--storage-dtype", str(RUN_CONFIG.get("storage_dtype", "float32")),
                 "--min-free-gib", str(RUN_CONFIG.get("min_free_gib", 2.0)),
             ]
-            print(
-                "Starting direct TNG50-1 acquisition inside Kaggle: "
-                f"cohort={RUN_CONFIG.get('cohort_size', 200)}, "
-                f"workers={RUN_CONFIG.get('acquisition_workers', 4)}, "
-                f"pacing={RUN_CONFIG.get('request_interval_s', 0.25)}s, storage={RUN_CONFIG.get('storage_dtype', 'float32')}",
-                flush=True,
-            )
+            if data_source == "attached_cohort_parts":
+                acquire_cmd += ["--verify-only"]
+                print("Complete cohort attached: re-validating every catalog (no network request)", flush=True)
+            else:
+                acquire_cmd += [
+                    "--workers", str(RUN_CONFIG.get("acquisition_workers", 4)),
+                    "--request-interval-s", str(RUN_CONFIG.get("request_interval_s", 0.25)),
+                ]
+                if max_new:
+                    acquire_cmd += ["--max-new", str(max_new)]
+                print(
+                    "Starting direct TNG50-1 acquisition inside Kaggle: "
+                    f"cohort={cohort_size}, seeded={len(seeded)}, "
+                    f"max_new={max_new or 'unlimited'}, "
+                    f"workers={RUN_CONFIG.get('acquisition_workers', 4)}, "
+                    f"pacing={RUN_CONFIG.get('request_interval_s', 0.25)}s, storage={RUN_CONFIG.get('storage_dtype', 'float32')}",
+                    flush=True,
+                )
             t_acq = time.time()
             try:
                 acquisition_proc = subprocess.run(
@@ -454,16 +640,38 @@ def main() -> int:
                 shutil.copy2(validation_path, output_dir / "direct_tng_validation.json")
             if (acquisition_root / "dataset_info.json").is_file():
                 shutil.copy2(acquisition_root / "dataset_info.json", output_dir / "direct_tng_dataset_info.json")
-            if acquisition_proc.returncode != 0:
+            partial_session = max_new > 0 and acquisition_proc.returncode == 6
+            if acquisition_proc.returncode != 0 and not partial_session:
                 raise RuntimeError(
                     "Direct TNG acquisition failed with exit code "
                     f"{acquisition_proc.returncode} after {acquisition_elapsed_s}s; inspect "
                     "direct_tng_manifest.json / direct_tng_validation.json. Training was not started."
                 )
+            if max_new:
+                # acquisition session: persist this session's new galaxies as a part; the
+                # control plane publishes them as a private dataset after the kernel ends
+                manifest_now = json.loads(manifest_path.read_text(encoding="utf-8"))
+                part = write_cohort_part(acquisition_root, manifest_now, seeded,
+                                         complete=int(manifest_now.get("acquired", 0)) >= cohort_size)
+                report["acquisition_session"] = {
+                    "max_new": max_new, "seeded": len(seeded), "parts_attached": (assembled or {}).get("parts", []),
+                    "new_galaxies": (part or {}).get("session", {}).get("new_galaxies", 0),
+                    "acquired_total": int(manifest_now.get("acquired", 0)), "requested": cohort_size,
+                    "cohort_complete": int(manifest_now.get("acquired", 0)) >= cohort_size,
+                    "part_file": str(acquisition_root / PART_FILE) if part else None,
+                    "part_index": int(RUN_CONFIG.get("acquisition_part_index", len((assembled or {}).get("parts", []))) + 1),
+                    "elapsed_s": acquisition_elapsed_s,
+                }
+                report["status"] = "passed"
+                report["acquisition_only"] = True
+                _save_report(report, report_path)
+                print("\nGEOLIFT_ACQUISITION_SESSION=" + json.dumps(report["acquisition_session"]), flush=True)
+                return 0
             direct_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             direct_validation = json.loads(validation_path.read_text(encoding="utf-8"))
             direct_acquisition = {
-                "location": str(acquisition_root),
+                "location": str(acquisition_root), "data_source": data_source,
+                "cohort_parts": (assembled or {}).get("parts", []),
                 "requested": direct_manifest.get("requested"),
                 "acquired": direct_manifest.get("acquired"),
                 "failed": direct_manifest.get("failed"),
@@ -532,6 +740,8 @@ def main() -> int:
                "--cache-budget-gib", str(RUN_CONFIG.get("cache_budget_gib", 16.0))]
         if RUN_CONFIG.get("budget_from_throughput", True):
             cmd.append("--budget-from-throughput")
+        if RUN_CONFIG.get("resume_drill", True):
+            cmd.append("--resume-drill")  # prove the recovery path on the GPU
         if root is not None:
             cmd += ["--data-tier", "cutout" if tier == "tng50_raw_cutout" else "npz", "--root", root]
         else:
@@ -545,8 +755,11 @@ def main() -> int:
             cmd += ["--resume-from", str(resume_ckpt)]  # never restart from zero when a valid checkpoint exists
         print("\nGEOLIFT_TRAIN_COMMAND=" + json.dumps(cmd), flush=True)
         t_train = time.time()
-        run_command(cmd, cwd=repository)
+        with GpuSampler() as gpu_sampler:
+            run_command(cmd, cwd=repository)
         train_wall_s = round(time.time() - t_train, 1)
+        gpu_utilization = gpu_sampler.summary()
+        print("\nGEOLIFT_GPU_UTILIZATION=" + json.dumps(gpu_utilization), flush=True)
         summary = json.loads((train_out / "summary.json").read_text(encoding="utf-8"))
         evaluation = json.loads((train_out / "eval_test.json").read_text(encoding="utf-8")) \
             if (train_out / "eval_test.json").exists() else {}
@@ -588,6 +801,9 @@ def main() -> int:
             "checkpoint_last_sha256": summary.get("checkpoint_last_sha256"),
             "checkpoint_verification": summary.get("checkpoint_verification"),
             "checkpoint_saves": summary.get("checkpoint_saves"),
+            "parameter_change": summary.get("parameter_change"),
+            "resume_drill": summary.get("resume_drill"),
+            "gpu_utilization": gpu_utilization,
             "run_metadata": summary.get("run_metadata"),
             "eval_aggregate": (evaluation.get("aggregate") or summary.get("eval_aggregate")),
             "eval_baselines_and_ablations": evaluation.get("baselines_and_ablations"),
