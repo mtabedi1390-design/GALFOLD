@@ -38,6 +38,10 @@ class GeoLiftConfig:
     checkpoint_every_s: float = 300.0  # wall-clock cadence of recovery checkpoints
     max_supervised_split_level: int = 6  # particles resolve <= 64^3 cells (TNG50 sampling)
     prefetch_teacher: bool = True   # overlap CPU Teacher states of the next batch with the GPU step
+    # recompute reasoner/decoder intermediates in backward instead of keeping them:
+    # the production profile's activations do not fit a 16 GB device otherwise
+    activation_checkpointing: bool = False
+    grad_accum: int = 1               # micro-batches per optimiser step (set by the GPU batch fit)
 
     # loss weights
     w_nll: float = 1.0
@@ -68,21 +72,22 @@ class GeoLiftConfig:
 def smoke_config() -> GeoLiftConfig:
     """Tiny config for CI (seconds on CPU)."""
     return GeoLiftConfig(grid=8, image_size=16, target_grid=16, width=16, latent_channels=8,
-                          pair_layers=1, recycling_iterations=1, batch_size=2,
-                          epochs=2, max_files=8, use_sample=False, teacher_epochs=1, distill_epochs=0,
-                          amp=False)
+                         pair_layers=1, recycling_iterations=1, batch_size=2,
+                         epochs=2, max_files=8, use_sample=False, teacher_epochs=1, distill_epochs=0,
+                         amp=False)
 
 
 def cpu_small() -> GeoLiftConfig:
     """CPU training config (hours-bounded)."""
     return GeoLiftConfig(grid=16, image_size=32, target_grid=32, width=32, latent_channels=12,
-                          pair_layers=2, recycling_iterations=1, batch_size=4,
-                          epochs=6, teacher_epochs=2, distill_epochs=2, amp=False)
+                         pair_layers=2, recycling_iterations=1, batch_size=4,
+                         epochs=6, teacher_epochs=2, distill_epochs=2, amp=False)
 
 
 def kaggle_gpu(n_galaxies: int = 2000, epochs: int = 30) -> GeoLiftConfig:
     """Kaggle T4 config (measured on the remote kernel; see the evidence report)."""
     return GeoLiftConfig(grid=32, image_size=64, target_grid=64, width=96, latent_channels=32,
-                          pair_layers=4, recycling_iterations=2, batch_size=16, epochs=epochs,
-                          teacher_epochs=3, distill_epochs=3, amp=True, n_galaxies=n_galaxies,
-                          lr=4e-4, one_cycle=True, use_sample=True, max_supervised_split_level=32)
+                         pair_layers=4, recycling_iterations=2, batch_size=16, epochs=epochs,
+                         teacher_epochs=3, distill_epochs=3, amp=True, n_galaxies=n_galaxies,
+                         lr=4e-4, one_cycle=True, use_sample=True, max_supervised_split_level=32,
+                         activation_checkpointing=True)

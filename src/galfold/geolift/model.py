@@ -96,6 +96,7 @@ class GeoLiftHVAEPR(nn.Module):
         self.recycling.bind_posterior(self.posterior_update)
         self.register_buffer("npz_bases", torch.stack([axis_basis(a) for a in range(3)]), persistent=False)
         self.adaptive_levels = adaptive_levels
+        self.activation_checkpointing = False  # recompute recycling passes in backward (training only)
         self.mode_reasoning = ReasonerMode.STUDENT
         self.diagnostics: dict = {}
         self.modality_in = Modality.PROJECTED_SURFACE_MASS_2D
@@ -240,9 +241,30 @@ class GeoLiftHVAEPR(nn.Module):
         if observed is not None and self.recycling.iterations > 0:
             state = {"mu_f": latent_out["mu_f"], "logvar_f": latent_out["logvar_f"],
                      "z_f": latent_out["z_f"]}
-            reason_fb = reason_tb  # feedback features are concatenated inside reasoner_input
+            # Activation checkpointing of the recycling passes (opt-in, training only):
+            # the decode and reasoner activations of every recycling iteration are
+            # recomputed in backward instead of being kept. The state tensors are
+            # passed explicitly so the recomputation sees the same inputs although
+            # the recycling loop mutates ``state`` afterwards.
+            if getattr(self, "activation_checkpointing", False) and self.training \
+                    and torch.is_grad_enabled():
+                def decode_ckpt(mu, lv, z):
+                    return decode_state({"mu_f": mu, "logvar_f": lv, "z_f": z})
+
+                def reason_ckpt(fb):
+                    return reason(feedback=fb)["singles"]
+
+                def decode_call():
+                    return torch.utils.checkpoint.checkpoint(
+                        decode_ckpt, state["mu_f"], state["logvar_f"], state["z_f"], use_reentrant=False)
+
+                def reason_fb(grid_feats, fb):
+                    return torch.utils.checkpoint.checkpoint(reason_ckpt, fb, use_reentrant=False)
+            else:
+                decode_call = lambda: decode_state(state)  # noqa: E731
+                reason_fb = reason_tb  # recycling callback: tensor out
             state, history = self.recycling.run(
-                lambda: decode_state(state), observed, reason_fb, state, None,
+                decode_call, observed, reason_fb, state, None,
                 view_mask=view_mask, diagnostics=[],
                 view_bases=bases if view_bases is not None else None,
                 image_half_extent=ihe, noise_sigma=noise_sigma)
